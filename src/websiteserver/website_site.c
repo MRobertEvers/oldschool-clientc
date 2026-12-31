@@ -11,6 +11,7 @@
 #include "hiscoresserver/hiscores_client.h"
 #include "website_users_db.h"
 #include "torirsserver/torirs_server_auth.h"
+#include "torirsserver/torirs_server_reportfile.h"
 #include "torirsserver/torirs_server_savefile.h"
 
 #include <assert.h>
@@ -22,6 +23,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <time.h>
 
 /* The skills the site shows, in the hiscores' order -- which is the stat ids'
@@ -564,6 +566,7 @@ page_begin_as(
             { "/admin/users", "Users" },
             { "/admin/players", "Players" },
             { "/admin/recordings", "Recordings" },
+            { "/admin/reports", "Reports" },
             { "/admin/tests", "Tests" },
             { "/admin/deploy", "Deploy" },
         };
@@ -2104,6 +2107,237 @@ serve_recording(
     res->owns_body = 1;
 }
 
+/* ------------------------------------------------------------------ */
+/* Reports                                                             */
+/* ------------------------------------------------------------------ */
+
+/* What players sent with the chatbox's Report button, as the world kept it
+ * (torirsserver/torirs_server_reportfile.h). Read only: the world deletes them
+ * when they are old enough. */
+
+#define SITE_REPORTS_PAGE 50
+
+/* The rules of the client's report form, by the number it gives them
+ * (clientscript 5084, reportabuse_rule_init). Four numbers stand for two rules
+ * each there, and the packet carries only the number. */
+static char const* const k_report_rules[] = {
+    [4] = "Exploiting a bug",
+    [5] = "Staff impersonation",
+    [6] = "Buying/selling accounts and services",
+    [7] = "Macroing or use of bots",
+    [8] = "PvP cheating, or boxing in the Deadman Tournament",
+    [9] = "Real-world trading, or encouraging rule breaking",
+    [11] = "Advertising websites",
+    [12] = "Muling in the Deadman Tournament",
+    [13] = "Asking for or providing contact information",
+    [15] = "Scamming",
+    [16] = "Seriously offensive language",
+    [17] = "Solicitation",
+    [18] = "Disruptive behaviour",
+    [19] = "Offensive display name",
+    [20] = "Real-life threats",
+    [21] = "Breaking real-world laws",
+    [22] = "Player-run games of chance, or deathmatching",
+};
+
+/* A report's text, escaped. The client's form writes a new line as <br> and
+ * its own angle brackets as <lt> and <gt> (bugreport_parse). */
+static void
+buf_report_text(
+    struct SiteBuf* b,
+    char const* text)
+{
+    while( *text )
+    {
+        char one[2] = { *text, '\0' };
+
+        if( strncmp(text, "<br>", 4) == 0 )
+        {
+            buf_puts(b, "<br>");
+            text += 4;
+            continue;
+        }
+        if( strncmp(text, "<lt>", 4) == 0 || strncmp(text, "<gt>", 4) == 0 )
+        {
+            buf_puts(b, text[1] == 'l' ? "&lt;" : "&gt;");
+            text += 4;
+            continue;
+        }
+        buf_esc(b, one);
+        text++;
+    }
+}
+
+/* An account's name, as a link to its editor. */
+static void
+buf_report_account(
+    struct SiteBuf* b,
+    char const* account,
+    char const* shown)
+{
+    buf_puts(b, "<a href=\"/admin/players/");
+    buf_url(b, account);
+    buf_puts(b, "\">");
+    buf_esc(b, shown);
+    buf_puts(b, "</a>");
+    if( strcasecmp(account, shown) != 0 )
+    {
+        buf_puts(b, " <span class=\"note\">(");
+        buf_esc(b, account);
+        buf_puts(b, ")</span>");
+    }
+}
+
+static void
+buf_report_row(
+    struct SiteBuf* b,
+    struct ToriRSServerReport const* r)
+{
+    buf_puts(b, "<tr><td class=\"when\">");
+    buf_when(b, r->time);
+    buf_puts(b, "</td><td>");
+    buf_report_account(b, r->account, r->name[0] ? r->name : r->account);
+    if( r->staff )
+        buf_puts(b, " <span class=\"badge\">staff</span>");
+    buf_printf(b, "<br><span class=\"note\">at %d, %d, level %d; revision %d</span></td><td>", r->x,
+               r->z, r->level, r->revision);
+    if( r->kind == TORIRSSERVER_REPORT_BUG )
+    {
+        buf_puts(b, "<b>Bug:</b> ");
+        buf_report_text(b, r->description);
+        if( r->instructions[0] )
+        {
+            buf_puts(b, "<br><b>How to repeat it:</b> ");
+            buf_report_text(b, r->instructions);
+        }
+    }
+    else
+    {
+        char const* rule = NULL;
+
+        if( r->rule >= 0 && r->rule < (int)(sizeof(k_report_rules) / sizeof(k_report_rules[0])) )
+            rule = k_report_rules[r->rule];
+        buf_puts(b, "<b>Abuse by</b> ");
+        if( r->reported_account[0] )
+            buf_report_account(b, r->reported_account, r->reported);
+        else
+        {
+            buf_esc(b, r->reported);
+            buf_puts(b, " <span class=\"note\">(not in the game at the time)</span>");
+        }
+        buf_puts(b, "<br><b>Rule:</b> ");
+        if( rule )
+            buf_esc(b, rule);
+        else
+            buf_printf(b, "number %d", r->rule);
+        if( r->mute )
+            buf_puts(b, "<br>Asked for a mute; the game has none.");
+        if( r->said_count == 0 )
+            buf_puts(b, "<br><span class=\"note\">Said nothing aloud in the ten minutes before."
+                        "</span>");
+        for( int i = 0; i < r->said_count; i++ )
+        {
+            long long const before = r->time - r->said[i].time;
+
+            buf_printf(b, "<br><span class=\"note\">%lld:%02lld before</span> ", before / 60,
+                       before % 60);
+            buf_esc(b, r->said[i].text);
+        }
+    }
+    buf_puts(b, "</td></tr>");
+}
+
+/* `/admin/reports[?kind=bug|abuse][&page=P]` */
+static void
+page_reports(
+    struct WebsiteGate* gate,
+    char const* who,
+    struct HttpRequest const* req,
+    struct HttpResponse* res)
+{
+    static char const* const k_kinds[][2] = { { "", "All" }, { "bug", "Bugs" }, { "abuse", "Abuse" } };
+    struct SiteBuf b;
+    struct ToriRSServerReportFile* files;
+    struct ToriRSServerReport* report = ToriMem_Alloc(ToriMem_Net(), sizeof(*report));
+    char kind[8] = "";
+    char page_text[12] = "";
+    long long const oldest = (long long)time(NULL) - TORIRSSERVER_REPORT_KEEP_DAYS * 86400LL;
+    int count;
+    int kept = 0;
+    int page;
+    int pages;
+
+    assert(report);
+    WebsiteGate_QueryField(req, "kind", kind, sizeof(kind));
+    if( strcmp(kind, "bug") != 0 && strcmp(kind, "abuse") != 0 )
+        kind[0] = '\0';
+    WebsiteGate_QueryField(req, "page", page_text, sizeof(page_text));
+    count = ToriRSServer_ReportFiles("", &files);
+    for( int i = 0; i < count; i++ )
+    {
+        /* A world that is down deletes nothing: the page still keeps the term. */
+        if( files[i].time < oldest )
+            continue;
+        if( kind[0] && files[i].kind != (strcmp(kind, "bug") == 0 ? TORIRSSERVER_REPORT_BUG
+                                                                   : TORIRSSERVER_REPORT_ABUSE) )
+            continue;
+        files[kept++] = files[i];
+    }
+    pages = kept > 0 ? (kept + SITE_REPORTS_PAGE - 1) / SITE_REPORTS_PAGE : 1;
+    page = atoi(page_text);
+    if( page < 1 )
+        page = 1;
+    if( page > pages )
+        page = pages;
+
+    page_begin(&b, gate, who, "Reports", "/admin/reports");
+    buf_puts(&b, "<div class=\"title\"><h1>Reports<small>what players sent with the chatbox's "
+                 "Report button, newest first</small></h1></div>\n<section class=\"panel\">"
+                 "<p class=\"row\">");
+    for( size_t i = 0; i < sizeof(k_kinds) / sizeof(k_kinds[0]); i++ )
+    {
+        if( strcmp(kind, k_kinds[i][0]) == 0 )
+            buf_printf(&b, "<b>%s</b> ", k_kinds[i][1]);
+        else
+            buf_printf(&b, "<a href=\"/admin/reports?kind=%s\">%s</a> ", k_kinds[i][0],
+                       k_kinds[i][1]);
+    }
+    buf_puts(&b, "</p>");
+    if( kept == 0 )
+        buf_puts(&b, "<p>No reports.</p>");
+    else
+    {
+        buf_puts(&b, "<div class=\"scroll\"><table><thead><tr><th>When</th><th>From</th>"
+                     "<th>Report</th></tr></thead><tbody>");
+        for( int i = (page - 1) * SITE_REPORTS_PAGE; i < kept && i < page * SITE_REPORTS_PAGE; i++ )
+        {
+            /* Gone since it was listed: the world's own sweep. */
+            if( !ToriRSServer_ReportFileRead(files[i].account, files[i].file, report) )
+                continue;
+            buf_report_row(&b, report);
+        }
+        buf_puts(&b, "</tbody></table></div>");
+        if( pages > 1 )
+        {
+            buf_puts(&b, "<p class=\"row\">");
+            if( page > 1 )
+                buf_printf(&b, "<a href=\"/admin/reports?kind=%s&amp;page=%d\">Newer</a> ", kind,
+                           page - 1);
+            buf_printf(&b, "<span class=\"note\">page %d of %d</span>", page, pages);
+            if( page < pages )
+                buf_printf(&b, " <a href=\"/admin/reports?kind=%s&amp;page=%d\">Older</a>", kind,
+                           page + 1);
+            buf_puts(&b, "</p>");
+        }
+    }
+    buf_printf(&b, "<p class=\"note\">%d report%s. Each is deleted %d days after it was sent.</p>"
+                   "</section>",
+               kept, kept == 1 ? "" : "s", TORIRSSERVER_REPORT_KEEP_DAYS);
+    ToriMem_Free(ToriMem_Net(), files);
+    ToriMem_Free(ToriMem_Net(), report);
+    page_send(&b, res, 200);
+}
+
 /* The replay page's speeds: the select's values, `u` unlocked. `speed=` on
  * the page's URL picks one (the Tests page links with its own choice). */
 static char const* const k_replay_speeds[][2] = {
@@ -2965,6 +3199,11 @@ WebsiteSite_Handle(
                 return 1;
             }
             WebsiteGate_SignInAs(res, who, key);
+            return 1;
+        }
+        if( is_get && WebsiteGate_PathIs(req->path, "/admin/reports") )
+        {
+            page_reports(gate, who, req, res);
             return 1;
         }
         if( is_get && WebsiteGate_PathIs(req->path, "/admin/recordings") )

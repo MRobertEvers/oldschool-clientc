@@ -3,7 +3,7 @@
  * reference server's content/scripts/engine.rs2. Do not edit by hand --
  * re-run the generator.
  *
- * 430 commands.
+ * 432 commands.
  */
 
 #ifndef SRC_SERVERSCRIPT_SSC_COMMAND_KINDS_GEN_H
@@ -456,6 +456,8 @@ static const struct SSC_CommandTypes g_ssc_command_types[] = {
     { 11373, "if_resumebutton", "component", "" },
     { 11375, "loc_lifetime", "coord locshape", "int" },
     { 11376, "loc_setlifetime", "coord locshape int", "" },
+    { 11379, "report_ready", "int", "boolean" },
+    { 11380, "report_sent", "int", "boolean" },
 };
 
 #endif

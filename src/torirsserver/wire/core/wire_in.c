@@ -388,6 +388,34 @@ wire_in_friendchat_setrank(struct RsprotBuf* w, const char* friend_name, int ran
     return 1;
 }
 
+void
+wire_in_bug_report(
+    struct RsprotBuf* w,
+    int type,
+    const char* description,
+    const char* instructions)
+{
+    assert(w);
+    assert(description);
+    assert(instructions);
+    rsprot_p1(w, type);
+    rsprot_pjstr(w, description);
+    rsprot_pjstr(w, instructions);
+}
+
+int
+wire_in_send_snapshot(struct RsprotBuf* w, const char* name, int rule, int mute)
+{
+    assert(w);
+    assert(name);
+    if( !name[0] )
+        return 0;
+    rsprot_pjstr(w, name);
+    rsprot_p1(w, rule);
+    rsprot_p1(w, mute);
+    return 1;
+}
+
 int
 wire_in_body(
     int name,

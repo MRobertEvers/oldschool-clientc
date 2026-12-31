@@ -4662,6 +4662,7 @@ selftest_canoes(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
 #include "test/sailing_server_selftest.u.h"
 #include "test/friendchat_selftest.u.h"
 #include "test/chat_bound_selftest.u.h"
+#include "test/report_selftest.u.h"
 #include "test/sailing_multiplayer_selftest.u.h"
 #include "test/npc_add_face_selftest.u.h"
 #include "test/debug_halt_selftest.u.h"
@@ -7498,6 +7499,15 @@ ToriRSServer_WorldSelftest(void)
         fprintf(stderr, "ToriRSServer chat bound selftest: %lu checks, %d failures\n",
                 g_selftest_checks, g_selftest_failures);
         selftest_evidence_end("chat_bound");
+        return g_selftest_failures;
+    }
+
+    if( getenv("TORIRSSERVER_SELFTEST_REPORT_ONLY") )
+    {
+        selftest_report(srv);
+        fprintf(stderr, "ToriRSServer report selftest: %lu checks, %d failures\n",
+                g_selftest_checks, g_selftest_failures);
+        selftest_evidence_end("report");
         return g_selftest_failures;
     }
 
@@ -54732,6 +54742,7 @@ ToriRSServer_WorldSelftest(void)
 
     selftest_friendchat(srv);
     selftest_chat_bound(srv);
+    selftest_report(srv);
 
     fprintf(stderr, "ToriRSServer selftest: charged item vars survive container moves\n");
     {

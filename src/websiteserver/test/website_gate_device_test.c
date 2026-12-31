@@ -34,6 +34,7 @@
 #include "websiteserver/website_gate.h"
 #include "websiteserver/website_users_db.h"
 #include "torirsserver/torirs_server_auth.h"
+#include "torirsserver/torirs_server_reportfile.h"
 #include "torirsserver/torirs_server_oauth.h"
 
 #include <stdio.h>
@@ -150,6 +151,65 @@ agent_approve(
     token[0] = '\0';
     json_field(g_body, "access_token", token, cap);
     return g_res.status;
+}
+
+/* /admin/reports: what players reported, to staff alone, escaped. */
+static void
+reports_page(
+    const char* staff_cookie,
+    const char* plain_cookie)
+{
+    static struct ToriRSServerReport r;
+    long long const now = (long long)time(NULL);
+    const char* bug;
+    const char* abuse;
+
+    request("GET", "/admin/reports", staff_cookie, NULL);
+    check(g_res.status == 200 && strstr(g_body, "No reports."), "reports: none yet");
+
+    r.kind = TORIRSSERVER_REPORT_BUG;
+    r.time = now - 3600;
+    snprintf(r.account, sizeof(r.account), "frank");
+    snprintf(r.name, sizeof(r.name), "Frank");
+    snprintf(r.description, sizeof(r.description),
+             "<script>alert(1)</script> a <lt>b<gt><br>second line");
+    snprintf(r.instructions, sizeof(r.instructions), "\" onload=\"x");
+    check(ToriRSServer_ReportFileWrite(&r), "reports: a bug report an hour ago");
+    r.time = now - (TORIRSSERVER_REPORT_KEEP_DAYS + 1) * 86400LL;
+    snprintf(r.description, sizeof(r.description), "longforgotten");
+    check(ToriRSServer_ReportFileWrite(&r), "reports: and one past the term");
+
+    memset(&r, 0, sizeof(r));
+    r.kind = TORIRSSERVER_REPORT_ABUSE;
+    r.time = now - 60;
+    snprintf(r.account, sizeof(r.account), "grace");
+    snprintf(r.name, sizeof(r.name), "Grace");
+    snprintf(r.reported, sizeof(r.reported), "Loud One");
+    snprintf(r.reported_account, sizeof(r.reported_account), "loudaccount");
+    r.rule = 16;
+    r.said_count = 1;
+    r.said[0].time = now - 75;
+    snprintf(r.said[0].text, sizeof(r.said[0].text), "<b>buy gold</b> & more");
+    check(ToriRSServer_ReportFileWrite(&r), "reports: an abuse report a minute ago");
+
+    request("GET", "/admin/reports", staff_cookie, NULL);
+    bug = strstr(g_body, "&lt;script&gt;alert(1)&lt;/script&gt; a &lt;b&gt;<br>second line");
+    abuse = strstr(g_body, "&lt;b&gt;buy gold&lt;/b&gt; &amp; more");
+    check(g_res.status == 200 && bug && abuse && abuse < bug, "reports: both, newest first, escaped");
+    check(!strstr(g_body, "<script>alert") && !strstr(g_body, "\" onload=\"x"),
+          "reports: nothing a player wrote is markup");
+    check(strstr(g_body, "Seriously offensive language") && strstr(g_body, "(loudaccount)") &&
+              strstr(g_body, "0:15 before"),
+          "reports: the rule, the account, when it was said");
+    check(!strstr(g_body, "longforgotten"), "reports: none past the term");
+    request("GET", "/admin/reports?kind=abuse&page=-3", staff_cookie, NULL);
+    check(g_res.status == 200 && strstr(g_body, "buy gold") && !strstr(g_body, "second line"),
+          "reports: one kind alone");
+    request("GET", "/admin/reports", plain_cookie, NULL);
+    check(g_res.status == 403 && !strstr(g_body, "buy gold") && !strstr(g_body, "second line"),
+          "reports: not to anyone else");
+    request("GET", "/admin/reports", NULL, NULL);
+    check(g_res.status != 200 && !strstr(g_body, "buy gold"), "reports: nor signed out");
 }
 
 static void
@@ -305,6 +365,7 @@ agent_flow(
           "site: every staff page says what is live");
     request("GET", "/admin/deploy", plain_cookie, NULL);
     check(g_res.status == 403 && !strstr(g_body, "abc1234567"), "site: not to anyone else");
+    reports_page(staff_cookie, plain_cookie);
     AccountServer_Close();
     HiscoresDb_Close();
 }

@@ -1536,7 +1536,7 @@ TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	torirsserver/torirs_server_friends.c torirsserver/torirs_server_friendchat.c \
 	torirsserver/torirs_server_ge.c \
 	torirsserver/torirs_server_ids.c \
-	torirsserver/torirs_server_boot.c torirsserver/torirs_server_save.c torirsserver/torirs_server_savefile.c torirsserver/torirs_server_hiscoreslog.c torirsserver/torirs_server_recording.c torirsserver/torirs_server_transport.c torirsserver/torirs_server_session.c \
+	torirsserver/torirs_server_boot.c torirsserver/torirs_server_save.c torirsserver/torirs_server_savefile.c torirsserver/torirs_server_hiscoreslog.c torirsserver/torirs_server_recording.c torirsserver/torirs_server_report.c torirsserver/torirs_server_reportfile.c torirsserver/torirs_server_transport.c torirsserver/torirs_server_session.c \
 	torirsserver/torirs_server_embed.c torirsserver/torirs_server_claim.c torirsserver/torirs_server_auth.c torirsserver/torirs_server_oauth.c net/flat_json.c content/content_register.c content/content_fields.c $(INI_SRC) \
 	torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c torirsserver/torirs_server_mapinstance.c torirsserver/torirs_server_vessel.c \
 	world/wev.c \
@@ -2578,6 +2578,7 @@ IO_SERVER_SRCS = $(TORIMEM_SRCS) ioserver/io_server_main.c $(IO_SERVER_CORE_SRCS
 WEBSITE_CORE_SRCS = websiteserver/website_gate.c websiteserver/website_links.c \
 	websiteserver/website_site.c websiteserver/website_ctl.c websiteserver/website_users.c \
 	websiteserver/website_users_db.c websiteserver/website_deploy.c torirsserver/torirs_server_oauth.c \
+	torirsserver/torirs_server_reportfile.c \
 	torirsmaped/torirs_maped_acctsave.c net/flat_json.c
 WEBSITE_SERVER_SRCS = $(TORIMEM_SRCS) websiteserver/website_server_main.c \
 	$(WEBSITE_CORE_SRCS) $(IO_SERVER_CORE_SRCS) $(ACCOUNT_SERVER_CORE_SRCS) \
@@ -10448,6 +10449,31 @@ test-wide-ids-wire: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_uni
 		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o \
 		$(OBJ_DIR)/xteas.o -lm
 	./$(OBJ_DIR)/wide_ids_wire_test
+
+# The chatbox's two reports, as each revision's client writes them, on every wire
+# the server has: BUG_REPORT's fields change places at almost every revision.
+.PHONY: test-wire-report
+test-wire-report: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_unity.o \
+		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o \
+		$(OBJ_DIR)/xteas.o
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG $(RSPROT_INCLUDES) -o $(OBJ_DIR)/wire_report_test $(TORIMEM_SRCS) \
+		torirsserver/test/wire_report_test.c \
+		$(TORIRSSERVER_WIRE_SRCS) torirsserver/torirs_server_loc_ops.c \
+		torirsserver/torirs_server_interface_state.c torirsserver/torirs_server_mapkeys.c \
+		net/wordpack.c \
+		$(OBJ_DIR)/rsprot_packets_unity.o $(RSPROT_TEST_DEPS) \
+		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o \
+		$(OBJ_DIR)/xteas.o -lm
+	./$(OBJ_DIR)/wire_report_test
+
+# The chatbox's reports in the world: kept, too soon, too many, empty, over the
+# term (torirsserver/test/report_selftest.u.h).
+# Boots from the live world's pair (make torirsserver-servcache-torirs).
+.PHONY: test-server-report
+test-server-report: torirsserver
+	cd $(REPO_ROOT) && TORIRSSERVER_SELFTEST_REPORT_ONLY=1 TORIRSSERVER_REV=osrs243 \
+		TORIRSSERVER_SERVER_CACHE=build/servcache/torirs/server TORIRSSERVER_CACHE=build/servcache/torirs/client \
+		./src/$(OBJ_DIR)/torirsserver --selftest
 
 # The Grand Exchange's offer slot goes out under the number of the body that is
 # written, on every wire the server has.

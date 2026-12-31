@@ -202,6 +202,21 @@ wire_in_if_script_trigger(
 int
 wire_in_friendchat_setrank(struct RsprotBuf* w, const char* friend_name, int rank);
 
+/** BUG_REPORT's normalised body: p1 type, then the description and the
+ *  instructions as NUL strings (the world's ToriRSServer_ReportBug). Each
+ *  revision decodes its own field order first. */
+void
+wire_in_bug_report(
+    struct RsprotBuf* w,
+    int type,
+    const char* description,
+    const char* instructions);
+
+/** SEND_SNAPSHOT's normalised body: the reported name as a NUL string, p1 rule,
+ *  p1 mute (ToriRSServer_ReportAbuse). 0 for a body without a name. */
+int
+wire_in_send_snapshot(struct RsprotBuf* w, const char* name, int rule, int mute);
+
 int
 wire_in_body(
     int name,

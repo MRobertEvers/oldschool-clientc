@@ -185,6 +185,7 @@ static const struct WireProtName g_osrs1_client_names[] = {
     { RSPROT_OSRS1_CLIENT_FRIENDLIST_DEL,                        PKTOUT_NAME_FRIENDLIST_DEL },
     { RSPROT_OSRS1_CLIENT_IGNORELIST_ADD,                        PKTOUT_NAME_IGNORELIST_ADD },
     { RSPROT_OSRS1_CLIENT_IGNORELIST_DEL,                        PKTOUT_NAME_IGNORELIST_DEL },
+    { RSPROT_OSRS1_CLIENT_SEND_SNAPSHOT,                         PKTOUT_NAME_SEND_SNAPSHOT },
 };
 /* clang-format on */
 

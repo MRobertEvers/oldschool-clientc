@@ -14,6 +14,8 @@
  *     accounts/<name>.ini        the player account: password and privileges
  *     names/<name>               a display name set on Tutorial Island, and the
  *                                account (its save name) that holds it
+ *     reports/<name>/            the bug and abuse reports that account sent,
+ *                                for staff (torirs_server_reportfile.h)
  *     accounts.sqlite            web logins for io_server's sign-in gate (a
  *                                separate account, not a player), invites,
  *                                hiscores, history: the account server's

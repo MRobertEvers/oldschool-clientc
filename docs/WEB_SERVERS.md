@@ -631,6 +631,7 @@ still the landing URL given to `--gate` (`/?args=...`), which every page's
 | `/admin/players/<name>` | staff only: the player editor -- skills, backpack and equipment, bank, other containers and varps, with the game's own icons; online players edited live through the game, offline ones in their save (below) |
 | `/admin/players[?q=K]` | staff only: every player account (`<saves>/accounts/`) with the login it is linked to; per row a login to **Link** it to (or **Move** it to, from another login) with no player password, and **Unlink** |
 | `/admin/recordings[?account=K]` | staff only: every recorded session (account, start, length, size, Watch, .bin) and every player account's recording switch |
+| `/admin/reports[?kind=bug\|abuse&page=P]` | staff only: the bug and abuse reports players sent, newest first, 50 to a page, with what the reported player said aloud before it (below) |
 | `/admin/replay?f=<account>/<file>[&speed=1\|1.5\|2\|4\|u]` | staff only: the game page in replay mode (`/?replay=...` on `manifests/manifest_replay.ini`, JS5 over the game socket), with play/pause, a speed (1x, 1.5x, 2x, 4x of the recording's own pace, or Unlocked), and a tick scrubber over its `ToriRS_Replay` controls |
 | `/admin/tests` | staff only: every quest test the package carries; **Run** plays one on this machine (`torirsserver --scriptrun --record`, a throwaway character from the test's fixture, in a world of its own), then its steps with PASS/FAIL and **Watch** in the replay page (below) |
 
@@ -696,6 +697,20 @@ while signed in as a non-staff login; a bar on every page offers **Return to
 <staff>** (`POST /account/return`), which restores the staff ticket from the
 second cookie, and Sign out clears both. io_server logs each sign-in-as,
 return and creation.
+
+### Players' reports
+
+The chatbox's **Report** button sends BUG_REPORT ("Report game bug") or
+SEND_SNAPSHOT ("Report abuse"). The world keeps each as one file,
+`<saves>/reports/<account>/<yyyymmdd-hhmmss>-bug.ini` or `-abuse.ini` (UTC),
+under the account that sent it (`src/torirsserver/torirs_server_reportfile.h`),
+and `/admin/reports` shows them to staff; there is no other way to read them.
+An abuse report carries the last lines (ten at most, of the ten minutes before)
+that the reported player said aloud: the world remembers those in memory only.
+A mute that staff ask for is noted; the game has none to give. One account may
+send 10 bug and 30 abuse reports a day, with a pause of 60 and 15 seconds
+between two (`k_report_limits`, torirs_server_report.c). The world deletes a
+report after `TORIRSSERVER_REPORT_KEEP_DAYS` (90).
 
 ### Session recordings
 
