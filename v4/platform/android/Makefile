@@ -4,7 +4,7 @@
 #   make -C v4/platform/android -j8 ABIS=armeabi-v7a       a Moto X alone
 #
 # v3's sources and flags for the ABI are read from v3's own Makefile (v4/tools/gen_v3_lib.py). It writes
-# nothing outside v4/build. push.sh puts what is to be played on the phone.
+# nothing outside v4/build. phone.sh puts what is to be played on the phone.
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../../..)
 HERE := $(ROOT)/v4/platform/android
 OUT := $(ROOT)/v4/build/android

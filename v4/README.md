@@ -1,115 +1,234 @@
 # The v4 client
 
-Built beside v3. It links v3's modules unchanged (`v3_lib.mk`) and replaces `src/app` and `src/main`.
-The design is `build/v4_plan_private/pass3/factory.html`, tab "Revision 5"; the steps are under
-"Build order" there. The first try is in `build/v4_first_try` (its `FINDINGS.md` is worth reading).
+A client for Old School RuneScape and for four revisions of 2004 (225, 245.2, 254, 289), in C. It runs on a desktop, on
+Android and in a browser.
 
-    make -C v4 -j8 B=mine              v4/build/mine/torirs4
-    make -C v4 -j8 B=mine test-x       one test (v4/test/x_test.c)
-    make -C v4 -j8 B=mine MODS="timing" test-frame_tier     compile only those directories
-    make -C v4 check                   the rules below that a machine can check
-    make -C v4 B=mine uncalled         what v3's app called of the kept files and nobody calls now, if it is new:
-                                       look at what that call did (tools/uncalled.py)
+It is built beside v3 (`src/`, `3rd/`): it links v3's libraries unchanged (the world, the component tree, the script
+machine, the network, the cache, the renderers) and has code of its own in place of `src/app` and `src/main`. What is in
+`v4/` is that code. A file of v3's is not changed for it.
 
 ## The main loop
 
-It is this, once a frame, on every platform (`platform/main.c`; `game/game_core.h`):
+It is this, once a frame, on every platform (`platform/main.c`, `platform/frame_loop.c`, `game/game_core.h`):
 
     while( GameCore_Step(core, io, ...) )
         PlatformX_PumpIO(px, io);
     PlatformX_PresentPicture(px, GameCore_GetPicture(core));
-    /* Tasks until the next frame, in the same shape: while( GameCore_RunUntilDeadline(core, io, ...) ) ... */
+    GameCore_EndFrame(core, ...);
+    /* Tasks until the next frame, in the same shape: while( GameCore_RunUntilDeadline(core, io, ...) ) PumpIO */
     PlatformX_WaitUntil(px, next_frame);
 
-`io` is the queue of requests (`scheduler/io_queue.h`) and nothing else. The game writes into it what it
-wants, and returns; the platform does what it can, and returns; the game reads what is done, and goes on
-where it was. `true`: there is something new in the queue that is wanted for this picture. `false`: the
-picture is made, with what has come by then.
+`io` is the queue of requests (`scheduler/io_queue.h`) and nothing else. The game writes into it what it wants, and
+returns. The platform does what it can, and returns. The game reads what is done, and continues where it was.
+
+- `GameCore_Step` returns true: there is something new in the queue that is wanted for this picture. Pump, and call it
+  again in the same frame.
+- It returns false: the picture is made, with what has come by then. Draw it.
+
+The game never calls the platform for a file, a socket or the GPU, and never waits for one.
+
+## The layers
+
+    platform/      the machine: window, files, sockets, sound device, renderers
+    game/          GameCore: owns every module, and says who does what, and when
+    duelisteners pluginsnapshots pointer
+    interface gameframe chat title settingspickers painter sailing overlays minimap worldmap maploading
+      worldbuilder actors recipes sound plugins pluginobjects pluginwindow
+    world scene scripts conditions modelbuilder plugindrawing
+    scheduler configs session mapmaking
+    timing camera device canvas phone revision worker compare
+    v3's libraries
+
+A module may call those in a lower layer, never one beside or above it. GameCore is over all modules and is the only one
+that coordinates them. `tools/layers.py` has the list, and `make -C v4 check` and `make -C v4 dependencies` refuse what
+breaks it. What a module may use of v3 is written in `tools/boundaries.py`.
+
+### Between the platform and the modules
+
+| Folder | What it does | What it does not |
+|---|---|---|
+| `platform/` | The main loop, the window and its input, files, sockets, sound devices, renderers, the one background thread. `web/` and `android/` have what those two do in another way, `es3/` what they share | Does not know the rules of the game |
+| `game/` | GameCore. The order of a frame, one function for each packet and each kind of change, the Tasks, and the answers to what modules, scripts and plugins ask for. It holds the player's varps, stats, inventories, chat and friends in v3's structs. It decides who controls the camera and whom it follows | Calls no function of the platform that does IO or can wait |
+
+### Modules that ask several of the layer below
+
+| Folder | What it does | What it does not |
+|---|---|---|
+| `duelisteners/` | Finds which client scripts are due and in which order: timers, those that listen for a change, those that the client queues | Runs none |
+| `pluginsnapshots/` | Reads the world, the interface, the player's data and the cache's types for plugins, in the words of their contract | Changes nothing |
+| `pointer/` | Finds what is under the pointer; clicks, drags, the item that is held, the open menu and its rows | Sends nothing to the server |
+
+### What the player sees, hears and touches
+
+| Folder | What it does | What it does not |
+|---|---|---|
+| `interface/` | Has the components: what is open and where, their values, the layout, the list that is drawn | Loads nothing and runs no script |
+| `gameframe/` | Builds the frame round the game for a client of 2004, from RevConfig | Does nothing with it afterwards: `interface/` does |
+| `chat/` | The chat box of 2004 with the line that is typed, the report screen, the word filter | Keeps no list of what was said, and sends nothing |
+| `title/` | The screens before the game: menu, login form, saved accounts, the message of a refused login | Does not log in |
+| `settingspickers/` | The two windows in which a colour or a number is chosen in "All settings" | Does not set the varp |
+| `painter/` | Finds what of the world is seen, and in which order it is drawn | Writes nothing into the world, and draws nothing |
+| `sailing/` | Calculates how the waves lift a boat and where its deck is drawn; the helm | Does not move boats: `world/` does |
+| `overlays/` | Lists what is drawn over the world: health bars, damage, names, speech, the hint arrow | Does not look for actors: each is handed to it |
+| `minimap/` | The map in the corner: its image, icons, dots, flag | Looks up no loc, npc or player |
+| `worldmap/` | The large map: its squares, icons, zoom, dragging, heat map | Reads no file |
+| `maploading/` | Decides which zone of a new map is built next and which old ones are used again; keeps the packets that wait for the map | Builds, loads and draws nothing |
+| `worldbuilder/` | Reads a finished region or zone from its bytes, a piece at a time | Changes nothing that is in use |
+| `actors/` | Applies PLAYER_INFO and NPC_INFO to the world | Knows neither the cache nor the varps: it asks |
+| `recipes/` | Writes down how a player, npc, loc or item looks, as a list of steps | Builds no model |
+| `sound/` | Decides what plays and how loud: effects, sounds of places, the song | Has no samples |
+| `plugins/` | Holds v3's plugin host and what is kept for it | Does not decide what a plugin may do |
+| `pluginobjects/` | Keeps the objects and models that plugins put into the world | Draws nothing |
+| `pluginwindow/` | Makes the content of the plugins' window beside the game, as data | Knows no window |
+
+### The game's state, its assets, its scripts
+
+| Folder | What it does | What it does not |
+|---|---|---|
+| `world/` | Owns the map and every player, npc, loc, item, projectile, graphic and boat, and says which model each shows | Has ids of models and no models; knows no types of the cache |
+| `scene/` | Owns every asset, under an id that is there before the asset is; writes commands for the renderer and the mixer | Loads nothing, and does not know who draws |
+| `scripts/` | Runs one client script (CS2), from its start to its end | Does not choose which one, or when |
+| `conditions/` | Works out the conditions of 2004's interfaces (CS1) | Does not look for changes: it is told of them |
+| `modelbuilder/` | Builds one model or one item icon from several, by a list of steps | Loads nothing: it lists the models that it needs |
+| `plugindrawing/` | Collects the shapes and texts that plugins draw, and finds where something of the world is on the canvas | Does not draw them |
+
+### Turns, types, the server
+
+| Folder | What it does | What it does not |
+|---|---|---|
+| `scheduler/` | Runs the Tasks and the strands within a given time, and has the queue of requests | Does not call the platform, and does not know what a Task does |
+| `configs/` | Answers what the cache says of a type: npcs, items, locs, sequences | Opens no cache: it is handed what it answers from |
+| `session/` | Has the connection to the server, its ciphers and whole server ticks | Does not know what a packet means |
+| `mapmaking/` | Builds a region or a zone from a parcel of bytes, on the background thread or here | Sees nothing of the running game |
+
+### Foundations
+
+| Folder | What it does | What it does not |
+|---|---|---|
+| `timing/` | How long a frame is, how many steps are due, how long Tasks may run | Reads no clock: it is told the time |
+| `camera/` | The arithmetic of the camera: where the eye is and where it looks, a step at a time | Does not know the world, or who controls it |
+| `device/` | Keys, buttons and pointer, and what of them changed in this frame | Does not say what they mean |
+| `canvas/` | Calculates the size of the canvas and its place in the window | Keeps nothing |
+| `phone/` | What differs on a phone: the client's type, the canvas, the on-screen keyboard, the mark of a tap | Calls no phone |
+| `revision/` | Has what the manifest and RevConfig say this client is | Is not changed after it was loaded |
+| `worker/` | The numbers of the kinds of background work and what each is given; the makers of vertices | Starts no thread, and does none of the work |
+| `compare/` | Test equipment: a number for each part of the game's state | Has no part in a game that somebody plays |
+
+`test/` has the tests, `tools/` the checks and the comparisons with v3.
+
+## Build and run
+
+On a Mac, with SDL2 from Homebrew (`brew install sdl2`). `B` names an object directory; take one of your own.
+
+    make -C v4 -j8 B=mine              v4/build/mine/torirs4
+    v4/build/mine/torirs4 --manifest manifests/manifest_osrs243.ini
+    v4/build/mine/torirs4              without arguments it lists its options
+
+The manifest says which cache, which revision and which server. `--renderer gl3|gles3|soft|null` chooses the renderer,
+`--mobile WxH@D` runs the client as on a phone, and `--replay FILE` plays a recording in place of a server. Asserts are
+on; `RELEASE=1` turns them off. `TELEMETRY=0` compiles out all that only measures; give either a `B` of its own.
+
+    make -C v4 commands                compile_commands.json, for an editor
+    make -C v4 B=mine clean
+
+**In a browser** (needs Emscripten):
+
+    make -C v4/platform/web -j3                 the page, in v4/build/web/page
+    make -C v4/platform/web -j3 DEBUG=1         with asserts and names, in v4/build/web_debug
+    make -C v4/platform/web test                the tests of its JavaScript (Node)
+    python3 v4/platform/web/serve.py --port 8470     serves the page, on 127.0.0.1 alone
+
+**For Android** (needs the SDK and the NDK; `NDK=` names another one):
+
+    make -C v4/platform/android -j8                      v4/build/android/ToriRS-v4.apk, both ABIs
+    make -C v4/platform/android -j8 ABIS=armeabi-v7a     one of them
+    v4/platform/android/phone.sh install                 onto a phone that adb sees
+
+## Test
+
+    make -C v4 -j8 B=mine test-x       one test: v4/test/x_test.c
+    make -C v4 -j8 B=mine MODS="timing" test-frame_tier     compiles only those directories
+    make -C v4 check                   the rules below that a machine can check. Seconds, and no build
+    make -C v4 B=mine dependencies     what each module needs to be linked by itself; none may need more than before
+    make -C v4 B=mine uncalled         functions of v3 that v3's app called and nobody calls now, if they are new
+    make -C v4 -j8 B=mine test         all of the above and every test
+
+A test `x_alone_test.c` links the module `x` with what it needs and nothing else. Many tests of the whole game need a
+cache beside the repository. `v4/tools/test_asan.sh "scheduler configs" scheduler` runs tests under ASan and UBSan.
+
+While you work, run the one test that is about your change, and `check`. Tests run hidden and silent with
+`TORIRS_WINDOW_HIDDEN=1 SDL_AUDIODRIVER=dummy`.
+
+## Compare with v3
+
+v3 is the pattern for how the client behaves. Both are given the same input, and what they do is compared.
+
+    v4/tools/build_v3_reference.sh                          builds the v3 to compare with, in build/v3_reference
+    v4/tools/compare.py v3 "v4/build/mine/torirs4 --replay {recording} ..."
+                                                            the state after every server tick of one recording
+    v4/tools/compare_all.sh v4/build/mine/torirs4           every recording of v4/compare/recordings.txt
+    v4/tools/compare_all.sh --v3-ways                       the same, with a v4 that also repeats v3's known faults
+    python3 v4/tools/compare_clicks.py v4/build/mine/torirs4 all     the same clicks must send the same packets
+
+The recordings are not in the repository. They hold names of players: neither they nor anything out of them may be
+committed.
 
 ## The rules
 
-1. **The modules are in layers, and GameCore is the layer that coordinates them.** From below
-   (`tools/layers.py`; checked by the includes, and by what the compiled files call):
+1. **The modules are in layers, and GameCore is the layer that coordinates them.** A module is one struct and plain
+   functions. It calls nobody back, is given no table of functions to call up with, and starts no work. What it has to
+   say it returns, or it is asked. What concerns several modules is GameCore's to decide.
 
-        platform/      the machine: window, files, sockets, renderers
-        game/          GameCore: owns every module, and says who does what, and when
-        duelisteners pluginsnapshots pointer
-        interface actors chat gameframe painter worldbuilder sound minimap overlays worldmap sailing maploading
-        title settingspickers recipes plugins pluginobjects pluginwindow
-        world scene modelbuilder scripts conditions plugindrawing
-        scheduler configs session mapmaking
-        timing camera device canvas phone worker revision
+   **A module that needs something done asks for it with data.** GameCore takes its requests one by one
+   (`Session_TakeEvent`, `Scene_NextRequest`, `MapLoading_NextRequest`, `Title_NextRequest`), does each, and hands the
+   result back. A request has plain values in it, and ids that mean nothing to the module. So every call goes down, and
+   the order of things is read in one place.
 
-   A module may call those in a lower layer, never one beside or above it. It is one struct and plain
-   functions, calls nobody back, is given no table of functions to call up with, and starts no
-   work. What it has to say it returns, or it is asked. What concerns several modules is GameCore's
-   to decide: no module coordinates.
-   **A module that needs something done asks for it with data:** GameCore takes its requests one by
-   one (`Session_TakeEvent`, `Scene_NextRequest`, `MapLoading_NextRequest`, `Title_NextRequest`), does
-   each, and hands the result back. A request has plain values in it, and ids that mean nothing to the
-   module. So every call goes from GameCore to a module, and the order of things is read in one place.
-   **It uses few others,** so that it can be read and tested by itself; `make -C v4 dependencies`
-   counts what each one needs. A lower module is used where that is simpler than a request.
-   What has state of its own is a module; a module that holds several of those and coordinates them is
-   a second GameCore. The coordinating is written in `game/`, and the systems stand side by side
-   (`game/camera.c`: the server's camera and the player's; the arithmetic of both is in `camera/`). A
-   calculation without state may be called by anyone.
-   What a module has inside is its own. The interface's components are v3's tree, and GameCore asks and
-   changes them through `interface/*.h`, never by a `UITree_` function; only v3's own code that wants all
-   of the tree is handed it (`Interface_GetTree`).
-   The same holds for World: v3's functions of the world are called in `world/` alone, and what they
-   find is handed out as `const`; who wants a change calls the function of World that makes it
-   (`world/entities.h`, `ground.h`, `actor_changes.h`, `items.h`, `effects.h`, `boats.h`). v3's own code
-   that wants all of it is handed it (`GameWorld_GetV3World`). `tools/boundaries.py` has who may do what.
-   Of v3 it names only the parts that are its own (`tools/boundaries.py`, checked): not by an
-   include, not by a `struct X;`. What it needs of somebody else's, GameCore hands it as plain
-   values or in a small struct in the module's own words (`struct CameraRules`).
-2. **Who changes something calls one GameCore function, and that function tells whom it concerns,
-   there and then.** Nothing finds a change by comparing with what was.
-3. **What takes time is a Task**, v3's `struct ToriRS_Task`. A Task has no guarantee of when it
-   ends, but every Task that can go on has at least one turn in every frame. One that waits is left
-   alone until what it waits for is here. So a Task's pieces are small: 1 ms or less. What must be done before the picture runs on the MAIN STRAND: packets,
-   scripts, "put the new map in". Only the main strand changes the game.
-   What takes long the Task sends away as a parcel (`worker/kinds.h`) and sleeps until the answer is
-   here: to the background thread, if this run has one (`platform/worker.h`), else it is done here,
-   in pieces. The Task does not know which. Only the software renderer uses that thread otherwise.
-   **A Task never calls anybody for IO.** It puts a request into the queue and sleeps until the answer is
-   here. (The owner: "GameCore should NEVER be using a callback to make blocking io calls, that is a
-   massive violation of the entire philosophy of the cooperative multitasking design. IO is only done by
-   the game by putting the request into the IO Queue, and if it needs to resolve that now, it should yield
-   up to the platform, let the platform pump, then continue.") What v3 has no kind for is a kind of v4's own
-   in the same queue (`enum IoV4Kind`): there is no second way.
-   **Whoever writes a Task or the scheduler thinks of the browser.** There no request is answered before
-   everything has returned to the page's event loop; answers come frames later and not in their order, and
-   the loop cannot sleep. So nothing may count on an answer when the platform has had its turn
-   (`test/late_io_test.c`; any test with `V4_LATE_IO=1`).
-4. **Nothing on the main strand waits.** To show an asset, lock its id and go on; it is filled later,
-   and until then the old one is drawn, or nothing. To compute with something, have it in memory
-   since startup.
-5. **World owns every entity** and names it by an EntityId that is never used again. Everyone else
-   keeps ids, no pointers.
-6. **A function's name says what it does:** a verb and what it acts on, in the words that everybody
-   here uses (packet, Task, frame, map, model). `GameCore_RunUntilDeadline`, `handle_phone_events`; not
-   "GoesOn", "be_a_phone". A question reads as one: `Scene_IsMissing`, `Session_IsInGame`.
-7. **`platform/` alone names an operating system, a window, a file, a socket or a renderer.** It alone
-   calls the GPU: in DrawFrame, and when it does what is in the queue. The game hands it data, and
-   there are two sorts (`scene/commands.h`). What a Task waits for is a request in the queue: "put
-   this onto the GPU", a piece at a time, with its vertices made. What nobody waits for is a command
-   in a buffer: a zone is shown or dropped, somebody has moved, a sound plays. The platform reads
-   those each time that it has its turn, whether it draws or not.
-8. **The game calls no function of the platform that does IO or can wait**, and `struct GameHost` hands it
-   none (`tools/check_v4.py` refuses a new one). What the platform knows it tells (`PlatformFeatures`,
-   `GameCore_SetMemoryUsed`); what the game wants of it is data that the platform takes: the queue, the
-   picture, `GameCore_TakePageToOpen`. The platform is yielded to several times a frame, until the time is
-   out or there is nothing to do.
-   **The files that say what this client is are the platform's to load**, before there is a game: the
-   manifest and RevConfig (`Revision_Load`, called in `platform/config.c`). v3's readers take a path, so
-   `revision/revision.c` alone may call them (`tools/check_v4.py`), and what the game wants of these files
-   is a field of the Revision. The game has it to read, `struct Revision const*`; the two parts that a
-   plugin may change while it runs are the game's own copy, `GameCore.rules`.
+   Three pieces of v3 need an answer in the middle of a call, and ask GameCore through a function: a script
+   (`GameCore_HandleScriptRequest`), a plugin (`struct ToriRS_PluginEngine`), and the walk over the component tree
+   (`GameCore_AnswerTreeRequest`). There are no others. The platform hands in two functions that do no IO: the clock,
+   and the makers of vertices.
 
-And the repository's `CLAUDE.md`: assert contracts, no `switch` between PT_BEGIN and PT_END, all
-memory from ToriMem on the right group, all printing through telemetry or the log.
+   **A module uses few others,** so that it can be read and tested by itself. A lower module is used where that is simpler
+   than a request. What has state of its own is a module; a calculation without state may be called by anyone.
 
-The code is formatted by the repository's `.clang-format`: `v4/tools/format.py [files]` after every edit;
-`make -C v4 check` fails without it.
+   What a module has inside is its own. GameCore asks and changes the components through `interface/*.h`, not by a
+   `UITree_` function, and the world through `world/*.h`; what those find is handed out as `const`. v3's own code that
+   wants the whole tree or the whole world is handed it (`Interface_GetTree`, `GameWorld_GetV3World`).
+2. **Who changes something calls one GameCore function, and that function tells whom it concerns, there and then.**
+   Nothing finds a change by comparing with what was.
+3. **What takes time is a Task** (v3's `struct ToriRS_Task`). It has no guarantee of when it ends, but every Task that can
+   go on has at least one turn in every frame; one that waits is left alone until its answer is here. A Task cannot be
+   interrupted, so its pieces are small: 1 ms or less.
+
+   What must be done before the picture runs on the **main strand**: packets, scripts, "put the new map in". Only the
+   main strand changes the game.
+
+   Long work is sent away as a parcel of bytes (`worker/kinds.h`), to the background thread if this run has one, else it
+   is done here in pieces. The Task does not know which.
+
+   A Task never calls anybody for IO. It puts a request into the queue and sleeps until the answer is here. **Think of
+   the browser:** there no request is answered before everything has returned to the page's event loop, and answers come
+   frames later and in another order. Nothing may count on an answer when the platform has had its turn
+   (`test/late_io_test.c`; many tests also run with `V4_LATE_IO=1`).
+4. **Nothing on the main strand waits.** To show an asset, lock its id and go on; it is loaded later, and until then the
+   old one is drawn, or nothing. To compute with something, have it in memory since startup.
+5. **World owns every entity** and names it by an EntityId that is never used again. Everyone else keeps ids, no pointers.
+6. **A function's name says what it does:** a verb and what it acts on, in the words that are used everywhere here
+   (packet, Task, frame, map, model). A question reads as one: `Scene_IsMissing`, `Session_IsInGame`. `make check`
+   refuses names that say nothing.
+7. **`platform/` alone names an operating system, a window, a file, a socket or a renderer,** and it alone calls the GPU.
+   The game hands it data, of two sorts (`scene/commands.h`). What a Task waits for is a request in the queue: "put this
+   onto the GPU", a piece at a time. What nobody waits for is a command in a buffer: a zone is shown or released, somebody
+   has moved, a sound plays.
+8. **The game calls no function of the platform that does IO or can wait.** What the platform knows it tells
+   (`struct PlatformFeatures`, `GameCore_SetMemoryUsed`). What the game wants of it is data that the platform takes: the
+   queue, the picture, `GameCore_TakePageToOpen`.
+
+   The files that say what this client is, the manifest and RevConfig, are loaded by the platform before there is a game
+   (`Revision_Load`). After that the Revision is only read. The two parts of it that a plugin may change while the client
+   runs are the game's own copy, `GameCore.rules`.
+
+The rules of the repository's `CLAUDE.md` hold too: assert what a function requires, no `switch` between `PT_BEGIN` and
+`PT_END`. All memory comes from ToriMem, on the right group, and all printing goes through telemetry or the log. The code
+is formatted by `python3 v4/tools/format.py [files]`; `make check` fails without it.
