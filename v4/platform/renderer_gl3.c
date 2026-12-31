@@ -240,7 +240,7 @@ gl3_read_pixels(
 struct Renderer const Renderer_GL3 = {
     .name = "gl3",
     .kind = TORIRS_RENDERER_KIND_OPENGL3_DEPTH,
-    .uses_opengl = true,
+    .present = PLATFORM_PRESENT_GL,
     .features = { .has_depth_test = true,
                  .keeps_static_vertices = true,
                  .scrolls_textures = true,

@@ -42,7 +42,7 @@ ole32.dll: StringFromGUID2
 oleaut32.dll: SysAllocString SysFreeString VariantClear VariantInit
 psapi.dll: GetProcessMemoryInfo
 shell32.dll: SHBrowseForFolderA SHGetPathFromIDListA ShellExecuteA
-user32.dll: PostMessageA
+user32.dll: GetGUIThreadInfo GetWindowThreadProcessId PostMessageA
 user32.dll: AdjustWindowRect BeginPaint CloseClipboard CloseDesktop CreateIconIndirect CreateWindowExA
 user32.dll: DefWindowProcA DestroyWindow DispatchMessageA EmptyClipboard EndPaint FillRect GetClassNameA
 user32.dll: GetClientRect GetClipboardData GetCursorPos GetDC GetFocus GetForegroundWindow GetKeyState

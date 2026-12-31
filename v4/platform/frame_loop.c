@@ -16,7 +16,7 @@ is_touch_on_interface(
     return GameCore_IsPointOnInterface(core, x, y);
 }
 
-/* What only a phone does. */
+/* What a phone does; and any renderer that needs the world again. */
 static void
 handle_phone_events(
     struct PlatformX* px,

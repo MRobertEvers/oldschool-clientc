@@ -134,8 +134,8 @@ PlatformX_ShowKeyboard(
 uint64_t
 PlatformX_TakeSleptMs(struct PlatformX* px);
 
-/* True once after the app's window came back: the renderer has missed commands, and
- * GameCore_ResendToRenderer has to follow. */
+/* True once after the renderer has missed commands (the app's window came back) or its GPU has lost
+ * the world (a resized window of Direct3D): GameCore_ResendToRenderer has to follow. */
 bool
 PlatformX_TakeNeedsResend(struct PlatformX* px);
 

@@ -1074,6 +1074,28 @@ that layout. A lane on another format refuses the flag at parse time.
 - **Sources:** [`v4/platform/win32`](../v4/platform/win32/Makefile),
   [`platform_win32gdi.c`](../src/platform/platform_win32gdi.c)
 
+### V4-WINDOWS-002 - v4's Direct3D 9 renderer: a Reset loses the world, and what was shown cannot be read
+
+- **Status:** Contract; built and checked on a Mac, not yet run on Windows
+- **Applies to:** `v4/platform/win32/renderer_d3d9.c` (`--renderer d3d9`), over v3's core and depth pass
+  (WINDOWS-D3D9-CORE-001, WINDOWS-D3D9-ZBUFFER-001). The rules of RENDER-DEFAULT-001 hold: Windows 10 and 11 start with
+  it, XP with the software renderer.
+- **Reset:** the zones' buffers are in the DEFAULT pool, and a resized window or a GPU that another program had for
+  itself ends in a Reset, which takes them. v3 makes the vertices again from the models. In v4 they are made once, on
+  the background thread, and freed after the upload: so the renderer asks for everything again
+  (`Renderer.take_needs_resend`), leaves out one picture, and the zones come back over some frames. v3 defers the Reset
+  while a border is dragged, so there is one at its end.
+- **Sprites:** v3 uploads a sprite by drawing it. v4 draws one invisible pixel of each new one between two pictures;
+  Direct3D draws only between BeginScene and EndScene, so the renderer opens a scene for it.
+- **Read-back:** after Present the back buffer has anything in it (D3DSWAPEFFECT_DISCARD). A picture that will be read, for a
+  screenshot, `--present-bmp` or the agent port, is copied before it is shown (`Renderer.keep_next_picture`).
+- **Depth:** 24 bits if the adapter has them, else 16, for the reason in ANDROID-GPU-005. v3 takes 16. Nothing is moved or biased
+  (GPU-DECOR-001).
+- **Zone memory:** 16 MB beyond one picture, `TRSPK_ZONE_AHEAD_BYTES`, as in v3.
+- **Verification:** `make -C v4 test-vertex_makers` compares the vertices with OpenGL 3's. On Windows: `machine_test.exe`
+  draws and reads a loading bar, before and after a resize; `TORIRS_BAKE_TRACE=1` compares each zone's vertices
+  with v3's as they go up, and prints how many differ.
+
 ## Web (Emscripten and WebGL1)
 
 ### WEB-IO-001 - The IO executor is JavaScript; a task's items complete before it resumes

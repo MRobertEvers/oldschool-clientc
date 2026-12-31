@@ -12,7 +12,7 @@ struct PlatformMachine
 Features_GetMachineDefaults(void)
 {
     return (struct PlatformMachine){
-        .renderer = &Renderer_Soft,
+        .renderer = &Renderer_D3D9,
 #if defined(_WIN64)
         .lane = TORIRS_RENDERER_LANE_WINDOWS,
 #else

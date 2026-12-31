@@ -6,6 +6,8 @@
  * It opens hidden windows, and one that is minimized at once. Two copies of itself are made to
  * crash. It prints ok or FAIL for each thing, and ends with PASS or the number that failed. */
 #include "cmd/cmdbus.h"
+#include "engine/boot_bar.h"
+#include "game/picture.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "platform/crash_report.h"
@@ -13,10 +15,12 @@
 #include "platform/memory_report.h"
 #include "platform/platform_window.h"
 #include "platform/platform_worker_thread.h"
+#include "platform/renderer.h"
 #include "platform/run_file.h"
 #include "platform/socket_start.h"
 #include "platform/sockstream.h"
 #include "telemetry/telemetry.h"
+#include "ui/canvas_scale.h"
 
 #include <direct.h>
 #include <dirent.h>
@@ -384,6 +388,61 @@ test_window(void)
     ToriMem_Free(ToriMem_Process(), bus);
 }
 
+/* ---- Direct3D 9 ---- */
+
+/* The colour in the middle of the loading bar, once it is drawn; -1: nothing can be read. */
+static int
+draw_loading_bar(
+    void* renderer,
+    struct PlatformWindow* window)
+{
+    struct Picture picture = { .loading_percent = 100 };
+    int* const pixels = ToriMem_Calloc(
+        ToriMem_Process(), (size_t)APP_CANVAS_MIN_W * APP_CANVAS_MIN_H, sizeof(*pixels));
+    int colour = -1;
+
+    PlatformWindow_GameAreaPixels(window, &picture.width, &picture.height);
+    picture.scaling.fit = CLIENT_SCALE_FIT_KEEP_ASPECT;
+    Renderer_D3D9.keep_next_picture(renderer);
+    Renderer_D3D9.draw(renderer, &picture);
+    if( Renderer_D3D9.read_pixels(renderer, pixels, APP_CANVAS_MIN_W, APP_CANVAS_MIN_H) )
+        colour = pixels[APP_CANVAS_MIN_H / 2 * APP_CANVAS_MIN_W + APP_CANVAS_MIN_W / 2] & 0xffffff;
+    ToriMem_Free(ToriMem_Process(), pixels);
+    return colour;
+}
+
+static void
+test_direct3d(void)
+{
+    struct PlatformWindow* const window = PlatformWindow_New();
+    void* renderer = NULL;
+
+    check(
+        PlatformWindow_Init(window, APP_CANVAS_MIN_W, APP_CANVAS_MIN_H, "machine_test"),
+        "a window for Direct3D opens");
+    if( PlatformWindow_SetPresent(window, Renderer_D3D9.present) )
+    {
+        ToriMem_RendererBegin();
+        ToriMem_PointTRSPK(ToriMem_Renderer());
+        renderer = Renderer_D3D9.start(window, APP_CANVAS_MIN_W, APP_CANVAS_MIN_H);
+    }
+    if( !renderer )
+        printf("     Direct3D 9 does not start here: the client would draw in software\n");
+    else
+    {
+        check(
+            draw_loading_bar(renderer, window) == BOOT_BAR_COLOR,
+            "Direct3D draws the loading bar in its colour");
+        PlatformWindow_SetWindowSize(window, 1000, 700);
+        check(
+            draw_loading_bar(renderer, window) == BOOT_BAR_COLOR,
+            "and again after the window was resized");
+        check(!Renderer_D3D9.take_needs_resend(renderer), "with no zones there are none to lose");
+        Renderer_D3D9.stop(renderer);
+    }
+    PlatformWindow_Free(window);
+}
+
 int
 main(
     int argc,
@@ -412,6 +471,7 @@ main(
     test_sockets();
     test_background_thread();
     test_window();
+    test_direct3d();
     MemoryReport_PrintUsage();
     fflush(stderr);
     (void)_rmdir(FOLDER);

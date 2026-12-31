@@ -626,6 +626,20 @@ has_window_area(struct PlatformX* px)
     return width > 0 && height > 0;
 }
 
+/* For a screenshot, --present-bmp or the agent port. When a run ends is not always known, nor when
+ * the port asks. */
+static bool
+is_picture_read_later(
+    struct PlatformX const* px,
+    struct Picture const* picture)
+{
+    struct PlatformConfig const* const config = px->config;
+    bool const is_for_bmp =
+        config->bmp_path[0] && (config->bmp_frame == 0 || px->frame_count + 1 == config->bmp_frame);
+
+    return picture->screenshot_count > 0 || is_for_bmp || config->agent_port;
+}
+
 static bool
 is_loading_screen(struct Picture const* picture)
 {
@@ -649,6 +663,8 @@ PlatformX_PresentPicture(
          * by the same rules as the renderer. */
         PlatformWindow_SetClientScaling(px->window, &picture->scaling);
         PlatformWindow_SetLayoutSize(px->window, picture->width, picture->height);
+        if( is_picture_read_later(px, picture) && px->renderer_run.renderer->keep_next_picture )
+            px->renderer_run.renderer->keep_next_picture(px->renderer_run.self);
         px->renderer_run.renderer->draw(px->renderer_run.self, picture);
         record_picture_size(px, picture);
         save_screenshots(px, picture);
@@ -663,6 +679,8 @@ PlatformX_PresentPicture(
     }
     else if( px->renderer_run.renderer->skip_frame )
         px->renderer_run.renderer->skip_frame(px->renderer_run.self);
+    if( px->renderer_run.renderer->take_needs_resend )
+        px->needs_resend |= px->renderer_run.renderer->take_needs_resend(px->renderer_run.self);
     if( picture )
         px->loading = picture->loading_percent >= 0;
     /* To a person's browser, never from a recording. */

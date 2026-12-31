@@ -45,10 +45,11 @@ find_renderer_of_kind(int kind)
     return NULL;
 }
 
-static enum PlatformPresent
-get_present_mode(struct Renderer const* renderer)
+/* It needs a GPU, and may find none that is good enough. */
+static bool
+uses_gpu(struct Renderer const* renderer)
 {
-    return renderer->uses_opengl ? PLATFORM_PRESENT_GL : PLATFORM_PRESENT_SOFTWARE;
+    return renderer->present != PLATFORM_PRESENT_SOFTWARE;
 }
 
 /* ---- one starts, one stops ---- */
@@ -61,7 +62,7 @@ start_renderer(
     int height)
 {
     assert(!run->renderer);
-    if( !PlatformWindow_SetPresent(run->window, get_present_mode(renderer)) )
+    if( !PlatformWindow_SetPresent(run->window, renderer->present) )
         return false;
     /* All it allocates, trspk's too, is the renderer group's, whose end tests that it is back. */
     ToriMem_RendererBegin();
@@ -254,7 +255,7 @@ RendererRun_Open(
                                  .low_memory = config->low_memory,
                                  .commands = run->commands };
     first = choose_first_renderer(run, config);
-    if( config->renderer_failed && first->uses_opengl && !run->is_forced )
+    if( config->renderer_failed && uses_gpu(first) && !run->is_forced )
     {
         TORIRS_REPORT("renderer: %s has failed on this machine before\n", first->name);
         if( !PlatformWindow_Init(window, width, height, "ToriRS") ||
@@ -263,7 +264,7 @@ RendererRun_Open(
         reject_choice(run, PlatformConfig_ReadSavedOption(RS_CS2_DEVICEOPTION_RENDERER));
         return true;
     }
-    if( first->uses_opengl )
+    if( first->present == PLATFORM_PRESENT_GL )
     {
         if( PlatformWindow_InitForOpenGL3(window, width, height, "ToriRS") )
             return start_renderer(run, first, width, height) ||
@@ -272,8 +273,8 @@ RendererRun_Open(
     }
     if( !PlatformWindow_Init(window, width, height, "ToriRS") )
         return false;
-    return first->uses_opengl ? start_fallback_renderer(run, first, width, height)
-                              : start_renderer(run, first, width, height);
+    return (first->present != PLATFORM_PRESENT_GL && start_renderer(run, first, width, height)) ||
+           start_fallback_renderer(run, first, width, height);
 }
 
 /* ---- while the client runs ---- */
@@ -300,7 +301,7 @@ is_choice_available(
         return false;
     }
     /* Android's window, once drawn into by the processor, is never OpenGL's again. */
-    if( wanted->uses_opengl && !PlatformWindow_PresentAvailable(run->window, PLATFORM_PRESENT_GL) )
+    if( uses_gpu(wanted) && !PlatformWindow_PresentAvailable(run->window, wanted->present) )
     {
         TORIRS_REPORT("renderer: %s needs a new window: from the next start on\n", wanted->name);
         reject_choice(run, choice);

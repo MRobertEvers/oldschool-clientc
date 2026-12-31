@@ -23,8 +23,9 @@ struct Renderer
 {
     char const* name; /* --renderer */
     int kind;         /* v3's name for it: enum ToriRS_RendererKind. -1: it has none */
-    /* The window shows OpenGL. False: the window's own pixels. */
-    bool uses_opengl;
+    /* What the window shows: its own pixels (PLATFORM_PRESENT_SOFTWARE), OpenGL, or what the
+     * renderer puts there itself (PLATFORM_PRESENT_NATIVE: Direct3D). */
+    enum PlatformPresent present;
     struct RendererFeatures features;
 
     /* NULL: this machine cannot. */
@@ -57,6 +58,12 @@ struct Renderer
     /* NULL: never. The GPU has lost all that it had, and this renderer with it: another one is
      * started in its place. */
     bool (*is_lost)(void* self);
+    /* NULL: never. True once: the GPU has lost what it had of the world, and this renderer goes on.
+     * It has to be told everything again (GameCore_ResendToRenderer). */
+    bool (*take_needs_resend)(void* self);
+    /* NULL: what is shown can always be read. Else it is called before a draw whose picture
+     * read_pixels will be asked for: once it is shown it is gone from the GPU. */
+    void (*keep_next_picture)(void* self);
     /* What is shown now, rows from the top. False: nothing to read. */
     bool (*read_pixels)(
         void* self,
@@ -71,9 +78,10 @@ struct Renderer
 };
 
 extern struct Renderer const Renderer_Soft;
-/* Of this system's OpenGL there is one, which platform/features.h names. */
-extern struct Renderer const Renderer_GL3; /* a desktop's */
-extern struct Renderer const Renderer_ES3; /* a phone's, and a browser's */
+/* Of those that draw with a GPU a system has one, which platform/features.h names. */
+extern struct Renderer const Renderer_GL3;  /* a desktop's */
+extern struct Renderer const Renderer_ES3;  /* a phone's, and a browser's */
+extern struct Renderer const Renderer_D3D9; /* Direct3D 9, on Windows, which has no OpenGL here */
 /* Draws nothing: the game's own time alone. */
 extern struct Renderer const Renderer_Null;
 

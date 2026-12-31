@@ -21,7 +21,7 @@
 
 static char const k_usage[] =
     "torirs4 --manifest <boot.ini> [--replay <recording.bin>] [--window WxH] [--renderer "
-    "gl3|gles3|soft|null]\n"
+    "gl3|gles3|d3d9|soft|null]\n"
     "        [--user NAME] [--password TEXT] [--unlocked] [--frames N] [--present-bmp "
     "PATH[@FRAME]]\n"
     "        [--digest] [--replay-from TICK] [--turn-camera]\n"

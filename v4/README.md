@@ -128,7 +128,7 @@ On a Mac, with SDL2 from Homebrew (`brew install sdl2`). `B` names an object dir
     v4/build/mine/torirs4 --manifest manifests/manifest_osrs243.ini
     v4/build/mine/torirs4              without arguments it lists its options
 
-The manifest says which cache, which revision and which server. `--renderer gl3|gles3|soft|null` chooses the renderer,
+The manifest says which cache, which revision and which server. `--renderer gl3|gles3|d3d9|soft|null` chooses the renderer,
 `--mobile WxH@D` runs the client as on a phone, and `--replay FILE` plays a recording in place of a server. Asserts are
 on; `RELEASE=1` turns them off. `TELEMETRY=0` compiles out all that only measures; give either a `B` of its own.
 

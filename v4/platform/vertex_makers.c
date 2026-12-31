@@ -149,15 +149,63 @@ make_gl3_vertices(
     }
 }
 
+/* ---- VERTICES_D3D9 ---- */
+
+static size_t
+measure_d3d9_bytes(struct ToriDraw_ModelHandle model)
+{
+    return count_vertex_faces(model) * 3 * sizeof(D3d9Vertex);
+}
+
+/* As v3's d3d9_bake_pose_vertices, by the same functions. */
+static void
+make_d3d9_vertices(
+    struct ToriDraw_ModelHandle model,
+    struct ToriDraw_Position const* place,
+    void* to)
+{
+    D3d9Vertex* const out = to;
+    uint32_t const faces = (uint32_t)count_vertex_faces(model);
+    struct TRSPK_VBO vertices = { .capacity = faces * 3u,
+                                  .format = TRSPK_VERTEX_FORMAT_D3D9,
+                                  .stride = sizeof(*out),
+                                  .small = (uint8_t*)out };
+    struct TRSPK_WorldPlacement placement;
+
+    trspk_toridraw_placement_init(&placement, place);
+    for( uint32_t i = 0; i < faces; i++ )
+    {
+        float const bias = get_depth_bias(model, i);
+        struct TRSPK_ToriDrawBakeFaceVerts f;
+        float id;
+
+        if( !trspk_toridraw_bake_face_handle(
+                model, i, &placement, NULL, true, TRSPK_BAKE_COLOR_ARGB, &f) )
+            assert(0 && "every face of every sort of model is baked");
+        id = (float)f.tex_id;
+        trspk_vbo_write_vertex_d3d9_argb(
+            &vertices, i * 3, f.wx_a, f.wy_a, f.wz_a, f.argb_a, f.uv.u1, f.uv.v1, id);
+        trspk_vbo_write_vertex_d3d9_argb(
+            &vertices, i * 3 + 1, f.wx_b, f.wy_b, f.wz_b, f.argb_b, f.uv.u2, f.uv.v2, id);
+        trspk_vbo_write_vertex_d3d9_argb(
+            &vertices, i * 3 + 2, f.wx_c, f.wy_c, f.wz_c, f.argb_c, f.uv.u3, f.uv.v3, id);
+        for( uint32_t v = 0; v < 3; v++ )
+            out[i * 3 + v].texdata[1] = bias;
+    }
+}
+
 /* ---- */
 
 static struct VertexMaker const k_makers[VERTICES_COUNT] = {
     [VERTICES_ES3] = { .face_bytes = 3 * sizeof(Es3Vertex),
                       .measure_bytes = measure_es3_bytes,
-                      .make_vertices = make_es3_vertices },
+                      .make_vertices = make_es3_vertices  },
     [VERTICES_GL3] = { .face_bytes = 3 * sizeof(Gl3Vertex),
                       .measure_bytes = measure_gl3_bytes,
-                      .make_vertices = make_gl3_vertices },
+                      .make_vertices = make_gl3_vertices  },
+    [VERTICES_D3D9] = { .face_bytes = 3 * sizeof(D3d9Vertex),
+                      .measure_bytes = measure_d3d9_bytes,
+                      .make_vertices = make_d3d9_vertices },
 };
 
 void

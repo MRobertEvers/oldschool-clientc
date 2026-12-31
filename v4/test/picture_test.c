@@ -581,7 +581,7 @@ mine_open(
     memset(m, 0, sizeof(*m));
     m->renderer = renderer;
     side_open(r, &m->side, place);
-    m->window = window_open(renderer->uses_opengl);
+    m->window = window_open(renderer->present == PLATFORM_PRESENT_GL);
     ToriMem_RendererBegin();
     ToriMem_PointTRSPK(ToriMem_Renderer());
     m->drawn_by = renderer->start(m->window, WIDTH, HEIGHT);
@@ -602,7 +602,9 @@ mine_open(
 
     /* In v3's order here: where a texture is in the GPU's atlas decides about a few pixels at the
      * edges of its texels (13 of 384795 at most). */
-    for( int name = 0; renderer->uses_opengl && name < TORIDRAW_TEXTURE_ID_CAPACITY; name++ )
+    for( int name = 0;
+         renderer->present == PLATFORM_PRESENT_GL && name < TORIDRAW_TEXTURE_ID_CAPACITY;
+         name++ )
         if( ToriDraw_TextureMapGet(
                 &ToriDraw_SceneTexState(Scene_GetToriDrawScene(shelf))->texture_map, name) )
         {
@@ -1529,10 +1531,10 @@ test_place(
     v3_spawn(&side, place, shelf);
     count = views_of(r, side.world, place, renderer->features.has_depth_test, views);
     pictures = malloc((size_t)count * PIXELS * sizeof(int));
-    v3_open(&v3, &side, renderer->uses_opengl);
+    v3_open(&v3, &side, renderer->present == PLATFORM_PRESENT_GL);
     v3_remove(&side, place, &gone);
 #ifndef NO_WINDOW
-    if( renderer->uses_opengl )
+    if( renderer->present == PLATFORM_PRESENT_GL )
         v3_upload(&v3, &side); /* what is gone, and who came */
 #endif
     for( int i = 0; i < count; i++ )
@@ -1583,7 +1585,7 @@ test_place(
 #ifndef NO_WINDOW
     /* Nothing was baked to stay by a draw: what stands still went up when Scene asked, and what
      * moves is sent with each picture. */
-    CHECK(!renderer->uses_opengl || trspk_bake_host_active()->pose_writes == 0);
+    CHECK(renderer->present != PLATFORM_PRESENT_GL || trspk_bake_host_active()->pose_writes == 0);
 #endif
     test_again(r, &mine, place, views, pictures, got);
     CHECK(mine.copy_count > 0);
