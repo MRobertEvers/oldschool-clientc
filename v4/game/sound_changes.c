@@ -181,23 +181,7 @@ GameCore_StopAllSound(struct GameCore* core)
 
 /* ---- a sequence that sounds ---- */
 
-/* v3's row of numbers, so that a recording sounds the same each time. */
-static int
-next_random(
-    struct GameCore* core,
-    int below)
-{
-    core->sound_random_state = core->sound_random_state * 1664525u + 1013904223u;
-    return (int)((core->sound_random_state >> 16) % (uint32_t)below);
-}
-
-static int
-get_sound_weight(struct RSCache_Dat2ConfigFrameSound const* sound)
-{
-    return sound->weight > 0 ? sound->weight : 1;
-}
-
-/* A frame may have several sounds, in a row: one of them is heard, by their weights. */
+/* What is heard of the sounds of this frame, which are in a row. */
 void
 GameCore_PlaySequenceSound(
     struct GameCore* core,
@@ -209,31 +193,27 @@ GameCore_PlaySequenceSound(
 {
     struct ConfigsSeq const* const of = Configs_Seq(core->configs, seq);
     struct World const* const map = GameWorld_GetMap(core->world, view);
-    int const count = of->info.sound_frame_count;
+    struct RSCache_Dat2ConfigFrameSound const* sound;
     int first = 0;
-    int after;
-    int weights = 0;
-    int roll;
+    int count = 0;
 
     if( !core->sound )
         return;
-    while( first < count && of->info.sound_frames[first] != frame )
+    while( first < of->info.sound_frame_count && of->info.sound_frames[first] != frame )
         first++;
-    for( after = first; after < count && of->info.sound_frames[after] == frame; after++ )
-        weights += get_sound_weight(&of->sounds[after]);
-    if( first == after )
+    while( first + count < of->info.sound_frame_count &&
+           of->info.sound_frames[first + count] == frame )
+        count++;
+    if( count == 0 )
         return;
-    if( after - first > 1 )
-        for( roll = next_random(core, weights); roll >= get_sound_weight(&of->sounds[first]);
-             first++ )
-            roll -= get_sound_weight(&of->sounds[first]);
+    sound = Sound_ChooseFrameSound(core->sound, &of->sounds[first], count);
     GameCore_PlaySoundAt(
         core,
         (struct GameWorldTile){
             .view = view, .x = map->_base_tile_x + (x >> 7), .z = map->_base_tile_z + (z >> 7) },
-        (struct SoundRange){ .radius = of->sounds[first].location },
-        of->sounds[first].id,
-        of->sounds[first].loops,
+        (struct SoundRange){ .radius = sound->location },
+        sound->id,
+        sound->loops,
         0);
 }
 

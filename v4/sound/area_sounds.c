@@ -8,23 +8,12 @@
 /* Cycles between two shots when the cache says none. */
 #define WAIT 500
 
-/* The next one, now and then. v3's row of numbers, so that a recording sounds the same each
- * time. */
-static int
-next_random(
-    struct RandomSounds* shots,
-    int below)
-{
-    shots->random_state = shots->random_state * 1664525u + 1013904223u;
-    return (int)((shots->random_state >> 16) % (uint32_t)below);
-}
-
 static int
 random_wait(struct RandomSounds* shots)
 {
     int const more = shots->wait_max - shots->wait_min;
 
-    return shots->wait_min + (more > 0 ? next_random(shots, more) : 0);
+    return shots->wait_min + (more > 0 ? Sound_DrawRandom(&shots->random_state, more) : 0);
 }
 
 /* Only the one that is due is asked for, not all that it could be. */
@@ -36,7 +25,7 @@ RandomSounds_RequestClip(
     if( shots->count <= 0 || shots->wait > 0 )
         return;
     if( shots->next_sound < 0 )
-        shots->next_sound = shots->ids[next_random(shots, shots->count)];
+        shots->next_sound = shots->ids[Sound_DrawRandom(&shots->random_state, shots->count)];
     if( shots->next_sound >= 0 )
         SoundClip_RequestAsset(s, SOUND_EFFECT, shots->next_sound);
 }

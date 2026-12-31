@@ -1,5 +1,6 @@
 /* Effects, and what all parts of Sound use: the clips that are needed, the orders, how far away it
  * is. */
+#include "datatypes/dat2_config_sequence.h"
 #include "mem/torirs_mem.h"
 #include "sound/sound_internal.h"
 
@@ -20,6 +21,7 @@ Sound_New(struct RS_Soundscapes const* soundscapes)
     assert(soundscapes);
     s->soundscapes = soundscapes;
     s->last_effect = -1;
+    s->frame_sound_random_state = FIRST_RANDOM_STATE;
     Sound_Reset(s);
     return s;
 }
@@ -288,6 +290,45 @@ Sound_CalculateVolumeAndPan(
 }
 
 /* ---- effects ---- */
+
+int
+Sound_DrawRandom(
+    uint32_t* state,
+    int below)
+{
+    assert(state);
+    assert(below > 0);
+    *state = *state * 1664525u + 1013904223u;
+    return (int)((*state >> 16) % (uint32_t)below);
+}
+
+static int
+get_weight(struct RSCache_Dat2ConfigFrameSound const* sound)
+{
+    return sound->weight > 0 ? sound->weight : 1;
+}
+
+struct RSCache_Dat2ConfigFrameSound const*
+Sound_ChooseFrameSound(
+    struct Sound* s,
+    struct RSCache_Dat2ConfigFrameSound const* sounds,
+    int count)
+{
+    int weights = 0;
+    int roll;
+
+    assert(s);
+    assert(sounds);
+    assert(count > 0);
+    if( count == 1 )
+        return sounds; /* and no number is drawn */
+    for( int i = 0; i < count; i++ )
+        weights += get_weight(&sounds[i]);
+    for( roll = Sound_DrawRandom(&s->frame_sound_random_state, weights); roll >= get_weight(sounds);
+         sounds++ )
+        roll -= get_weight(sounds);
+    return sounds;
+}
 
 void
 Sound_PlayEffect(

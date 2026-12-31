@@ -28,6 +28,7 @@
 
 struct OldMusicRules;
 struct RS_Soundscapes;
+struct RSCache_Dat2ConfigFrameSound;
 struct Sound;
 
 struct Sound*
@@ -69,6 +70,13 @@ Sound_PlayEffect(
     int loops,
     int delay,
     struct SoundPosition const* at);
+/* A frame of a sequence may have several sounds: the one of them that is heard this time, at random
+ * and by their weights. `count` 1 or more. */
+struct RSCache_Dat2ConfigFrameSound const*
+Sound_ChooseFrameSound(
+    struct Sound* s,
+    struct RSCache_Dat2ConfigFrameSound const* sounds,
+    int count);
 /* Plays the song in a loop; if it plays already, it goes on. `second` (-1: none): the song for
  * Sound_SwapToSecondSong. */
 void

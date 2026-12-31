@@ -5,6 +5,9 @@
 #include "game/rs_old_music.h"
 #include "sound/sound.h"
 
+/* v3's, for the sounds of frames. */
+#define FIRST_RANDOM_STATE 0x9e3779b9u
+
 enum
 {
     MAX_EFFECTS = 50,       /* the real client's: one more is not played */
@@ -116,6 +119,7 @@ struct Sound
     int64_t effect_end_cycle; /* the end of the last one that was not the same again */
     int last_effect;          /* -1: none */
     int last_loops;
+    uint32_t frame_sound_random_state; /* Sound_ChooseFrameSound's */
     struct SoundEffect effects[MAX_EFFECTS];
     int effect_count;
     struct SoundSourceState sources[MAX_SOURCES];
@@ -133,6 +137,13 @@ struct Sound
 };
 
 /* ---- sound.c ---- */
+
+/* 0 up to `below`, without it. v3's row of numbers, so that a recording sounds the same each
+ * time. */
+int
+Sound_DrawRandom(
+    uint32_t* state,
+    int below);
 
 void
 SoundClip_RequestAsset(

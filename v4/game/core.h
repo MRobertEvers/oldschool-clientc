@@ -215,10 +215,9 @@ struct GameCore
     struct ToriRS_Task* world_map_task;  /* that gets what it misses, or NULL */
 
     /* sound_changes.h */
-    struct Sound* sound;         /* NULL: nobody hears */
-    uint32_t sound_random_state; /* which of a frame's sounds */
-    int sound_source_version;    /* World's count of changes to what sounds by itself, as Sound was
-                                    told */
+    struct Sound* sound;      /* NULL: nobody hears */
+    int sound_source_version; /* World's count of changes to what sounds by itself, as Sound was
+                                 told */
 
     struct RS_Prefs* settings;                /* settings_changes.h. NULL: none are kept */
     struct SettingsPickers* settings_pickers; /* settings_changes.h. NULL until one was open */

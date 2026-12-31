@@ -116,7 +116,6 @@ GameCore_New(
     if( core->features.has_plugin_window ) /* before the platform has said anything of it */
         core->plugin_page = PluginPage_New();
     core->tasks_stopped = TASKS_IDLE;
-    core->sound_random_state = 0x9e3779b9u;
     core->starting = true;
     Strand_PostTask(core->startup_strand, CreateTask_Startup(core));
     return core;

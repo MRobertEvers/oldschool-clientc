@@ -1074,6 +1074,37 @@ clip_count(struct Sound* s)
     return needed;
 }
 
+/* By v3's row of numbers. A frame with one sound draws none. */
+static void
+test_frame_sounds(void)
+{
+    static struct RS_Soundscapes const none = { 0 };
+    struct RSCache_Dat2ConfigFrameSound const three[] = {
+        { .id = 1, .weight = 5 },
+        { .id = 2 },
+        { .id = 3, .weight = 4 }
+    };
+    struct Sound* const s = Sound_New(&none);
+    uint32_t state = 0x9e3779b9u;
+    int heard[4] = { 0 };
+
+    for( int i = 0; i < 1000; i++ )
+    {
+        int const id = Sound_ChooseFrameSound(s, three, 3)->id;
+        int roll;
+
+        CHECK(Sound_ChooseFrameSound(s, &three[1], 1)->id == 2);
+        state = state * 1664525u + 1013904223u;
+        roll = (int)((state >> 16) % 10u);
+        CHECK(id == (roll < 5 ? 1 : roll < 6 ? 2 : 3));
+        heard[id]++;
+    }
+    CHECK(heard[1] > heard[3]);
+    CHECK(heard[3] > heard[2]);
+    CHECK(heard[2] > 0);
+    Sound_Free(s);
+}
+
 static void
 test_rules(void)
 {
@@ -2224,6 +2255,7 @@ main(void)
     g.known = calloc(NO_SUCH_ID, 1);
     if( !getenv("V4_SOUND_RECORDINGS_ONLY") )
     {
+        test_frame_sounds();
         test_rules();
         test_one_effect();
         test_old_songs();
