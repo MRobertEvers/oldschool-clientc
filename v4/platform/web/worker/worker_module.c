@@ -8,8 +8,13 @@
  */
 #include "platform/vertices.h"
 
+/* Links worker/lib_missing_groups.js, which sees to the rest by itself. */
+void
+worker_asks_the_page(void);
+
 __attribute__((constructor)) static void
 set_makers(void)
 {
     Vertices_SetMakers();
+    worker_asks_the_page();
 }

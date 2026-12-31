@@ -6,7 +6,7 @@
  *
  * The lists of the cache's tables come first, each tested against the server's list of them all.
  * Until all are here no group is asked for: the CRC in its list is what says whether the copy in
- * this browser is still the right one.
+ * this browser is still the right one. A server of 2004 has lists of another kind (cache_dat1.h).
  */
 #include "bootmanifest/bootmanifest.h"
 #include "io/io_item.h"
@@ -14,9 +14,11 @@
 #include "mem/torirs_mem.h"
 #include "platform/io.h"
 #include "platform/web/browser_reads.h"
+#include "platform/web/cache_dat1.h"
 #include "scheduler/io_queue.h"
 
 #include <assert.h>
+#include <emscripten.h>
 #include <rscache.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -42,6 +44,7 @@ struct List
 
 struct PlatformIo
 {
+    struct CacheDat1* dat1; /* a server of 2004. NULL: it is one of Old School */
     int game;
     struct List lists[TABLES];
     int listed; /* how many of them there are. 0: that is not known yet */
@@ -49,6 +52,9 @@ struct PlatformIo
     char const* account_url;
     Platform_IO* store; /* v3's library asks for one, and calls it for the keys of old maps alone */
 };
+
+/* The page's to ask: WebClient_SumOfGroup. */
+static struct PlatformIo* g_io;
 
 /* ---- the lists ---- */
 
@@ -169,6 +175,8 @@ PlatformIo_CheckedPercent(struct PlatformIo const* io)
     int waited_for = 0;
 
     assert(io);
+    if( io->dat1 )
+        return 100;
     if( io->listed == 0 )
         return 0;
     for( int i = 0; i < io->listed; i++ )
@@ -188,6 +196,25 @@ PlatformIo_ArchiveSums(
     for( int i = 0; i < count; i++ )
         out[i] = io->lists[i].list ? io->lists[i].crc : 0;
     return count;
+}
+
+/* For the background thread, which has asked the page for a group and has no lists. 0: the server
+ * has no such group. */
+EMSCRIPTEN_KEEPALIVE uint32_t
+WebClient_SumOfGroup(
+    int table,
+    int group)
+{
+    struct List const* list;
+
+    if( !g_io || table < 0 || table >= TABLES || group < 0 || group >= GROUPS_MOST )
+        return 0;
+    if( table == LISTS )
+        return group < g_io->listed ? g_io->lists[group].crc : 0;
+    list = &g_io->lists[table];
+    if( !list->list || !RSCache_ReferenceTableHasArchive(list->list, group) )
+        return 0;
+    return (uint32_t)RSCache_ReferenceTableCrc(list->list, group);
 }
 
 /* ---- what is asked for ---- */
@@ -286,12 +313,35 @@ is_of_cache(struct ToriRS_IOItem const* item)
            item->kind == TORIRS_IOK_CACHE_GATHER || item->kind == TORIRS_IOK_REFERENCE_TABLE;
 }
 
+/* The files of a server of 2004 are read one at a time. */
+static void
+do_of_dat1(
+    struct PlatformIo* io,
+    struct ToriRS_IOItem* item)
+{
+    enum CacheDat1Finding finding = CACHE_DAT1_NOWHERE;
+    uint32_t sum;
+    int table;
+    int file;
+
+    if( item->kind == TORIRS_IOK_CACHE )
+        finding = CacheDat1_Find(io->dat1, item, &table, &file, &sum);
+    if( finding == CACHE_DAT1_NOT_YET )
+        item->pending = IO_NOT_YET;
+    else if( finding == CACHE_DAT1_NOWHERE )
+        fail(item);
+    else
+        BrowserReads_StartGroups(number_item(io, item), table, &file, &sum, 1, BROWSER_GROUPS_READ);
+}
+
 static void
 do_of_cache(
     struct PlatformIo* io,
     struct ToriRS_IOItem* item)
 {
-    if( PlatformIo_CheckedPercent(io) < 100 )
+    if( io->dat1 )
+        do_of_dat1(io, item);
+    else if( PlatformIo_CheckedPercent(io) < 100 )
         item->pending = IO_NOT_YET;
     else if( item->kind == TORIRS_IOK_REFERENCE_TABLE )
         answer_list(io, item);
@@ -364,6 +414,8 @@ do_file(
     }
     else if( item->kind == TORIRS_IOK_FILE_READ )
         BrowserReads_StartFile(number_item(io, item), BROWSER_FILE_OWN, item->u.file.path);
+    else if( item->kind == TORIRS_IOK_WORLD_FILE )
+        BrowserReads_StartFile(number_item(io, item), BROWSER_FILE_WORLD, item->u.file.path);
     else if( item->kind == TORIRS_IOK_DERIVED_READ )
         BrowserReads_StartFile(number_item(io, item), BROWSER_FILE_DERIVED, item->u.derived.name);
     else if( item->kind == TORIRS_IOK_FILE_WRITE )
@@ -393,7 +445,7 @@ do_own(
     {
         struct IoCacheCheck* const check = item->data;
 
-        if( item->pending != IO_NOT_YET && check->changed_table >= 0 )
+        if( !io->dat1 && item->pending != IO_NOT_YET && check->changed_table >= 0 )
             ask_for_list_of_lists(io);
         check->percent = PlatformIo_CheckedPercent(io);
         item->pending = check->percent < 100 ? IO_NOT_YET : IO_DONE;
@@ -419,6 +471,11 @@ answer_group(
 
     assert(size >= (int)sizeof(group_size));
     memcpy(&group_size, bytes, sizeof(group_size));
+    if( group_size > 0 && io->dat1 )
+    {
+        CacheDat1_Answer(io->dat1, item, bytes + sizeof(group_size), (int)group_size);
+        return;
+    }
     if( group_size == 0 || !list )
     {
         fail(item);
@@ -471,7 +528,7 @@ is_out_of_date(
 {
     int table;
 
-    return is_of_cache(item) && list_of(io, item->u.cache.table_id, &table) &&
+    return !io->dat1 && is_of_cache(item) && list_of(io, item->u.cache.table_id, &table) &&
            item->data_size != io->lists[table].version;
 }
 
@@ -507,6 +564,24 @@ answer_item(
         item->data = bytes;
         item->data_size = bytes ? size : 0;
     }
+}
+
+static void
+take_dat1_answer(
+    struct PlatformIo* io,
+    int number,
+    int size)
+{
+    char* const all = ToriMem_Alloc(ToriMem_Net(), size > 0 ? (size_t)size : 4);
+    uint32_t group_size = 0;
+
+    assert(all);
+    BrowserReads_TakeBytes(size > 0 ? all : NULL);
+    if( size > 0 )
+        memcpy(&group_size, all, sizeof(group_size));
+    CacheDat1_TakeOwnAnswer(
+        io->dat1, number, group_size > 0 ? all + sizeof(group_size) : NULL, (int)group_size);
+    ToriMem_Free(ToriMem_Net(), all);
 }
 
 /* Of a list the one group that was asked for, or nothing. */
@@ -556,7 +631,10 @@ take_answers(
 
         if( number <= LIST_OF_LISTS )
         {
-            take_lists_answer(io, number, size, value);
+            if( io->dat1 )
+                take_dat1_answer(io, number, size);
+            else
+                take_lists_answer(io, number, size, value);
             continue;
         }
         item = IoQueue_Find(queue, number);
@@ -600,6 +678,34 @@ PlatformIo_PumpIO(
 
 /* The cache is kept by its revision and its server: two worlds in one browser do not take turns at
  * changing each other's groups. */
+static bool
+open_dat1(
+    struct PlatformIo* io,
+    struct BootManifest const* manifest,
+    char const* url)
+{
+    char made[256];
+    char name[320];
+
+    if( !manifest->cache_on_demand || manifest->cache_jag )
+    {
+        TORIRS_ERR(
+            "torirs4: a browser reads a dat1 cache only from a server that gives out its files one "
+            "by one ([cache] source=ondemand)\n");
+        return false;
+    }
+    snprintf(
+        made,
+        sizeof(made),
+        "ws://%s:%d/",
+        manifest->host,
+        manifest->ws_port > 0 ? manifest->ws_port : 80);
+    snprintf(name, sizeof(name), "%d %s", manifest->cache_revision, url ? url : made);
+    io->dat1 = CacheDat1_New();
+    BrowserReads_OpenOldCache(name, url ? url : made);
+    return true;
+}
+
 struct PlatformIo*
 PlatformIo_New(
     struct BootManifest const* manifest,
@@ -618,11 +724,19 @@ PlatformIo_New(
     io->game = manifest->cache_game;
     io->next_number = FIRST_NUMBER;
     io->store = Platform_IO_New();
+    if( manifest->cache_epoch != RSCACHE_EPOCH_DAT2 )
+    {
+        if( open_dat1(io, manifest, url) )
+            return io;
+        PlatformIo_Free(io);
+        return NULL;
+    }
     BrowserReads_OpenCache(
         name,
         url ? url : made,
         manifest->js5_revision_set ? manifest->js5_revision : manifest->cache_revision);
     ask_for_list_of_lists(io);
+    g_io = io;
     return io;
 }
 
@@ -641,8 +755,10 @@ PlatformIo_Free(struct PlatformIo* io)
 {
     if( !io )
         return;
+    g_io = NULL;
     for( int i = 0; i < TABLES; i++ )
         RSCache_ReferenceTableFree(io->lists[i].list);
+    CacheDat1_Free(io->dat1);
     Platform_IO_Free(io->store);
     ToriMem_Free(ToriMem_Process(), io);
 }

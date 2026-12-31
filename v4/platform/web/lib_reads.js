@@ -4,6 +4,8 @@ addToLibrary({
   BrowserReads_OpenCache: (name, url, revision) =>
     Module.reads.openCache(UTF8ToString(name), UTF8ToString(url), revision),
 
+  BrowserReads_OpenOldCache: (name, url) => Module.reads.openOldCache(UTF8ToString(name), UTF8ToString(url)),
+
   BrowserReads_StartGroups: (number, table, groups, crcs, count, how) => {
     const from = (at) => HEAPU32.slice(at >> 2, (at >> 2) + count);
     Module.reads.startGroups(number, table, from(groups), from(crcs), how);

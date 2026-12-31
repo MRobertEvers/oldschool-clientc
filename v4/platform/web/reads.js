@@ -28,7 +28,7 @@ const MANY = 64;
 const WHOLE_IN = 40;
 /* So many groups are asked for at once, as v3's client on a desktop does (JS5_MAX_INFLIGHT_PER_LANE):
  * a server that is asked for more closes the connection. It has two queues: for what somebody waits
- * for, and for what is only to be here. */
+ * for, and for what is only to be here. A server of 2004 has a number of its own. */
 const ASKED_AT_ONCE = 200;
 
 /* `count` sizes, then the containers. */
@@ -52,16 +52,18 @@ class Reads {
   #cache = '';
   #present = new Map(); /* table -> which groups the store has: a miss costs no transaction */
   #whole = new Map(); /* table -> all of its groups, while many of them are asked for */
+  #old = null; /* the server, if it is one of 2004: old_server.js */
   #queues = [{ asked: 0, waiting: [] }, { asked: 0, waiting: [] }]; /* the second: what is waited for */
   #versions = new Map(); /* table -> how often its list has changed since */
   #newLists = new Set(); /* tables whose list has come from the server */
   #told = false;
+  sumOf = () => 0; /* (table, group): the client's to say, for whom has only asked by name */
   delayMs = 0; /* a test's: as if the server were so far away */
   open = 0; /* started and not answered */
   answers = [];
   onAnswer = () => {};
   onCache = () => {};
-  counts = { store: 0, network: 0, wrong: 0, bytes: 0 };
+  counts = { store: 0, network: 0, wrong: 0, bytes: 0, thread: 0 };
 
   #answer(number, answer) {
     this.open--;
@@ -93,6 +95,29 @@ class Reads {
     this.#js5.delayMs = this.delayMs;
   }
 
+  /* The background thread reads the store by itself, and asks here for what it lacks
+   * (worker/lib_missing_groups.js). */
+  serveThread(channel) {
+    channel.onmessage = async ({ data: { number, table, group } }) => {
+      const crc = this.sumOf(table, group);
+      let bytes = null;
+
+      try {
+        if (crc !== 0) bytes = await this.#groupOf(table, group, crc, false, true);
+      } catch (error) {
+        console.warn(`group ${table}/${group}: ${error.message}`);
+      }
+      this.counts.thread++;
+      channel.postMessage({ number, bytes });
+    };
+  }
+
+  /* The background thread is not told: it knows nothing of these. */
+  openOldCache(name, url) {
+    this.#cache = name;
+    this.#js5 = this.#old = new OldServer(url);
+  }
+
   /* ---- groups of the cache ---- */
 
   #groupsPresent(table) {
@@ -118,13 +143,13 @@ class Reads {
     return kept || this.#store.groupGet(this.#cache, table, group, 0);
   }
 
-  async #askServer(table, group, isWaitedFor) {
+  async #askServer(table, group, isWaitedFor, crc) {
     const queue = this.#queues[isWaitedFor ? 1 : 0];
 
-    if (queue.asked < ASKED_AT_ONCE) queue.asked++;
+    if (queue.asked < (this.#old ? this.#old.atOnce : ASKED_AT_ONCE)) queue.asked++;
     else await new Promise((go) => queue.waiting.push(go)); /* in the place of one that is answered */
     try {
-      return await this.#js5.group(table, group, isWaitedFor);
+      return await this.#js5.group(table, group, isWaitedFor, crc);
     } finally {
       const go = queue.waiting.shift();
       if (go) go();
@@ -143,7 +168,7 @@ class Reads {
       this.counts.wrong++;
     }
     for (let tries = 0; tries < 3; tries++) {
-      const bytes = await this.#askServer(table, group, isWaitedFor);
+      const bytes = await this.#askServer(table, group, isWaitedFor, crc);
       if (!bytes) return null;
       this.counts.network++;
       this.counts.bytes += bytes.length;
@@ -157,6 +182,8 @@ class Reads {
         return bytes;
       }
       console.warn(`group ${table}/${group} came with another checksum than its list has`);
+      /* It has packed its content anew since. That is used, as the desktop does, and not kept. */
+      if (this.#old) return bytes;
     }
     return null;
   }
@@ -215,11 +242,18 @@ class Reads {
     return bytes;
   }
 
+  async #worldFile(path) {
+    const reply = await fetch(`world${path}`);
+
+    return reply.ok ? new Uint8Array(await reply.arrayBuffer()) : null;
+  }
+
   startFile(number, kind, path) {
     const from = [
       () => this.#servedFile(path),
       () => this.#store.fileGet(`own/${path}`),
       () => this.#store.derivedGet(this.#cache, path),
+      () => this.#worldFile(path),
     ];
     this.#start(number, from[kind]());
   }

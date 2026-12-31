@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
 """Gives out the page of v4/platform/web, on 127.0.0.1 alone.
 
-  python3 v4/platform/web/serve.py [--port 8470] [--debug] [--recording FILE]
+  python3 v4/platform/web/serve.py [--port 8470] [--debug] [--recording FILE] [--world PORT]
 
   /             the page (v4/build/web/page)
   /boot         ?manifest=...: which files the client opens by name before it runs, as JSON
   /files/...    those, and what the client asks for as it runs: manifests, revconfigs, scripts
   /recording    the file of --recording. It holds a player's name: nobody else is given it, and no
                 browser keeps it, for the next one has the same address
+  /world/...    what a server of 2004 on this computer gives out at --world, its web port: its archives
+                and the instruments of its songs. It does not let a page read them that is not its own
 """
-import argparse, http.server, json, os, re, urllib.parse
+import argparse, http.server, json, os, re, urllib.error, urllib.parse, urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 SERVED = ("manifests/", "revconfig/", "script/", "config/")
+WORLD = re.compile(r"/world(/(crc|(title|config|interface|media|versionlist|textures|wordenc|sounds)-?\d+|[\w/-]+\.(sf2|mid)))")
 
 
 def boot_files(manifest):
@@ -35,6 +38,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     recording = None
     page = None
+    world = None
 
     def translate_path(self, path):
         path = os.path.normpath(urllib.parse.unquote(urllib.parse.urlsplit(path).path)).lstrip("/")
@@ -47,11 +51,28 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         asked = urllib.parse.urlsplit(self.path)
-        if asked.path != "/boot":
-            return super().do_GET()
-        body = json.dumps(boot_files(urllib.parse.parse_qs(asked.query).get("manifest", [""])[0])).encode()
+        if asked.path == "/boot":
+            manifest = urllib.parse.parse_qs(asked.query).get("manifest", [""])[0]
+            self.answer("application/json", json.dumps(boot_files(manifest)).encode())
+        elif asked.path.startswith("/world/"):
+            self.answer_from_world(WORLD.fullmatch(asked.path))
+        else:
+            super().do_GET()
+
+    def answer_from_world(self, wanted):
+        if not wanted or not self.world:
+            return self.send_error(404)
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{self.world}{wanted[1]}", timeout=20) as reply:
+                self.answer("application/octet-stream", reply.read())
+        except urllib.error.HTTPError as error:
+            self.send_error(error.code)
+        except OSError:
+            self.send_error(502)
+
+    def answer(self, kind, body):
         self.send_response(200)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -71,9 +92,11 @@ def main():
     ask.add_argument("--port", type=int, default=8470)
     ask.add_argument("--debug", action="store_true", help="the page of DEBUG=1")
     ask.add_argument("--recording")
+    ask.add_argument("--world", type=int, metavar="PORT")
     said = ask.parse_args()
     Handler.page = os.path.join(ROOT, "v4", "build", "web_debug" if said.debug else "web", "page")
     Handler.recording = said.recording and os.path.abspath(said.recording)
+    Handler.world = said.world
     http.server.ThreadingHTTPServer(("127.0.0.1", said.port), Handler).serve_forever()
 
 

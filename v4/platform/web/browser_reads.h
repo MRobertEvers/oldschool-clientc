@@ -16,6 +16,8 @@ enum BrowserFile
     BROWSER_FILE_SERVED,  /* beside the page: the server's copy counts */
     BROWSER_FILE_OWN,     /* the player's: kept in this browser and nowhere else */
     BROWSER_FILE_DERIVED, /* made from the cache, and kept with it */
+    BROWSER_FILE_WORLD,   /* of the game server's web port, below /: a server of 2004 has the
+                             instruments of its songs there */
 };
 
 /* The cache: `name` is what it is kept under; `url` its JS5 server's WebSocket. */
@@ -24,6 +26,11 @@ BrowserReads_OpenCache(
     char const* name,
     char const* url,
     int revision);
+/* Or that of a server of 2004: its tables are dat1's, and table 0 its archives. */
+void
+BrowserReads_OpenOldCache(
+    char const* name,
+    char const* url);
 enum BrowserGroups
 {
     BROWSER_GROUPS_READ,  /* `count` uint32 sizes (0: nobody has it), then the containers */

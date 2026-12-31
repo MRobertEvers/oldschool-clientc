@@ -5,6 +5,7 @@
  *     &ws=wss://host/path           where its server is, if not where the manifest says; the cache
  *                                   comes from there too, or from &js5=...
  *     &arg=--renderer&arg=soft      the command line, and &env=NAME=VALUE; both may repeat
+ *     &lowmem=1 or 0                low_memory.js
  */
 'use strict';
 
@@ -16,26 +17,43 @@ const page = {
     this.words.textContent = text;
     this.words.hidden = !text;
   },
+
+  /* A bar over the picture, with something that the player can do about it. The page starts again then. */
+  notice(text, action, act) {
+    const bar = document.getElementById('notice');
+    const button = (words, onclick) => bar.append(Object.assign(document.createElement('button'), { textContent: words, onclick }));
+
+    bar.textContent = `${text} `;
+    button(action, () => {
+      act();
+      location.reload();
+    });
+    button('\u00d7', () => { bar.hidden = true; });
+    bar.hidden = false;
+  },
 };
 
 /* As large as a renderer is known to need: to grow a heap a browser may need the old one and the new
  * one for a moment, and a phone has not got both. It grows if it must, and never shrinks. A phone's
  * GPU renderer begins with more for that reason (v3's numbers). heap_most is a test's. */
-function makeHeap(isSoftware) {
+function makeHeap(isSoftware, notes) {
   const pages = (megabytes) => megabytes * 16;
   const first = Number(page.asked.get('heap')) || (torirsMobileDevice.mobile && !isSoftware ? 512 : 256);
   const most = Number(page.asked.get('heap_most')) || 4096;
 
   for (let megabytes = first; ; megabytes = Math.max(128, megabytes - 128))
     try {
-      return new WebAssembly.Memory({ initial: pages(megabytes), maximum: pages(Math.max(most, megabytes)) });
+      const heap = new WebAssembly.Memory({ initial: pages(megabytes), maximum: pages(Math.max(most, megabytes)) });
+      notes.watchHeap(heap);
+      return heap;
     } catch (error) {
       if (megabytes <= 128) throw new Error('This browser has not enough memory for the game.');
+      notes.put({ refused: true });
     }
 }
 
 /* It cannot go on: what it had in its memory is not to be trusted. */
-function offerRestart(why, memory) {
+function offerRestart(why, notes, memory, lowMemory) {
   const again = (words, before) => {
     const button = document.createElement('button');
 
@@ -47,16 +65,23 @@ function offerRestart(why, memory) {
     page.words.append(button);
   };
 
+  const isMemory = LowMemory.isOutOfMemory(why);
+
+  notes.put({ end: why });
   memory.failed('the client stopped', false);
-  page.say(/OOM|memory|out of bounds/i.test(why)
+  page.say(isMemory
     ? 'The game needed more memory than this browser gives it, and has stopped.'
     : `The game has stopped. ${why}`);
-  if (!memory.why) {
+  if (isMemory && lowMemory.comesByItself) again('Start again in low memory mode', () => {});
+  else if (memory.why && !lowMemory.on) again('Start again, without the graphics card', () => {});
+  else {
     again('Start again', () => {});
     return;
   }
-  again('Start again, without the graphics card', () => {});
-  again('Start again as before', () => memory.forget());
+  again('Start again as before', () => {
+    memory.forget();
+    notes.forget();
+  });
 }
 
 /* The manifest, and what it names: read by name before there is a game that could ask. The server
@@ -99,9 +124,17 @@ async function bringSettings(client) {
 async function startClient() {
   const manifest = page.asked.get('manifest');
   const reads = new Reads();
-  const memory = new RendererMemory();
+  const notes = new SessionNotes();
+  await notes.begin();
+  const lowMemory = new LowMemory(notes.ended.at(-1), page.asked.get('lowmem'));
+  const memory = new RendererMemory(notes);
   const screen = new Screen(document.getElementById('canvas'), memory);
-  const environment = page.asked.getAll('env').map((pair) => pair.split(/=(.*)/s));
+  /* What is asked for comes last, and wins. SDL would bring even the software renderer's picture to
+   * the canvas with WebGL; with this it does without. */
+  const environment = [
+    ...(lowMemory.on ? [['TORIRS_LOW_MEMORY', '1'], ['SDL_RENDER_DRIVER', 'software']] : []),
+    ...page.asked.getAll('env').map((pair) => pair.split(/=(.*)/s)),
+  ];
   const server = page.asked.get('ws');
   const cache = page.asked.get('js5') || server;
 
@@ -110,11 +143,12 @@ async function startClient() {
   if (cache) environment.push(['TORIRS_JS5_URL', cache]);
   if (torirsMobileDevice.mobile) environment.push(['TORIRS_REVCONFIG_PLATFORM', 'mobile']);
   page.say('Loading...');
-  await memory.begin();
+  notes.put({});
+  console.log(`low memory mode: ${lowMemory.on ? 'on' : 'off'} (${lowMemory.why})`);
   if (memory.why) environment.push(['TORIRS_RENDERER_FAILED', '1']);
   const client = await ToriRS4({
     canvas: screen.canvas,
-    wasmMemory: makeHeap(memory.why || page.asked.getAll('arg').includes('soft')),
+    wasmMemory: makeHeap(lowMemory.on || memory.why || page.asked.getAll('arg').includes('soft'), notes),
     reads,
     rendererMemory: memory,
     websocket: server ? { url: server } : undefined, /* for emscripten, whose sockets these are */
@@ -123,10 +157,12 @@ async function startClient() {
     preRun: [(module) => environment.forEach(([name, value]) => { module.ENV[name] = value; })],
     onAbort: (why) => {
       if (window.torirs4) torirs4.frames.stop();
-      offerRestart(String(why), memory);
+      offerRestart(String(why), notes, memory, lowMemory);
     },
   });
   window.Module = client; /* v3's files of the page call it so */
+  notes.put({ build: client.torirsWorkerStamp });
+  notes.hasPlayed = () => !!client._WebClient_HasPlayed();
   screen.setClient(client);
   await bringFiles(client, manifest);
   await bringSettings(client);
@@ -134,14 +170,25 @@ async function startClient() {
   const frames = new Frames(client);
   /* v3's worker library reads these: its thread opens the same store, and says when it answers. */
   reads.onCache = (store) => { client.torirsWorkerStore = store; };
+  if (window.BroadcastChannel) { /* an old Safari has none: its thread does without the network, as v3's */
+    const groups = `torirs4.groups.${Math.random().toString(36).slice(2)}`; /* this page's alone */
+    client.torirsWorkerUrl = `torirs_worker.js?groups=${groups}`;
+    reads.serveThread(new BroadcastChannel(groups));
+  }
+  reads.sumOf = (table, group) => client._WebClient_SumOfGroup(table, group) >>> 0;
   client.torirsWorkerLanded = () => frames.wake();
   reads.onAnswer = () => frames.wake();
   frames.onEnd = () => page.say('The client has ended.');
-  window.torirs4 = { client, reads, frames, page, screen, memory }; /* for whoever looks at it from the console */
+  window.torirs4 = { client, reads, frames, page, screen, notes, memory, lowMemory }; /* for whoever looks at it from the console */
   if (client.callMain(['--manifest', manifest, ...page.asked.getAll('arg')]) !== 0)
     throw new Error('the client did not start; the console says why');
   page.say('');
-  if (memory.why) memory.showNotice();
+  if (lowMemory.source === 'previous_death')
+    page.notice('Low memory mode, because a session here ran out of memory.', 'Turn it off', () => {
+      lowMemory.turnOff();
+      memory.forget();
+    });
+  else if (memory.why && !lowMemory.on) memory.showNotice();
   memory.onFailed = () => {
     client._WebClient_GiveUpRenderer();
     memory.showNotice();

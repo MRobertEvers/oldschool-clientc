@@ -196,6 +196,13 @@ WebClient_Turn(void)
     return is_hurrying() ? run_frame(true) : run_round(UINT64_MAX);
 }
 
+/* It was in the world, in this session. */
+EMSCRIPTEN_KEEPALIVE bool
+WebClient_HasPlayed(void)
+{
+    return g_client.loop.core && GameCore_ServerTickCount(g_client.loop.core) > 0;
+}
+
 /* The page has found out that its GPU is not to be trusted. */
 EMSCRIPTEN_KEEPALIVE void
 WebClient_GiveUpRenderer(void)

@@ -31,8 +31,10 @@ CFLAGS := -std=c11 $(OPT) -Wall -Wextra -Wno-unused-parameter -Werror=incompatib
   -Werror=implicit-function-declaration -MMD -MP -DTORIRS_PLATFORM_WEB=1 -D_GNU_SOURCE -DTORIRS_HAVE_WEBGL2=1 \
   -DTORIRS_LOC_PROVENANCE=0 -msimd128 -msse4.1 -sUSE_SDL=2 $(INC)
 
-# What a desktop has and a browser has not, or has in another way (here, in web/).
-NOT_HERE := main features io fetch page_cache account_server http_post crash_report sound_sdl renderer_gl3
+# What a desktop has and a browser has not, or has in another way (here, in web/). Whoever calls one of
+# these all the same does not link.
+NOT_HERE := main features io fetch fetch_dat1 kept_dat1 http_get page_cache account_server http_post crash_report \
+  sound_sdl renderer_gl3
 PLATFORM_SRCS := $(filter-out $(NOT_HERE:%=$(ROOT)/v4/platform/%.c),$(wildcard $(ROOT)/v4/platform/*.c)) $(wildcard $(HERE)/*.c) \
   $(wildcard $(ROOT)/v4/platform/es3/*.c)
 GAME_SRCS := $(filter-out $(ROOT)/v4/platform/% $(ROOT)/v4/test/%,$(wildcard $(ROOT)/v4/*/*.c))
@@ -40,8 +42,13 @@ OBJS := $(patsubst $(ROOT)/v4/%.c,$(OBJ)/v4/%.o,$(PLATFORM_SRCS) $(GAME_SRCS))
 
 # C calls these; their bodies are JavaScript. The two of v3's are its background thread.
 JS_LIBS := $(wildcard $(HERE)/lib_*.js) $(ROOT)/src/platform/platform_worker_web.js $(ROOT)/src/platform/platform_web_worker_io.js
+# A function that is called from one place alone is folded into it, however large: a frame's whole step
+# became one of 149,000 bytes, and Safari optimizes none of more than 100,000. So only up to here
+# (binaryen's measure, about two bytes each).
+FOLDED_MOST := 4000
 LINK_OPT := $(if $(DEBUG),-O1 -gline-tables-only -sASSERTIONS=1 --profiling-funcs,-O3 -g0 -flto \
-  -Wl$(comma)-u$(comma)ntohs -Wl$(comma)-u$(comma)htonl)
+  -Wl$(comma)-u$(comma)ntohs -Wl$(comma)-u$(comma)htonl \
+  -sBINARYEN_EXTRA_PASSES=--one-caller-inline-max-function-size=$(FOLDED_MOST))
 # The heap never shrinks, and to grow it a browser may need both the old and the new one for a
 # moment. The page makes it, as large as this renderer is known to need (client.js); the module says
 # only the least.
@@ -61,7 +68,7 @@ WORKER_LINK := -lm -sMODULARIZE=1 -sEXPORT_NAME=TorirsWorkerModule -sENVIRONMENT
   -sINITIAL_MEMORY=8388608 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=134217728 -sMEMORY_GROWTH_LINEAR_STEP=4194304 \
   -sSTACK_SIZE=1048576 -sEXIT_RUNTIME=0 -sFILESYSTEM=0 -sINVOKE_RUN=0 -sEXPORTED_RUNTIME_METHODS='["HEAPU8"]' \
   -sEXPORTED_FUNCTIONS='["_worker_start","_worker_message","_worker_turn","_worker_take_reply","_worker_wire_total","_worker_cap_peak","_worker_cap_live","_TaskWire_NewUninit","_TaskWire_Free","_malloc","_free"]' \
-  --js-library $(ROOT)/src/platform/platform_web_worker_io.js $(LINK_OPT)
+  --js-library $(ROOT)/src/platform/platform_web_worker_io.js --js-library $(HERE)/worker/lib_missing_groups.js $(LINK_OPT)
 STAMP := $(OBJ)/worker_stamp.js
 
 # v3's own JavaScript for a browser: the cache's network, the browser's store, the phone's keyboard,
@@ -69,8 +76,18 @@ STAMP := $(OBJ)/worker_stamp.js
 V3_PAGE := $(addprefix $(ROOT)/src/web/,torirs_js5.js torirs_idb.js torirs_pagecore.js torirs_worker.js)
 PAGE_FILES := $(filter-out $(HERE)/lib_%,$(wildcard $(HERE)/*.js $(HERE)/*.html $(HERE)/*.css)) $(V3_PAGE)
 
-.PHONY: page clean
-page: $(PAGE)/torirs4.js $(PAGE)/torirs_worker_module.js $(PAGE_FILES)
+# A rule that v3's page has already, in its own words.
+RULES := $(addprefix $(ROOT)/src/web/,torirs_host.js:lowMemoryDecide torirs_devicecheck.js:lowMemoryStored \
+  torirs_devicecheck.js:lowMemoryAnswer torirs_telemetry.js:OOM_WHAT)
+$(PAGE)/low_memory_rules.js: $(HERE)/from_v3.py $(HERE)/Makefile $(addprefix $(ROOT)/src/web/,torirs_host.js torirs_devicecheck.js torirs_telemetry.js)
+	@mkdir -p $(PAGE)
+	python3 $(HERE)/from_v3.py $(RULES) > $@ || { rm -f $@; exit 1; }
+
+.PHONY: page test clean
+test: $(PAGE)/low_memory_rules.js
+	node $(HERE)/test/low_memory_test.js $(PAGE)
+	node $(HERE)/test/old_server_test.js
+page: $(PAGE)/torirs4.js $(PAGE)/torirs_worker_module.js $(PAGE)/low_memory_rules.js $(PAGE_FILES)
 	@cp $(PAGE_FILES) $(PAGE)/
 	@ls -l $(PAGE)/torirs4.wasm
 $(OBJ)/v4/%.o: $(ROOT)/v4/%.c
@@ -88,7 +105,7 @@ $(OBJ)/worker_none.o: $(ROOT)/src/platform/platform_worker_none.c
 	$(V3_CC) $(CFLAGS) -w -c $< -o $@
 $(STAMP): $(WORKER_OBJS) $(OBJS) $(OBJ)/libv3.a
 	@echo "Module['torirsWorkerStamp'] = '$$(cat $^ | cksum | cut -d' ' -f1)';" > $@
-$(PAGE)/torirs_worker_module.js: $(WORKER_OBJS) $(OBJ)/libv3.a $(STAMP) $(HERE)/Makefile
+$(PAGE)/torirs_worker_module.js: $(WORKER_OBJS) $(OBJ)/libv3.a $(STAMP) $(HERE)/worker/lib_missing_groups.js $(HERE)/Makefile
 	@mkdir -p $(PAGE)
 	$(V3_CC) -o $@ $(filter %.o %.a,$^) $(WORKER_LINK) --pre-js $(STAMP)
 $(PAGE)/torirs4.js: $(OBJS) $(OBJ)/libv3.a $(STAMP) $(JS_LIBS) $(HERE)/Makefile

@@ -1105,6 +1105,28 @@ that layout. A lane on another format refuses the flag at parse time.
   [`src/app/app_internal.h`](../src/app/app_internal.h),
   [`tools/wasm_func_size_check.py`](../tools/wasm_func_size_check.py)
 
+### WEB-WASM-002 - Binaryen folds a function with one caller into it, however large
+
+- **Status:** Contract
+- **Applies to:** v4's web build, at `-O3`
+- **Behavior or symptom:** v4's `GameCore_Step` grew to 149,000 bytes that way.
+  Safari optimizes none over 100,000 (WEB-WASM-001), and nothing in the source
+  shows it. `--one-caller-inline-max-function-size` sets a limit; the file grew
+  by 276 bytes.
+- **Verification:** the build prints each large function's size
+  (`check-wasm-func-size`).
+- **Source:** v4 `platform/web/Makefile` (`FOLDED_MOST`)
+
+### WEB-SDL-001 - SDL brings even a software picture to the canvas with WebGL
+
+- **Status:** Contract
+- **Applies to:** the software renderer in a browser
+- **Behavior or symptom:** Without a GPU renderer there is still a WebGL context,
+  with its memory. `SDL_RENDER_DRIVER=software` makes SDL use the plain 2D canvas.
+  That costs about 1.1 ms a frame and 4 to 7 MB of heap (one Mac, Chrome).
+- **How v4 has it:** only in low memory mode, where a context must not exist.
+- **Source:** v4 `platform/web/client.js` (`startClient`)
+
 ### WEB-LOOP-002 - Client-cycle work must be gated on the cycle, not on elapsed ms
 
 - **Status:** Resolved guardrail
