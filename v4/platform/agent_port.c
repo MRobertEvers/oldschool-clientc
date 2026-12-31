@@ -52,7 +52,6 @@ ToriRSMapEd_PlayAgentFollow(char const* port_file)
 {}
 
 struct AgentVerb const g_agent_verbs_editor[] = { { 0 } };
-struct AgentVerb const g_agent_verbs_links[] = { { 0 } };
 struct AgentVerb const g_agent_verbs_import[] = { { 0 } };
 struct AgentVerb const g_agent_verbs_revconfig[] = { { 0 } };
 

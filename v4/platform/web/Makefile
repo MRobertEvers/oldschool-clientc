@@ -34,7 +34,7 @@ CFLAGS := -std=c11 $(OPT) -Wall -Wextra -Wno-unused-parameter -Werror=incompatib
 # What a desktop has and a browser has not, or has in another way (here, in web/). Whoever calls one of
 # these all the same does not link.
 NOT_HERE := main features io cache_download cache_download_dat1 file_store_dat1 http_get page_cache account_server http_post crash_report \
-  sound_sdl renderer_gl3 agent_port agent_port_game plugin_surfaces screenshot_file
+  sound_sdl renderer_gl3 agent_port agent_port_game agent_port_plugins plugin_surfaces screenshot_file
 # A name in it that no file has any more would let that file in again.
 $(foreach name,$(NOT_HERE),$(if $(wildcard $(ROOT)/v4/platform/$(name).c),,$(error NOT_HERE names v4/platform/$(name).c, which is not there)))
 PLATFORM_SRCS := $(filter-out $(NOT_HERE:%=$(ROOT)/v4/platform/%.c),$(wildcard $(ROOT)/v4/platform/*.c)) $(wildcard $(HERE)/*.c) \

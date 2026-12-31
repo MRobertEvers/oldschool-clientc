@@ -13,6 +13,7 @@
  *
  *     agent_port.c         the verbs of mouse, keys and pictures, and the port itself
  *     agent_port_game.c    those that say what is in the game
+ *     agent_port_plugins.c those for the window of the plugins
  *
  * Besides v3's verbs: `players`, `locs`, `items` answer as `npcs` does; `components` says which
  * components of the interface are to be seen, and where.
