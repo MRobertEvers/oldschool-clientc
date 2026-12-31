@@ -5,7 +5,7 @@
  * plugin that hears of it may change the game.
  */
 #include "game/core.h"
-#include "game/plugin_part.h"
+#include "game/plugin_changes.h"
 #include "io/io_door.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"

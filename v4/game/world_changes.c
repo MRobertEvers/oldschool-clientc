@@ -1,11 +1,13 @@
 /*
- * What can change of the world: one function for each kind (world_part.h). It looks up what World
- * must know of a type, writes World, and tells whom else it concerns.
+ * What can change of the world: one function for each kind (world_changes.h). It looks up what
+ * World must know of a type, writes World, and tells whom else it concerns.
  */
+#include "game/world_changes.h"
+
 #include "compare/digest.h"
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
-#include "game/boats_part.h"
+#include "game/boats.h"
 #include "game/core.h"
 #include "game/entity_info_scratch.h"
 #include "game/entity_looks.h"
@@ -15,8 +17,7 @@
 #include "game/rs_rebuild_region.h"
 #include "game/rs_scene_frame.h"
 #include "game/rs_server_state.h"
-#include "game/sound_part.h"
-#include "game/world_part.h"
+#include "game/sound_changes.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/net_out.h"
@@ -1499,7 +1500,7 @@ GameCore_ClearWorld(struct GameCore* core)
     RS_NpcUpdateOrigin_Forget(&core->npc_origin);
     World_SetFeatures(core->world->root, &core->rules.features);
     if( core->scene )
-        CameraPart_Reset(&core->camera, &core->rules.camera);
+        GameCamera_Reset(&core->camera, &core->rules.camera);
 }
 
 void

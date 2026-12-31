@@ -1,5 +1,5 @@
-#ifndef V4_GAME_SETTINGS_PART_H
-#define V4_GAME_SETTINGS_PART_H
+#ifndef V4_GAME_SETTINGS_CHANGES_H
+#define V4_GAME_SETTINGS_CHANGES_H
 
 /*
  * THE SETTINGS OF THIS MACHINE: the volumes, the options, the window's mode, the renderer. No

@@ -3,7 +3,7 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/rs_cs2_host.h"
-#include "game/world_part.h"
+#include "game/world_changes.h"
 #include "interface/interface.h"
 
 #include <assert.h>

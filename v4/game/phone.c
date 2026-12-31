@@ -1,5 +1,5 @@
 /* All that is another on a phone, but for the menu's and the swipe's single lines in menu.c and
- * click.c (phone_part.h). The numbers are v3's, which has them of the real mobile client. */
+ * click.c (phone.h). The numbers are v3's, which has them of the real mobile client. */
 #include "cmd/cmdbus.h"
 #include "cs2vm2/cs2vm2_runtime.h"
 #include "game/core.h"
@@ -49,7 +49,7 @@ enum
 static void
 tell_scripts(struct GameCore* core)
 {
-    struct PhonePart const* const phone = &core->phone;
+    struct Phone const* const phone = &core->phone;
     struct ToriRS_CmdSafeArea const* const area = &core->features.safe_area;
     struct RS_CS2Host* const host = core->cs2;
 
@@ -255,7 +255,7 @@ GameCore_HandlePhoneCommand(
     void const* payload,
     int length)
 {
-    struct PhonePart* const phone = &core->phone;
+    struct Phone* const phone = &core->phone;
     struct ToriRS_CmdKeyboardInset covered;
 
     assert(core);

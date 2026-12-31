@@ -1,8 +1,9 @@
+#include "game/settings_changes.h"
+
 #include "game/core.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_highlight.h"
 #include "game/rs_prefs.h"
-#include "game/settings_part.h"
 #include "mem/torirs_mem.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"

@@ -1,8 +1,8 @@
-#ifndef V4_GAME_PHONE_PART_H
-#define V4_GAME_PHONE_PART_H
+#ifndef V4_GAME_PHONE_H
+#define V4_GAME_PHONE_H
 
 /*
- * GameCore's part for all that is another on a phone (phone.c). Included by game/ alone.
+ * GameCore's work for all that is another on a phone (phone.c). Included by game/ alone.
  *
  * WHO IT IS is decided once, by GameCore_ChooseClientType: a recording says what its recorder's
  * client was, else the manifest says it, else the revision's [features], else the platform
@@ -22,7 +22,7 @@
 struct GameCore;
 struct UITreeHostRequest;
 
-struct PhonePart
+struct Phone
 {
     int client_type; /* as the CLIENTTYPE op has it */
     bool mobile;

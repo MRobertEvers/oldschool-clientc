@@ -622,8 +622,8 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
      ToriMem_Free(ToriMem_Script(), noted);
  }
  
---- a/game/scripts_part.h	2026-12-31 06:33:28
-+++ b/game/scripts_part.h	2026-12-31 06:38:34
+--- a/game/scripts_changes.h	2026-12-31 06:33:28
++++ b/game/scripts_changes.h	2026-12-31 06:38:34
 @@ -215,6 +215,9 @@
  GameCore_ReplayPlayerAction(
      struct GameCore* core,

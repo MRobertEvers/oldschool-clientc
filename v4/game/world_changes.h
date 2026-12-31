@@ -1,8 +1,8 @@
-#ifndef V4_GAME_WORLD_PART_H
-#define V4_GAME_WORLD_PART_H
+#ifndef V4_GAME_WORLD_CHANGES_H
+#define V4_GAME_WORLD_CHANGES_H
 
 /*
- * GameCore's part for the world. World (world/game_world.h) owns what is in it and knows no type of
+ * GameCore's work for the world. World (world/game_world.h) owns what is in it and knows no type of
  * the cache; here the types are looked up, World is told, and then whom else it concerns, there and
  * then. Included by game/ alone.
  *
@@ -228,7 +228,7 @@ GameCore_PoseLoc(
     struct ScenePose* pose,
     struct ToriDraw_Position* place);
 
-/* ---- players, npcs (boats: boats_part.h) ---- */
+/* ---- players, npcs (boats: boats.h) ---- */
 
 void
 GameCore_ApplyPlayers(

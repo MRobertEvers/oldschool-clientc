@@ -1,5 +1,5 @@
 /*
- * What the player did in this frame (input_part.h). v3's walk over the tree
+ * What the player did in this frame (player_input.h). v3's walk over the tree
  * (UITree_InteractFrameWithPointerOwner) finds which components that concerns, and answers with
  * intents; here they become scripts to run and packets to send, in the order in which he did it:
  * the menu, the map, a text field, the default row of what was clicked, the world; then the
@@ -10,7 +10,7 @@
 #include "game/core.h"
 #include "game/interface_changes.h"
 #include "game/old_buttons.h"
-#include "game/plugin_part.h"
+#include "game/plugin_changes.h"
 #include "game/rs_cs2_dispatch.h"
 #include "game/rs_cs2_host.h"
 #include "interface/cells.h"
@@ -467,7 +467,7 @@ turn_camera(
     bool over_world,
     bool wheel_free)
 {
-    struct CameraPart* const camera = &core->camera;
+    struct GameCamera* const camera = &core->camera;
     bool const by_server = CamScript_IsScripted(&camera->server);
     struct LibToriRS_Input* const in = core->device.input;
     int const controls = core->rules.camera.controls;

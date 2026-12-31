@@ -17,7 +17,7 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
-#include "game/world_part.h"
+#include "game/world_changes.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "platform/config.h"

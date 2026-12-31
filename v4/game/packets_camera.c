@@ -1,9 +1,9 @@
 /* The server's camera, its words on the map, where the hint arrow points, and its rules for the
  * menu. */
 #include "game/core.h"
-#include "game/paint_part.h"
+#include "game/paint.h"
 #include "game/rs_scene_frame.h"
-#include "game/world_part.h"
+#include "game/world_changes.h"
 #include "log/torirs_log.h"
 #include "net/rev/gameproto_revisions.h"
 #include "net/rev/revpacket.h"
@@ -77,7 +77,7 @@ move_in(
     struct Timed how,
     bool ignores_ground)
 {
-    struct CameraPart* const camera = &core->camera;
+    struct GameCamera* const camera = &core->camera;
     int from;
     int to;
 
@@ -112,7 +112,7 @@ turn_to_tile(
     struct Tile at,
     struct Timed how)
 {
-    struct CameraPart* const camera = &core->camera;
+    struct GameCamera* const camera = &core->camera;
     struct WorldCameraLimits const limits = GameCore_CameraLimits(core);
     int const up = CamScript_LookHeightFor(&camera->server, how.height, how.relative);
     double const dx = tile_middle(at.x) - camera->eye.x;
@@ -226,7 +226,7 @@ camera_packet(
     struct PktCamMoveTo const* const move = &packet->_cam_moveto;
     struct PktCamLookAt const* const look = &packet->_cam_lookat;
     struct PktCamShake const* const shake = &packet->_cam_shake;
-    struct CameraPart* const camera = &core->camera;
+    struct GameCamera* const camera = &core->camera;
     struct CamScript* const script = &camera->server;
     struct WorldCameraLimits limits;
     struct Tile at;
@@ -244,7 +244,7 @@ camera_packet(
         at = tile_of(core, look->absolute, look->local_x, look->local_z);
         limits = GameCore_CameraLimits(core);
         if( CamScript_LookAt(script, at.x, at.z, look->height, look->rate, look->rate2) )
-            CameraPart_LookAt(
+            GameCamera_LookAt(
                 camera, &limits, tile_middle(at.x), at.ground - look->height, tile_middle(at.z));
         return true;
     case PKT_NAME_CAM_SHAKE:

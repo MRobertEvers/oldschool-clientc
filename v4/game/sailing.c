@@ -1,7 +1,7 @@
-/* The helm (boats_part.h): v3's rules, app_wev.c. */
-#include "game/boats_part.h"
+/* The helm (boats.h): v3's rules, app_wev.c. */
+#include "game/boats.h"
 #include "game/core.h"
-#include "game/paint_part.h"
+#include "game/paint.h"
 #include "game/sailing_navigation.h"
 #include "net/net_out.h"
 #include "painter/world_painter.h"

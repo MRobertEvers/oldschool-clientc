@@ -1,5 +1,7 @@
 /* What is heard: the changes, and the step in which Sound says what the mixer is to be told
- * (sound_part.h). */
+ * (sound_changes.h). */
+#include "game/sound_changes.h"
+
 #include "audio/torirs_midi_file.h"
 #include "audio/torirs_music.h"
 #include "configs/configs.h"
@@ -8,8 +10,7 @@
 #include "game/game_host.h"
 #include "game/old_music.h"
 #include "game/rs_cs2_host.h"
-#include "game/sound_part.h"
-#include "game/world_part.h"
+#include "game/world_changes.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "sound/sound.h"

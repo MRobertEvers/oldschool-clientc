@@ -1,11 +1,12 @@
-/* The boats (boats_part.h). */
+/* The boats (boats.h). */
+#include "game/boats.h"
+
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
-#include "game/boats_part.h"
 #include "game/core.h"
-#include "game/paint_part.h"
+#include "game/paint.h"
 #include "game/rs_cs2_host.h"
-#include "game/world_part.h"
+#include "game/world_changes.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/rev/revpacket.h"
@@ -63,7 +64,7 @@ let_go(
     struct GameCore* core,
     int view)
 {
-    struct BoatsPart* const boats = &core->boats;
+    struct Boats* const boats = &core->boats;
 
     if( boats->idle[view] )
         Scene_Unlock(core->scene, boats->idle[view]);

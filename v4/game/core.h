@@ -10,23 +10,23 @@
 #include "conditions/conditions.h"
 #include "device/device.h"
 #include "features/features.h"
-#include "game/boats_part.h"
-#include "game/camera_part.h"
+#include "game/boats.h"
+#include "game/camera.h"
 #include "game/chat_changes.h"
 #include "game/client_sprites.h"
 #include "game/entity_info_scratch.h"
 #include "game/frame_changes.h"
 #include "game/game_config.h"
-#include "game/input_part.h"
 #include "game/interface_changes.h"
 #include "game/loading_box.h"
 #include "game/login.h"
 #include "game/minimap_changes.h"
 #include "game/overlays_changes.h"
-#include "game/phone_part.h"
+#include "game/phone.h"
 #include "game/picture.h"
 #include "game/platform_features.h"
-#include "game/plugin_part.h"
+#include "game/player_input.h"
+#include "game/plugin_changes.h"
 #include "game/rs_chat.h"
 #include "game/rs_idk_design.h"
 #include "game/rs_interaction_mode.h"
@@ -37,7 +37,7 @@
 #include "game/rs_social.h"
 #include "game/rs_title_music.h"
 #include "game/rs_ui_slots.h"
-#include "game/scripts_part.h"
+#include "game/scripts_changes.h"
 #include "game/title_changes.h"
 #include "game/worldmap_changes.h"
 #include "inv/inv_manager.h"
@@ -156,7 +156,7 @@ struct GameCore
     struct UIHoverText hover_text;
     bool client_rows_told; /* a name, or what else is in its rows, is another */
     struct LootStore loot;
-    /* scripts_part.h */
+    /* scripts_changes.h */
     struct RS_CS2Host* cs2; /* v3's: what scripts read and write. NULL until Configs has started */
     struct Scripts scripts; /* the machine */
     struct Conditions conditions; /* what an interface of 2004 has instead */
@@ -174,7 +174,7 @@ struct GameCore
         bool loc;
         bool obj;
     } hidden_ops;
-    /* world_part.h */
+    /* world_changes.h */
     struct GameWorld* world;
     struct ToriRS_Task*
         world_windows[WORLDVIEW_MAX];      /* by view: the Task that brings its map, or NULL */
@@ -196,11 +196,11 @@ struct GameCore
     struct LateGraphic* late_graphics; /* entity_looks.h */
     int late_graphic_count;
     int late_graphic_cap;
-    struct BoatsPart boats;
+    struct Boats boats;
     struct SceneGround loc_ground;       /* that GameCore_PoseLoc's answer points to */
     struct EntityInfoScratch info_lists; /* what a PLAYER_INFO and an NPC_INFO are read into */
 
-    /* input_part.h */
+    /* player_input.h */
     struct Device device;
     struct Picked picked;
     bool turning;                 /* the camera, by the mouse */
@@ -210,12 +210,12 @@ struct GameCore
     struct UICross click_mark;
     struct UIMinimenu left_click; /* what one runs: the default row of the same menu, unseen */
 
-    struct PhonePart phone; /* phone_part.h */
+    struct Phone phone; /* phone.h */
 
     struct ViewportBlank held_world;   /* v3's: the last picture of a map that has gone (paint.c) */
     struct Title title;                /* title_changes.h */
     struct RS_TitleMusic title_music;  /* v3's: when its song begins and ends */
-    struct RS_TitleAccounts* accounts; /* account_part.h. NULL: a password is one */
+    struct RS_TitleAccounts* accounts; /* accounts.h. NULL: a password is one */
     bool link_lost;                    /* and not taken up again yet */
 
     /* interface_changes.h */
@@ -234,10 +234,10 @@ struct GameCore
         struct UITreeEmitDesc* overlays; /* over the actors */
     } entries;
 
-    /* paint_part.h */
+    /* paint.h */
     struct Scene* scene;           /* NULL until Configs has started */
     int movers;                    /* its group of all that moves */
-    struct CameraPart camera;      /* camera_part.h */
+    struct GameCamera camera;      /* camera.h */
     bool with_depth;               /* ZBUF */
     SceneId sky_wanted;            /* CAM_SKYBOX's model. Locked; 0: none */
     SceneId sky_shown;             /* the one before, until that is here */
@@ -250,16 +250,16 @@ struct GameCore
     struct WorldMap world_map;           /* worldmap_changes.h */
     struct ToriRS_Task* world_map_task;  /* that gets what it misses, or NULL */
 
-    /* sound_part.h */
+    /* sound_changes.h */
     struct Sound* sound; /* NULL: nobody hears */
     uint32_t sound_dice; /* which of a frame's sounds */
     int sound_places;    /* World's count of changes to what sounds by itself, as Sound was told */
 
-    struct RS_Prefs* settings; /* settings_part.h. NULL: none are kept */
-    struct Pickers* pickers;   /* settings_part.h. NULL until one was open */
+    struct RS_Prefs* settings; /* settings_changes.h. NULL: none are kept */
+    struct Pickers* pickers;   /* settings_changes.h. NULL until one was open */
     SceneId
         picker_pictures[TORIRS_CHROME_SKIN_SLOT_COUNT]; /* what they are drawn with. 0: not yet */
-    struct Plugins* plugins;                            /* plugin_part.h. NULL: none is on */
+    struct Plugins* plugins;                            /* plugin_changes.h. NULL: none is on */
     int cannon_varp; /* what calls for one of the client's own. -1: this revision has none */
     int raid_group;
     /* A script marks something in the world, if it is there. Until there are plugins, which look by

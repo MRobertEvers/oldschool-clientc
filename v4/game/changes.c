@@ -9,7 +9,7 @@
 #include "game/rs_npc_update_origin.h"
 #include "game/rs_server_state.h"
 #include "game/rs_server_tick.h"
-#include "game/world_part.h"
+#include "game/world_changes.h"
 #include "net/rev/revpacket.h"
 #include "net/session_end.h"
 #include "revision/revision.h"

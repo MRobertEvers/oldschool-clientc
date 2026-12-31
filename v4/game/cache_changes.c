@@ -17,7 +17,7 @@
 #include "engine/store_read.h"
 #include "engine/world_builder/world_builder.h"
 #include "game/core.h"
-#include "game/world_part.h"
+#include "game/world_changes.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/torirs_control.h"

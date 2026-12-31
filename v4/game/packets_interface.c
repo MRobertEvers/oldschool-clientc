@@ -4,7 +4,7 @@
 #include "engine/torirs_types.h"
 #include "game/core.h"
 #include "game/interface_changes.h"
-#include "game/plugin_part.h"
+#include "game/plugin_changes.h"
 #include "game/recipes.h"
 #include "game/rs_server_state.h"
 #include "interface/interface.h"

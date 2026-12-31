@@ -10,7 +10,7 @@
 #include "core/trspk_bake.h"
 #include "core/trspk_zone.h"
 #include "engine/world_builder/world_ask.h"
-#include "game/world_part.h"
+#include "game/world_changes.h"
 #include "maploading/map_loading.h"
 #include "painter/drawn_map.h"
 #include "scene/scene.h"

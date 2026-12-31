@@ -7,10 +7,10 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
-#include "game/paint_part.h"
+#include "game/paint.h"
 #include "game/rs_attack_option.h"
 #include "game/rs_cs2_host.h"
-#include "game/world_part.h"
+#include "game/world_changes.h"
 #include "interface/cells.h"
 #include "interface/interface.h"
 #include "interface/nodes.h"
@@ -823,7 +823,7 @@ test_free_camera(
     struct GameCore* core,
     struct Server* server)
 {
-    struct CameraPart const* const camera = &core->camera;
+    struct GameCamera const* const camera = &core->camera;
     struct RevPacket packet = { .packet_type = PKT_NAME_CAM_MODE, ._int_value = { .value = 1 } };
     float from_x;
     float from_z;

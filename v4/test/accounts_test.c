@@ -5,7 +5,7 @@
  * are made up too, and the file of who has signed in is in a folder of its own.
  */
 #include "bootmanifest/bootmanifest.h"
-#include "game/account_part.h"
+#include "game/accounts.h"
 #include "game/game_host.h"
 #include "game/loading_box.h"
 #include "game/rs_login_replies.h"

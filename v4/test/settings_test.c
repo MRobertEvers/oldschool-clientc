@@ -8,7 +8,7 @@
 #include "game/rs_cs2_host.h"
 #include "game/rs_highlight.h"
 #include "game/rs_prefs.h"
-#include "game/settings_part.h"
+#include "game/settings_changes.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "platform/platform_x_io.h"

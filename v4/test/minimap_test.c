@@ -10,7 +10,7 @@
 #include "game/core.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
-#include "game/world_part.h"
+#include "game/world_changes.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "net/rev/revpacket.h"
@@ -481,7 +481,7 @@ steps(
     for( int i = 0; i < count; i++ )
     {
         map->cycle++;
-        CameraPart_Step(&core->camera, &limits, map, 0, &focus);
+        GameCamera_Step(&core->camera, &limits, map, 0, &focus);
     }
 }
 
@@ -497,15 +497,15 @@ ground_of(
 static void
 test_camera(struct GameCore* core)
 {
-    struct CameraPart* const camera = &core->camera;
+    struct GameCamera* const camera = &core->camera;
     int const x = core->world->root->_base_tile_x;
     int const z = core->world->root->_base_tile_z;
     struct ToriDraw_Position rest;
-    struct CameraPart moved;
+    struct GameCamera moved;
     bool shakes = false;
 
     /* Behind him, whom it looks at: the way from the eye along the yaw meets him. */
-    CameraPart_Reset(camera, &core->revision->profile.camera);
+    GameCamera_Reset(camera, &core->revision->profile.camera);
     camera->player.yaw = 512;
     steps(core, 300);
     CHECK(camera->eye.z == 6464 && camera->eye.x > 6464 && camera->still.yaw == 512);

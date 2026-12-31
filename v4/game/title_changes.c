@@ -1,9 +1,9 @@
 /* The title screen in the game: when it comes and goes, the login that the player asks for, its
  * list, and what it says of a login. */
-#include "game/account_part.h"
+#include "game/accounts.h"
 #include "game/core.h"
 #include "game/rs_cs2_host.h"
-#include "game/sound_part.h"
+#include "game/sound_changes.h"
 #include "game/title_fire.h"
 #include "revision/revision.h"
 #include "session/session.h"

@@ -2,14 +2,15 @@
  * The picture: the Painter lists what is seen of World, those of it that move
  * are posed, and the CommandList is whole (picture.h).
  */
+#include "game/paint.h"
+
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
 #include "game/game_host.h"
-#include "game/paint_part.h"
 #include "game/rs_cs2_host.h"
-#include "game/sound_part.h"
-#include "game/world_part.h"
+#include "game/sound_changes.h"
+#include "game/world_changes.h"
 #include "mem/torirs_mem.h"
 #include "painter/drawn_map.h"
 #include "painter/world_painter.h"
@@ -54,7 +55,7 @@ GameCore_OpenScene(struct GameCore* core)
     Scene_GroupEnd(core->scene, core->movers);
     Scene_GroupShow(core->scene, core->movers);
     core->listed = painter_buffer_new();
-    CameraPart_Reset(&core->camera, &core->rules.camera);
+    GameCamera_Reset(&core->camera, &core->rules.camera);
 }
 
 int

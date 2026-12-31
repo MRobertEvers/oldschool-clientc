@@ -1,7 +1,7 @@
-/* What is heard: each packet calls the one function for it (sound_part.h). */
+/* What is heard: each packet calls the one function for it (sound_changes.h). */
 #include "game/core.h"
 #include "game/old_music.h"
-#include "game/sound_part.h"
+#include "game/sound_changes.h"
 #include "net/rev/revpacket.h"
 
 #include <assert.h>

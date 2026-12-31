@@ -2,7 +2,7 @@
 
 #include "game/core.h"
 #include "game/rs_cs2_host.h"
-#include "game/world_part.h"
+#include "game/world_changes.h"
 #include "mem/torirs_mem.h"
 #include "render/torirs_frame.h"
 #include "revision/revision.h"

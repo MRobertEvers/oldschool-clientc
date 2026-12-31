@@ -1,8 +1,8 @@
-#ifndef V4_GAME_PLUGIN_PART_H
-#define V4_GAME_PLUGIN_PART_H
+#ifndef V4_GAME_PLUGIN_CHANGES_H
+#define V4_GAME_PLUGIN_CHANGES_H
 
 /*
- * GameCore's part for plugins. Included by game/ alone.
+ * GameCore's work for plugins. Included by game/ alone.
  *
  *   plugin_changes.c        what plugins are told, each line by who changes it, and when they run
  *   plugin_exec.c           PluginExec: what a plugin asks or wants done. v3's table, filled from

@@ -1,5 +1,5 @@
 /*
- * The menu (input_part.h). A left click runs the default row of the menu that a right click would
+ * The menu (player_input.h). A left click runs the default row of the menu that a right click would
  * show: so there is one builder, v3's RS_Minimenu_Build, and one way to run a row.
  */
 #include "configs/configs.h"

@@ -1,8 +1,8 @@
-#ifndef V4_GAME_BOATS_PART_H
-#define V4_GAME_BOATS_PART_H
+#ifndef V4_GAME_BOATS_H
+#define V4_GAME_BOATS_H
 
 /*
- * GameCore's part for boats. World has them and their decks (world/boats.c), a WorldWindow Task
+ * GameCore's work for boats. World has them and their decks (world/boats.c), a WorldWindow Task
  * brings a deck's map like any other, and the Painter goes down into it (painter/decks.c). Here:
  *
  *   boats.c     they come, move and go; how they rock; which of them lie flat; and, for whoever
@@ -21,7 +21,7 @@ struct GameCore;
 struct PktWorldEntityInfo;
 struct WorldPainterView;
 
-struct BoatsPart
+struct Boats
 {
     /* By the view of the deck. */
     SceneId idle[WORLDVIEW_MAX]; /* the sequence by which it rocks. Locked; 0: none */

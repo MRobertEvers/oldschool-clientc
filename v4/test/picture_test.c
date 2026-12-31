@@ -20,7 +20,7 @@
 #include "engine/dat2/dat2_tasks.h"
 #include "engine/world_builder/scenery_element.h"
 #include "engine/world_builder/world_builder.h"
-#include "game/camera_part.h"
+#include "game/camera.h"
 #include "game/game_config.h"
 #include "game/game_host.h"
 #include "game/picture.h"
@@ -829,7 +829,7 @@ view_from(
                                                 TORIRS_VIEWPORT_CLAMP_FOV_MAX_UNSET,
                                                 TORIRS_VIEWPORT_CLAMP_ASPECT_MIN_UNSET,
                                                 TORIRS_VIEWPORT_CLAMP_ASPECT_MAX_UNSET };
-    struct CameraPart camera;
+    struct GameCamera camera;
     struct WorldCameraLimits limits;
     struct ToriDraw_Position before;
     struct View v = { 0 };
@@ -837,18 +837,18 @@ view_from(
     int const z = (stand[1] - world->_base_tile_z) * 128 + 64;
     struct CameraFocus const focus = { x, z, World_HeightAt(world, x, z, stand[2]) };
 
-    CameraPart_Reset(&camera, rules);
+    GameCamera_Reset(&camera, rules);
     camera.still.projection_scale =
         ToriRS_ProjectionForViewport(
             TORIRS_ENV_SCALE_AUTO, -1, rules->viewport_zoom, true, WIDTH, HEIGHT, 256, 256, &clamp)
             .scale;
-    limits = CameraPart_Limits(&camera, rules, 256, 320, HEIGHT);
+    limits = GameCamera_Limits(&camera, rules, 256, 320, HEIGHT);
     for( int i = 0; i < 400; i++ )
     {
         before = camera.eye;
         camera.player.pitch = pitch;
         camera.player.yaw = yaw;
-        CameraPart_Step(&camera, &limits, world, stand[2], &focus);
+        GameCamera_Step(&camera, &limits, world, stand[2], &focus);
         if( memcmp(&before, &camera.eye, sizeof(before)) == 0 && i > 200 )
             break;
     }

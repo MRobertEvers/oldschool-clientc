@@ -11,7 +11,7 @@
 #include "game/rs_clientop.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_worldmap.h"
-#include "game/scripts_part.h"
+#include "game/scripts_changes.h"
 #include "interface/cells.h"
 #include "interface/hooks.h"
 #include "interface/interface.h"

@@ -1,11 +1,12 @@
-/* What plugins are told, and when they run (plugin_part.h). */
+/* What plugins are told, and when they run (plugin_changes.h). */
+#include "game/plugin_changes.h"
+
 #include "configs/configs.h"
 #include "cs2vm2/cs2vm2.h"
 #include "cs2vm2/cs2vm2_runtime.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
 #include "game/game_host.h"
-#include "game/plugin_part.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_entity_apply.h"
 #include "game/rs_game_events.h"

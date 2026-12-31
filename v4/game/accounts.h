@@ -1,5 +1,5 @@
-#ifndef V4_GAME_ACCOUNT_PART_H
-#define V4_GAME_ACCOUNT_PART_H
+#ifndef V4_GAME_ACCOUNTS_H
+#define V4_GAME_ACCOUNTS_H
 
 /*
  * SIGNING IN WITH AN ACCOUNT SERVER: a world whose manifest says `[net:boot] auth=oauth` takes no

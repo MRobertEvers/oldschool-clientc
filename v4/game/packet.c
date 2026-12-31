@@ -1,8 +1,8 @@
 /* One packet of the server: a Task on the main strand that is over in its first step. */
 #include "game/core.h"
 #include "game/game_core.h"
-#include "game/sound_part.h"
-#include "game/world_part.h"
+#include "game/sound_changes.h"
+#include "game/world_changes.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/net_out.h"

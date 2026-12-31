@@ -7,7 +7,7 @@
 #include "engine/uitree_scene_bridge.h" /* v3's names of what is no model of the cache */
 #include "game/core.h"
 #include "game/recipes.h"
-#include "game/scripts_part.h"
+#include "game/scripts_changes.h"
 #include "interface/interface.h"
 #include "interface/nodes.h"
 #include "interface/values.h"

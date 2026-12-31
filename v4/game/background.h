@@ -1,8 +1,8 @@
-#ifndef V4_GAME_BACKGROUND_PART_H
-#define V4_GAME_BACKGROUND_PART_H
+#ifndef V4_GAME_BACKGROUND_H
+#define V4_GAME_BACKGROUND_H
 
 /*
- * GameCore's part for what is done beside it: the platform's facts (platform_features.h), and what
+ * GameCore's work for what is done beside it: the platform's facts (platform_features.h), and what
  * sealed tasks (worker/kinds.h) are to find: the words of the cache on the shelf, and the records
  * of this thread's own library, for those that run here and for what the background thread's has
  * not. Included by game/ alone.

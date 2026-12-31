@@ -11,7 +11,7 @@
 #include "engine/cache_provider.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
-#include "game/plugin_part.h"
+#include "game/plugin_changes.h"
 #include "interface/interface.h"
 #include "interface/names.h"
 #include "interface/nodes.h"

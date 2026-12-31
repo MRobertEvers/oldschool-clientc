@@ -1,7 +1,7 @@
-#ifndef V4_GAME_PAINT_PART_H
-#define V4_GAME_PAINT_PART_H
+#ifndef V4_GAME_PAINT_H
+#define V4_GAME_PAINT_H
 
-/* GameCore's part for the picture (paint.c). Included by game/ alone. */
+/* GameCore's work for the picture (paint.c). Included by game/ alone. */
 
 #include "scene/scene.h"
 

@@ -3,7 +3,7 @@
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
-#include "game/plugin_part.h"
+#include "game/plugin_changes.h"
 #include "game/rs_healthbar.h"
 #include "game/rs_hint_arrow.h"
 #include "net/jbase37.h"

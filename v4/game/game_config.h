@@ -33,8 +33,8 @@ struct GameConfig
     bool turns_camera;        /* a key is held that turns it: for a measurement */
     enum GamePlugins plugins; /* which there may be */
     bool plugins_are_on;      /* one of the player's is on: only then are they made at the start */
-    char const* settings;     /* of this machine: the file (settings_part.h); NULL: none are kept */
-    char const* accounts;     /* of the players here: the file (account_part.h); NULL: likewise */
+    char const* settings; /* of this machine: the file (settings_changes.h); NULL: none are kept */
+    char const* accounts; /* of the players here: the file (accounts.h); NULL: likewise */
     char const* plugin_settings; /* the file; NULL: nothing is kept */
     int most_fps;                /* a second, whatever the settings say; 0: as they say */
     bool strict_lookups;         /* TORIRS_SCAN_METER_STRICT=1 (scan_meter.c) */

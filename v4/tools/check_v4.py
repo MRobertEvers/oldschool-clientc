@@ -119,6 +119,9 @@ for d in sorted(os.listdir(V4)):
         for m in re.finditer(r"^struct (\w+);", text, re.M):
             if m.group(1) in defined:
                 names_v3(path, text[: m.start()].count("\n") + 1, d, defined[m.group(1)], "struct %s (%s)" % (m.group(1), defined[m.group(1)]))
+        # A file is named for what is in it: "part" says only that it belongs to something.
+        if re.search(r"(^|_)parts?[_.]", name):
+            bad.append((path, 1, "name", "a file is no \"part\""))
         for inc in INC.findall(text):
             i = text[: text.index('"%s"' % inc)].count("\n") + 1
             top = inc.split("/")[0]

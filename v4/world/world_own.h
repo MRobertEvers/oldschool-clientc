@@ -1,5 +1,5 @@
-#ifndef V4_WORLD_WORLD_PARTS_H
-#define V4_WORLD_WORLD_PARTS_H
+#ifndef V4_WORLD_WORLD_OWN_H
+#define V4_WORLD_WORLD_OWN_H
 
 /* world/ alone. */
 #include "world/game_world.h"

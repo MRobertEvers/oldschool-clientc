@@ -7,7 +7,7 @@
  * changes.
  */
 #include "game/core.h"
-#include "game/plugin_part.h"
+#include "game/plugin_changes.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_highlight.h"
 #include "mem/torirs_mem.h"

@@ -27,7 +27,7 @@
 #include "game/game_core.h"
 #include "game/game_host.h"
 #include "game/rs_cs2_host.h"
-#include "game/world_part.h"
+#include "game/world_changes.h"
 #include "library/cache_library.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"

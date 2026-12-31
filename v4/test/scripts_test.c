@@ -14,7 +14,7 @@
 #include "game/game_host.h"
 #include "game/interface_changes.h"
 #include "game/rs_cs2_host.h"
-#include "game/scripts_part.h"
+#include "game/scripts_changes.h"
 #include "interface/interface.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"

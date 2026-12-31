@@ -1,7 +1,7 @@
 #include "world/game_world.h"
 
 #include "mem/torirs_mem.h"
-#include "world/world_parts.h"
+#include "world/world_own.h"
 
 #include <assert.h>
 #include <string.h>

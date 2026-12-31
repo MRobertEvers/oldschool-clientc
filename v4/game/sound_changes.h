@@ -1,8 +1,8 @@
-#ifndef V4_GAME_SOUND_PART_H
-#define V4_GAME_SOUND_PART_H
+#ifndef V4_GAME_SOUND_CHANGES_H
+#define V4_GAME_SOUND_CHANGES_H
 
 /*
- * GameCore's part for sound: who hears what. Included by game/ alone.
+ * GameCore's work for sound: who hears what. Included by game/ alone.
  *
  *   sound_changes.c   the changes, and the step: Sound says what is to be played, and Scene is told
  *   packets_sound.c   the packets, each of which calls one of them

@@ -1,8 +1,8 @@
-/* What is under the pointer in the world (input_part.h). */
+/* What is under the pointer in the world (player_input.h). */
 #include "engine/world_builder/world_paint.h"
 #include "game/core.h"
 #include "game/game_host.h"
-#include "game/world_part.h"
+#include "game/world_changes.h"
 #include "painter/drawn_map.h"
 #include "painter/world_painter.h"
 #include "render/torirs_render.h"

@@ -2,7 +2,7 @@
 #include "game/rs_scene_frame.h"
 #include "mem/torirs_mem.h"
 #include "world/game_world.h"
-#include "world/world_parts.h"
+#include "world/world_own.h"
 
 #include <assert.h>
 #include <string.h>

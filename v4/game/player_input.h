@@ -1,8 +1,8 @@
-#ifndef V4_GAME_INPUT_PART_H
-#define V4_GAME_INPUT_PART_H
+#ifndef V4_GAME_PLAYER_INPUT_H
+#define V4_GAME_PLAYER_INPUT_H
 
 /*
- * GameCore's part for what the player does. Included by game/ alone.
+ * GameCore's work for what the player does. Included by game/ alone.
  *
  *   click.c        a frame's clicks and keys: Interface is asked first, and if it was not for it,
  *                  the world. It stops where it is taken.

@@ -10,8 +10,8 @@
  * whoever sets it.
  */
 #include "game/core.h"
-#include "game/paint_part.h"
-#include "game/plugin_part.h"
+#include "game/paint.h"
+#include "game/plugin_changes.h"
 #include "game/rs_cs2_host.h"
 #include "mem/torirs_mem.h"
 #include "plugins/plugins.h"
@@ -321,7 +321,7 @@ feature_set(
     if( strcmp(key, "camera_zoom") == 0 && value == REVCONFIG_CAMERA_WHEEL_PINNED )
         core->camera.zoom = camera->rest;
     if( f->at != IN_FEATURES )
-        core->camera.zoom = CameraPart_ClampZoom(camera, core->camera.zoom);
+        core->camera.zoom = GameCamera_ClampZoom(camera, core->camera.zoom);
     core->seen_changed = true;
     return 1;
 }

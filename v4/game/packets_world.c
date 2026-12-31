@@ -1,5 +1,5 @@
 /*
- * The world's packets: each calls the one function for what it changes (world_part.h), with the
+ * The world's packets: each calls the one function for what it changes (world_changes.h), with the
  * full place.
  *
  * NO PACKET WAITS. What is for a zone of a map that is still being made is kept by MapLoading, and
@@ -7,8 +7,8 @@
  * took.
  */
 #include "game/core.h"
-#include "game/sound_part.h"
-#include "game/world_part.h"
+#include "game/sound_changes.h"
+#include "game/world_changes.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/rev/revpacket.h"

@@ -2,7 +2,7 @@
 
 #include "game/core.h"
 #include "game/old_buttons.h"
-#include "game/plugin_part.h"
+#include "game/plugin_changes.h"
 #include "game/revision_rules.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_entity_apply.h"

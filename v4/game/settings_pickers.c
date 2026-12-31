@@ -3,7 +3,7 @@
 #include "game/client_sprites.h"
 #include "game/core.h"
 #include "game/rs_cs2_host.h"
-#include "game/settings_part.h"
+#include "game/settings_changes.h"
 #include "interface/interface.h"
 #include "pickers/pickers.h"
 #include "revision/revision.h"

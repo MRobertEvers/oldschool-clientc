@@ -1,9 +1,9 @@
 /* A session begins or ends: what goes with it. */
 #include "game/core.h"
-#include "game/paint_part.h"
+#include "game/paint.h"
 #include "game/rs_cs2_host.h"
-#include "game/sound_part.h"
-#include "game/world_part.h"
+#include "game/sound_changes.h"
+#include "game/world_changes.h"
 #include "interface/interface.h"
 #include "log/torirs_log.h"
 #include "session/session.h"

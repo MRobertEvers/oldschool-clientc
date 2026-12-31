@@ -4,7 +4,7 @@
  * row's struct; the script before it reads the row's value, and by that its varp is known.
  */
 #include "game/rs_cs2_host.h"
-#include "game/settings_part.h"
+#include "game/settings_changes.h"
 #include "input/torirs_keymap.h"
 #include "interface/interface.h"
 #include "interface/nodes.h"

@@ -4,7 +4,7 @@
 #include "engine/player_appearance.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
-#include "game/paint_part.h"
+#include "game/paint.h"
 #include "game/recipes.h"
 #include "mem/torirs_mem.h"
 #include "net/rev/packets/pkt_player_appearance.h"

@@ -8,7 +8,7 @@
  */
 #include "game/core.h"
 #include "game/interface_changes.h"
-#include "game/settings_part.h"
+#include "game/settings_changes.h"
 #include "interface/cells.h"
 #include "interface/interface.h"
 #include "interface/nodes.h"

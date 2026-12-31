@@ -1,8 +1,8 @@
-#ifndef V4_GAME_SCRIPTS_PART_H
-#define V4_GAME_SCRIPTS_PART_H
+#ifndef V4_GAME_SCRIPTS_CHANGES_H
+#define V4_GAME_SCRIPTS_CHANGES_H
 
 /*
- * GameCore's part for client scripts. Included by game/ alone.
+ * GameCore's work for client scripts. Included by game/ alone.
  *
  *   scripts_changes.c   running one, the due ones, and the changes that packets make to what
  *                       scripts read

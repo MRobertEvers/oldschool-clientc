@@ -7,7 +7,7 @@
 #include "game/old_music.h"
 #include "game/rs_clientcode.h"
 #include "game/rs_cs2_host.h"
-#include "game/sound_part.h"
+#include "game/sound_changes.h"
 #include "interface/cells.h"
 #include "interface/client_rows.h"
 #include "interface/frame.h"

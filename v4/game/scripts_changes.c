@@ -14,6 +14,8 @@
  * These are copies, made before each script (GameCore_RefreshScriptInputs): local_coord, local_pid,
  * cam_angle_*, viewport_w, viewport_h (the canvas), client.now_ms.
  */
+#include "game/scripts_changes.h"
+
 #include "configs/configs.h"
 #include "cs2vm2/cs2vm2.h"
 #include "cs2vm2/cs2vm2_runtime.h"
@@ -25,10 +27,9 @@
 #include "game/old_buttons.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_server_state.h"
-#include "game/scripts_part.h"
-#include "game/settings_part.h"
-#include "game/sound_part.h"
-#include "game/world_part.h"
+#include "game/settings_changes.h"
+#include "game/sound_changes.h"
+#include "game/world_changes.h"
 #include "interface/hooks.h"
 #include "interface/interface.h"
 #include "interface/nodes.h"

@@ -10,7 +10,7 @@
 #include "game/game_core.h"
 #include "game/game_host.h"
 #include "game/interface_changes.h"
-#include "game/world_part.h"
+#include "game/world_changes.h"
 #include "interface/interface.h"
 #include "interface/values.h"
 #include "mem/torirs_mem_libs.h"

@@ -4,7 +4,7 @@
  * of it can be seen: until then the last picture of the old world stands (hold_world in paint.c).
  */
 #include "client_run.h"
-#include "game/world_part.h"
+#include "game/world_changes.h"
 
 #define RECORDING "idx4684.bin"
 

@@ -12,7 +12,7 @@
 #include "game/core.h"
 #include "game/rs_clientop.h"
 #include "game/rs_cs2_host.h"
-#include "game/world_part.h"
+#include "game/world_changes.h"
 #include "mem/torirs_mem.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"

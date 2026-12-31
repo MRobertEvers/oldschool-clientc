@@ -1,8 +1,8 @@
-#ifndef V4_GAME_CAMERA_PART_H
-#define V4_GAME_CAMERA_PART_H
+#ifndef V4_GAME_CAMERA_H
+#define V4_GAME_CAMERA_H
 
 /*
- * GameCore's part for the camera (camera.c; the server's packets for it: packets_camera.c).
+ * GameCore's work for the camera (camera.c; the server's packets for it: packets_camera.c).
  *
  * Two move it, and neither knows of the other: the server (v3's CamScript: where to, how fast, and
  * the shake) and the player (v3's WorldCameraOrbit: behind whom it follows, by his keys and mouse).
@@ -22,7 +22,7 @@ struct RevConfigCameraItem;
 struct RevPacket;
 struct World;
 
-struct CameraPart
+struct GameCamera
 {
     struct CamScript server;
     struct WorldCameraOrbit player;
@@ -51,35 +51,35 @@ struct CameraFocus
 
 /* As before anyone touched it: at a login. */
 void
-CameraPart_Reset(
-    struct CameraPart* c,
+GameCamera_Reset(
+    struct GameCamera* c,
     struct RevConfigCameraItem const* rules);
 /* What it may do now. `near`, `far`: how much farther back it sits in a low and in a high view of
  * the world (VIEWPORT_SETZOOM), and `height` that view's. */
 struct WorldCameraLimits
-CameraPart_Limits(
-    struct CameraPart const* c,
+GameCamera_Limits(
+    struct GameCamera const* c,
     struct RevConfigCameraItem const* rules,
     int near,
     int far,
     int height);
 /* How far back it may sit. */
 int
-CameraPart_ClampZoom(
+GameCamera_ClampZoom(
     struct RevConfigCameraItem const* rules,
     int zoom);
 /* 20 ms. `focus` NULL: nobody is here to be followed, and it stays unless the server moves it. */
 void
-CameraPart_Step(
-    struct CameraPart* c,
+GameCamera_Step(
+    struct GameCamera* c,
     struct WorldCameraLimits const* limits,
     struct World const* map,
     int level,
     struct CameraFocus const* focus);
 /* CAM_LOOKAT, at once. */
 void
-CameraPart_LookAt(
-    struct CameraPart* c,
+GameCamera_LookAt(
+    struct GameCamera* c,
     struct WorldCameraLimits const* limits,
     int x,
     int y,

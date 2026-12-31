@@ -1,7 +1,7 @@
 /* PluginExec, of the menu: a plugin adds rows, takes some away, and says their order. */
 #include "game/core.h"
-#include "game/input_part.h"
-#include "game/plugin_part.h"
+#include "game/player_input.h"
+#include "game/plugin_changes.h"
 #include "game/rs_minimenu_build.h"
 #include "interface/nodes.h"
 #include "mem/torirs_mem.h"

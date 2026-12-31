@@ -5,7 +5,7 @@
 #include "game/interface_changes.h"
 #include "game/old_buttons.h"
 #include "game/rs_cs2_host.h"
-#include "game/settings_part.h"
+#include "game/settings_changes.h"
 #include "interface/frame.h"
 #include "interface/interface.h"
 #include "revconfig/revconfig_refs.h"

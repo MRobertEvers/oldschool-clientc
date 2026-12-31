@@ -1,12 +1,12 @@
 /* How a loc looks that is no thing of its zone's group: one that plays a sequence, or was changed
- * (world_part.h). */
+ * (world_changes.h). */
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
-#include "game/paint_part.h"
+#include "game/paint.h"
 #include "game/recipes.h"
-#include "game/sound_part.h"
-#include "game/world_part.h"
+#include "game/sound_changes.h"
+#include "game/world_changes.h"
 #include "mem/torirs_mem.h"
 #include "painter/drawn_map.h"
 #include "painter/world_painter.h"

@@ -1,7 +1,8 @@
 /*
- * Where the eye is and where it looks (camera_part.h).
+ * Where the eye is and where it looks (camera.h).
  */
-#include "game/camera_part.h"
+#include "game/camera.h"
+
 #include "game/core.h"
 #include "game/rs_cs2_host.h"
 #include "render/torirs_viewport_projection.h"
@@ -34,8 +35,8 @@ tile_middle(int tile)
 }
 
 void
-CameraPart_Reset(
-    struct CameraPart* c,
+GameCamera_Reset(
+    struct GameCamera* c,
     struct RevConfigCameraItem const* rules)
 {
     assert(c);
@@ -52,8 +53,8 @@ CameraPart_Reset(
 }
 
 struct WorldCameraLimits
-CameraPart_Limits(
-    struct CameraPart const* c,
+GameCamera_Limits(
+    struct GameCamera const* c,
     struct RevConfigCameraItem const* rules,
     int near,
     int far,
@@ -88,7 +89,7 @@ fine_angle(double radians)
  * client.java:1121). */
 static void
 angles_to(
-    struct CameraPart const* c,
+    struct GameCamera const* c,
     struct WorldCameraLimits const* limits,
     int x,
     int y,
@@ -114,7 +115,7 @@ angles_to(
 
 static void
 turn_to(
-    struct CameraPart* c,
+    struct GameCamera* c,
     int pitch,
     int yaw)
 {
@@ -127,7 +128,7 @@ turn_to(
 
 static void
 turn_toward(
-    struct CameraPart* c,
+    struct GameCamera* c,
     int to_pitch,
     int to_yaw)
 {
@@ -147,7 +148,7 @@ turn_toward(
 
 static void
 walk_toward(
-    struct CameraPart* c,
+    struct GameCamera* c,
     int x,
     int y,
     int z)
@@ -162,8 +163,8 @@ walk_toward(
 }
 
 void
-CameraPart_LookAt(
-    struct CameraPart* c,
+GameCamera_LookAt(
+    struct GameCamera* c,
     struct WorldCameraLimits const* limits,
     int x,
     int y,
@@ -182,7 +183,7 @@ CameraPart_LookAt(
 
 static void
 move_by_server(
-    struct CameraPart* c,
+    struct GameCamera* c,
     struct World const* map,
     int level)
 {
@@ -206,7 +207,7 @@ move_by_server(
 
 static void
 turn_by_server(
-    struct CameraPart* c,
+    struct GameCamera* c,
     struct WorldCameraLimits const* limits,
     struct World const* map,
     int level)
@@ -240,7 +241,7 @@ turn_by_server(
 /* CAM_MODE 1: the keys move what it looks at. */
 static void
 move_freely(
-    struct CameraPart* c,
+    struct GameCamera* c,
     struct CameraFocus const* focus)
 {
     int step;
@@ -289,7 +290,7 @@ highest_round(
 /* Behind whom it follows; or, after CAM_SMOOTHRESET, a step on the way there. */
 static void
 follow(
-    struct CameraPart* c,
+    struct GameCamera* c,
     struct WorldCameraLimits const* limits,
     struct World const* map,
     int level,
@@ -338,8 +339,8 @@ follow(
 /* ---- */
 
 void
-CameraPart_Step(
-    struct CameraPart* c,
+GameCamera_Step(
+    struct GameCamera* c,
     struct WorldCameraLimits const* limits,
     struct World const* map,
     int level,
@@ -464,7 +465,7 @@ find_focus(
 }
 
 int
-CameraPart_ClampZoom(
+GameCamera_ClampZoom(
     struct RevConfigCameraItem const* rules,
     int zoom)
 {
@@ -479,7 +480,7 @@ GameCore_CameraLimits(struct GameCore const* core)
 {
     struct RS_CS2Host const* const said = core->cs2;
 
-    return CameraPart_Limits(
+    return GameCamera_Limits(
         &core->camera,
         &core->rules.camera,
         said->viewport_zoom,
@@ -489,7 +490,7 @@ GameCore_CameraLimits(struct GameCore const* core)
 
 static void
 turn_player(
-    struct CameraPart* c,
+    struct GameCamera* c,
     int pitch,
     int yaw)
 {
@@ -542,7 +543,7 @@ GameCore_StepCamera(struct GameCore* core)
     apply_script_camera(core);
     limits = GameCore_CameraLimits(core);
     follows = find_focus(core, core->world->root, &focus);
-    CameraPart_Step(
+    GameCamera_Step(
         &core->camera,
         &limits,
         core->world->root,
@@ -556,7 +557,7 @@ GameCore_DragCamera(
     int right,
     int down)
 {
-    struct CameraPart* const c = &core->camera;
+    struct GameCamera* const c = &core->camera;
     struct WorldCameraLimits const limits = GameCore_CameraLimits(core);
 
     if( right != 0 || down != 0 )
@@ -575,7 +576,7 @@ GameCore_WheelCamera(
 
     if( rules->wheel == REVCONFIG_CAMERA_WHEEL_LIVE && rules->zoom_closest < rules->zoom_furthest )
         core->camera.zoom =
-            CameraPart_ClampZoom(rules, core->camera.zoom - notches * rules->wheel_step);
+            GameCamera_ClampZoom(rules, core->camera.zoom - notches * rules->wheel_step);
 }
 
 void
@@ -584,7 +585,7 @@ GameCore_ShiftCamera(
     int tiles_x,
     int tiles_z)
 {
-    struct CameraPart* const c = &core->camera;
+    struct GameCamera* const c = &core->camera;
 
     c->player.anchor_x -= (float)(tiles_x * 128);
     c->player.anchor_z -= (float)(tiles_z * 128);
@@ -596,7 +597,7 @@ GameCore_ShiftCamera(
 struct WorldPictureCamera
 GameCore_PictureCamera(struct GameCore const* core)
 {
-    struct CameraPart const* const c = &core->camera;
+    struct GameCamera const* const c = &core->camera;
     struct WorldCameraLimits const limits = GameCore_CameraLimits(core);
     struct WorldPictureCamera made;
 
