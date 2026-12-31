@@ -54,13 +54,13 @@ SoundDevice_Close(struct SoundDevice* d)
 }
 
 int
-SoundDevice_BlockFrames(struct SoundDevice const* d)
+SoundDevice_GetBlockFrames(struct SoundDevice const* d)
 {
     return PlatformAudio_BlockFrames(d->audio);
 }
 
 void
-SoundDevice_Submit(
+SoundDevice_SubmitCommands(
     struct SoundDevice* d,
     struct ToriRS_AudioCommand const* commands,
     int count)
@@ -69,7 +69,7 @@ SoundDevice_Submit(
 }
 
 void
-SoundDevice_Samples(
+SoundDevice_AddSamples(
     struct SoundDevice* d,
     SceneId id,
     struct ToriDraw_Sound const* data)
@@ -88,7 +88,7 @@ SoundDevice_Samples(
 }
 
 void
-SoundDevice_Frame(struct SoundDevice* d)
+SoundDevice_Update(struct SoundDevice* d)
 {
     PlatformAudio_Update(d->audio);
 }

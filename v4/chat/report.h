@@ -11,21 +11,21 @@ struct LibToriRS_Input;
 
 enum
 {
-    REPORT_NAME_LETTERS = 12
+    REPORT_NAME_MAX = 12
 };
 
 struct Report
 {
-    char name[REPORT_NAME_LETTERS + 1];
-    bool silences;
+    char name[REPORT_NAME_MAX + 1];
+    bool mute_selected;
 };
 
-/* `name`: who said the line that is reported; "": it is typed. */
+/* The report screen was opened. `name`: who said the reported line; "": the player types it. */
 void
-Report_Begin(
+Report_Open(
     struct Report* report,
     char const* name);
-/* The frame's keys, while the screen is there. True: the name is another. */
+/* Keys of this frame while the report screen is open. True: the name changed. */
 bool
 Report_HandleKeys(
     struct Report* report,

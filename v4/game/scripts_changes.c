@@ -3,11 +3,11 @@
  *
  * THESE VALUES STAY INSIDE v3's STRUCT (core->cs2), because the op code that reads them reads
  * them there, and they are nowhere else:
- *   clan, groups, tables->friends_chat: v3's own modules rs_clan, rs_group_store, rs_friends_chat
- *   stockmarket, trading_post, tables->objunlock_*: the exchange, and what is unlocked
- *   game_options, device_options, volume_*: the settings; RS_CS2Host_SetOption has their rules
- *   window_mode, default_window_mode, client_layout_mode, safe_area_*, battery_*, network_kind,
- *   renderer_*, osrs_key_*, mouse_x, mouse_y, client: the device
+ *   clan, groups, tables->handle_friends_chat_packet: v3's own modules rs_clan, rs_group_store,
+ *   rs_friends_chat stockmarket, trading_post, tables->objunlock_*: the exchange, and what is
+ *   unlocked game_options, device_options, volume_*: the settings; RS_CS2Host_SetOption has their
+ *   rules window_mode, default_window_mode, client_layout_mode, safe_area_*, battery_*,
+ *   network_kind, renderer_*, osrs_key_*, mouse_x, mouse_y, client: the device
  *   viewport_zoom*, viewport_fov*, viewport_aspect*, cam_follow_height, minimap_zoom: what scripts
  *   set of the camera
  *   tables->highlight, ->clientop, ->overlay, worldmap: what scripts mark and put over the world
@@ -22,9 +22,9 @@
 #include "cs2vm2/cs2vm2_script.h"
 #include "engine/cache_provider.h"
 #include "engine/torirs_types.h"
+#include "game/component_buttons_2004.h"
 #include "game/core.h"
 #include "game/interface_changes.h"
-#include "game/old_buttons.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_server_state.h"
 #include "game/settings_changes.h"
@@ -55,37 +55,37 @@
 
 /* A varp has another value, whoever wrote it: v3's writers all say so here. */
 static void
-varp_written(
+handle_varp_written(
     void* user,
     int varp)
 {
     struct GameCore* const core = user;
     struct RS_CS2Host* const host = core->cs2;
 
-    if( GameCore_HasOldInterfaces(core) )
-        GameCore_HandleClientVarp(core, varp); /* the cache says which are the volumes */
+    if( GameCore_Is2004Interface(core) )
+        GameCore_ApplyClientVarp(core, varp); /* the cache says which are the volumes */
     else
         RS_CS2Host_SyncAudioVarp(host, varp); /* four of them are the volumes, by their numbers */
     GameCore_ApplyVolumeSettings(core);
-    Conditions_Tell(&core->conditions, CONDITION_VARPS);
+    Conditions_MarkChanged(&core->conditions, CONDITION_VARPS);
     GameCore_UpdateWorldForVarp(core, varp);
     if( varp == core->cannon_varp && varp > 0 && VarPManager_GetVarp(&core->varps, varp) > 0 )
         GameCore_LoadBuiltInPlugins(core);
     /* No listener of the labels' script names the two that turn them on. */
     if( varp == VarPManager_VarbitBaseVar(&core->varps, host->varbit_ground_items_enabled) ||
         varp == VarPManager_VarbitBaseVar(&core->varps, host->varbit_ground_items_modifier_key) )
-        GameCore_TellScriptsAllItemsChanged(core);
+        GameCore_InvalidateGroundLabels(core);
 }
 
 void
-GameCore_OpenScripts(struct GameCore* core)
+GameCore_InitScripts(struct GameCore* core)
 {
     struct RS_CS2Host* const host = ToriMem_Calloc(ToriMem_Script(), 1, sizeof(*host));
 
     assert(host);
     RS_CS2Host_Init(
         host,
-        Interface_Tree(core->interface), /* v3's op code works on it directly */
+        Interface_GetTree(core->interface), /* v3's op code works on it directly */
         Configs_Provider(core->configs),
         &core->invs,
         &core->varps,
@@ -100,34 +100,35 @@ GameCore_OpenScripts(struct GameCore* core)
     core->cs2 = host;
     Conditions_Init(
         &core->conditions,
-        Interface_Tree(core->interface),
+        Interface_GetTree(core->interface),
         Configs_Provider(core->configs),
         &core->invs,
         &core->varps,
         &core->stats);
-    core->scripts = (struct Scripts){ .vms = host->vms, .exec = GameCore_HostExec, .user = host };
-    GameCore_OpenListeners(core);
-    GameCore_ForgetPlayerOps(core);
+    core->scripts =
+        (struct Scripts){ .vms = host->vms, .exec = GameCore_HandleScriptRequest, .user = host };
+    GameCore_CreateListeners(core);
+    GameCore_ResetPlayerOps(core);
     host->client_clock++; /* v3's counts one step of its startup more: the recordings are compared
                              by it */
     GameCore_ApplySettings(core);
-    GameCore_TellScriptsClientType(core);
+    GameCore_InitScriptsClientType(core);
     /* What idletimer_get counts down from (click.c). */
-    host->client.last_input_ms = (int64_t)core->steps * 20;
+    host->client.last_input_ms = (int64_t)core->step_count * 20;
     host->client.idle_timeout_ms =
         (int64_t)ToriRS_Features_IdleLogoutCycles(&core->rules.features) *
         TORIRS_IDLE_LOGOUT_CYCLE_MS;
-    GameCore_SetScriptWorldFields(core);
-    VarPManager_SetChangeCallback(&core->varps, varp_written, core);
-    GameCore_BeginSettings(core);
+    GameCore_ConnectScriptsToWorld(core);
+    VarPManager_SetChangeCallback(&core->varps, handle_varp_written, core);
+    GameCore_StartTrackingSettings(core);
 }
 
 void
-GameCore_CloseScripts(struct GameCore* core)
+GameCore_FreeScripts(struct GameCore* core)
 {
     if( !core->cs2 )
         return;
-    GameCore_CloseListeners(core);
+    GameCore_FreeListeners(core);
     RS_CS2Host_Free(core->cs2);
     ToriMem_Free(ToriMem_Script(), core->cs2);
     core->cs2 = NULL;
@@ -136,7 +137,7 @@ GameCore_CloseScripts(struct GameCore* core)
 /* ---- one script ---- */
 
 static void
-stop_client(char const* why)
+abort_on_script_loop(char const* why)
 {
     TORIRS_ERR("fatal: the scripts do not come to rest: %s\n", why);
     fflush(stderr);
@@ -149,17 +150,18 @@ close_modals(struct GameCore* core)
 {
     struct InterfaceSlots open;
 
-    SESSION_SEND(core->session, net_out_close_modal(net->rev, net->random_out, buf, sizeof(buf)));
+    SESSION_SEND(
+        core->session, net_out_close_modal(net->rev, net->opcode_cipher, buf, sizeof(buf)));
     Interface_ListSlots(core->interface, &open);
     for( int i = 0; i < open.count; i++ )
-        if( open.of[i].type == 0 || open.of[i].type == 3 )
-            GameCore_CloseInterface(core, open.of[i].component);
+        if( open.slots[i].type == 0 || open.slots[i].type == 3 )
+            GameCore_CloseInterface(core, open.slots[i].component);
 }
 
 /* The script of the frame's layout ends at once if it is of the same class as before; and the
  * server has to be told all the same (canvas.c), as in v3. */
 static void
-note_layout(
+record_layout_choice(
     struct RS_CS2Host* host,
     struct RS_CS2Call const* call)
 {
@@ -187,7 +189,7 @@ describe_component(
     if( node < 0 )
         return;
     if( call->str_count > 0 )
-        event->option = Interface_NodeOption(ui, node);
+        event->option = Interface_GetNodeOption(ui, node);
     of = Interface_DescribeNode(ui, node);
     if( of.child < 0 )
         return;
@@ -197,7 +199,7 @@ describe_component(
 
 /* Not for one whose component has gone. */
 static void
-run_machine(
+run_in_vm(
     struct GameCore* core,
     struct RS_CS2Call const* call,
     struct ScriptsEvent event)
@@ -227,18 +229,18 @@ run_machine(
     h->close_at_end =
         false; /* as the reference: one by an operation's script is not the picker's */
     h->trace_script_id = script->script_id;
-    vm = Scripts_Begin(&core->scripts, script, call, &event, &window);
+    vm = Scripts_BeginRun(&core->scripts, script, call, &event, &window);
     /* What it is given says which row of "All settings" was pressed
      * (GameCore_OpenSettingsPickers). */
     RS_CS2Host_ScriptStarted(h, CS2VM2_ThreadMain(vm), call->component_id);
-    Scripts_Run(&core->scripts, vm, call);
+    Scripts_RunPrepared(&core->scripts, vm, call);
     h->trace_script_id = -1;
     h->script_running = false;
 }
 
 /* `event` NULL: nothing that a script could ask about. */
 static void
-run(
+run_script(
     struct GameCore* core,
     struct RS_CS2Call const* call,
     struct ScriptsEvent const* event)
@@ -246,32 +248,33 @@ run(
     static struct ScriptsEvent const nothing = { .op = 1, .key_code = -1 };
 
     GameCore_RefreshScriptInputs(core);
-    note_layout(core->cs2, call);
-    run_machine(core, call, event ? *event : nothing);
-    GameCore_FinishScript(core);
+    record_layout_choice(core->cs2, call);
+    run_in_vm(core, call, event ? *event : nothing);
+    GameCore_RunScriptAftermath(core);
 }
 
 void
-GameCore_FinishScript(struct GameCore* core)
+GameCore_RunScriptAftermath(struct GameCore* core)
 {
-    struct ScriptsPicked picked;
+    struct TriggeredOperation picked;
 
     while( GameCore_TakeQueuedOperations(core, &picked) )
     {
         bool const allowed =
             picked.op >= 1 && picked.op <= 10 &&
-            (Interface_Events(core->interface, picked.component) & (1u << picked.op));
+            (Interface_GetEvents(core->interface, picked.component) & (1u << picked.op));
 
-        if( ++core->scripts_nested >= ROUNDS_MOST )
+        if( ++core->script_depth >= ROUNDS_MOST )
         {
             TORIRS_ERR("operation %d of component 0x%x\n", picked.op, (unsigned)picked.component);
-            stop_client("this operation's script presses it again");
+            abort_on_script_loop("this operation's script presses it again");
         }
         if( picked.call.script_id > 0 )
-            run(core, &picked.call, &(struct ScriptsEvent){ .op = picked.op, .key_code = -1 });
-        core->scripts_nested--;
+            run_script(
+                core, &picked.call, &(struct ScriptsEvent){ .op = picked.op, .key_code = -1 });
+        core->script_depth--;
         if( allowed )
-            GameCore_SendOperation(core, &picked);
+            GameCore_SendComponentOperation(core, &picked);
     }
     if( !core->cs2->close_at_end )
         return;
@@ -286,11 +289,11 @@ GameCore_RunScript(
 {
     assert(core);
     assert(call);
-    run(core, call, NULL);
+    run_script(core, call, NULL);
 }
 
 void
-GameCore_RunEvent(
+GameCore_RunScriptWithEvent(
     struct GameCore* core,
     struct RS_CS2Call const* call,
     struct ScriptsEvent const* event)
@@ -298,7 +301,7 @@ GameCore_RunEvent(
     assert(core);
     assert(call);
     assert(event);
-    run(core, call, event);
+    run_script(core, call, event);
 }
 
 /* ---- the due ones ---- */
@@ -315,23 +318,23 @@ count_round(
             call->script_id,
             (unsigned)call->component_id);
     if( round > ROUNDS_MOST )
-        stop_client("those above make each other due");
+        abort_on_script_loop("those above make each other due");
 }
 
 void
-GameCore_SettleScripts(struct GameCore* core)
+GameCore_RunDueScripts(struct GameCore* core)
 {
     struct RS_CS2Call call = { 0 };
 
-    assert(core->step_part == STEP_ENDED);
-    for( int round = 1; GameCore_AddListener(core); round++ )
+    assert(core->step_phase == STEP_ENDED);
+    for( int round = 1; GameCore_CollectDueListeners(core); round++ )
     {
         while( GameCore_NextDueListener(core, &call) )
         {
             count_round(&call, round);
-            run(core, &call, NULL);
+            run_script(core, &call, NULL);
         }
-        Interface_Layout(core->interface);
+        Interface_UpdateLayout(core->interface);
     }
 }
 
@@ -356,16 +359,16 @@ scripts_step(
     (void)pass;
     PT_BEGIN(&self->pt);
     GameCore_BeginListenerCycle(core);
-    while( GameCore_AddListener(core) )
+    while( GameCore_CollectDueListeners(core) )
     {
         self->rounds++;
         while( GameCore_NextDueListener(core, &self->call) )
         {
             count_round(&self->call, self->rounds);
-            run(core, &self->call, NULL);
+            run_script(core, &self->call, NULL);
             PT_YIELD(&self->pt);
         }
-        Interface_Layout(core->interface);
+        Interface_UpdateLayout(core->interface);
     }
     PT_END(&self->pt);
 }
@@ -377,7 +380,7 @@ scripts_free(struct ToriRS_Task* task)
 }
 
 void
-GameCore_StepScripts(struct GameCore* core)
+GameCore_PostScriptsStep(struct GameCore* core)
 {
     static struct ToriRS_TaskVTable const k_scripts = { .step = scripts_step,
                                                         .free = scripts_free };
@@ -386,21 +389,21 @@ GameCore_StepScripts(struct GameCore* core)
     assert(core);
     if( !core->cs2 )
         return; /* startup */
-    if( core->all_piles )
-        GameCore_RequestAllItems(core);
+    if( core->ground_labels_dirty )
+        GameCore_QueueAllGroundLabels(core);
     self = ToriMem_Calloc(ToriMem_Script(), 1, sizeof(*self));
     assert(self);
     self->task.vtable = &k_scripts;
     snprintf(self->task.name, sizeof(self->task.name), "Scripts");
     self->core = core;
     PT_INIT(&self->pt);
-    Strand_Post(core->main, &self->task);
+    Strand_PostTask(core->main_strand, &self->task);
 }
 
 /* ---- of the interface ---- */
 
 void
-GameCore_RunInterfaceOpened(
+GameCore_RunOpenedHooks(
     struct GameCore* core,
     int group)
 {
@@ -435,7 +438,7 @@ GameCore_RunInterfaceOpened(
 }
 
 void
-GameCore_RunInterfaceClosed(
+GameCore_RemoveClosedHooks(
     struct GameCore* core,
     int group)
 {
@@ -445,7 +448,7 @@ GameCore_RunInterfaceClosed(
 
 /* Noted before the first one runs: one may make the nodes anew that another stands on. */
 static void
-run_noted(
+run_node_hooks(
     struct GameCore* core,
     struct UITreeNodeRef const* noted,
     int count,
@@ -466,7 +469,7 @@ run_noted(
  * arguments that it has when its turn comes, for the reference walks and runs at once
  * (class108.method3748). */
 void
-GameCore_RunSlotsChanged(struct GameCore* core)
+GameCore_RunSubChangeHooks(struct GameCore* core)
 {
     int const listening = Interface_CountSlotListeners(core->interface);
     struct UITreeNodeRef* noted;
@@ -475,7 +478,7 @@ GameCore_RunSlotsChanged(struct GameCore* core)
         return;
     noted = ToriMem_Alloc(ToriMem_Script(), (size_t)listening * sizeof(*noted));
     assert(noted);
-    run_noted(
+    run_node_hooks(
         core,
         noted,
         Interface_ListSlotListeners(core->interface, noted),
@@ -485,7 +488,7 @@ GameCore_RunSlotsChanged(struct GameCore* core)
 
 /* TRIGGER_ONDIALOGABORT: whoever is shown and listens for it. */
 static void
-dialog_abort(struct GameCore* core)
+run_dialog_abort_hooks(struct GameCore* core)
 {
     struct UITreeNodeRef noted[64];
     int32_t node = -1;
@@ -494,18 +497,18 @@ dialog_abort(struct GameCore* core)
     while( count < 64 && (node = Interface_NextListener(
                               core->interface, UITREE_HOOK_ON_DIALOG_ABORT, node)) >= 0 )
         noted[count++] = Interface_NodeRef(core->interface, node);
-    run_noted(core, noted, count, UITREE_HOOK_ON_DIALOG_ABORT);
+    run_node_hooks(core, noted, count, UITREE_HOOK_ON_DIALOG_ABORT);
 }
 
 void
-GameCore_RunComponentShown(struct GameCore* core)
+GameCore_MarkComponentShown(struct GameCore* core)
 {
     assert(core);
     core->cs2->widgets_loaded_dirty = 1;
 }
 
 void
-GameCore_RunComponentsResized(
+GameCore_QueueResizeHooks(
     struct GameCore* core,
     int const* components,
     int count)
@@ -545,7 +548,7 @@ run_client_script(
 }
 
 static void
-friends_chat(
+handle_friends_chat_packet(
     struct GameCore* core,
     int packet,
     struct PktRawPayload const* p)
@@ -558,13 +561,13 @@ friends_chat(
             : RS_FriendsChat_ApplySingleUser(chat, p->data, p->length, host->local_player_name);
 
     if( !read )
-        TORIRS_ERR("packet: %s was not understood\n", PacketName(packet));
+        TORIRS_ERR("packet: %s was not understood\n", Packet_GetName(packet));
     RS_FriendsChat_Sort(chat, host->map_world);
     core->cs2->clan_transmit_dirty = 1;
 }
 
 static int
-varclan_type(
+get_varclan_type(
     void* host,
     int var)
 {
@@ -572,7 +575,7 @@ varclan_type(
 }
 
 static void
-clan(
+handle_clan_packet(
     struct GameCore* core,
     int packet,
     struct PktRawPayload const* p)
@@ -592,7 +595,7 @@ clan(
         RS_ClanStore_VarClanDisable(store);
         return;
     case PKT_NAME_VARCLAN:
-        read = RS_ClanStore_ApplyVarClan(store, p->data, p->length, varclan_type, host);
+        read = RS_ClanStore_ApplyVarClan(store, p->data, p->length, get_varclan_type, host);
         break;
     case PKT_NAME_CLANCHANNEL_FULL:
         read = RS_ClanStore_ApplyChannelFull(store, p->data, p->length);
@@ -605,7 +608,7 @@ clan(
             SESSION_SEND(
                 core->session,
                 net_out_clanchannel_full_request(
-                    net->rev, net->random_out, buf, sizeof(buf), missed));
+                    net->rev, net->opcode_cipher, buf, sizeof(buf), missed));
         break;
     case PKT_NAME_CLANSETTINGS_FULL:
         read = RS_ClanStore_ApplySettingsFull(store, p->data, p->length);
@@ -619,16 +622,16 @@ clan(
             SESSION_SEND(
                 core->session,
                 net_out_clansettings_full_request(
-                    net->rev, net->random_out, buf, sizeof(buf), missed));
+                    net->rev, net->opcode_cipher, buf, sizeof(buf), missed));
         break;
     }
     if( !read )
-        TORIRS_ERR("packet: %s was not understood\n", PacketName(packet));
+        TORIRS_ERR("packet: %s was not understood\n", Packet_GetName(packet));
 }
 
 /* A line of a clan channel that this client is in. */
 static void
-clan_line(
+add_clan_message(
     struct GameCore* core,
     bool system,
     struct PktMessageClanChannel const* p)
@@ -666,12 +669,12 @@ clan_line(
         type = own ? RS_CHAT_TYPE_CLAN_CHAT : RS_CHAT_TYPE_CLAN_GUEST_CHAT;
     RS_Chat_AddMessage(&core->chat, type, name, channel->name, shown, core->cs2->client_clock);
     core->cs2->chat_transmit_dirty = 1;
-    GameCore_TellPluginsChatLine(core, type, system ? channel->name : p->sender, text);
+    GameCore_NotifyPluginsChatLine(core, type, system ? channel->name : p->sender, text);
 }
 
 /* Script 85 hears of a group that comes or goes. */
 static void
-group_told(
+run_group_changed_script(
     void* user,
     int type,
     int index,
@@ -689,7 +692,7 @@ group_told(
 }
 
 static void
-group(
+handle_group_packet(
     struct GameCore* core,
     struct RevPacket const* packet)
 {
@@ -707,11 +710,16 @@ group(
                 packet->_group_var.updates[i].string_value);
     else if( p->length > 0 ) /* empty: he is in none */
         RS_GroupStore_ApplyFull(
-            store, Configs_Groups(core->configs), p->data, p->length, group_told, core);
+            store,
+            Configs_GroupTypes(core->configs),
+            p->data,
+            p->length,
+            run_group_changed_script,
+            core);
 }
 
 static void
-offer(
+handle_exchange_offer(
     struct GameCore* core,
     struct PktUpdateStockmarketSlot const* p)
 {
@@ -732,7 +740,7 @@ offer(
 }
 
 static void
-unlocks(
+handle_obj_unlocks(
     struct GameCore* core,
     struct PktObjUnlock const* p)
 {
@@ -767,7 +775,7 @@ GameCore_HandleScriptPacket(
         run_client_script(core, packet->_runclientscript);
         return true;
     case PKT_NAME_TRIGGER_ONDIALOGABORT:
-        dialog_abort(core);
+        run_dialog_abort_hooks(core);
         return true;
     case PKT_NAME_URL_OPEN:
         snprintf(
@@ -775,11 +783,11 @@ GameCore_HandleScriptPacket(
             sizeof(core->cs2->client.pending_open_url),
             "%s",
             packet->_text.text);
-        GameCore_OpenPage(core);
+        GameCore_QueuePageToOpen(core);
         return true;
     case PKT_NAME_UPDATE_FRIENDCHAT_CHANNEL_FULL:
     case PKT_NAME_UPDATE_FRIENDCHAT_CHANNEL_SINGLEUSER:
-        friends_chat(core, packet->packet_type, &packet->_raw_payload);
+        handle_friends_chat_packet(core, packet->packet_type, &packet->_raw_payload);
         return true;
     case PKT_NAME_VARCLAN:
     case PKT_NAME_VARCLAN_ENABLE:
@@ -788,32 +796,32 @@ GameCore_HandleScriptPacket(
     case PKT_NAME_CLANCHANNEL_DELTA:
     case PKT_NAME_CLANSETTINGS_FULL:
     case PKT_NAME_CLANSETTINGS_DELTA:
-        clan(core, packet->packet_type, &packet->_raw_payload);
+        handle_clan_packet(core, packet->packet_type, &packet->_raw_payload);
         return true;
     case PKT_NAME_MESSAGE_CLANCHANNEL:
     case PKT_NAME_MESSAGE_CLANCHANNEL_SYSTEM:
-        clan_line(
+        add_clan_message(
             core,
             packet->packet_type == PKT_NAME_MESSAGE_CLANCHANNEL_SYSTEM,
             &packet->_message_clanchannel);
         return true;
     case PKT_NAME_GROUP_FULL:
     case PKT_NAME_GROUP_VAR:
-        group(core, packet);
+        handle_group_packet(core, packet);
         return true;
     case PKT_NAME_UPDATE_STOCKMARKET_SLOT:
-        offer(core, &packet->_update_stockmarket_slot);
+        handle_exchange_offer(core, &packet->_update_stockmarket_slot);
         return true;
     case PKT_NAME_UPDATE_TRADINGPOST:
         RS_CS2Host_ApplyTradingPost(
-            core->cs2, &packet->_update_tradingpost, (int64_t)core->steps * 20);
+            core->cs2, &packet->_update_tradingpost, (int64_t)core->step_count * 20);
         core->cs2->active_offers_transmit_dirty = 1;
         return true;
     case PKT_NAME_OBJUNLOCK_RESET:
         core->cs2->tables->objunlock_present = false;
         return true;
     case PKT_NAME_OBJUNLOCK_UPDATE:
-        unlocks(core, &packet->_objunlock_update);
+        handle_obj_unlocks(core, &packet->_objunlock_update);
         return true;
     default:
         return false;
@@ -848,7 +856,7 @@ GameCore_ReplayPlayerAction(
 }
 
 void
-GameCore_ForgetScripts(struct GameCore* core)
+GameCore_ResetScripts(struct GameCore* core)
 {
     assert(core);
     if( !core->cs2 )

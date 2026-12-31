@@ -20,12 +20,12 @@ struct SessionAccount;
 struct ToriRS_Task;
 
 void
-GameCore_OpenLogin(struct GameCore* core);
+GameCore_InitLogin(struct GameCore* core);
 void
-GameCore_CloseLogin(struct GameCore* core); /* after its Task */
+GameCore_DestroyLogin(struct GameCore* core); /* after its Task */
 
 /* Nobody is logging in or in the game. What becomes of it Session tells: SESSION_LOGGED_IN or
- * SESSION_LOST_REFUSED. The strings are copied. */
+ * SESSION_LOGIN_FAILED. The strings are copied. */
 void
 GameCore_LogIn(
     struct GameCore* core,
@@ -37,9 +37,9 @@ GameCore_LogInWithToken(
     struct GameCore* core,
     char const* user,
     char const* token);
-/* SESSION_DIAL_AGAIN. An attempt that is still on its way is given up. */
+/* SESSION_RECONNECT_NOW. An attempt that is still on its way is given up. */
 void
-GameCore_LogInAgain(struct GameCore* core);
+GameCore_RetryLogin(struct GameCore* core);
 /* The player does not want to any more, or the session has ended while its link was lost. */
 void
 GameCore_CancelLogin(struct GameCore* core);
@@ -69,23 +69,22 @@ CreateTask_LoginLostCity(
     struct GameCore* core,
     struct SessionAccount const* account);
 
-/* `account` is cleared: Session keeps it for the next attempt. One without a user is the same
- * account again. */
+/* Connects for a login; without a user again with the same account. Clears `account`. */
 void
-GameCore_DialLogin(
+GameCore_ConnectLogin(
     struct GameCore* core,
     struct SessionAccount* account);
 /* In a Task: until more bytes are here, or the link is closed. */
 #define AWAIT_LINK_EVENT(self)                                                                     \
     TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, &(self)->core->login.link_event)
-/* The server lets the player in; but if it has hung up meanwhile, there was no connection. */
+/* The server lets the player in; if the connection was closed meanwhile, the login has failed. */
 void
-GameCore_AcceptLogin(
+GameCore_CompleteLogin(
     struct GameCore* core,
     struct SessionAccepted const* accepted);
 
-/* The server wants the client to come again in a while: this attempt is over. The title counts the
- * seconds, if the player has only just left another world. */
+/* The server wants the client to try again after `seconds`. The title counts them down if the
+ * player has just left another world. */
 void
 GameCore_PauseLogin(
     struct GameCore* core,
@@ -94,8 +93,8 @@ GameCore_PauseLogin(
 /* Ask once a frame. */
 bool
 GameCore_IsLoginPaused(struct GameCore* core);
-/* A lost session is not dialled again by the Task: Session does that by itself, after a while. */
+/* Not for a lost session: Session itself reconnects that after a while. */
 bool
-GameCore_LoginMayDialAgain(struct GameCore const* core);
+GameCore_CanLoginRetry(struct GameCore const* core);
 
 #endif

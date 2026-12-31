@@ -16,11 +16,11 @@
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "net/torirs_control.h"
+#include "platform/cache_download.h"
 #include "platform/config.h"
-#include "platform/fetch.h"
 #include "platform/io.h"
 #include "platform/platform_window.h"
-#include "platform/wire.h"
+#include "platform/transport.h"
 #include "scheduler/game_core_scheduler.h"
 #include "test/run_frame.h"
 #include <arpa/inet.h>
@@ -54,7 +54,7 @@
 
 /* ---- the server ---- */
 
-struct Bytes
+struct ByteBuffer
 {
     uint8_t* data;
     size_t size;
@@ -64,7 +64,7 @@ struct Other /* what it says in place of the disk's */
 {
     int table;
     int group;
-    struct Bytes is;
+    struct ByteBuffer is;
 };
 
 static struct
@@ -79,7 +79,7 @@ static struct
     uint8_t in[8192];
     size_t in_count;
     uint8_t xor;
-    struct Bytes out;
+    struct ByteBuffer out;
     size_t sent;
 
     size_t most; /* bytes a turn */
@@ -119,17 +119,17 @@ be32(
     to[3] = (uint8_t)is;
 }
 
-static struct Bytes
+static struct ByteBuffer
 new_bytes(size_t size)
 {
-    struct Bytes b = { ToriMem_Alloc(ToriMem_Process(), size), size };
+    struct ByteBuffer b = { ToriMem_Alloc(ToriMem_Process(), size), size };
 
     CHECK(b.data);
     return b;
 }
 
 /* A container as it is sent. `data` NULL: there is none. */
-static struct Bytes
+static struct ByteBuffer
 stored(
     struct RSCache_Dat2Disk* disk,
     int table,
@@ -137,7 +137,7 @@ stored(
 {
     struct RSCache_Dat2DiskArchive* const raw =
         RSCache_Dat2DiskArchiveNewLoadRaw(disk, table, group);
-    struct Bytes b = { 0 };
+    struct ByteBuffer b = { 0 };
     size_t size;
 
     if( raw )
@@ -152,7 +152,7 @@ stored(
 }
 
 static struct RSCache_ReferenceTable*
-list_in(struct Bytes b)
+list_in(struct ByteBuffer b)
 {
     struct RSCache_Dat2DiskArchive a = { .data_size = (int)b.size };
     struct RSCache_ReferenceTable* list;
@@ -166,7 +166,7 @@ list_in(struct Bytes b)
     return list;
 }
 
-static struct Bytes
+static struct ByteBuffer
 served(
     int table,
     int group)
@@ -174,7 +174,7 @@ served(
     for( int i = 0; i < g_s.other_count; i++ )
         if( g_s.others[i].table == table && g_s.others[i].group == group )
         {
-            struct Bytes const b = new_bytes(g_s.others[i].is.size);
+            struct ByteBuffer const b = new_bytes(g_s.others[i].is.size);
 
             memcpy(b.data, g_s.others[i].is.data, b.size);
             return b;
@@ -182,20 +182,20 @@ served(
     return stored(g_s.disk, table, group);
 }
 
-static struct Bytes
+static struct ByteBuffer
 list_of_lists(void)
 {
     enum
     {
         COUNT = 25
     };
-    struct Bytes const b = new_bytes(5 + COUNT * 8);
+    struct ByteBuffer const b = new_bytes(5 + COUNT * 8);
 
     memset(b.data, 0, b.size);
     be32(b.data + 1, COUNT * 8);
     for( int table = 0; table < COUNT; table++ )
     {
-        struct Bytes const list = served(LISTS, table);
+        struct ByteBuffer const list = served(LISTS, table);
         struct RSCache_ReferenceTable* decoded;
 
         if( !list.data )
@@ -220,7 +220,7 @@ answer(
     int table,
     int group)
 {
-    struct Bytes b = table == LISTS && group == LISTS ? list_of_lists() : served(table, group);
+    struct ByteBuffer b = table == LISTS && group == LISTS ? list_of_lists() : served(table, group);
     size_t place = 3; /* of the blocks of 512, each of which begins with 0xff but the first */
 
     if( g_s.no_maps && table == MAPS )
@@ -264,7 +264,7 @@ hang_up(void)
         close(g_s.client);
     g_s.client = -1;
     ToriMem_Free(ToriMem_Process(), g_s.out.data);
-    g_s.out = (struct Bytes){ 0 };
+    g_s.out = (struct ByteBuffer){ 0 };
     g_s.sent = 0;
     g_s.in_count = 0;
     g_s.greeted = false;
@@ -404,7 +404,7 @@ empty_dir(void)
 struct Client
 {
     struct RSCache_Dat2Disk* disk;
-    struct Fetch* fetch;
+    struct CacheDownload* fetch;
 };
 
 static struct Client
@@ -419,15 +419,16 @@ client_new(void)
     c.disk = RSCache_Dat2DiskNewFromDirectoryLazyTables(g_dir);
     CHECK(c.disk);
     RSCache_Dat2DiskSetProfile(c.disk, &profile);
-    c.fetch = Fetch_New(
-        c.disk, &(struct FetchFrom){ .host = "localhost", .port = g_s.port, .revision = 243 });
+    c.fetch = CacheDownload_New(
+        c.disk,
+        &(struct CacheDownloadSource){ .host = "localhost", .port = g_s.port, .revision = 243 });
     return c;
 }
 
 static void
 client_free(struct Client* c)
 {
-    Fetch_Free(c->fetch);
+    CacheDownload_Free(c->fetch);
     RSCache_Dat2DiskFree(c->disk);
 }
 
@@ -435,7 +436,7 @@ static void
 turn(struct Client* c)
 {
     serve();
-    Fetch_PumpDownload(c->fetch, 1000);
+    CacheDownload_PumpNetwork(c->fetch, 1000);
 }
 
 static void
@@ -444,11 +445,11 @@ wait_for_lists(struct Client* c)
     uint64_t const until = PlatformWindow_Ticks64() + 40000;
     int percent = 0;
 
-    while( Fetch_CheckedPercent(c->fetch) < 100 )
+    while( CacheDownload_GetCheckedPercent(c->fetch) < 100 )
     {
         turn(c);
-        CHECK(Fetch_CheckedPercent(c->fetch) >= percent);
-        percent = Fetch_CheckedPercent(c->fetch);
+        CHECK(CacheDownload_GetCheckedPercent(c->fetch) >= percent);
+        percent = CacheDownload_GetCheckedPercent(c->fetch);
         CHECK(PlatformWindow_Ticks64() < until);
     }
 }
@@ -475,10 +476,10 @@ wait_for(
     struct ToriRS_IOItem const item = read_of(table, group);
     int const at = RSCache_Dat2DiskTableId(c->disk, table);
     uint64_t const until = PlatformWindow_Ticks64() + 40000;
-    struct Bytes should;
-    struct Bytes is;
+    struct ByteBuffer should;
+    struct ByteBuffer is;
 
-    while( !Fetch_Has(c->fetch, &item) )
+    while( !CacheDownload_IsReady(c->fetch, &item) )
     {
         turn(c);
         CHECK(PlatformWindow_Ticks64() < until);
@@ -507,7 +508,7 @@ some_groups(struct Client* c)
     {
         struct ToriRS_IOItem const item = read_of(RSCACHE_DAT2_TABLE_SPRITES, FIRST + i);
 
-        (void)Fetch_Has(c->fetch, &item);
+        (void)CacheDownload_IsReady(c->fetch, &item);
     }
     for( int i = 0; i < SOME; i++ )
         wait_for(c, RSCACHE_DAT2_TABLE_SPRITES, FIRST + i);
@@ -524,10 +525,10 @@ test_empty_and_again(void)
     empty_dir();
     no_more_trouble();
     c = client_new();
-    CHECK(!Fetch_Has(c.fetch, &nowhere)); /* nobody knows yet */
+    CHECK(!CacheDownload_IsReady(c.fetch, &nowhere)); /* nobody knows yet */
     wait_for_lists(&c);
-    CHECK(Fetch_Has(c.fetch, &nowhere));
-    CHECK(Fetch_Has(c.fetch, &too_high));
+    CHECK(CacheDownload_IsReady(c.fetch, &nowhere));
+    CHECK(CacheDownload_IsReady(c.fetch, &too_high));
     some_groups(&c);
     client_free(&c);
     first = g_s.said;
@@ -608,7 +609,7 @@ static void
 put_other(
     int table,
     int group,
-    struct Bytes is)
+    struct ByteBuffer is)
 {
     g_s.others[g_s.other_count++] = (struct Other){ table, group, is };
 }
@@ -618,11 +619,11 @@ static void
 next_version(
     int table,
     int group,
-    struct Bytes is)
+    struct ByteBuffer is)
 {
-    struct Bytes const list = served(LISTS, table);
+    struct ByteBuffer const list = served(LISTS, table);
     struct RSCache_ReferenceTable* const decoded = list_in(list);
-    struct Bytes b;
+    struct ByteBuffer b;
     uint32_t size;
 
     RSCache_ReferenceTableEdit(decoded);
@@ -653,7 +654,7 @@ is_on_disk(
     struct Client const* c,
     int group)
 {
-    struct Bytes const is = stored(c->disk, SPRITES, group);
+    struct ByteBuffer const is = stored(c->disk, SPRITES, group);
 
     ToriMem_Free(ToriMem_Process(), is.data);
     return is.data != NULL;
@@ -685,8 +686,8 @@ test_versions(void)
 
     /* While it runs. */
     next_version(SPRITES, FIRST + 20, stored(g_s.disk, SPRITES, FIRST + 27));
-    Fetch_TableChanged(c.fetch, SPRITES);
-    CHECK(!Fetch_Has(c.fetch, &item));
+    CacheDownload_HandleTableChanged(c.fetch, SPRITES);
+    CHECK(!CacheDownload_IsReady(c.fetch, &item));
     wait_for(&c, RSCACHE_DAT2_TABLE_SPRITES, FIRST + 20);
     wait_for(&c, RSCACHE_DAT2_TABLE_SPRITES, FIRST);
     some_groups(&c);
@@ -737,16 +738,16 @@ no_clock(void* user)
 /* ---- the server makes groups anew, and says so ---- */
 
 /* `group` with `is` in place of each `was`, as long. */
-static struct Bytes
+static struct ByteBuffer
 with_text(
     int table,
     int group,
     char const* was,
     char const* is)
 {
-    struct Bytes const from = stored(g_s.disk, table, group);
+    struct ByteBuffer const from = stored(g_s.disk, table, group);
     struct RSCache_Dat2DiskArchive a = { .data_size = (int)from.size };
-    struct Bytes b;
+    struct ByteBuffer b;
     int count = 0;
     int const length = (int)strlen(was);
 
@@ -802,8 +803,8 @@ until_quiet(
         serve();
         PlatformIo_PumpCacheDownload(io, 1000);
         run_frame(core, at, at + 20000);
-        made |= core->world_windows[0] != NULL;
-        quiet = waiting(core) || PlatformIo_CheckedPercent(io) < 100 || core->world_windows[0]
+        made |= core->map_tasks[0] != NULL;
+        quiet = waiting(core) || PlatformIo_GetCheckedPercent(io) < 100 || core->map_tasks[0]
                     ? 0
                     : quiet + 1;
         PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);
@@ -836,7 +837,7 @@ change_cache(
     next_version(MAPS, SQUARE, stored(g_s.disk, MAPS, SQUARE + 1));
     tell_of_change(core, MAPS, SQUARE);
     CHECK(until_quiet(core, io));
-    CHECK(PlatformIo_CheckedPercent(io) == 100);
+    CHECK(PlatformIo_GetCheckedPercent(io) == 100);
     printf("ok   the server made groups anew: the new ones are used, and the map was made again\n");
 }
 
@@ -859,7 +860,7 @@ open_game(
     struct BootManifest* manifest;
 
     snprintf(recording, sizeof(recording), "%s/%s", getenv("HOME"), RECORDING);
-    CHECK(PlatformConfig_Read(&g->config, 6, argv));
+    CHECK(PlatformConfig_ReadCommandLine(&g->config, 6, argv));
     manifest = &g->config.revision->manifest;
     if( from_network )
     {
@@ -868,11 +869,11 @@ open_game(
         manifest->js5_port = g_s.port;
         manifest->js5_enabled = 1;
     }
-    g->host = (struct GameHost){ .now_us = no_clock, .features.fetches = from_network };
+    g->host = (struct GameHost){ .now_us = no_clock, .features.has_cache_download = from_network };
     g_platform_io = g->io = PlatformIo_New(manifest, false);
     CHECK(g->io);
-    g->host.store = PlatformIo_Store(g->io);
-    g->wire = Wire_New(&g->config);
+    g->host.v3_io = PlatformIo_GetV3Io(g->io);
+    g->wire = Transport_Open(&g->config);
     g->core = GameCore_New(&g->config.game, &g->host);
 }
 
@@ -904,9 +905,12 @@ play(bool from_network)
         uint64_t took_us;
 
         CHECK(frame < 100000);
-        if( core->server_ticks < LAST_TICK )
-            Wire_Poll(
-                game.wire, GameCore_Network(core), GameCore_CommandBus(core), GameCore_Cycle(core));
+        if( core->server_tick_count < LAST_TICK )
+            Transport_PumpNetwork(
+                game.wire,
+                GameCore_GetNetwork(core),
+                GameCore_CommandBus(core),
+                GameCore_GetCycle(core));
         if( from_network )
             serve();
         PlatformIo_PumpCacheDownload(game.io, 1000);
@@ -915,12 +919,12 @@ play(bool from_network)
         if( !core->starting && took_us > run.longest_us )
             run.longest_us = took_us;
         run.late_reads += waiting(core);
-        after = core->server_ticks >= LAST_TICK && !waiting(core) ? after + 1 : 0;
+        after = core->server_tick_count >= LAST_TICK && !waiting(core) ? after + 1 : 0;
         /* v3's client waits a second by the real clock. */
-        if( core->starting || (core->server_ticks >= LAST_TICK && waiting(core)) )
+        if( core->starting || (core->server_tick_count >= LAST_TICK && waiting(core)) )
             PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);
     }
-    run.ticks = core->server_ticks;
+    run.ticks = core->server_tick_count;
     run.cuts = g_s.cuts;
     dump = open_memstream(&run.dump, &run.dump_size);
     CHECK(dump);
@@ -1003,7 +1007,7 @@ test_game(void)
 }
 
 /* A map whose files do not come: after a second the box, after ten a line that says what is waited
- * for, and no crash; and when they come, the map (game/world_window.c). */
+ * for, and no crash; and when they come, the map (game/map_loading_task.c). */
 static void
 test_late_maps(void)
 {
@@ -1025,17 +1029,20 @@ test_late_maps(void)
     for( i = 0; over < 0; i++ )
     {
         uint64_t const at = 1 + (uint64_t)i * 20000;
-        int const steps = (int)g.core->steps;
+        int const steps = (int)g.core->step_count;
 
         CHECK(i < 100000);
-        Wire_Poll(
-            g.wire, GameCore_Network(g.core), GameCore_CommandBus(g.core), GameCore_Cycle(g.core));
+        Transport_PumpNetwork(
+            g.wire,
+            GameCore_GetNetwork(g.core),
+            GameCore_CommandBus(g.core),
+            GameCore_GetCycle(g.core));
         serve();
         PlatformIo_PumpCacheDownload(g.io, 1000);
         run_frame(g.core, at, at + 20000);
         if( g.core->starting || (!g_s.no_maps && waiting(g.core)) )
             PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);
-        if( wanted < 0 && g.core->world_windows[0] )
+        if( wanted < 0 && g.core->map_tasks[0] )
         {
             wanted = steps;
             fflush(stderr);
@@ -1048,7 +1055,7 @@ test_late_maps(void)
             fflush(stderr);
             dup2(usual, STDERR_FILENO);
             CHECK(g.core->loading_box.shown);
-            CHECK(!g.core->painted || !g.core->picture.world);
+            CHECK(!g.core->was_painted || !g.core->picture.world_order);
             CHECK(g_s.kept_count > 0);
             g_s.no_maps = false;
             while( g_s.kept_count > 0 )

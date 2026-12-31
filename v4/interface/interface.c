@@ -2,7 +2,7 @@
  * (ui/uitree.h). */
 #include "interface/interface.h"
 
-#include "interface/interface_own.h"
+#include "interface/interface_internal.h"
 #include "interface/nodes.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
@@ -16,21 +16,21 @@
 enum
 {
     /* A gameframe with its tabs. It grows. */
-    NODES_AT_FIRST = 2048
+    INITIAL_NODES = 2048
 };
 
 static int
-group_of(int component)
+get_group(int component)
 {
     return component >> 16 & 0xffff;
 }
 
 /* v3's rs_iface. */
 static void
-make_top_place(struct Interface* ui)
+add_top_layer(struct Interface* ui)
 {
     ui->top = -1;
-    ui->top_place = UITree_Push(
+    ui->top_layer = UITree_Push(
         ui->tree,
         -1,
         &(struct UITreeNodeSpec){
@@ -39,7 +39,7 @@ make_top_place(struct Interface* ui)
             .has_position = 1,
             .position = { .kind = UIPOS_XY },
         });
-    assert(ui->top_place >= 0);
+    assert(ui->top_layer >= 0);
 }
 
 struct Interface*
@@ -52,12 +52,12 @@ Interface_New(
     assert(ui);
     assert(width > 0);
     assert(height > 0);
-    ui->tree = UITree_New(NODES_AT_FIRST);
+    ui->tree = UITree_New(INITIAL_NODES);
     UITree_LayoutSetRootSize(width, height);
     UITree_EmitBufferInit(&ui->list);
     ui->world_entry = -1;
-    make_top_place(ui);
-    Frame_Clear(ui);
+    add_top_layer(ui);
+    Gameframe_Reset(ui);
     return ui;
 }
 
@@ -66,15 +66,15 @@ Interface_Free(struct Interface* ui)
 {
     if( !ui )
         return;
-    Frame_Clear(ui);
+    Gameframe_Reset(ui);
     UIIfEventTable_Free(&ui->events);
     UITree_EmitBufferFree(&ui->list);
     UITree_Free(ui->tree);
     ShownAssets_Free(&ui->assets);
-    ToriMem_Free(ToriMem_Ui(), ui->covers.rows);
-    ToriMem_Free(ToriMem_Ui(), ui->covers.first);
+    ToriMem_Free(ToriMem_Ui(), ui->item_covers.rows);
+    ToriMem_Free(ToriMem_Ui(), ui->item_covers.first);
     ToriMem_Free(ToriMem_Ui(), ui->children);
-    ToriMem_Free(ToriMem_Ui(), ui->unpacking.wanted);
+    ToriMem_Free(ToriMem_Ui(), ui->unpacking.assets);
     ToriMem_Free(ToriMem_Ui(), ui->requests);
     ToriMem_Free(ToriMem_Ui(), ui);
 }
@@ -86,21 +86,21 @@ Interface_Clear(struct Interface* ui)
     ui->tree->interface_parent_count = 0;
     UITree_Clear(ui->tree);
     UIIfEventTable_Clear(&ui->events);
-    ui->assets.closed = true;
+    ui->assets.scan_is_due = true;
     ui->unpacking.group = 0;
-    Frame_Clear(ui);
-    make_top_place(ui);
+    Gameframe_Reset(ui);
+    add_top_layer(ui);
 }
 
 struct UITree*
-Interface_Tree(struct Interface* ui)
+Interface_GetTree(struct Interface* ui)
 {
     assert(ui);
     return ui->tree;
 }
 
 void
-Interface_Hang(
+Interface_AttachGroup(
     struct Interface* ui,
     int group,
     int32_t parent)
@@ -113,7 +113,7 @@ Interface_Hang(
         int32_t const above = UITree_CompParent(ui->tree, node);
 
         if( above >= 0 && UITree_CompComponentId(ui->tree, above) >= 0 &&
-            group_of(UITree_CompComponentId(ui->tree, above)) == group )
+            get_group(UITree_CompComponentId(ui->tree, above)) == group )
             continue;
         (void)UITree_SetMountHiddenAt(ui->tree, node, parent < 0);
         if( above != parent )
@@ -161,36 +161,36 @@ Interface_ListSlots(
     slots->count = ui->tree->interface_parent_count;
     for( int i = 0; i < slots->count; i++ )
     {
-        slots->of[i].component = ui->tree->interface_parents[i].container_uid;
-        slots->of[i].group = ui->tree->interface_parents[i].group_id;
-        slots->of[i].type = ui->tree->interface_parents[i].type;
+        slots->slots[i].component = ui->tree->interface_parents[i].container_uid;
+        slots->slots[i].group = ui->tree->interface_parents[i].group_id;
+        slots->slots[i].type = ui->tree->interface_parents[i].type;
     }
 }
 
 static int
-slot_inside(
+find_filled_slot_in(
     struct UITree const* tree,
     int group)
 {
     for( int i = 0; i < tree->interface_parent_count; i++ )
-        if( group_of(tree->interface_parents[i].container_uid) == group )
+        if( get_group(tree->interface_parents[i].container_uid) == group )
             return tree->interface_parents[i].container_uid;
     return -1;
 }
 
 /* First what is open in it. */
 static void
-unload(
+unload_group(
     struct Interface* ui,
     int group,
     struct InterfaceClosed* closed)
 {
     int inner;
 
-    while( (inner = slot_inside(ui->tree, group)) >= 0 )
+    while( (inner = find_filled_slot_in(ui->tree, group)) >= 0 )
         (void)Interface_Close(ui, inner, closed);
     UITree_ReclaimInterfaceGroup(ui->tree, group);
-    ui->assets.closed = true;
+    ui->assets.scan_is_due = true;
     assert(closed->count <= UITREE_INTERFACE_PARENT_MAX);
     closed->groups[closed->count++] = group;
 }
@@ -212,11 +212,11 @@ empty_slot(
     UITree_InterfaceParentClear(ui->tree, slot);
     /* A server of 2004 counts on it that what he has put on a component stays there for the
      * session, open or not: in that client all of them are always there. */
-    if( group != incoming && ui->frame.made )
-        Interface_Hang(ui, group, -1);
+    if( group != incoming && ui->gameframe.is_built )
+        Interface_AttachGroup(ui, group, -1);
     else if( group != incoming )
-        unload(ui, group, closed);
-    Frame_HandleSlot(ui, slot);
+        unload_group(ui, group, closed);
+    Gameframe_UpdateChatSlots(ui, slot);
     return true;
 }
 
@@ -236,15 +236,15 @@ Interface_Close(
 
 /* What is open in the group, its slots being there again. */
 static void
-hang_inside(
+attach_inner_groups(
     struct Interface* ui,
     int group)
 {
     struct UITree const* const tree = ui->tree;
 
     for( int i = 0; i < tree->interface_parent_count; i++ )
-        if( group_of(tree->interface_parents[i].container_uid) == group )
-            Interface_Hang(
+        if( get_group(tree->interface_parents[i].container_uid) == group )
+            Interface_AttachGroup(
                 ui,
                 tree->interface_parents[i].group_id,
                 UITree_FindByComponentId(tree, tree->interface_parents[i].container_uid));
@@ -252,7 +252,7 @@ hang_inside(
 
 /* v3's table has a fixed size: one whose slot is not there is forgotten when it is full. */
 static void
-put_in_slot(
+fill_slot(
     struct Interface* ui,
     int slot,
     int group,
@@ -272,34 +272,40 @@ put_in_slot(
             (void)empty_slot(ui, tree->interface_parents[i].container_uid, -1, closed);
         }
     (void)UITree_InterfaceParentSet(tree, slot, group, type);
-    Interface_Hang(ui, group, UITree_FindByComponentId(tree, slot));
-    hang_inside(ui, group);
-    Frame_HandleSlot(ui, slot);
+    Interface_AttachGroup(ui, group, UITree_FindByComponentId(tree, slot));
+    attach_inner_groups(ui, group);
+    Gameframe_UpdateChatSlots(ui, slot);
 }
 
 /* ---- sizes ---- */
 
 static void
-take_sizes(
+copy_listener_sizes(
     struct UITree const* tree,
-    struct Sizes* sizes)
+    struct ListenerSizes* sizes)
 {
-    assert(tree->resize_hooks.count <= INTERFACE_LISTEN_MOST);
-    sizes->count = UITree_SnapshotResizeHooks(tree, sizes->of, INTERFACE_LISTEN_MOST);
+    assert(tree->resize_hooks.count <= INTERFACE_MAX_RESIZE_LISTENERS);
+    sizes->count =
+        UITree_SnapshotResizeHooks(tree, sizes->listeners, INTERFACE_MAX_RESIZE_LISTENERS);
 }
 
 /* `slot` -1: anywhere. Else those in it. */
 static void
-tell_resized(
+list_resized(
     struct Interface* ui,
-    struct Sizes const* before,
+    struct ListenerSizes const* before,
     int slot,
     struct InterfaceResized* resized)
 {
     struct UITree const* const tree = ui->tree;
     int32_t const inside = slot < 0 ? -1 : UITree_FindByComponentId(tree, slot);
     int const count = UITree_CollectResizedHookIds(
-        tree, before->of, before->count, 1, resized->components, INTERFACE_LISTEN_MOST);
+        tree,
+        before->listeners,
+        before->count,
+        1,
+        resized->components,
+        INTERFACE_MAX_RESIZE_LISTENERS);
 
     resized->count = 0;
     for( int i = 0; i < count; i++ )
@@ -315,7 +321,7 @@ tell_resized(
 
 /* The old top goes. What is open in it stays, and what was open in the new one is back. */
 static void
-change_top(
+replace_top(
     struct Interface* ui,
     int group,
     struct InterfaceClosed* closed)
@@ -323,26 +329,26 @@ change_top(
     struct UITreeInterfaceParent stay[UITREE_INTERFACE_PARENT_MAX];
     int const count = ui->tree->interface_parent_count;
 
-    Interface_Layout(ui);
-    take_sizes(ui->tree, &ui->seen);
+    Interface_UpdateLayout(ui);
+    copy_listener_sizes(ui->tree, &ui->last_top_sizes);
     for( int i = 0; i < count; i++ )
     {
         stay[i] = ui->tree->interface_parents[i];
-        if( group_of(stay[i].container_uid) == ui->top )
-            Interface_Hang(ui, stay[i].group_id, -1);
+        if( get_group(stay[i].container_uid) == ui->top )
+            Interface_AttachGroup(ui, stay[i].group_id, -1);
     }
     if( ui->top >= 0 )
     {
         /* It would take them with it. */
         ui->tree->interface_parent_count = 0;
-        unload(ui, ui->top, closed);
+        unload_group(ui, ui->top, closed);
         for( int i = 0; i < count; i++ )
             (void)UITree_InterfaceParentSet(
                 ui->tree, stay[i].container_uid, stay[i].group_id, stay[i].type);
     }
     ui->top = group;
-    Interface_Hang(ui, group, ui->top_place);
-    hang_inside(ui, group);
+    Interface_AttachGroup(ui, group, ui->top_layer);
+    attach_inner_groups(ui, group);
 }
 
 void
@@ -360,15 +366,15 @@ Interface_Open(
     if( slot < 0 )
     {
         if( group != ui->top )
-            change_top(ui, group, closed);
+            replace_top(ui, group, closed);
         return;
     }
     (void)empty_slot(ui, slot, group, closed);
-    put_in_slot(ui, slot, group, type, closed);
+    fill_slot(ui, slot, group, type, closed);
 }
 
 bool
-Interface_Move(
+Interface_MoveToSlot(
     struct Interface* ui,
     int from_slot,
     int to_slot,
@@ -376,7 +382,7 @@ Interface_Move(
     struct InterfaceResized* resized)
 {
     struct UITreeInterfaceParent moved = { .group_id = -1 };
-    struct Sizes before;
+    struct ListenerSizes before;
     int at;
     bool emptied;
 
@@ -388,11 +394,11 @@ Interface_Move(
         return false;
     if( UITree_FindByComponentId(ui->tree, from_slot) >= 0 )
     {
-        Interface_Layout(ui);
-        take_sizes(ui->tree, &before);
+        Interface_UpdateLayout(ui);
+        copy_listener_sizes(ui->tree, &before);
     }
     else
-        before = ui->seen;
+        before = ui->last_top_sizes;
     at = UITree_InterfaceParentFind(ui->tree, from_slot);
     if( at >= 0 )
     {
@@ -403,10 +409,10 @@ Interface_Move(
     emptied = empty_slot(ui, to_slot, moved.group_id, closed);
     if( at < 0 )
         return emptied;
-    put_in_slot(ui, to_slot, moved.group_id, moved.type, closed);
-    Interface_Layout(ui);
+    fill_slot(ui, to_slot, moved.group_id, moved.type, closed);
+    Interface_UpdateLayout(ui);
     if( UITree_FindByComponentId(ui->tree, to_slot) >= 0 )
-        tell_resized(ui, &before, to_slot, resized);
+        list_resized(ui, &before, to_slot, resized);
     return true;
 }
 
@@ -425,7 +431,7 @@ Interface_SetEvents(
 }
 
 unsigned
-Interface_Events(
+Interface_GetEvents(
     struct Interface const* ui,
     int component)
 {
@@ -434,7 +440,7 @@ Interface_Events(
 }
 
 void
-Interface_ForgetEvents(struct Interface* ui)
+Interface_ClearEvents(struct Interface* ui)
 {
     assert(ui);
     UIIfEventTable_Clear(&ui->events);
@@ -443,14 +449,14 @@ Interface_ForgetEvents(struct Interface* ui)
 /* ---- layout and the list ---- */
 
 void
-Interface_Layout(struct Interface* ui)
+Interface_UpdateLayout(struct Interface* ui)
 {
     assert(ui);
     UITree_EnsureLayout(ui->tree);
 }
 
 void
-Interface_LayOutAnew(struct Interface* ui)
+Interface_InvalidateLayout(struct Interface* ui)
 {
     assert(ui);
     UITree_LayoutInvalidate(ui->tree);
@@ -458,7 +464,7 @@ Interface_LayOutAnew(struct Interface* ui)
 
 /* At the right edge from top to bottom, and of a width of its own. */
 static bool
-is_strip(
+is_right_strip(
     struct UITree const* tree,
     int32_t node)
 {
@@ -483,7 +489,7 @@ Interface_MeasureRightStrip(struct Interface const* ui)
         int32_t const slot = Interface_FindNode(ui, ui->tree->interface_parents[i].container_uid);
         int32_t const inside = Interface_FindNode(ui, group << 16);
 
-        if( slot >= 0 && inside >= 0 && is_strip(ui->tree, slot) &&
+        if( slot >= 0 && inside >= 0 && is_right_strip(ui->tree, slot) &&
             UITree_CompAbsW(ui->tree, slot) > width &&
             !UITree_ComponentHiddenOrOrphaned(ui->tree, inside) )
             width = UITree_CompAbsW(ui->tree, slot);
@@ -492,7 +498,7 @@ Interface_MeasureRightStrip(struct Interface const* ui)
 }
 
 bool
-Interface_FindCaretRows(
+Interface_FindFocusedTextRows(
     struct Interface const* ui,
     int* top,
     int* bottom)
@@ -512,7 +518,7 @@ Interface_FindCaretRows(
 }
 
 bool
-Interface_EndMeterFrame(
+Interface_EndScanMeterFrame(
     struct Interface const* ui,
     struct UITreeScanMeterReport* report)
 {
@@ -521,13 +527,13 @@ Interface_EndMeterFrame(
 }
 
 void
-Interface_Resize(
+Interface_SetCanvasSize(
     struct Interface* ui,
     int width,
     int height,
     struct InterfaceResized* resized)
 {
-    struct Sizes before;
+    struct ListenerSizes before;
 
     assert(ui);
     assert(width > 0);
@@ -536,15 +542,15 @@ Interface_Resize(
     resized->count = 0;
     if( width == UITREE_LAYOUT_ROOT_W && height == UITREE_LAYOUT_ROOT_H )
         return;
-    take_sizes(ui->tree, &before);
+    copy_listener_sizes(ui->tree, &before);
     UITree_LayoutSetRootSize(width, height);
     UITree_LayoutInvalidate(ui->tree);
-    Interface_Layout(ui);
-    tell_resized(ui, &before, -1, resized);
+    Interface_UpdateLayout(ui);
+    list_resized(ui, &before, -1, resized);
 }
 
 struct UITreeEmitBuffer*
-Interface_List(
+Interface_BuildDrawList(
     struct Interface* ui,
     struct UITreeHost* host,
     int hovered,
@@ -555,29 +561,31 @@ Interface_List(
     assert(ui);
     assert(host);
     assert(change);
-    assert(ui->requests_given == ui->request_count);
-    Interface_Layout(ui);
-    made = Frame_TakeChanged(ui) || ui->list.volatile_unrefreshable ||
-           !UITree_EmitRetainGateQuiet(ui->tree, host, &ui->list, hovered, &ui->listed) ||
-           !UITree_EmitRetainGateRefreshVolatile(ui->tree, host, &ui->list, &hovered, &ui->listed);
+    assert(ui->requests_taken == ui->request_count);
+    Interface_UpdateLayout(ui);
+    made =
+        Gameframe_TakeChanged(ui) || ui->list.volatile_unrefreshable ||
+        !UITree_EmitRetainGateQuiet(ui->tree, host, &ui->list, hovered, &ui->list_stamp) ||
+        !UITree_EmitRetainGateRefreshVolatile(ui->tree, host, &ui->list, &hovered, &ui->list_stamp);
     if( made )
     {
         ui->list.count = 0;
         UITree_EmitWalk(ui->tree, host, &ui->list, hovered);
     }
-    UITree_EmitRetainGateCapture(ui->tree, &ui->list, hovered, &ui->listed);
+    UITree_EmitRetainGateCapture(ui->tree, &ui->list, hovered, &ui->list_stamp);
     if( made )
     {
-        ShownAssets_FillList(ui);
+        ShownAssets_ResolveList(ui);
         *change = INTERFACE_LIST_NEW;
     }
     else
-        *change = ShownAssets_FillLate(ui) ? INTERFACE_LIST_FILLED : INTERFACE_LIST_SAME;
+        *change =
+            ShownAssets_ResolvePending(ui) ? INTERFACE_LIST_SPRITES_CHANGED : INTERFACE_LIST_SAME;
     return &ui->list;
 }
 
 struct UITreeEmitDesc const*
-Interface_WorldEntry(struct Interface const* ui)
+Interface_GetWorldEntry(struct Interface const* ui)
 {
     assert(ui);
     return ui->world_entry < 0 ? NULL : &ui->list.cmds[ui->world_entry];

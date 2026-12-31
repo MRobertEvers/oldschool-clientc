@@ -1,6 +1,6 @@
 /*
  * The drawn zones: `TORIRS_WINDOW_HIDDEN=1 SDL_AUDIODRIVER=dummy make -C v4 test-zones`. Real
- * windows are wanted of the whole game (GameCore_WantWorldWindow), and v3's own maker makes the
+ * windows are wanted of the whole game (GameCore_RequestMap), and v3's own maker makes the
  * same ones. Of every zone every model must be the same, array by array, in the same place, and the
  * grid too, tile by tile.
  *     Moved:      a window that moves by a step keeps what both have, and is the same as one made
@@ -32,12 +32,12 @@
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "modelfacts/modelfacts.h"
-#include "painter/drawn_map.h"
+#include "painter/painter_map.h"
 #include "painter/world_painter.h"
 #include "painters/painters_i.h"
 #include "platform/platform_worker_thread.h"
 #include "platform/platform_x_io.h"
-#include "platform/vertices.h"
+#include "platform/vertex_makers.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
@@ -131,13 +131,13 @@ static struct SceneCommands* g_commands;
 static int g_baked;
 static void
 check_vertices(
-    struct SceneThing const* thing,
+    struct ModelInstance const* thing,
     struct ToriDraw_Position const* corner)
 {
     static Es3Vertex mine[TRSPK_POSE_MAX_VERTICES];
-    struct VertexMaker const* const maker = VertexMaker_Get(VERTICES_ES3);
+    struct VertexMaker const* const maker = VertexMaker_GetByNumber(VERTICES_ES3);
     struct ToriDraw_Position place = thing->place;
-    size_t const bytes = maker->bytes(thing->model);
+    size_t const bytes = maker->measure_bytes(thing->model);
 
     CHECK((bytes > 0) == (thing->vertices != NULL));
     if( bytes == 0 )
@@ -145,7 +145,7 @@ check_vertices(
     CHECK(bytes <= sizeof(mine));
     place.x -= corner->x;
     place.z -= corner->z;
-    maker->make(thing->model, &place, mine);
+    maker->make_vertices(thing->model, &place, mine);
     CHECK(memcmp(mine, thing->vertices, bytes) == 0);
     g_baked++;
 }
@@ -153,7 +153,7 @@ check_vertices(
 static void
 begin_group(
     SceneId group,
-    struct SceneThing const* things,
+    struct ModelInstance const* things,
     int count)
 {
     CHECK(!g_known[group]);
@@ -171,21 +171,22 @@ read_commands(void)
 {
     struct SceneCommand const* c;
 
-    while( (c = SceneCommands_Next(g_commands)) )
-        if( c->kind == SCENE_BEGIN )
+    while( (c = SceneCommands_TakeNext(g_commands)) )
+        if( c->kind == SCENE_RESET )
         {
-            g_begin = c->u.begin.number;
+            g_begin = c->u.reset.number;
             g_groups = 0;
             memset(g_known, 0, sizeof(g_known));
         }
-        else if( c->kind == SCENE_GROUP )
-            begin_group(c->id, c->u.group.things, c->u.group.thing_count);
-        else if( c->kind == SCENE_THING )
+        else if( c->kind == SCENE_ADD_GROUP )
+            begin_group(c->id, c->u.group.instances, c->u.group.instance_count);
+        else if( c->kind == SCENE_ADD_INSTANCE )
             g_things[c->id] =
-                (struct Thing){ c->u.thing.group, c->u.thing.model, c->u.thing.place };
-        else if( c->kind == SCENE_SHOW )
+                (struct Thing){ c->u.instance.group, c->u.instance.model, c->u.instance.place };
+        else if( c->kind == SCENE_SHOW_GROUP )
             g_shown[c->id] = true;
-        else if( (c->kind == SCENE_DROP || c->kind == SCENE_LET_GO) && g_known[c->id] )
+        else if(
+            (c->kind == SCENE_REMOVE_GROUP || c->kind == SCENE_RELEASE_GROUP) && g_known[c->id] )
         {
             g_known[c->id] = false;
             g_groups--;
@@ -207,35 +208,35 @@ static int g_numbered_count;
 static void
 note_number(struct SceneUpload const* zone)
 {
-    CHECK(zone->content);
+    CHECK(zone->content_hash);
     CHECK(g_numbered_count < 4096);
     g_numbered[g_numbered_count++] =
-        (struct Numbered){ zone->corner.x >> 10, zone->corner.z >> 10, zone->content };
+        (struct Numbered){ zone->corner.x >> 10, zone->corner.z >> 10, zone->content_hash };
 }
 
 /* It cuts no zone: all of it is one part, for which there is a buffer. */
 static bool
-do_upload(struct SceneUploadPart const* part)
+do_upload(struct SceneUploadRequest const* part)
 {
-    struct SceneUpload* const what = part->of;
+    struct SceneUpload* const what = part->upload;
 
     if( !what->id )
         return true;
-    what->begin = g_begin;
+    what->reset_number = g_begin;
     if( !what->is_group )
         return true;
-    if( part->step == UPLOAD_OPEN )
+    if( part->step == UPLOAD_PREPARE_CHUNKS )
     {
-        begin_group(what->id, what->things, what->thing_count);
+        begin_group(what->id, what->instances, what->instance_count);
         note_number(what);
-        what->part_count = 1;
-        what->parts[0] = (struct SceneUploadSize){ .kb = 1, .has_buffer = true };
+        what->chunk_count = 1;
+        what->chunks[0] = (struct SceneUploadChunk){ .kb = 1, .has_buffer = true };
         return true;
     }
-    CHECK(part->step == UPLOAD_SEND);
-    for( int i = 0; i < what->thing_count; i++ )
-        if( what->things[i].id )
-            check_vertices(&what->things[i], &what->corner);
+    CHECK(part->step == UPLOAD_SEND_CHUNK);
+    for( int i = 0; i < what->instance_count; i++ )
+        if( what->instances[i].id )
+            check_vertices(&what->instances[i], &what->corner);
     return true;
 }
 
@@ -263,7 +264,7 @@ game_open(void)
     g_groups = 0;
     g_host.features = (struct PlatformFeatures){
         .density_percent = 100,
-        .renderer = { .uploads = true, .vertex_maker = VERTICES_ES3 },
+        .renderer = { .needs_uploads = true, .vertex_maker = VERTICES_ES3 },
     };
     g_commands = SceneCommands_New();
     g_host.renderer_commands = g_commands;
@@ -272,7 +273,8 @@ game_open(void)
         (void)ToriMem_Assets();
         g_host.worker = ToriPlatform_WorkerThread_New();
         CHECK(ToriPlatform_WorkerThread_Start(g_host.worker));
-        g_host.features.worker = (struct WorkerFeatures){ .mailbox = true, .heap_mb = 128 };
+        g_host.features.worker =
+            (struct WorkerFeatures){ .runs_sealed_tasks = true, .heap_mb = 128 };
     }
     core = GameCore_New(&kept, &g_host);
     while( core->starting )
@@ -315,12 +317,12 @@ ends_early(
     int x,
     int z)
 {
-    struct MapView const* const map = &core->maps.views[0];
+    struct MapView const* const map = &core->map_loading.views[0];
     int const side = map->window.side;
     struct MapZone const* const zone =
         x < 0 || z < 0 || x >= side || z >= side ? NULL : &map->zones[x + z * side];
 
-    return zone && zone->shown == MAP_ZONE_SHOWS_OLD && (zone->edges & ~edges_at(side, x, z));
+    return zone && zone->shown == MAP_ZONE_SHOWS_OLD_MAP && (zone->edges & ~edges_at(side, x, z));
 }
 
 static int g_seam_pictures;
@@ -331,10 +333,10 @@ static uint64_t g_spare = 1000000; /* what a frame has for work after its pictur
 static void
 watch_seams(struct GameCore const* core)
 {
-    static struct DrawnMap const* map;
+    static struct PainterMap const* map;
     static bool had[64 * 64];
     static int seams;
-    struct DrawnMap const* const drawn = core->drawn[0];
+    struct PainterMap const* const drawn = core->painter_maps[0];
     bool const other = map != drawn;
     int left = 0;
 
@@ -396,7 +398,7 @@ settle(struct GameCore* core)
             g_longest_turn = now_us(NULL) - began;
         end_frame(core, now_us(NULL) + g_spare);
         watch_seams(core);
-    } while( GameCoreScheduler_Count(core->scheduler) > 0 );
+    } while( GameCoreScheduler_CountTasks(core->scheduler) > 0 );
 }
 
 static void
@@ -408,7 +410,7 @@ want(
 
     WorldAsk_Again(&mine, ask);
     mine.view = WORLDVIEW_ROOT;
-    GameCore_WantWorldWindow(core, &mine);
+    GameCore_RequestMap(core, &mine);
 }
 
 /* ---- v3 ---- */
@@ -450,13 +452,13 @@ rig_open(
     g_kinds_are_v3s = false;
     r->provider = CacheMounts_OpenDat2BuildCache(&r->mounts);
     CacheProvider_SetProfile(r->provider, &r->revision->cache);
-    CacheProvider_SetAssetQueue(r->provider, GameCoreScheduler_Queue(r->scheduler));
+    CacheProvider_SetAssetQueue(r->provider, GameCoreScheduler_GetTaskQueue(r->scheduler));
     CacheProvider_SetTaskWorkers(r->provider, Background_Workers(r->background));
-    r->assets = Assets_New(ToriRS_TaskQueue_Triggers(GameCoreScheduler_Queue(r->scheduler)));
+    r->assets = Assets_New(ToriRS_TaskQueue_Triggers(GameCoreScheduler_GetTaskQueue(r->scheduler)));
     Dat2BuildCache_AttachAssets((struct Dat2BuildCache*)r->provider, r->assets);
     AssetCache_RegisterLoaders(r->assets, r->provider);
     r->library = CacheLibrary_NewClient(
-        r->provider, g_px, &r->builds_in, GameCoreScheduler_Queue(r->scheduler));
+        r->provider, g_px, &r->builds_in, GameCoreScheduler_GetTaskQueue(r->scheduler));
     TaskWorkers_SetLibrary(Background_Workers(r->background), r->library);
 }
 
@@ -464,7 +466,7 @@ static void
 rig_close(struct Rig* r)
 {
     Assets_Close(r->assets);
-    GameCoreScheduler_Clear(r->scheduler);
+    GameCoreScheduler_FreeTasks(r->scheduler);
     Background_Free(r->background);
     r->background = NULL;
     CacheLibrary_Free(r->library);
@@ -504,12 +506,12 @@ side_open(
         wanted->zone_z,
         wanted->scene_size,
         wanted->kind == WORLD_BUILD_INSTANCE ? wanted->templates : NULL);
-    GameCoreScheduler_Start(
+    GameCoreScheduler_StartTask(
         r->scheduler, CreateTask_WorldWhole(r->provider, s->builder, &ask, &s->whole));
     do
     {
         run_frame_alone(r->scheduler, r->background, now_us(NULL) + 1000000);
-    } while( GameCoreScheduler_Count(r->scheduler) > 0 );
+    } while( GameCoreScheduler_CountTasks(r->scheduler) > 0 );
     CHECK(s->world->load_complete);
 }
 
@@ -591,17 +593,17 @@ compare_thing(
 {
     struct ToriDraw_SceneElement const* const e = ToriDraw_SceneElementGet(v3->scene, element);
     struct WorldEntity_Scenery const* loc;
-    struct WorldLook const* look;
+    struct EntityModel const* look;
 
     if( mine > 0 && (mine & WORLD_PAINTER_ENTITY) )
     {
-        look = Looks_ByNumber(&core->world->looks, mine & ~WORLD_PAINTER_ENTITY);
-        loc = World_EntityPoolGet(&core->world->root->entities.scenery, look->at);
+        look = EntityModels_FindByNumber(&core->world->entity_models, mine & ~WORLD_PAINTER_ENTITY);
+        loc = World_EntityPoolGet(&core->world->root->entities.scenery, look->pool_index);
         t->moving++;
-        if( look->of != LOOK_OF_LOC || loc->element_id != look->entity || look->sequence < 0 ||
-            !look->wanted || look->yaw % 2048 != e->world_position.yaw % 2048 ||
-            look->y != e->world_position.y || look->x != e->world_position.x ||
-            look->z != e->world_position.z )
+        if( look->kind != ENTITY_MODEL_LOC || loc->element_id != look->entity ||
+            look->sequence < 0 || !look->requested_asset ||
+            look->yaw % 2048 != e->world_position.yaw % 2048 || look->y != e->world_position.y ||
+            look->x != e->world_position.x || look->z != e->world_position.z )
         {
             t->differ++;
             printf(
@@ -630,7 +632,7 @@ compare_thing(
         e->model.kind != TORIDRAWMK_NONE && same_place(&g_things[mine].place, &e->world_position) &&
         same_model(ToriDraw_ModelRead(g_things[mine].model), ToriDraw_ModelRead(e->model)) )
         return;
-    if( is_from_inside(&core->maps.views[0], &e->world_position) )
+    if( is_from_inside(&core->map_loading.views[0], &e->world_position) )
     {
         t->better++;
         return;
@@ -738,7 +740,7 @@ compare(
     struct WorldAsk const* ask)
 {
     struct World const* const world = core->world->root;
-    struct Painter const* const grid = core->drawn[WORLDVIEW_ROOT]->grid->painter;
+    struct Painter const* const grid = core->painter_maps[WORLDVIEW_ROOT]->grid->painter;
     struct Tally t = { 0 };
     struct Side v3;
     int const size = world->_scene_size;
@@ -863,12 +865,13 @@ try_window(
     settle(core);
     took = now_us(NULL) - began;
     t = compare(core, r, ask);
-    for( int i = 0; i < core->drawn[0]->side * core->drawn[0]->side; i++ )
+    for( int i = 0; i < core->painter_maps[0]->side * core->painter_maps[0]->side; i++ )
         CHECK(
-            core->drawn[0]->zones[i].group && core->maps.views[0].zones[i].shown == MAP_ZONE_SHOWN);
+            core->painter_maps[0]->zones[i].group &&
+            core->map_loading.views[0].zones[i].shown == MAP_ZONE_SHOWN);
     read_commands();
     /* Those of the map before are gone. And there is the group of what moves. */
-    CHECK(g_groups == core->drawn[0]->side * core->drawn[0]->side + 1);
+    CHECK(g_groups == core->painter_maps[0]->side * core->painter_maps[0]->side + 1);
     say(name, &t, took, g_begun, (double)ToriMem_LiveTotal() / (1024.0 * 1024.0));
 }
 
@@ -955,9 +958,9 @@ in_grid(
     struct GameCore const* core,
     int at)
 {
-    int const element = core->drawn[0]->in_grid[at];
+    int const element = core->painter_maps[0]->loc_elements[at];
 
-    return element < 0 ? 0 : drawn_of(&core->drawn[0]->grid->painter->elements[element]);
+    return element < 0 ? 0 : drawn_of(&core->painter_maps[0]->grid->painter->elements[element]);
 }
 
 /* Every fourth loc of the map with a model goes, or is another one, which goes again. What is drawn
@@ -968,7 +971,7 @@ test_changes(struct GameCore* core)
     static char const none[5][32] = { { 0 } };
     struct World* const world = core->world->root;
     struct World_EntityPool const* const locs = &world->entities.scenery;
-    int const count = core->drawn[0]->in_grid_count;
+    int const count = core->painter_maps[0]->loc_count;
     int changed = 0;
     int waited = 0;
 
@@ -1004,9 +1007,12 @@ test_changes(struct GameCore* core)
             else
                 CHECK(
                     (was & WORLD_PAINTER_ENTITY) ||
-                    Scene_Get(
-                        core->scene, Looks_Find(&core->world->looks, now->element_id)->wanted) ||
-                    !Looks_Find(&core->world->looks, now->element_id)->wanted);
+                    Scene_GetAsset(
+                        core->scene,
+                        EntityModels_FindModel(&core->world->entity_models, now->element_id)
+                            ->requested_asset) ||
+                    !EntityModels_FindModel(&core->world->entity_models, now->element_id)
+                         ->requested_asset);
         }
         else
             CHECK(in_grid(core, i) == 0);
@@ -1014,7 +1020,7 @@ test_changes(struct GameCore* core)
     }
     settle(core);
     GameCore_RemoveReplacedLocs(core); /* the last bodies came after the last picture */
-    CHECK(core->locs_to_come_count == 0);
+    CHECK(core->pending_loc_count == 0);
     CHECK(waited > 0);
     /* Each has its look, or has none to be seen. */
     for( int i = World_EntityPoolHead(locs); i != WORLD_ENTITY_NIL;
@@ -1023,7 +1029,7 @@ test_changes(struct GameCore* core)
         struct WorldEntity_Scenery const* const loc = World_EntityPoolGet(locs, i);
 
         if( loc->runtime_spawn )
-            CHECK(Looks_Find(&core->world->looks, loc->element_id));
+            CHECK(EntityModels_FindModel(&core->world->entity_models, loc->element_id));
         else
             CHECK(in_grid(core, i) != 0);
     }
@@ -1047,23 +1053,23 @@ find_loc(
     struct World* const world = core->world->root;
     struct World_EntityPool const* const locs = &world->entities.scenery;
 
-    for( int i = 0; i < core->drawn[0]->in_grid_count; i++ )
+    for( int i = 0; i < core->painter_maps[0]->loc_count; i++ )
     {
         struct WorldEntity_Scenery const* const loc = World_EntityPoolAt(locs, i);
         int const x = loc->grid_position.x;
         int const z = loc->grid_position.z;
         struct ToriRS_Location type;
 
-        if( !World_EntityPoolIsActive(locs, i) || core->drawn[0]->in_grid[i] < 0 ||
+        if( !World_EntityPoolIsActive(locs, i) || core->painter_maps[0]->loc_elements[i] < 0 ||
             loc->grid_position.level != 0 || x < from_x ||
             World_LocCacheLevel(world, x, z, 0) != 0 ||
             World_SceneryFindAt(world, x, z, 0, loc->shape) != i ||
             loc->shape != RSCACHE_LOC_SHAPE_SCENERY )
             continue;
-        (void)GameCore_ShownLocType(core, loc->loc_id, loc->shown_loc_id, &type);
+        (void)GameCore_GetShownLocType(core, loc->loc_id, loc->shown_loc_id, &type);
         if( (type.seq_id >= 0) == moves && (moves || !shown || in_grid(core, i) > 0) &&
-            MapLoading_IsZoneShown(&core->maps, 0, (x >> 3) + (z >> 3) * core->drawn[0]->side) ==
-                shown )
+            MapLoading_IsZoneShown(
+                &core->map_loading, 0, (x >> 3) + (z >> 3) * core->painter_maps[0]->side) == shown )
             return i;
     }
     return -1;
@@ -1110,17 +1116,17 @@ check_plays(
         played->at.z - world->_base_tile_z,
         0,
         played->shape);
-    struct WorldLook const* look;
+    struct EntityModel const* look;
 
     CHECK(loc >= 0);
     GameCore_RemoveReplacedLocs(core);
-    look = Looks_Find(
-        &core->world->looks,
+    look = EntityModels_FindModel(
+        &core->world->entity_models,
         ((struct WorldEntity_Scenery*)World_EntityPoolGet(&world->entities.scenery, loc))
             ->element_id);
     CHECK(look);
     CHECK(look->sequence == sequence);
-    CHECK(look->since == played->since);
+    CHECK(look->sequence_start == played->since);
     CHECK(in_grid(core, loc) == (look->number | WORLD_PAINTER_ENTITY));
 }
 
@@ -1155,7 +1161,7 @@ test_played_locs(struct GameCore* core)
     check_plays(core, &played[1], sequence);
     ask = ask_for(k_places[0].x, k_places[0].z);
     want(core, &ask);
-    while( GameWorld_RequestedMap(core->world, WORLDVIEW_ROOT) )
+    while( GameWorld_GetRequestedMap(core->world, WORLDVIEW_ROOT) )
         run_frame(core, now_us(NULL), now_us(NULL) + 1);
     played[0] = have_play(core, find_loc(core, false, false, 0), sequence);
     played[1] = have_play(core, find_loc(core, true, false, 0), sequence);
@@ -1172,9 +1178,9 @@ test_leaving(struct GameCore* core)
 {
     intptr_t const held = ToriMem_LiveTotal();
 
-    GameCore_ClearWorld(core);
+    GameCore_ResetWorld(core);
     settle(core);
-    CHECK(!core->drawn[0]);
+    CHECK(!core->painter_maps[0]);
     read_commands();
     CHECK(g_groups == 1); /* of what moves */
     printf(
@@ -1199,7 +1205,7 @@ note_asks(
     for( int view = 0; view < WORLDVIEW_MAX; view++ )
     {
         struct WorldAsk const* const ask =
-            GameWorld_HasMap(core->world, view) ? &core->world->view[view]->in_use : NULL;
+            GameWorld_HasMap(core->world, view) ? &core->world->view[view]->current_map : NULL;
         bool known = !ask || (view == 0 && ask->kind != WORLD_BUILD_INSTANCE);
 
         for( int i = 0; !known && i < asked->count; i++ )
@@ -1216,12 +1222,13 @@ count_zones(struct GameCore const* core)
     int zones = 0;
 
     for( int view = 0; view < WORLDVIEW_MAX; view++ )
-        for( int i = 0; core->drawn[view] && i < core->drawn[view]->side * core->drawn[view]->side;
+        for( int i = 0; core->painter_maps[view] &&
+                        i < core->painter_maps[view]->side * core->painter_maps[view]->side;
              i++ )
         {
             CHECK(
-                g_shown[core->drawn[view]->zones[i].group] &&
-                core->maps.views[view].zones[i].shown == MAP_ZONE_SHOWN);
+                g_shown[core->painter_maps[view]->zones[i].group] &&
+                core->map_loading.views[view].zones[i].shown == MAP_ZONE_SHOWN);
             zones++;
         }
     return zones;
@@ -1242,7 +1249,7 @@ play(
     int zones = 0;
 
     g_groups = 0;
-    CHECK(PlatformConfig_Read(&config, (int)(sizeof(argv) / sizeof(argv[0])), argv));
+    CHECK(PlatformConfig_ReadCommandLine(&config, (int)(sizeof(argv) / sizeof(argv[0])), argv));
     px = PlatformX_Open(&config);
     CHECK(px);
     host = *PlatformX_GetHost(px);
@@ -1252,13 +1259,13 @@ play(
     while( PlatformX_IsRunning(px) )
     {
         uint64_t const began = PlatformX_CollectInput(
-            px, GameCore_CommandBus(core), GameCore_Network(core), GameCore_Cycle(core));
+            px, GameCore_CommandBus(core), GameCore_GetNetwork(core), GameCore_GetCycle(core));
 
         run_frame(core, began, began + 20000);
         note_asks(core, asked);
         /* No Task that can go on is left at the end of a frame of this run. A map that was put in
          * in this one has its zones in the next. */
-        if( !core->drawn[0] || GameCoreScheduler_Count(core->scheduler) > 0 )
+        if( !core->painter_maps[0] || GameCoreScheduler_CountTasks(core->scheduler) > 0 )
             continue;
         read_commands();
         zones = count_zones(core);
@@ -1367,7 +1374,7 @@ main(
     setvbuf(stdout, NULL, _IOLBF, 0);
     if( !getenv("V4_WORKER") )
         return run_all_ways(argv[0]);
-    Vertices_SetMakers();
+    VertexMakers_InstallAll();
     g_dies_in = getenv("V4_WORKER") ? atoi(getenv("V4_WORKER")) : 0;
     g_switches_in = getenv("V4_SWITCH") ? atoi(getenv("V4_SWITCH")) : 0;
     ToriMem_Init();
@@ -1382,7 +1389,7 @@ main(
     CHECK(RSCache_ProfileByName("osrs243", &profile));
     RSCache_Dat2DiskSetProfile(disk, &profile);
     g_px = PlatformX_IO_New();
-    g_host.store = g_px;
+    g_host.v3_io = g_px;
     PlatformX_IO_InitDat2Disk(g_px, disk);
 #ifndef NO_PLATFORM
     if( !only || !only[0] )

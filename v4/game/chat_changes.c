@@ -2,13 +2,13 @@
 
 #include "game/core.h"
 #include "game/old_chat_lines.h"
-#include "game/old_letters.h"
-#include "game/old_names.h"
+#include "game/player_names_2004.h"
 #include "game/plugin_changes.h"
+#include "game/private_messages_2004.h"
 #include "game/revision_rules.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_minimenu_build.h"
-#include "interface/frame.h"
+#include "interface/gameframe.h"
 #include "interface/interface.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
@@ -27,18 +27,18 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define OUT net->rev, net->random_out, buf, sizeof(buf)
+#define OUT net->rev, net->opcode_cipher, buf, sizeof(buf)
 
 enum
 {
-    NO_TYPE = 255 /* of a line: v3's list shows none such */
+    CHAT_TYPE_HIDDEN = 255 /* of a line: v3's list shows none such */
 };
 
 /* Longer than v3 holds back who came or went, as Old School does; in 2004 it was said at once. */
 #define NOTICE_WAITS (12 * RS_SOCIAL_CYCLES_PER_SECOND)
 
 struct RS_ChatFilters
-GameCore_ChatFilters(struct GameCore const* core)
+GameCore_GetChatFilters(struct GameCore const* core)
 {
     assert(core);
     return (struct RS_ChatFilters){
@@ -52,70 +52,70 @@ GameCore_ChatFilters(struct GameCore const* core)
 /* Private messages that stand over the world are not in the box. v3's filter lets those of a
  * moderator through in any mode, so they have no type while the box is asked. */
 static struct RS_ChatFilters
-begin_box(struct GameCore* core)
+begin_chat_box_filter(struct GameCore* core)
 {
-    struct RS_ChatFilters filters = GameCore_ChatFilters(core);
+    struct RS_ChatFilters filters = GameCore_GetChatFilters(core);
 
-    if( !GameCore_SplitsLetters(core) )
+    if( !GameCore_HasSplitPrivateChat(core) )
         return filters;
     filters.private_mode = CHAT_FILTER_OFF;
     for( int i = 0; i < core->chat.message_count; i++ )
         if( core->chat.messages[i].type == RS_CHAT_TYPE_PRIVATE_FROM_MOD )
-            core->chat.messages[i].type = NO_TYPE;
+            core->chat.messages[i].type = CHAT_TYPE_HIDDEN;
     return filters;
 }
 
 static void
-end_box(struct GameCore* core)
+end_chat_box_filter(struct GameCore* core)
 {
     for( int i = 0; i < core->chat.message_count; i++ )
-        if( core->chat.messages[i].type == NO_TYPE )
+        if( core->chat.messages[i].type == CHAT_TYPE_HIDDEN )
             core->chat.messages[i].type = RS_CHAT_TYPE_PRIVATE_FROM_MOD;
 }
 
-static struct OldChatRules const*
-chat_rules(struct GameCore const* core)
+static struct ChatRules2004 const*
+get_chat_rules(struct GameCore const* core)
 {
-    return RevisionRules_OldChat(core->protocol ? core->protocol->number : 0);
+    return RevisionRules_GetChatRules2004(core->protocol ? core->protocol->number : 0);
 }
 
 static bool
-find_place(
+get_chat_box_layout(
     struct GameCore const* core,
-    struct ChatPlace* place)
+    struct ChatBoxLayout* place)
 {
-    struct OldChatRules const* const rules = chat_rules(core);
-    struct FrameChatBox box;
+    struct ChatRules2004 const* const rules = get_chat_rules(core);
+    struct GameframeChatBox box;
 
     if( !Interface_FindChatBox(core->interface, &box) )
         return false;
-    *place = (struct ChatPlace){
+    *place = (struct ChatBoxLayout){
         .x = box.x,
         .y = box.y,
         .width = box.width,
         .height = box.height,
         .font = box.font,
         .prompt = box.prompt,
-        .covered = Interface_IsChatCovered(core->interface),
-        .effects = rules->words,
+        .is_covered = Interface_IsChatCovered(core->interface),
+        .effects = rules->prefixes,
         .effect_count = rules->count,
-        .takes_no_line =
-            Interface_GroupInSlot(core->interface, Interface_FrameSlot(FRAME_SLOT_CHAT)) >= 0,
+        .input_blocked = Interface_GroupInSlot(
+                             core->interface, Interface_GetGameframeSlotId(FRAME_SLOT_CHAT)) >= 0,
     };
     return true;
 }
 
 void
-GameCore_TellChatBox(struct GameCore* core)
+GameCore_InvalidateChatBox(struct GameCore* core)
 {
     assert(core);
-    ChatBox_Changed(&core->chat_box);
+    ChatBox_MarkChanged(&core->chat_box);
 }
 
 /* ---- who others are, and what they say ---- */
 
 void
-GameCore_HearPlayer(
+GameCore_AddPlayerChat(
     struct GameCore* core,
     struct ActorNote const* n)
 {
@@ -125,29 +125,29 @@ GameCore_HearPlayer(
 }
 
 void
-GameCore_SayWhoCame(struct GameCore* core)
+GameCore_AddFriendLoginNotices(struct GameCore* core)
 {
     int const clock = core->cs2->client_clock;
     char line[RS_CHAT_TEXT_LEN];
 
-    if( !Interface_HasFrame(core->interface) )
+    if( !Interface_HasGameframe(core->interface) )
         return;
     while( RS_Social_TakeDueNotice(&core->friends, clock + NOTICE_WAITS, line, (int)sizeof(line)) )
         RS_Chat_AddMessage(&core->chat, RS_CHAT_TYPE_PRIVATE_SYSTEM, "", NULL, line, clock);
 }
 
 void
-GameCore_WritePlayerName(
+GameCore_SetPlayerName(
     struct GameCore* core,
     struct ActorNote const* n)
 {
     char name[RS_SOCIAL_NAME_LEN];
 
-    if( !Interface_HasFrame(core->interface) || !n->text[0] )
+    if( !Interface_HasGameframe(core->interface) || !n->text[0] )
         return;
     RS_Social_DisplayName(n->text, name, (int)sizeof(name));
     snprintf(core->chat.username, sizeof(core->chat.username), "%s", name);
-    GameCore_TellChatBox(core);
+    GameCore_InvalidateChatBox(core);
 }
 
 /* ---- the filters ---- */
@@ -166,9 +166,9 @@ GameCore_SetChatFilter(
             core->chat_filters[RS_UI_CHAT_FILTER_PUBLIC],
             core->chat_filters[RS_UI_CHAT_FILTER_PRIVATE],
             core->chat_filters[RS_UI_CHAT_FILTER_TRADE]));
-    GameCore_TellChatBox(core);
+    GameCore_InvalidateChatBox(core);
     UITree_HostInputsChanged(
-        &core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_CLIENT_STATE));
+        &core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_CLIENT_STATE));
 }
 
 void
@@ -192,37 +192,37 @@ GameCore_PressChatButton(
 /* ---- what was typed ---- */
 
 static void
-handle_request(
+handle_chat_request(
     struct GameCore* core,
     struct ChatRequest const* said)
 {
     switch( said->kind )
     {
-    case CHAT_SAYS:
+    case CHAT_PUBLIC:
         GameCore_SendPublicChat(core, said);
         break;
     case CHAT_COMMAND:
-        if( !GameCore_GivePluginsCommand(core, said->text) )
+        if( !GameCore_SendCommandToPlugins(core, said->text) )
             SESSION_SEND(core->session, net_out_client_cheat(OUT, said->text));
         break;
     case CHAT_AMOUNT:
         SESSION_SEND(core->session, net_out_resume_countdialog(OUT, atoi(said->text)));
         break;
-    case CHAT_NAMES:
-        GameCore_ChangeNames(core, said->name_for, said->text);
+    case CHAT_NAME:
+        GameCore_HandleNamePrompt(core, said->name_for, said->text);
         break;
-    case CHAT_LETTER:
+    case CHAT_PRIVATE_MESSAGE:
         GameCore_SendPrivateMessage(core, said);
         break;
     }
-    GameCore_TellChatBox(core);
+    GameCore_InvalidateChatBox(core);
 }
 
 void
-GameCore_AskAmount(struct GameCore* core)
+GameCore_OpenAmountPrompt(struct GameCore* core)
 {
     assert(core);
-    ChatBox_AskAmount(&core->chat_box, &core->chat);
+    ChatBox_OpenAmountPrompt(&core->chat_box, &core->chat);
 }
 
 /* A key that calls for a tab, while nobody types. */
@@ -247,18 +247,18 @@ GameCore_HandleChatBoxInput(
 {
     struct RS_ChatFilters filters;
     struct ChatRequest said;
-    struct ChatPlace place;
+    struct ChatBoxLayout place;
     bool own;
 
     assert(core);
-    if( !find_place(core, &place) )
+    if( !get_chat_box_layout(core, &place) )
         return false;
-    if( GameCore_IsReporting(core) )
+    if( GameCore_IsReportOpen(core) )
     {
-        core->client_rows_told |= Report_HandleKeys(&core->report, core->device.input);
+        core->client_components_dirty |= Report_HandleKeys(&core->report, core->device.input);
         return true;
     }
-    filters = begin_box(core);
+    filters = begin_chat_box_filter(core);
     own = ChatBox_HandleInput(
         &core->chat_box,
         &core->chat,
@@ -266,16 +266,16 @@ GameCore_HandleChatBoxInput(
         &place,
         core->device.input,
         !out->minimenu_consumed_pointer);
-    end_box(core);
-    while( ChatBox_NextRequest(&core->chat_box, &said) )
-        handle_request(core, &said);
+    end_chat_box_filter(core);
+    while( ChatBox_TakeRequest(&core->chat_box, &said) )
+        handle_chat_request(core, &said);
     if( !own )
         select_tab_by_key(core);
     return own;
 }
 
 bool
-GameCore_RunChatButtonRow(
+GameCore_RunChatFilterOption(
     struct GameCore* core,
     struct UIMinimenuOption const* row)
 {
@@ -294,56 +294,56 @@ GameCore_FindSpeaker(
     int* type)
 {
     struct RS_ChatFilters filters;
-    struct ChatPlace place;
+    struct ChatBoxLayout place;
     bool found;
 
-    if( !find_place(core, &place) )
+    if( !get_chat_box_layout(core, &place) )
         return false;
-    filters = begin_box(core);
+    filters = begin_chat_box_filter(core);
     found = ChatBox_FindSpeaker(&core->chat, &filters, &place, x, y, name, type);
-    end_box(core);
+    end_chat_box_filter(core);
     return found;
 }
 
 /* ---- what is seen ---- */
 
 void
-GameCore_ListChatBox(struct GameCore* core)
+GameCore_UpdateChatBox(struct GameCore* core)
 {
     struct RS_ChatFilters filters;
-    struct ChatPlace place;
+    struct ChatBoxLayout place;
 
-    if( !core->chat_box.changed || !find_place(core, &place) )
+    if( !core->chat_box.changed || !get_chat_box_layout(core, &place) )
         return;
-    Interface_SetChatAsking(
+    Interface_SetInputPromptOpen(
         core->interface, core->chat.social_input_open || core->chat.dialog_input_open);
-    place.covered = Interface_IsChatCovered(core->interface);
-    filters = begin_box(core);
-    (void)ChatBox_MakeView(&core->chat_box, &core->chat, &filters, &place, &core->tree_asks);
-    end_box(core);
+    place.is_covered = Interface_IsChatCovered(core->interface);
+    filters = begin_chat_box_filter(core);
+    (void)ChatBox_BuildView(&core->chat_box, &core->chat, &filters, &place, &core->tree_host);
+    end_chat_box_filter(core);
     UITree_HostInputsChanged(
-        &core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_CLIENT_STATE));
+        &core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_CLIENT_STATE));
 }
 
 static int
-measure(
+measure_text(
     struct GameCore* core,
     int font,
     char const* text)
 {
     union SceneData const* const data =
-        font >= 0 && text ? Scene_Get(core->scene, GameCore_LoadFont(core, font)) : NULL;
+        font >= 0 && text ? Scene_GetAsset(core->scene, GameCore_LoadFont(core, font)) : NULL;
 
     return data ? ToriDraw2D_MeasureString(data->font, text) : 0;
 }
 
 bool
-GameCore_AnswerTreeChat(
+GameCore_AnswerTreeChatRequest(
     struct GameCore* core,
     struct UITreeHostRequest* request,
     int* answer)
 {
-    if( !Interface_HasFrame(core->interface) )
+    if( !Interface_HasGameframe(core->interface) )
         return false;
     switch( request->kind )
     {
@@ -355,7 +355,7 @@ GameCore_AnswerTreeChat(
         *answer = core->chat_filters[request->u.chat_filter.filter];
         return true;
     case UITREE_HOST_MEASURE_TEXT:
-        *answer = measure(core, request->u.measure_text.font_id, request->u.measure_text.text);
+        *answer = measure_text(core, request->u.measure_text.font_id, request->u.measure_text.text);
         return true;
     default:
         return false;

@@ -12,13 +12,13 @@ struct Es3Context
     struct TRSPK_Renderer_ES3* es3;
     EGLDisplay display;
     EGLContext context;
-    EGLSurface pixel; /* of no window; EGL_NO_SURFACE: the driver has none */
+    EGLSurface pixel_surface; /* of no window; EGL_NO_SURFACE: the driver has none */
     bool lost;
 };
 
 /* What the context is bound to while there is no window. */
 static EGLSurface
-one_pixel(
+create_pixel_surface(
     EGLDisplay display,
     EGLContext context)
 {
@@ -43,7 +43,7 @@ Es3Context_New(struct TRSPK_Renderer_ES3* es3)
     c->es3 = es3;
     c->display = eglGetCurrentDisplay();
     c->context = eglGetCurrentContext();
-    c->pixel = one_pixel(c->display, c->context);
+    c->pixel_surface = create_pixel_surface(c->display, c->context);
     return c;
 }
 
@@ -52,8 +52,8 @@ Es3Context_Free(struct Es3Context* c)
 {
     if( !c )
         return;
-    if( c->pixel != EGL_NO_SURFACE )
-        eglDestroySurface(c->display, c->pixel);
+    if( c->pixel_surface != EGL_NO_SURFACE )
+        eglDestroySurface(c->display, c->pixel_surface);
     ToriMem_Free(ToriMem_Renderer(), c);
 }
 
@@ -61,15 +61,15 @@ Es3Context_Free(struct Es3Context* c)
  * bound to nothing, and what the renderer is told of meanwhile would be lost. So it is bound to one
  * pixel of its own. */
 bool
-Es3Context_Leave(struct Es3Context* c)
+Es3Context_DetachWindow(struct Es3Context* c)
 {
     assert(c);
-    return eglMakeCurrent(c->display, c->pixel, c->pixel, c->context);
+    return eglMakeCurrent(c->display, c->pixel_surface, c->pixel_surface, c->context);
 }
 
 /* v3 binds it to the new window only when it draws. */
 void
-Es3Context_Return(struct Es3Context* c)
+Es3Context_AttachWindow(struct Es3Context* c)
 {
     assert(c);
     c->lost |= ToriPlatform_GLContext_MakeCurrent(c->es3->window, c->es3->gl_context) != 0 &&

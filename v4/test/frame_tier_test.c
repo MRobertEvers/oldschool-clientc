@@ -23,7 +23,7 @@ static struct FrameTier g_tier;
 static void
 begin(void)
 {
-    g_set = FrameTier_Defaults();
+    g_set = FrameTier_GetDefaultSettings();
     g_set.free_percent = 0; /* test_free_part has it */
     FrameTier_Init(&g_tier, &g_set);
 }
@@ -41,7 +41,7 @@ run(
     {
         int const was = g_tier.tier;
 
-        if( FrameTier_Next(&g_tier, &g_set, own_us, TURN_US, wants) != was && !changed )
+        if( FrameTier_AddFrame(&g_tier, &g_set, own_us, TURN_US, wants) != was && !changed )
             changed = i;
     }
     return changed;
@@ -70,7 +70,7 @@ test_one_late_frame(void)
     for( int i = 0; i < 300; i++ )
         run(1, i % 9 == 4 ? 27000 : 13000, true);
     CHECK(g_tier.tier == 0);
-    CHECK(g_tier.too_slow == 0);
+    CHECK(g_tier.slow_frames == 0);
 }
 
 static void

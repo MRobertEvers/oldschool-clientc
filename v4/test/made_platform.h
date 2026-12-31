@@ -23,9 +23,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct SceneUploadPart;
+struct SceneUploadRequest;
 
-/* Does all that is in `door`, as v3's executors do. One that is left with IO_NOT_YET is offered
+/* Does all that is in `door`, as v3's executors do. One that is left with IO_IN_PROGRESS is offered
  * again in each frame; one with 1 is answered by the test itself, later. */
 typedef void (*IoServer)(
     void* user,
@@ -36,7 +36,7 @@ typedef void (*IoPump)(struct IoQueue* io);
 static IoPump g_pumps;
 typedef void (*CommandReader)(void);
 static CommandReader g_reads_commands;
-typedef bool (*UploadServer)(struct SceneUploadPart const* part);
+typedef bool (*UploadServer)(struct SceneUploadRequest const* part);
 static UploadServer g_uploads;
 
 static struct IoQueue* g_io; /* made when it is first wanted, freed by free_queue */
@@ -92,10 +92,10 @@ pump_late(
     int kept = 0;
 
     g_late_round++;
-    while( (item = IoQueue_Next(io, item)) )
+    while( (item = IoQueue_NextRequest(io, item)) )
     {
         /* What goes onto a GPU keeps its order. */
-        if( item->pending == IO_NOT_YET || (int)item->kind == IO_UPLOAD )
+        if( item->pending == IO_IN_PROGRESS || (int)item->kind == IO_UPLOAD )
             continue;
         assert(g_late_answer_count < LATE_ANSWERS);
         item->pending = 1 + g_late_number++ % (IO_PLATFORM_NUMBERS - 1);
@@ -106,8 +106,8 @@ pump_late(
     for( int i = 0; i < g_late_answer_count; i++ )
         if( g_late_answers[i].due > g_late_round )
             g_late_answers[kept++] = g_late_answers[i];
-        else if( (item = IoQueue_Find(io, g_late_answers[i].number)) )
-            item->pending = IO_DO;
+        else if( (item = IoQueue_FindRequest(io, g_late_answers[i].number)) )
+            item->pending = IO_REQUESTED;
     g_late_answer_count = kept;
     pump(io);
     return count;
@@ -119,7 +119,7 @@ serve_own(struct ToriRS_IOItem* item)
 {
     if( (int)item->kind == IO_CHECK_CACHE )
         ((struct IoCacheCheck*)item->data)->percent = 100;
-    return IoQueue_IsOwn(item);
+    return IoQueue_IsV4Kind(item);
 }
 
 /* V4_LATE_IO: not in the turn that sees them first. */
@@ -129,15 +129,15 @@ do_uploads(struct IoQueue* io)
     struct ToriRS_IOItem* item = NULL;
     bool waits = false;
 
-    while( (item = IoQueue_Next(io, item)) )
+    while( (item = IoQueue_NextRequest(io, item)) )
     {
-        bool const is_new = item->pending != IO_NOT_YET;
+        bool const is_new = item->pending != IO_IN_PROGRESS;
 
         if( (int)item->kind != IO_UPLOAD )
             continue;
         assert(g_uploads && "Scene asks only if the renderer wants it");
         waits = waits || (answers_later() && is_new) || !g_uploads(item->data);
-        item->pending = waits ? IO_NOT_YET : IO_DONE;
+        item->pending = waits ? IO_IN_PROGRESS : IO_DONE;
     }
 }
 
@@ -153,11 +153,11 @@ pump_by_server(struct IoQueue* io)
         g_reads_commands();
     do
     {
-        for( count = 0; count < 64 && (item = IoQueue_Next(io, item)); )
+        for( count = 0; count < 64 && (item = IoQueue_NextRequest(io, item)); )
         {
             if( (int)item->kind == IO_UPLOAD )
                 continue;
-            if( item->pending != IO_NOT_YET )
+            if( item->pending != IO_IN_PROGRESS )
                 item->pending = IO_DONE;
             if( !serve_own(item) )
                 now[count++] = item;
@@ -189,11 +189,11 @@ run_tasks_alone(
     struct GameCoreScheduler* s,
     uint64_t until_us)
 {
-    uint32_t const before = GameCoreScheduler_TurnCount(s);
+    uint32_t const before = GameCoreScheduler_GetTurnCount(s);
 
-    while( GameCoreScheduler_RunUntil(s, the_queue(), until_us) == TASKS_ASK_FOR_IO )
+    while( GameCoreScheduler_RunUntil(s, the_queue(), until_us) == TASKS_NEED_IO )
         pump_io();
-    return (int)(GameCoreScheduler_TurnCount(s) - before);
+    return (int)(GameCoreScheduler_GetTurnCount(s) - before);
 }
 
 #endif

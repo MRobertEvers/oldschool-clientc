@@ -10,7 +10,7 @@
 
 #include <assert.h>
 
-struct Record
+struct RecordBytes
 {
     char* bytes;
     int size;
@@ -19,7 +19,7 @@ struct Record
 /* The cache of groups keeps them: all there are take 14 MB in 243, and it lets none go before
  * 24. */
 static struct Dat2Group const*
-group_of(
+config_group(
     struct Configs const* c,
     int kind)
 {
@@ -34,35 +34,35 @@ group_of(
 int
 Dat2Records_CountSequences(struct Configs const* c)
 {
-    struct Dat2Group const* const all = group_of(c, RSCACHE_DAT2_CONFIG_KIND_SEQUENCE);
+    struct Dat2Group const* const all = config_group(c, RSCACHE_DAT2_CONFIG_KIND_SEQUENCE);
 
     return all->file_ids[all->file_count - 1] + 1;
 }
 
 bool
-Dat2Records_Has(
+Dat2Records_HasRecord(
     struct Configs* c,
     int kind,
     int id)
 {
-    return Dat2Group_IndexOf(group_of(c, kind), id) >= 0;
+    return Dat2Group_IndexOf(config_group(c, kind), id) >= 0;
 }
 
 /* An id that the cache has not is a record that states nothing: it decodes to the defaults. */
-static struct Record
-record_of(
+static struct RecordBytes
+find_record(
     struct Configs* c,
     int kind,
     int id)
 {
     static char nothing[1] = { 0 };
-    struct Dat2Group const* const group = group_of(c, kind);
+    struct Dat2Group const* const group = config_group(c, kind);
     int const at = Dat2Group_IndexOf(group, id);
 
     assert(id >= 0);
     if( at < 0 )
-        return (struct Record){ nothing, 1 };
-    return (struct Record){ Dat2Group_Member(group, at), Dat2Group_MemberSize(group, at) };
+        return (struct RecordBytes){ nothing, 1 };
+    return (struct RecordBytes){ Dat2Group_Member(group, at), Dat2Group_MemberSize(group, at) };
 }
 
 struct ToriRS_Npctype*
@@ -70,7 +70,7 @@ Dat2Records_Npc(
     struct Configs* c,
     int id)
 {
-    struct Record const from = record_of(c, RSCACHE_DAT2_CONFIG_KIND_NPC, id);
+    struct RecordBytes const from = find_record(c, RSCACHE_DAT2_CONFIG_KIND_NPC, id);
     struct RSCache_Dat2ConfigNpc* const decoded = RSCache_Dat2ConfigNpcNewDecodeProfile(
         CacheProvider_Profile(c->provider), from.bytes, from.size);
     struct ToriRS_Npctype* made;
@@ -86,7 +86,7 @@ Dat2Records_Obj(
     struct Configs* c,
     int id)
 {
-    struct Record const from = record_of(c, RSCACHE_DAT2_CONFIG_KIND_OBJECT, id);
+    struct RecordBytes const from = find_record(c, RSCACHE_DAT2_CONFIG_KIND_OBJECT, id);
     struct RSCache_Dat2ConfigObj* const decoded = RSCache_Dat2ConfigObjNewDecodeProfile(
         CacheProvider_Profile(c->provider), from.bytes, from.size);
     struct ToriRS_Objtype* made;
@@ -103,7 +103,7 @@ Dat2Records_Loc(
     struct Configs* c,
     int id)
 {
-    struct Record const from = record_of(c, RSCACHE_DAT2_CONFIG_KIND_LOCS, id);
+    struct RecordBytes const from = find_record(c, RSCACHE_DAT2_CONFIG_KIND_LOCS, id);
     struct RSCache_Dat2ConfigLoc* const decoded = RSCache_Dat2ConfigLocNewDecodeProfile(
         CacheProvider_Profile(c->provider), from.bytes, from.size);
     struct ToriRS_Location* made;
@@ -120,7 +120,7 @@ Dat2Records_Spotanim(
     struct Configs* c,
     int id)
 {
-    struct Record const from = record_of(c, RSCACHE_DAT2_CONFIG_KIND_SPOTANIM, id);
+    struct RecordBytes const from = find_record(c, RSCACHE_DAT2_CONFIG_KIND_SPOTANIM, id);
     struct RSCache_Dat2ConfigSpotanim* const decoded = RSCache_Dat2ConfigSpotanimNewDecodeProfile(
         CacheProvider_Profile(c->provider), from.bytes, from.size);
     struct ToriRS_Spotanimtype* made;
@@ -136,7 +136,7 @@ Dat2Records_Idk(
     struct Configs* c,
     int id)
 {
-    struct Record const from = record_of(c, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT, id);
+    struct RecordBytes const from = find_record(c, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT, id);
     struct RSCache_Dat2ConfigIdk* const decoded =
         RSCache_Dat2ConfigIdkNewDecode(from.bytes, from.size);
     struct ToriRS_Idk* made;
@@ -153,7 +153,7 @@ Dat2Records_Sequence(
     struct Configs* c,
     int id)
 {
-    struct Record const from = record_of(c, RSCACHE_DAT2_CONFIG_KIND_SEQUENCE, id);
+    struct RecordBytes const from = find_record(c, RSCACHE_DAT2_CONFIG_KIND_SEQUENCE, id);
 
     return RSCache_Dat2ConfigSequenceNewDecodeProfile(
         CacheProvider_Profile(c->provider), from.bytes, from.size);

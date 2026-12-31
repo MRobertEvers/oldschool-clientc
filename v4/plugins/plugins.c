@@ -44,7 +44,7 @@ Plugins_New(
     assert(answers->user);
     if( settings )
         snprintf(p->settings, sizeof(p->settings), "%s", settings);
-    p->marked_locs_of = -1;
+    p->highlighted_locs_version = -1;
     p->host = PluginHost_New(answers);
     PluginHost_SetPorcelain(ToriRS_PorcelainApiTable());
     return p;
@@ -56,24 +56,24 @@ Plugins_Free(struct Plugins* p)
     if( !p )
         return;
     PluginHost_Free(p->host); /* each stops first, and lets go of what it holds */
-    PluginDrawing_Free(&p->over_world);
-    PluginDrawing_Free(&p->over_all);
-    ToriMem_Free(ToriMem_Plugins(), p->on_panel.wells);
-    PluginDrawing_Free(&p->on_panel);
-    PluginDrawing_Free(&p->on_ground);
-    ToriMem_Free(ToriMem_Plugins(), p->marks);
-    ToriMem_Free(ToriMem_Plugins(), p->placed);
+    PluginDrawing_Free(&p->drawn_over_world);
+    PluginDrawing_Free(&p->drawn_over_all);
+    ToriMem_Free(ToriMem_Plugins(), p->drawn_on_panel.panel_stage);
+    PluginDrawing_Free(&p->drawn_on_panel);
+    PluginDrawing_Free(&p->drawn_on_ground);
+    ToriMem_Free(ToriMem_Plugins(), p->ground_marks);
+    ToriMem_Free(ToriMem_Plugins(), p->visible_marks);
     ToriMem_Free(ToriMem_Plugins(), p->telemetry);
-    ToriMem_Free(ToriMem_Plugins(), p->items);
-    ToriMem_Free(ToriMem_Plugins(), p->shots);
-    ToriMem_Free(ToriMem_Plugins(), p->marked.items);
-    ToriMem_Free(ToriMem_Plugins(), p->marked_locs.items);
-    ToriMem_Free(ToriMem_Plugins(), p->triangles);
+    ToriMem_Free(ToriMem_Plugins(), p->ground_items);
+    ToriMem_Free(ToriMem_Plugins(), p->screenshots);
+    ToriMem_Free(ToriMem_Plugins(), p->highlights.items);
+    ToriMem_Free(ToriMem_Plugins(), p->highlighted_locs.items);
+    ToriMem_Free(ToriMem_Plugins(), p->mark_triangles);
     ToriMem_Free(ToriMem_Plugins(), p);
 }
 
 bool
-Plugins_SaveDue(
+Plugins_TakeSaveDue(
     struct Plugins* p,
     uint64_t now)
 {
@@ -126,33 +126,35 @@ Plugins_FilePath(
 }
 
 void
-Plugins_NoteLocAnim(
+Plugins_AddLocAnim(
     struct Plugins* p,
     struct ToriRS_LocAnimSnapshot const* anim)
 {
     assert(p);
     assert(anim);
-    if( p->loc_anim_count == PLUGIN_LOC_ANIMS )
+    if( p->loc_anim_count == PLUGIN_MAX_LOC_ANIMS )
         memmove(
             p->loc_anims, p->loc_anims + 1, (size_t)(--p->loc_anim_count) * sizeof(*p->loc_anims));
     p->loc_anims[p->loc_anim_count++] = *anim;
 }
 
 void
-Plugins_AddMark(
+Plugins_AddGroundMark(
     struct Plugins* p,
-    struct PluginMark const* mark)
+    struct PluginGroundMark const* mark)
 {
     assert(p);
     assert(mark);
-    if( p->mark_count == p->mark_cap )
+    if( p->ground_mark_count == p->ground_mark_capacity )
     {
-        p->mark_cap = p->mark_cap ? p->mark_cap * 2 : 32;
-        p->marks =
-            ToriMem_Realloc(ToriMem_Plugins(), p->marks, (size_t)p->mark_cap * sizeof(*p->marks));
-        assert(p->marks);
+        p->ground_mark_capacity = p->ground_mark_capacity ? p->ground_mark_capacity * 2 : 32;
+        p->ground_marks = ToriMem_Realloc(
+            ToriMem_Plugins(),
+            p->ground_marks,
+            (size_t)p->ground_mark_capacity * sizeof(*p->ground_marks));
+        assert(p->ground_marks);
     }
-    p->marks[p->mark_count++] = *mark;
+    p->ground_marks[p->ground_mark_count++] = *mark;
 }
 
 /* ---- v3's test driver is not in this client ----

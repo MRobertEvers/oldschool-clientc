@@ -1,12 +1,12 @@
 /* The interface's part of the CommandList, and what v3's walk over the tree asks for it. */
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
+#include "game/component_buttons_2004.h"
 #include "game/core.h"
 #include "game/interface_changes.h"
-#include "game/old_buttons.h"
 #include "game/rs_cs2_host.h"
 #include "game/settings_changes.h"
-#include "interface/frame.h"
+#include "interface/gameframe.h"
 #include "interface/interface.h"
 #include "revconfig/revconfig_refs.h"
 #include "revision/revision.h"
@@ -19,7 +19,7 @@
 /* ---- what the tree does not know ---- */
 
 static int
-obj_name(
+answer_obj_name(
     struct GameCore* core,
     struct UITreeHostRequest* request)
 {
@@ -36,7 +36,7 @@ obj_name(
 
 /* A script said how far the view may be stretched; the rest of the box is black. */
 static int
-letterbox(
+answer_letterbox(
     struct GameCore* core,
     struct UITreeHostRequest* request)
 {
@@ -60,7 +60,7 @@ letterbox(
 
 /* 0: another one is armed, or none. */
 static int
-selected_icon(
+answer_selected_icon(
     struct GameCore* core,
     struct UITreeHostRequest const* request)
 {
@@ -85,13 +85,13 @@ GameCore_AnswerTreeRequest(
     int answer;
 
     if( Pointer_AnswerTree(&core->pointer, request, &answer) ||
-        GameCore_AnswerTreeOld(core, request, &answer) ||
-        Interface_AnswerFrame(core->interface, request, &answer) )
+        GameCore_AnswerTreeRequest2004(core, request, &answer) ||
+        Interface_AnswerGameframeRequest(core->interface, request, &answer) )
         return answer;
     switch( request->kind )
     {
     case UITREE_HOST_GET_OBJ_NAME:
-        return obj_name(core, request);
+        return answer_obj_name(core, request);
     case UITREE_HOST_GET_OBJ_ICON_PLAIN:
         return GameCore_LockItemIcon(
             core,
@@ -105,29 +105,29 @@ GameCore_AnswerTreeRequest(
             request->u.get_obj_icon_bordered.count,
             SCENE_ICON_BLACK);
     case UITREE_HOST_GET_INV_COUNT_FONT:
-        return GameCore_FontForComponent(core, Revision_FindFont(core->revision, "p11"));
+        return GameCore_LockComponentFont(core, Revision_FindFont(core->revision, "p11"));
     case UITREE_HOST_GET_IF_EVENTS:
-        return (int)Interface_Events(core->interface, request->u.get_if_events.com_id);
+        return (int)Interface_GetEvents(core->interface, request->u.get_if_events.com_id);
     case UITREE_HOST_GET_WORLD_LETTERBOX:
-        return letterbox(core, request);
+        return answer_letterbox(core, request);
     case UITREE_HOST_GET_INV_SELECT_ICON:
-        return selected_icon(core, request);
+        return answer_selected_icon(core, request);
     case UITREE_HOST_GET_MINIMAP_STATE:
     case UITREE_HOST_GET_MINIMAP_HIDDEN:
     case UITREE_HOST_GET_COMPASS_HIDDEN:
-        return GameCore_AnswerTreeMap(core, request);
+        return GameCore_AnswerTreeMinimapRequest(core, request);
     case UITREE_HOST_GET_ENTITY_OVERLAYS:
-        return GameCore_AnswerTreeOverlays(core, request);
+        return GameCore_AnswerTreeOverlaysRequest(core, request);
     case UITREE_HOST_GET_INKWELL:
-        return GameCore_AnswerTreeTap(core, request);
+        return GameCore_AnswerTreeTapRequest(core, request);
     case UITREE_HOST_GET_DEBUG_OVERLAY: /* v3 keeps its own windows in the same list */
         return GameCore_AnswerTreeSettingsPickers(core, request);
     case UITREE_HOST_GET_CANVAS_OVERLAYS:
-        return GameCore_AnswerTreePlugins(core, request);
+        return GameCore_AnswerTreePluginsRequest(core, request);
     case UITREE_HOST_GET_STATIC_SPRITE_SCENE:
-        return GameCore_ClientSprite(core, (enum StaticSpriteSlot)request->u.static_sprite.slot);
+        return GameCore_GetClientSprite(core, (enum StaticSpriteSlot)request->u.static_sprite.slot);
     case UITREE_HOST_GET_SCROLLBAR_SCENE:
-        return GameCore_ClientSprite(core, STATIC_SPRITE_SCROLLBAR);
+        return GameCore_GetClientSprite(core, STATIC_SPRITE_SCROLLBAR);
     case UITREE_HOST_GET_TITLE_SCREEN:
         return -1;
     case UITREE_HOST_GET_WORLDMAP_TILES:
@@ -142,20 +142,20 @@ GameCore_AnswerTreeRequest(
 
 /* The world alone, as large as the canvas. */
 static void
-list_nothing(struct GameCore* core)
+list_world_only(struct GameCore* core)
 {
     struct Picture* const picture = &core->picture;
 
-    picture->view = (struct UITreeEmitDesc){ .kind = UITREE_EMIT_WORLD,
-                                             .w = core->config.canvas_width,
-                                             .h = core->config.canvas_height };
-    picture->view.clip.w = picture->view.w;
-    picture->view.clip.h = picture->view.h;
+    picture->world_entry = (struct UITreeEmitDesc){ .kind = UITREE_EMIT_WORLD,
+                                                    .w = core->config.canvas_width,
+                                                    .h = core->config.canvas_height };
+    picture->world_entry.clip.w = picture->world_entry.w;
+    picture->world_entry.clip.h = picture->world_entry.h;
     GameCore_BindWorldMapEntry(core, NULL);
 }
 
 void
-GameCore_ListInterface(struct GameCore* core)
+GameCore_BuildInterfaceList(struct GameCore* core)
 {
     struct Picture* const picture = &core->picture;
     struct Interface* const ui = core->interface;
@@ -164,31 +164,31 @@ GameCore_ListInterface(struct GameCore* core)
     struct UITreeEmitBuffer* list;
 
     assert(core);
-    GameCore_ShowFilledOnInterface(core);
-    picture->interface = NULL;
+    GameCore_UpdateReadyInterfaceAssets(core);
+    picture->interface_list = NULL;
     if( title || core->logging_in || !ui || Interface_TopGroup(ui) < 0 )
     {
         core->strip_width = 0;
         if( ui )
-            Interface_ListNothing(ui);
+            Interface_SkipList(ui);
         if( title )
-            GameCore_ListTitle(core);
+            GameCore_BuildTitleList(core);
         else
-            list_nothing(core);
+            list_world_only(core);
         return;
     }
-    GameCore_ListChatBox(core);
-    Interface_BeginList(ui);
-    GameCore_AnswerInterface(core);
-    list = Interface_List(
-        ui, &core->tree_asks, core->pointer.interaction.published_hover_com_id, &change);
-    picture->interface = list;
-    core->seen_changed |= change != INTERFACE_LIST_SAME;
+    GameCore_UpdateChatBox(core);
+    Interface_PrepareList(ui);
+    GameCore_HandleInterfaceRequests(core);
+    list = Interface_BuildDrawList(
+        ui, &core->tree_host, core->pointer.interaction.published_hover_com_id, &change);
+    picture->interface_list = list;
+    core->picture_dirty |= change != INTERFACE_LIST_SAME;
     if( change != INTERFACE_LIST_NEW )
         return;
-    picture->view.kind = UITREE_EMIT_NONE; /* its size stays: the camera has it */
-    if( Interface_WorldEntry(ui) )
-        picture->view = *Interface_WorldEntry(ui);
+    picture->world_entry.kind = UITREE_EMIT_NONE; /* its size stays: the camera has it */
+    if( Interface_GetWorldEntry(ui) )
+        picture->world_entry = *Interface_GetWorldEntry(ui);
     core->strip_width = Interface_MeasureRightStrip(ui);
     GameCore_BindMiniMapEntries(core, list);
     GameCore_BindOverlaysEntry(core, list);

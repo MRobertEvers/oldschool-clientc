@@ -30,24 +30,24 @@
  *
  * EVERY TASK THAT CAN GO ON IS VISITED IN EVERY FRAME: it has at least one turn, one piece, whether
  * that fits or not. Those that had none before the picture have it after
- * GameCoreScheduler_VisitAll, the longest waiting first; only then is what is left of the time
- * given out. So no Task ever waits for another. The strands' rule stays: one that may not begin yet
- * is not visited. The price: a frame is as long as one piece of each together. So pieces are small,
- * and the frame tier counts the visits (timing/frame_tier.h).
+ * GameCoreScheduler_BeginGuaranteedTurns, the longest waiting first; only then is what is left of
+ * the time given out. So no Task ever waits for another. The strands' rule stays: one that may not
+ * begin yet is not visited. The price: a frame is as long as one piece of each together. So pieces
+ * are small, and the frame tier counts the visits (timing/frame_tier.h).
  *
  * A frame:
  *     GameCoreScheduler_BeginFrame(s, io);
- *     ... Strand_Post(main, ...), Strand_Run(main), as often as there is something new ...
+ *     ... Strand_PostTask(main, ...), Strand_RunAll(main), as often as there is something new ...
  *     GameCoreScheduler_RunUntil(s, io, soon);             and the platform, in turns
  *     ... the picture is made and drawn ...
- *     GameCoreScheduler_VisitAll(s);
+ *     GameCoreScheduler_BeginGuaranteedTurns(s);
  *     GameCoreScheduler_RunUntil(s, io, next_frame);       and the platform, in turns
  *
  * SEALED TASKS (v3's task/task_sealed.h: decode this, given its bytes) have their turns here among
  * all others, by how long they wait. What they do, and on which thread, is not known here: whose
- * turn it is, is said to GameCore, which gives it (game/background.h).
+ * turn it is, is said to GameCore, which gives it (game/worker_and_library.h).
  *
- * One thread. From inside a Task only Start, Strand_Post and the TASK_* macros are called.
+ * One thread. From inside a Task only Start, Strand_PostTask and the TASK_* macros are called.
  */
 
 #include "scheduler/io_queue.h"
@@ -66,22 +66,22 @@ struct GameCoreScheduler*
 GameCoreScheduler_New(
     struct SchedulerHost host,
     bool frame_locked);
-/* Frees every Task, on strands too. Before the modules that the Tasks use; nothing is posted
- * after. */
+/* Frees every Task, on strands too. Called before the modules that the Tasks use are freed;
+ * nothing may be posted after it. */
 void
-GameCoreScheduler_Clear(struct GameCoreScheduler* s);
+GameCoreScheduler_FreeTasks(struct GameCoreScheduler* s);
 void
 GameCoreScheduler_Free(struct GameCoreScheduler* s); /* NULL is fine */
 
 /* A Task on no strand. Takes it; does not run it. */
 void
-GameCoreScheduler_Start(
+GameCoreScheduler_StartTask(
     struct GameCoreScheduler* s,
     struct ToriRS_Task* task);
-/* Frees one that was started and has not ended. Also from a Task on the main strand, but not from
- * one that is no Task of a strand and has its turn. */
+/* Frees a Task that was started and has not ended. May be called from a Task on the main strand,
+ * but not from an ordinary Task during its turn. */
 void
-GameCoreScheduler_Cancel(
+GameCoreScheduler_CancelTask(
     struct GameCoreScheduler* s,
     struct ToriRS_Task* task);
 
@@ -102,20 +102,21 @@ void
 Strand_Free(struct Strand* strand); /* with what is on it; NULL is fine */
 /* Behind all that is on it. Also from inside one of its own Tasks. */
 void
-Strand_Post(
+Strand_PostTask(
     struct Strand* strand,
     struct ToriRS_Task* task);
-/* STRAND_BEFORE_FRAME only: all that is on it, and what is posted meanwhile, to the end. */
+/* STRAND_BEFORE_FRAME only: runs everything on the strand, and what is posted meanwhile, to the
+ * end. */
 void
-Strand_Run(struct Strand* strand);
-/* The same, but it stops when it is `until_us`, after one step at least. False: something is
- * left. */
+Strand_RunAll(struct Strand* strand);
+/* Like Strand_RunAll, but stops at `until_us`, after one Task's turn at least. False: something
+ * is left. */
 bool
 Strand_RunUntil(
     struct Strand* strand,
     uint64_t until_us);
 int
-Strand_Count(struct Strand const* strand); /* not ended */
+Strand_CountTasks(struct Strand const* strand); /* not ended */
 
 /* ---- a frame ---- */
 
@@ -124,13 +125,14 @@ void
 GameCoreScheduler_BeginFrame(
     struct GameCoreScheduler* s,
     struct IoQueue* io); /* the main loop's one queue, always the same */
-/* From here on, until the frame ends: whoever was not visited yet is, first. */
+/* From now on until every Task that can run has had one turn, only those that had none in this
+ * frame run. Called once a frame, after drawing. */
 void
-GameCoreScheduler_VisitAll(struct GameCoreScheduler* s);
+GameCoreScheduler_BeginGuaranteedTurns(struct GameCoreScheduler* s);
 
 /* Takes the platform's answers, and gives turns until `until_us` (the host's clock), until the
  * platform is to look at the queue, or until no Task can go on. */
-enum TasksReturn
+enum TasksStopReason
 GameCoreScheduler_RunUntil(
     struct GameCoreScheduler* s,
     struct IoQueue* io,
@@ -151,7 +153,7 @@ GameCoreScheduler_CollectIoAnswers(struct GameCoreScheduler* s);
 
 /* ---- reads that would wait for the disk ---- */
 
-/* From here on the platform is asked to say so (IO_DO_IF_FAST), and not to wait. */
+/* From here on the platform is asked to say so (IO_REQUESTED_IF_FAST), and not to wait. */
 void
 GameCoreScheduler_SetNonBlockingReads(
     struct GameCoreScheduler* s,
@@ -178,15 +180,18 @@ GameCoreScheduler_RetryRead(
 
 /* In a Task: go on in the next frame. Startup yields for its loading bar with it. */
 #define TASK_AWAIT_NEXT_FRAME(self, scheduler)                                                     \
-    TASK_AWAIT_TRIGGER(self, TORIRS_TASK_WAIT_TRIGGER, GameCoreScheduler_NextFrame(scheduler))
+    TASK_AWAIT_TRIGGER(                                                                            \
+        self, TORIRS_TASK_WAIT_TRIGGER, GameCoreScheduler_GetNextFrameTrigger(scheduler))
+
+/* The trigger that fires when the next frame begins. */
 struct ToriRS_Trigger*
-GameCoreScheduler_NextFrame(struct GameCoreScheduler* s);
+GameCoreScheduler_GetNextFrameTrigger(struct GameCoreScheduler* s);
 
 /* ---- for the frame tier (timing/frame_tier.h) ---- */
 
-/* What this frame's visits took: the first turn of each Task in it. */
+/* How long the guaranteed turns of this frame took: the first turn of each Task. */
 uint32_t
-GameCoreScheduler_FirstTurnsUs(struct GameCoreScheduler const* s);
+GameCoreScheduler_GuaranteedTurnsUs(struct GameCoreScheduler const* s);
 /* The longest turn of this frame: whose, and of what kind (ledger/ledger_kinds.h). For the
  * telemetry. */
 struct SchedulerTurn
@@ -197,28 +202,29 @@ struct SchedulerTurn
     uint32_t us;
 };
 struct SchedulerTurn
-GameCoreScheduler_LongestTurn(struct GameCoreScheduler const* s);
-/* Had a Task a turn in this frame, or could one go on now? */
+GameCoreScheduler_GetLongestTurn(struct GameCoreScheduler const* s);
+/* Whether a Task had a turn in this frame or could run now. The frame rate drops only while
+ * there is work. */
 bool
 GameCoreScheduler_HadWork(struct GameCoreScheduler const* s);
 
 /* ---- for v3's loaders ---- */
 
-/* For v3's constructors that take a queue (Assets_New, TaskWorkers_New, ...). What is put on it is
- * as if started. */
+/* For v3's constructors that take a task queue (Assets_New, CacheProvider_SetAssetQueue, ...). A
+ * Task put on it runs as if started with GameCoreScheduler_StartTask. */
 struct ToriRS_TaskQueue*
-GameCoreScheduler_Queue(struct GameCoreScheduler* s);
+GameCoreScheduler_GetTaskQueue(struct GameCoreScheduler* s);
 
 /* ---- looking ---- */
 
 uint32_t
-GameCoreScheduler_TurnCount(struct GameCoreScheduler const* s); /* since the start */
+GameCoreScheduler_GetTurnCount(struct GameCoreScheduler const* s); /* since the start */
 
 int
-GameCoreScheduler_Count(struct GameCoreScheduler const* s); /* not ended, strands included */
+GameCoreScheduler_CountTasks(struct GameCoreScheduler const* s); /* not ended, strands included */
 void
-GameCoreScheduler_Print(struct GameCoreScheduler const* s); /* who waits for what */
+GameCoreScheduler_PrintTasks(struct GameCoreScheduler const* s); /* who waits for what */
 void
-GameCoreScheduler_PrintPieces(struct GameCoreScheduler const* s); /* by kind, since the start */
+GameCoreScheduler_PrintWorkCosts(struct GameCoreScheduler const* s); /* by kind, since the start */
 
 #endif

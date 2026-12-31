@@ -9,11 +9,12 @@
 
 enum
 {
-    ROUTE_MOST = 4000 /* corners, as many as the client of 2004 had room for */
+    ROUTE_MAX_CORNERS = 4000 /* corners, as many as the client of 2004 had room for */
 };
 
+/* To walk to this tile, or to the nearest one that can be reached. */
 struct WorldGoal
-GameWorld_GroundGoal(
+GameWorld_MakeGroundGoal(
     int x,
     int z)
 {
@@ -22,7 +23,7 @@ GameWorld_GroundGoal(
 
 /* The client of 2004 takes an npc of any size for one tile. */
 static struct WorldGoal
-beside_tile(
+make_adjacent_goal(
     int x,
     int z)
 {
@@ -37,20 +38,20 @@ beside_tile(
 }
 
 struct WorldGoal
-GameWorld_ItemGoal(
+GameWorld_MakeItemGoal(
     int x,
     int z,
     bool beside)
 {
     if( beside )
-        return beside_tile(x, z);
+        return make_adjacent_goal(x, z);
     return (struct WorldGoal){
         .x = x, .z = z, .approach = { .kind = COLL_APPROACH_EXACT, .mover_size = 1 }
     };
 }
 
 struct WorldGoal
-GameWorld_LocGoal(
+GameWorld_MakeLocGoal(
     struct WorldEntity_Scenery const* loc,
     int x,
     int z)
@@ -77,17 +78,17 @@ GameWorld_LocGoal(
 }
 
 struct WorldGoal
-GameWorld_NpcGoal(struct WorldEntity_NPC const* npc)
+GameWorld_MakeNpcGoal(struct WorldEntity_NPC const* npc)
 {
     assert(npc);
-    return beside_tile(npc->pathing.route_x[0], npc->pathing.route_z[0]);
+    return make_adjacent_goal(npc->pathing.route_x[0], npc->pathing.route_z[0]);
 }
 
 struct WorldGoal
-GameWorld_PlayerGoal(struct WorldEntity_Player const* player)
+GameWorld_MakePlayerGoal(struct WorldEntity_Player const* player)
 {
     assert(player);
-    return beside_tile(player->pathing.route_x[0], player->pathing.route_z[0]);
+    return make_adjacent_goal(player->pathing.route_x[0], player->pathing.route_z[0]);
 }
 
 static bool
@@ -122,10 +123,10 @@ GameWorld_FindRoute(
     assert(me->grid_position.level < COLLISION_LEVELS);
     map = world->collision_maps[me->grid_position.level];
     if( !w->route )
-        w->route = ToriMem_Alloc(ToriMem_Scene(), 2 * ROUTE_MOST * sizeof(*w->route));
+        w->route = ToriMem_Alloc(ToriMem_Scene(), 2 * ROUTE_MAX_CORNERS * sizeof(*w->route));
     assert(w->route);
-    z = w->route + ROUTE_MOST;
-    collision_nearest_opts_from_model(w->rules.near_ground, &near_ground);
+    z = w->route + ROUTE_MAX_CORNERS;
+    collision_nearest_opts_from_model(w->rules.nearest_tile_rule, &near_ground);
     count = goal->is_ground ? collision_map_try_route(
                                   map,
                                   me->pathing.route_x[0],
@@ -135,7 +136,7 @@ GameWorld_FindRoute(
                                   &near_ground,
                                   w->route,
                                   z,
-                                  ROUTE_MOST,
+                                  ROUTE_MAX_CORNERS,
                                   &near)
                             : collision_map_try_route_op(
                                   map,
@@ -147,8 +148,8 @@ GameWorld_FindRoute(
                                   NULL,
                                   w->route,
                                   z,
-                                  ROUTE_MOST,
+                                  ROUTE_MAX_CORNERS,
                                   NULL);
-    *route = (struct WorldRoute){ .x = w->route, .z = z, .count = count, .is_near = near != 0 };
+    *route = (struct WorldRoute){ .x = w->route, .z = z, .count = count, .ends_beside = near != 0 };
     return count > 0;
 }

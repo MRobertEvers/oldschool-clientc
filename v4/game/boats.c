@@ -10,7 +10,7 @@
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/rev/revpacket.h"
-#include "painter/drawn_map.h"
+#include "painter/painter_map.h"
 #include "painter/world_painter.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
@@ -24,62 +24,62 @@
 /* ---- they come and go ---- */
 
 static SceneId
-sequence(
+lock_sequence(
     struct GameCore* core,
     int id)
 {
-    return id > 0 ? Scene_Lock(core->scene, SCENE_ANIMATION, id) : 0;
+    return id > 0 ? Scene_LockAsset(core->scene, SCENE_ANIMATION, id) : 0;
 }
 
 /* Once; then it rocks again. -1: that it plays now ends. */
 static void
-play_once(
+play_boat_sequence(
     struct GameCore* core,
     struct Wev* boat,
     int seq,
     int delay)
 {
-    SceneId* const once = &core->boats.once[boat->id];
+    SceneId* const once = &core->boats.single_animations[boat->id];
 
     if( *once )
-        Scene_Unlock(core->scene, *once);
-    *once = sequence(core, seq);
+        Scene_UnlockAsset(core->scene, *once);
+    *once = lock_sequence(core, seq);
     boat->seq_id = seq;
     boat->seq_delay = delay;
     boat->seq_start_cycle = core->world->boats.clock + delay;
 }
 
 void
-GameCore_MarkDeckChanged(
+GameCore_InvalidateBoatFootprint(
     struct GameCore* core,
     int view)
 {
-    if( core->boats.patch[view] )
-        Scene_Remove(core->scene, core->boats.patch[view]);
-    core->boats.patch[view] = 0;
-    core->boats.has_patch[view] = false;
+    if( core->boats.footprints[view] )
+        Scene_RemoveInstance(core->scene, core->boats.footprints[view]);
+    core->boats.footprints[view] = 0;
+    core->boats.footprint_is_valid[view] = false;
 }
 
 static void
-let_go(
+release_boat_assets(
     struct GameCore* core,
     int view)
 {
     struct Boats* const boats = &core->boats;
 
-    if( boats->idle[view] )
-        Scene_Unlock(core->scene, boats->idle[view]);
-    if( boats->once[view] )
-        Scene_Unlock(core->scene, boats->once[view]);
-    boats->idle[view] = boats->once[view] = 0;
-    GameCore_MarkDeckChanged(core, view);
+    if( boats->idle_animations[view] )
+        Scene_UnlockAsset(core->scene, boats->idle_animations[view]);
+    if( boats->single_animations[view] )
+        Scene_UnlockAsset(core->scene, boats->single_animations[view]);
+    boats->idle_animations[view] = boats->single_animations[view] = 0;
+    GameCore_InvalidateBoatFootprint(core, view);
 }
 
 void
-GameCore_ForgetBoats(struct GameCore* core)
+GameCore_ReleaseBoatAssets(struct GameCore* core)
 {
     for( int view = 0; view < WORLDVIEW_MAX; view++ )
-        let_go(core, view);
+        release_boat_assets(core, view);
 }
 
 void
@@ -89,18 +89,18 @@ GameCore_RemoveBoat(
 {
     while( Wevs_ViewListCount(&core->world->boats, view) > 0 )
         GameCore_RemoveBoat(core, Wevs_ViewListAt(&core->world->boats, view, 0)->id);
-    GameCore_DropWorldWindow(core, view);
-    GameCore_FreeZones(core, view);
-    GameCore_DropPendingLocs(core, view);
-    let_go(core, view);
+    GameCore_CancelMapLoading(core, view);
+    GameCore_ReleaseZones(core, view);
+    GameCore_ClearPendingLocs(core, view);
+    release_boat_assets(core, view);
     GameWorld_RemoveBoat(core->world, view);
-    MapLoading_ForgetView(&core->maps, view);
+    MapLoading_RemoveView(&core->map_loading, view);
     RS_InteractionMode_ResetView(&core->interaction_modes, view);
 }
 
 /* The boats of the view, in the order in which they came; those past the count have gone. */
 void
-GameCore_ApplyBoats(
+GameCore_ApplyBoatInfo(
     struct GameCore* core,
     struct PktWorldEntityInfo const* info)
 {
@@ -136,14 +136,14 @@ GameCore_ApplyBoats(
         if( up->has_op_mask )
             boat->op_mask = (unsigned)up->op_mask;
         if( up->has_seq )
-            play_once(core, boat, up->seq_id, up->seq_delay);
+            play_boat_sequence(core, boat, up->seq_id, up->seq_delay);
     }
     for( int i = 0; i < gone_count; i++ )
         GameCore_RemoveBoat(core, gone[i]);
     for( int i = 0; i < info->spawn_count; i++ )
     {
         struct PktWevSpawn const* const boat = &info->spawns[i];
-        struct WevConfigTable const* const types = Configs_Boats(core->configs);
+        struct WevConfigTable const* const types = Configs_BoatTypes(core->configs);
         int const same = WorldviewRegistry_SlotForWire(&w->views, boat->id);
         int added;
 
@@ -154,11 +154,11 @@ GameCore_ApplyBoats(
             TORIRS_LOG("world: a boat of type %d, which the cache has not\n", boat->config_id);
             continue;
         }
-        added = GameWorld_AddDeck(w, boat->id, boat->size_x_tiles, boat->size_z_tiles);
+        added = GameWorld_AddDeckView(w, boat->id, boat->size_x_tiles, boat->size_z_tiles);
         if( added < 0 )
             continue;
         /* Its place counts from the corner of the map that the server speaks of. */
-        GameWorld_ServerBase(w, view, &base_x, &base_z);
+        GameWorld_GetServerBase(w, view, &base_x, &base_z);
         Wevs_Spawn(
             boats,
             added,
@@ -172,23 +172,24 @@ GameCore_ApplyBoats(
             (unsigned)boat->op_mask)
             ->parent_level = w->views.views[added].parent_level;
         (void)RS_InteractionMode_TakeHeld(&core->interaction_modes, boat->id, added);
-        core->boats.idle[added] = sequence(core, Wevs_Get(boats, added)->config->anim_id);
+        core->boats.idle_animations[added] =
+            lock_sequence(core, Wevs_Get(boats, added)->config->anim_id);
         if( boat->has_seq )
-            play_once(core, Wevs_Get(boats, added), boat->seq_id, boat->seq_delay);
+            play_boat_sequence(core, Wevs_Get(boats, added), boat->seq_id, boat->seq_delay);
     }
     GameCore_HandleWorldEvents(core);
-    core->seen_changed = true;
+    core->picture_dirty = true;
 }
 
 /* ---- the waves ---- */
 
 /* Its bones, whose root goes up and down. NULL: they are not here yet. */
 static struct ToriDraw_Animation const*
-bones_of(
+get_loaded_skeletal_animation(
     struct GameCore const* core,
     SceneId sequence)
 {
-    union SceneData const* const data = sequence ? Scene_Get(core->scene, sequence) : NULL;
+    union SceneData const* const data = sequence ? Scene_GetAsset(core->scene, sequence) : NULL;
     struct ToriDraw_Animation const* const a = data ? data->animation : NULL;
 
     return a && a->is_skeletal && a->skeletal && a->frame_count > 0 &&
@@ -198,7 +199,7 @@ bones_of(
 }
 
 static int
-height_in(
+get_root_height(
     struct ToriDraw_Animation const* a,
     int frame)
 {
@@ -209,7 +210,7 @@ height_in(
 }
 
 static void
-rock(
+update_boat_height(
     struct GameCore* core,
     struct Wev* boat)
 {
@@ -221,20 +222,20 @@ rock(
     {
         int const frame = (int)(now - boat->seq_start_cycle);
 
-        a = bones_of(core, core->boats.once[boat->id]);
+        a = get_loaded_skeletal_animation(core, core->boats.single_animations[boat->id]);
         if( !a )
             return;
         if( frame < a->frame_count )
         {
-            boat->bob_y = height_in(a, frame);
+            boat->bob_y = get_root_height(a, frame);
             return;
         }
         boat->seq_id = -1;
         boat->anim_start_cycle = now;
     }
-    a = bones_of(core, core->boats.idle[boat->id]);
+    a = get_loaded_skeletal_animation(core, core->boats.idle_animations[boat->id]);
     if( a )
-        boat->bob_y = height_in(a, (int)(now - boat->anim_start_cycle) % a->frame_count);
+        boat->bob_y = get_root_height(a, (int)(now - boat->anim_start_cycle) % a->frame_count);
 }
 
 void
@@ -244,13 +245,13 @@ GameCore_StepBoats(struct GameCore* core)
 
     for( int view = 1; view < WORLDVIEW_MAX; view++ )
         if( Wevs_IsLive(boats, view) )
-            rock(core, Wevs_Get(boats, view));
+            update_boat_height(core, Wevs_Get(boats, view));
 }
 
 /* ---- which are drawn, and how ---- */
 
 static bool
-has_an_option(struct ToriRS_Npctype const* type)
+has_menu_option(struct ToriRS_Npctype const* type)
 {
     for( int i = 0; i < 5; i++ )
         if( type->actions[i][0] )
@@ -259,7 +260,7 @@ has_an_option(struct ToriRS_Npctype const* type)
 }
 
 static struct WevActorFootprint
-footprint(
+make_actor_footprint(
     struct GameWorld const* w,
     struct WorldEntityFacet_ViewPlacement const* at,
     struct WorldEntityFacet_DrawPosition const* drawn,
@@ -268,7 +269,7 @@ footprint(
     int x = (int)drawn->x;
     int z = (int)drawn->z;
 
-    GameWorld_DeckToMap(w, at->view_id, &x, &z);
+    GameWorld_DeckToRootPosition(w, at->view_id, &x, &z);
     return (struct WevActorFootprint){ w->root->_base_tile_x * 128 + x,
                                        w->root->_base_tile_z * 128 + z,
                                        size > 0 ? size : 1 };
@@ -276,7 +277,7 @@ footprint(
 
 /* A small boat may not hide anybody whom the player may want: it lies flat then. */
 static int
-note_actors(
+list_actor_footprints(
     struct GameCore* core,
     struct WevActorFootprint* out)
 {
@@ -286,16 +287,16 @@ note_actors(
     int count = 0;
 
     for( int at = -1; (p = GameWorld_NextPlayer(w, &at)); )
-        out[count++] = footprint(w, &p->view_placement, &p->draw_position, 1);
+        out[count++] = make_actor_footprint(w, &p->view_placement, &p->draw_position, 1);
     for( int at = -1; (n = GameWorld_NextNpc(w, &at)); )
-        if( !n->multinpc_hidden && has_an_option(Configs_Npc(core->configs, n->npc_id)) )
-            out[count++] = footprint(w, &n->view_placement, &n->draw_position, n->size);
+        if( !n->multinpc_hidden && has_menu_option(Configs_Npc(core->configs, n->npc_id)) )
+            out[count++] = make_actor_footprint(w, &n->view_placement, &n->draw_position, n->size);
     return count;
 }
 
 /* The locs that packets changed are not of the grid itself. */
 static int
-changed_locs(
+list_changed_loc_models(
     struct GameCore* core,
     int view,
     int* out)
@@ -306,8 +307,10 @@ changed_locs(
 
     for( int at = -1; (loc = GameWorld_NextLoc(deck, &at)); )
     {
-        struct WorldLook const* const look =
-            loc->runtime_spawn ? Looks_Find(&core->world->looks, loc->element_id) : NULL;
+        struct EntityModel const* const look =
+            loc->runtime_spawn
+                ? EntityModels_FindModel(&core->world->entity_models, loc->element_id)
+                : NULL;
 
         if( look && out )
             out[count] = look->number | WORLD_PAINTER_ENTITY;
@@ -319,59 +322,63 @@ changed_locs(
 /* A loc that plays a sequence, or was changed: its thing, as it is before the sequence begins, as
  * in v3. 0: there is none. `*waits`: not yet. */
 static SceneId
-standing(
+get_still_instance(
     struct GameCore* core,
-    struct WorldLook* look,
+    struct EntityModel* look,
     bool* waits)
 {
-    struct ScenePose const still = { .action = -1, .move = -1 };
+    struct ScenePose const still = { .action_sequence = -1, .base_sequence = -1 };
     struct ToriDraw_Position const place = {
         .x = look->x, .y = look->y, .z = look->z, .yaw = look->yaw
     };
 
-    union SceneData const* const body = look->wanted ? Scene_Get(core->scene, look->wanted) : NULL;
+    union SceneData const* const body =
+        look->requested_asset ? Scene_GetAsset(core->scene, look->requested_asset) : NULL;
 
-    *waits |= look->wanted && !body && !Scene_IsMissing(core->scene, look->wanted);
+    *waits |=
+        look->requested_asset && !body && !Scene_IsMissing(core->scene, look->requested_asset);
     if( !body )
         return 0;
-    assert(look->shown == look->wanted);
-    (void)Scene_ShowBody(core->scene, core->movers, &look->thing, look->shown, &still, &place);
+    assert(look->shown_asset == look->requested_asset);
+    (void)Scene_ShowPosedModel(
+        core->scene, core->dynamic_group, &look->thing, look->shown_asset, &still, &place);
     return look->thing;
 }
 
 static void
-make_patch(
+create_boat_footprint(
     struct GameCore* core,
     struct Wev const* boat)
 {
     int const view = boat->id;
     struct World const* const deck = GameWorld_GetMap(core->world, view);
-    int const count = DrawnMap_ListIds(core->drawn[view], deck, NULL);
-    int const changed = changed_locs(core, view, NULL);
+    int const count = PainterMap_ListIds(core->painter_maps[view], deck, NULL);
+    int const changed = list_changed_loc_models(core, view, NULL);
     int* const things =
         ToriMem_Alloc(ToriMem_Scene(), (size_t)(count + changed + 1) * sizeof(*things));
     int shown = 0;
     bool waits = false;
 
     assert(things);
-    GameCore_MarkDeckChanged(core, view); /* one that waited for a loc */
-    (void)DrawnMap_ListIds(core->drawn[view], deck, things);
-    (void)changed_locs(core, view, things + count);
+    GameCore_InvalidateBoatFootprint(core, view); /* one that waited for a loc */
+    (void)PainterMap_ListIds(core->painter_maps[view], deck, things);
+    (void)list_changed_loc_models(core, view, things + count);
     for( int i = 0; i < count + changed; i++ )
     {
-        struct WorldLook* const look =
+        struct EntityModel* const look =
             things[i] & WORLD_PAINTER_ENTITY
-                ? Looks_ByNumber(&core->world->looks, things[i] & ~WORLD_PAINTER_ENTITY)
+                ? EntityModels_FindByNumber(
+                      &core->world->entity_models, things[i] & ~WORLD_PAINTER_ENTITY)
                 : NULL;
 
-        int const thing = look ? standing(core, look, &waits) : things[i];
+        int const thing = look ? get_still_instance(core, look, &waits) : things[i];
 
         if( thing )
             things[shown++] = thing;
     }
-    core->boats.patch[view] =
-        Scene_AddGroundPatch(core->scene, core->movers, things, shown, boat->config->flat_hsl);
-    core->boats.has_patch[view] = !waits;
+    core->boats.footprints[view] =
+        Scene_AddFootprint(core->scene, core->dynamic_group, things, shown, boat->config->flat_hsl);
+    core->boats.footprint_is_valid[view] = !waits;
     ToriMem_Free(ToriMem_Scene(), things);
 }
 
@@ -392,21 +399,21 @@ GameCore_SelectVisibleBoats(struct GameCore* core)
 
         actors = ToriMem_Alloc(ToriMem_Scene(), most * sizeof(*actors));
         assert(actors);
-        count = note_actors(core, actors);
+        count = list_actor_footprints(core, actors);
     }
     Wevs_SelectRenderStates(&w->boats, aboard, core->cs2->world_entity_draw_limit, actors, count);
     ToriMem_Free(ToriMem_Scene(), actors);
     for( int view = 1; view < WORLDVIEW_MAX; view++ )
         if( Wevs_IsLive(&w->boats, view) && w->boats.wevs[view].flattened &&
-            !core->boats.has_patch[view] && GameWorld_HasMap(w, view) )
-            make_patch(core, &w->boats.wevs[view]);
+            !core->boats.footprint_is_valid[view] && GameWorld_HasMap(w, view) )
+            create_boat_footprint(core, &w->boats.wevs[view]);
 }
 
 /* ---- where ---- */
 
 /* Those that float on this map, and theirs. */
 static void
-place_decks(
+calculate_deck_positions(
     struct GameCore* core,
     int view,
     struct PictureDeck const* on)
@@ -426,30 +433,30 @@ place_decks(
 
         if( !GameWorld_HasMap(w, boat->id) )
             continue;
-        GameWorld_DeckBox(w, boat->id, &box);
+        GameWorld_GetDeckBounds(w, boat->id, &box);
         Wev_ParentFromDeck(&box, 0, 0, &x, &z); /* its corner, on the map that it is on */
         *deck = (struct PictureDeck){
             .parent = view,
-            .corner_x = map->_base_tile_x * 128,
-            .corner_z = map->_base_tile_z * 128,
+            .origin_x = map->_base_tile_x * 128,
+            .origin_z = map->_base_tile_z * 128,
             .yaw = (on->yaw + box.angle) & 0x7ff,
-            .height = on->height * height,
+            .height_scale = on->height_scale * height,
         };
         deck->x = on->x + ((x * ToriDraw_Cos(on->yaw) + z * ToriDraw_Sin(on->yaw)) >> 16);
         deck->z = on->z + ((z * ToriDraw_Cos(on->yaw) - x * ToriDraw_Sin(on->yaw)) >> 16);
-        deck->y =
-            on->y + (int)(on->height * ((float)(boat->y + boat->bob_y) + height * (float)down));
-        place_decks(core, boat->id, deck);
+        deck->y = on->y +
+                  (int)(on->height_scale * ((float)(boat->y + boat->bob_y) + height * (float)down));
+        calculate_deck_positions(core, boat->id, deck);
     }
 }
 
 void
-GameCore_PlaceDecks(struct GameCore* core)
+GameCore_UpdateDeckPositions(struct GameCore* core)
 {
     struct World const* const map = GameWorld_GetRootMap(core->world);
     struct PictureDeck const root = { .x = map->_base_tile_x * 128,
                                       .z = map->_base_tile_z * 128,
-                                      .height = 1.0f };
+                                      .height_scale = 1.0f };
 
-    place_decks(core, WORLDVIEW_ROOT, &root);
+    calculate_deck_positions(core, WORLDVIEW_ROOT, &root);
 }

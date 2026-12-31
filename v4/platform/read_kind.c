@@ -11,14 +11,14 @@
 #include <rscache.h>
 
 static void
-close_store(void* store)
+close_cache(void* store)
 {
     ToriPlatform_WorkerIOExec_Free(store);
 }
 
 /* Open for as long as the cache is on the shelf. */
 static struct ToriPlatform_WorkerIOExec*
-store_of(struct TaskSealed* self)
+open_cache(struct TaskSealed* self)
 {
     struct TaskKept* const kept = self->answers[0].kept;
 
@@ -29,7 +29,7 @@ store_of(struct TaskSealed* self)
         struct RSCache const profile = TaskCacheProfile_Bind(&cache->profile);
 
         *kept = (struct TaskKept){ .value = ToriPlatform_WorkerIOExec_New(cache->dir, &profile),
-                                   .free = close_store };
+                                   .free = close_cache };
     }
     return kept->value;
 }
@@ -55,7 +55,7 @@ ReadKind_Step(struct TaskSealed* self)
     item.u.cache.table_id = in->table;
     item.u.cache.archive_id = in->first + state->done;
     item.u.cache.flags = TORIRS_IO_CACHE_DAT2;
-    ToriPlatform_WorkerIOExec_Process(store_of(self), &door);
+    ToriPlatform_WorkerIOExec_Process(open_cache(self), &door);
     /* It may not be there: whoever reads it next is told so. */
     if( item.data )
         RSCache_Dat2DiskArchiveFree(item.data);

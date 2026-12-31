@@ -7,11 +7,12 @@
  *
  * It has no samples and tells nobody. Every 20 ms GameCore goes through this, in this order:
  *
- *     Sound_Begin      where the listener stands
- *     Sound_FindNearby       each thing on his level that sounds by itself (World has the list)
- *     Sound_Clips      which sounds are needed: GameCore locks and unlocks them in Scene, and says
+ *     Sound_BeginStep      where the listener stands
+ *     Sound_AddSource       each thing on his level that sounds by itself (World has the list)
+ *     Sound_ListClips      which sounds are needed: GameCore locks and unlocks them in Scene, and
+ *                          says
  *                      which of them are here
- *     Sound_Step       what is due and here is played: the orders for the mixer
+ *     Sound_EndStep       what is due and here is played: the orders for the mixer
  *
  * No packet waits for a sound. An effect that is not here within ten cycles of its time is dropped,
  * as in v3: better none than one that belongs to the last blow. What hums, and a song, begins when
@@ -35,42 +36,41 @@ void
 Sound_Free(struct Sound* s); /* NULL is fine */
 /* The session has ended: silence. The volumes stay. */
 void
-Sound_Clear(struct Sound* s);
+Sound_Reset(struct Sound* s);
 
 /* ---- what is wanted ---- */
 
-/* 0..TORIRS_AUDIO_VOLUME_MAX, the master's in it. All are 0 at first. Nothing is asked for that a
- * volume of 0 would silence. */
+/* 0..TORIRS_AUDIO_VOLUME_MAX, with the master volume included. All are 0 at first. While a bus
+ * has volume 0, nothing is loaded for it. */
 void
 Sound_SetVolume(
     struct Sound* s,
     enum ToriRS_AudioBus bus,
     int volume);
 
-/* The client of 2004: an effect that would be over before the last one is not played at all; the
- * last one again always is. */
+/* The rule of 2004: an effect that would end before the last one is not played. */
 void
-Sound_SetOneEffect(
+Sound_SetSingleEffectRule(
     struct Sound* s,
     bool one);
 
-struct SoundPlace
+struct SoundPosition
 {
     int x;
     int z;
-    int radius; /* tiles; it is silent beyond. 0: not said */
-    int inner;  /* tiles; it is at its full volume within */
+    int radius;             /* tiles; it is silent beyond. 0: not said */
+    int full_volume_radius; /* tiles; it is at its full volume within */
 };
-/* `at` NULL: everywhere the same. */
+/* Plays an effect after `delay` cycles. `at` NULL: everywhere the same. */
 void
-Sound_Play(
+Sound_PlayEffect(
     struct Sound* s,
     int effect,
     int loops,
     int delay,
-    struct SoundPlace const* at);
-/* Over and over. One that plays already goes on. `second` (-1: none): what Sound_SwapSong changes
- * it for. */
+    struct SoundPosition const* at);
+/* Plays the song in a loop; if it plays already, it goes on. `second` (-1: none): the song for
+ * Sound_SwapToSecondSong. */
 void
 Sound_PlaySong(
     struct Sound* s,
@@ -79,7 +79,7 @@ Sound_PlaySong(
     int fade_out_ms,
     int fade_in_ms);
 void
-Sound_SwapSong(
+Sound_SwapToSecondSong(
     struct Sound* s,
     int fade_out_ms,
     int fade_in_ms);
@@ -87,43 +87,43 @@ void
 Sound_StopSong(
     struct Sound* s,
     int fade_out_ms);
-/* Once; then the song begins again. */
+/* Plays the jingle once; then the song begins again. */
 void
 Sound_PlayJingle(
     struct Sound* s,
     int jingle);
-/* ---- THE SONGS OF 2004 (old_song.c): in place of the four above ---- */
+/* ---- THE SONGS OF 2004 (song_2004.c): in place of the four above ---- */
 
-/* From now on. What the rules are v3 says (game/rs_old_music.h): the server names one song after
- * another, and says of a jingle after how long its song begins again. */
+/* From now on songs follow the rules of 2004 (v3's game/rs_old_music.h): the server names one
+ * song after another, and a jingle says when its song goes on. */
 void
-Sound_UseOldSongs(
+Sound_UseSongRules2004(
     struct Sound* s,
     struct OldMusicRules const* rules);
 void
 Sound_PlayTitleSong(
     struct Sound* s,
     int song);
-/* They end: so how long each lasts has to be said (struct SoundClip). */
+/* Songs end there, so the length of each has to be given (SoundClip::length_cycles). */
 bool
-Sound_HasOldSongs(struct Sound const* s);
-/* -1: none is named any more. What plays goes on. */
+Sound_HasSongRules2004(struct Sound const* s);
+/* The song for this area. -1: none; the one that plays goes on to its end. */
 void
-Sound_PlayOldSong(
+Sound_PlaySong2004(
     struct Sound* s,
     int song);
 void
-Sound_PlayOldJingle(
+Sound_PlayJingle2004(
     struct Sound* s,
     int jingle,
     int length_ms);
-/* The player's: 0 the loudest, 3 the lowest, 4 none. Others are no level. */
+/* The player's setting: 0 is the loudest, 3 the quietest, 4 off. Other values are ignored. */
 void
-Sound_SetMusicLevel(
+Sound_SetMusicLevel2004(
     struct Sound* s,
     int level);
 
-/* A soundscape of the cache, or, if it has none of that name, one effect. -1: none. */
+/* A soundscape of the cache or, if there is none by this id, a single effect. -1: none. */
 void
 Sound_SetAmbience(
     struct Sound* s,
@@ -132,10 +132,10 @@ Sound_SetAmbience(
 
 /* ---- every 20 ms ---- */
 
-/* `anew`: World's list of what sounds is another one than in the last cycle. Then every source of
- * it is said, on all levels, and Sound forgets those that are not in it any more. */
+/* Starts a step with the player's position. `anew`: World's list of sound sources has changed:
+ * all are added again, and those that are not are dropped. */
 void
-Sound_Begin(
+Sound_BeginStep(
     struct Sound* s,
     int x,
     int z,
@@ -152,15 +152,18 @@ struct SoundSource
     int size_x;
     int size_z;
     int radius;
-    int inner;
-    int hum;           /* -1: none */
-    int const* others; /* one of them now and then. Read until Sound_Step */
-    int other_count;
+    int full_volume_radius;
+    int loop_sound;           /* -1: none */
+    int const* random_sounds; /* one of them now and then. Read until Sound_EndStep */
+    int random_sound_count;
     int wait_min; /* cycles between two of them */
     int wait_max;
 };
+
+/* This loc makes a sound: finds out whether and how loud the player hears it. Called for every
+ * source near the player in each step. */
 void
-Sound_FindNearby(
+Sound_AddSource(
     struct Sound* s,
     struct SoundSource const* source);
 
@@ -177,28 +180,30 @@ struct SoundClip
     enum SoundKind kind;
     int id;    /* the cache's */
     int asset; /* locked. 0: not yet */
-    bool here;
-    int lead;   /* cycles of silence that were cut off its front */
-    int length; /* cycles, rounded up. A song's only if Sound_HasOldSongs */
+    bool is_loaded;
+    int lead_cycles;   /* cycles of silence that were cut off its front */
+    int length_cycles; /* cycles, rounded up. A song's only if Sound_HasSongRules2004 */
 
     bool needed; /* else it is to be unlocked: GameCore does, and Sound forgets it in this step */
-    int voice;   /* played last */
+    int last_voice; /* played last */
     int64_t plays_until;
 };
+
+/* Every clip that Sound uses, for GameCore to load or unlock (SoundClip::needed). */
 struct SoundClip*
-Sound_Clips(
+Sound_ListClips(
     struct Sound* s,
     int* out_count);
 
-struct SoundOrder
+struct SoundCommand
 {
     enum
     {
         SOUND_PLAY,
         SOUND_CHANGE,
         SOUND_STOP,
-        SOUND_VOLUME /* of `bus` */
-    } what;
+        SOUND_BUS_VOLUME /* of `bus` */
+    } kind;
     int voice;
     int asset;
     enum ToriRS_AudioBus bus;
@@ -208,9 +213,10 @@ struct SoundOrder
     int loops;
     int fade_ms;
 };
-/* Good until something else is called. */
-struct SoundOrder const*
-Sound_Step(
+/* Plays what is due, and returns the mixer commands of this step; valid until the next call to
+ * Sound. */
+struct SoundCommand const*
+Sound_EndStep(
     struct Sound* s,
     int* out_count);
 

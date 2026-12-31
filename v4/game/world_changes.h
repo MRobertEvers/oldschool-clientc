@@ -8,8 +8,9 @@
  *
  *   packets_world.c   which packet is which change, and which must wait for the map that comes
  *   world_changes.c   the changes
- *   loc_looks.c       how a loc looks that is no thing of its zone
- *   world_window.c    the Task that brings a map: it does what MapLoading asks for (maploading/)
+ *   loc_model_changes.c       how a loc looks that is no thing of its zone
+ *   map_loading_task.c    the Task that brings a map: it does what MapLoading asks for
+ *                         (maploading/)
  */
 
 #include "net/rev/revpacket.h"
@@ -23,12 +24,12 @@ struct Digest;
 struct GameCore;
 struct PktNpcInfo;
 struct PktObjAdd;
-struct DrawnMap;
+struct PainterMap;
 struct RegionBuild;
 struct ScenePose;
 struct ToriDraw_Position;
 struct ToriRS_Location;
-struct WorldLook;
+struct EntityModel;
 struct RevPacket;
 struct ToriRS_Task;
 struct TorirsControlFrame;
@@ -40,9 +41,9 @@ bool
 GameCore_HandleWorldPacket(
     struct GameCore* core,
     struct RevPacket* packet);
-/* Of the big map, as it is: the cache that it is made of has changed. */
+/* Builds the root map again: its cache data has changed. */
 void
-GameCore_RebuildMap(struct GameCore* core);
+GameCore_ReloadMap(struct GameCore* core);
 /* CACHE_INVALIDATE (cache_changes.c). */
 void
 GameCore_HandleCacheChange(
@@ -56,28 +57,28 @@ GameCore_ApplyZonePacket(
     struct GameWorldZone zone,
     struct PktZoneSubPacket const* packet,
     int age);
-/* What was said of a map that is not there yet waits for it (maploading/). The map is in: */
+/* The map is in: applies the packets that waited for it. */
 void
-GameCore_ApplyWaitingPackets(
+GameCore_ApplyDeferredPackets(
     struct GameCore* core,
     int view);
-/* What waits is copied as so many bytes. */
+/* For MapLoading_Init. */
 size_t
-GameCore_WaitingPacketSize(void);
+GameCore_GetDeferredPacketSize(void);
 
 /* ---- for the rest of game/ ---- */
 
 /* 20 ms. After the packets. */
 void
 GameCore_StepWorld(struct GameCore* core);
-/* A varp has another value: some locs and npcs look different by it. -1: any of them. */
+/* A varp has changed: locs, npcs and players that look different by it. -1: any varp. */
 void
 GameCore_UpdateWorldForVarp(
     struct GameCore* core,
     int varp);
 /* The session has ended, or its link is lost. */
 void
-GameCore_ClearWorld(struct GameCore* core);
+GameCore_ResetWorld(struct GameCore* core);
 /* The domains of World (compare/digest.h). */
 void
 GameCore_DigestWorld(
@@ -91,68 +92,69 @@ GameCore_HandleWorldEvents(struct GameCore* core);
 
 /* ---- the map ---- */
 
-/* Takes `ask`, whose rules and varps are filled in here, and starts the Task that brings it. One
- * for the same view that is on its way gives way. */
+/* Takes `ask`, fills in rules and varps, and starts the Task that builds the map. Replaces one
+ * that is being built for the same view. */
 void
-GameCore_WantWorldWindow(
+GameCore_RequestMap(
     struct GameCore* core,
     struct WorldAsk* ask);
-/* What the Task has made is the map from here on. On the main strand. */
+/* On the main strand: the new map takes the place of the old one, for everybody whom it
+ * concerns. */
 void
-GameCore_InstallWorldWindow(
+GameCore_InstallMap(
     struct GameCore* core,
     int view,
     struct RegionBuild* made,
-    struct DrawnMap* drawn);
-/* Of the big map: the one that was wanted last, installed or not. NULL: there was none yet. */
+    struct PainterMap* drawn);
+/* The root map that was requested last, installed or not. NULL: none yet. */
 struct WorldAsk const*
-GameCore_NewestMap(struct GameCore const* core);
+GameCore_GetNewestMap(struct GameCore const* core);
 /* On no strand. */
 struct ToriRS_Task*
-CreateTask_WorldWindow(
+CreateTask_MapLoading(
     struct GameCore* core,
     int view);
-/* There is a map, and nothing of it to be seen yet: the last picture of the one before stands. */
+/* Nothing around the player is ready yet, so the world is not drawn. */
 bool
-GameCore_IsWorldAwaited(struct GameCore const* core);
-/* A map is wanted, and as the player stands now it would begin like that. */
+GameCore_IsWorldHidden(struct GameCore const* core);
+/* If the requested map were installed now, zones around the player would be missing. */
 bool
-GameCore_WillWorldBeAwaited(struct GameCore const* core);
-/* The zones round the player are not shown yet, although the time is over that the revision gives
- * them ([frame] work_slice_near_ms). Then the loading box is shown. */
+GameCore_WouldWorldBeHidden(struct GameCore const* core);
+/* The zones around the player are missing for longer than the revision allows ([frame]
+ * work_slice_near_ms). */
 bool
-GameCore_IsMapLoadingBoxNeeded(struct GameCore const* core);
-/* Each step: a line about a map that is wanted for ten seconds. */
+GameCore_NeedsMapLoadingBox(struct GameCore const* core);
+/* Each step: a log line about a map that has been loading for ten seconds. */
 void
 GameCore_LogSlowMaps(struct GameCore const* core);
 /* Nobody wants the one that is on its way, if there is one. */
 void
-GameCore_DropWorldWindow(
+GameCore_CancelMapLoading(
     struct GameCore* core,
     int view);
 
-/* What Scene has of the view's map goes, a zone at a time. */
+/* Scene releases the view's zones, one at a time. */
 void
-GameCore_FreeZones(
+GameCore_ReleaseZones(
     struct GameCore* core,
     int view);
 void
-GameCore_FreeDrawnMaps(struct GameCore* core); /* at the end: Scene frees the groups itself */
+GameCore_FreePainterMaps(struct GameCore* core); /* at the end: Scene frees the groups itself */
 
 /* ---- how a loc looks ----
  * One of the map is a thing of its zone's group, but for one that plays a sequence. That one, and
  * any that was changed, is a body: it is put in the grid by its look, and posed for each picture in
  * which it is seen. */
 
-/* A loc's type as it is shown as `shown`, with the size of the loc itself, and its sequence if that
- * has none. */
+/* The type of loc `shown`, which varps have chosen, with size and default animation of loc
+ * `loc`. */
 struct ToriRS_Location const*
-GameCore_ShownLocType(
+GameCore_GetShownLocType(
     struct GameCore* core,
     int loc,
     int shown,
     struct ToriRS_Location* storage);
-/* What stood there gives way to what stands there now, once that is here. */
+/* The old loc is drawn until the model of the new one is ready. */
 void
 GameCore_ReplaceLocModel(
     struct GameCore* core,
@@ -179,56 +181,59 @@ GameCore_AnimateLoc(
 /* What packets have had locs of the view's map play since another one is wanted. The server says it
  * once: so it is done again in that one. TakePlayedLocs: before that is put in; `*out` is the
  * caller's to free. PlayLocsAgain: once all stands there; frees it. */
-struct PlayedLoc
+struct PlayingLoc
 {
     struct GameWorldTile at; /* the level is the cache's */
     int shape;
     int sequence;
-    uint64_t since;
+    uint64_t sequence_start;
 };
+
+/* Before a new map: locs that play an animation from a packet. The caller frees the list. */
 int
-GameCore_TakePlayedLocs(
+GameCore_ListPlayingLocs(
     struct GameCore* core,
     int view,
-    struct PlayedLoc** out);
+    struct PlayingLoc** out);
+
+/* They go on playing on the new map. */
 void
-GameCore_PlayLocsAgain(
+GameCore_RestorePlayingLocs(
     struct GameCore* core,
-    struct PlayedLoc* played,
+    struct PlayingLoc* played,
     int count);
 /* The view has another map, or none. */
 void
-GameCore_DropPendingLocs(
+GameCore_ClearPendingLocs(
     struct GameCore* core,
     int view);
-/* The locs of a zone that play a sequence: each has its look from now on. */
+/* The zone's locs that play an animation get a model of their own. */
 void
-GameCore_ShowMovingLocs(
+GameCore_ShowAnimatedLocs(
     struct GameCore* core,
     int view,
     struct RegionBuild const* made,
     int zone);
-/* Before a picture. A loc of the map that was changed is drawn until the new one's body is
- * there. */
+/* Before each picture: old locs whose replacement is ready. */
 void
 GameCore_RemoveReplacedLocs(struct GameCore* core);
 /* One that is shown. `place` is counted from the world's corner. */
 void
 GameCore_PoseLoc(
     struct GameCore* core,
-    struct WorldLook const* look,
+    struct EntityModel const* look,
     struct ScenePose* pose,
     struct ToriDraw_Position* place);
 
 /* ---- players, npcs (boats: boats.h) ---- */
 
 void
-GameCore_ApplyPlayers(
+GameCore_ApplyPlayerInfo(
     struct GameCore* core,
     uint8_t const* info,
     int length);
 void
-GameCore_ApplyNpcs(
+GameCore_ApplyNpcInfo(
     struct GameCore* core,
     struct PktNpcInfo const* info);
 /* Every npc and boat of the view that packets are for. */
@@ -255,11 +260,11 @@ GameCore_AnimateNpc(
     int slot,
     int seq,
     int delay);
-/* Nobody of the view that packets are for acts any more: they stand and walk. */
+/* RESET_ANIMS: every actor of the active view stops its action. */
 void
-GameCore_StopActions(struct GameCore* core);
+GameCore_ResetAnimations(struct GameCore* core);
 void
-GameCore_SetActorGraphic(
+GameCore_SetActorSpotanim(
     struct GameCore* core,
     bool npc,
     struct PktEntitySpotanimSpecific const* graphic);
@@ -270,7 +275,7 @@ GameCore_SetNpcHeadIcon(
 
 /* ---- what is in a zone. Tiles are absolute, levels as the server says them ---- */
 
-/* As its map, with no item in it. */
+/* The zone goes back to the map as it was built, without items. */
 void
 GameCore_ClearZone(
     struct GameCore* core,
@@ -286,10 +291,9 @@ GameCore_PlaceLoc(
     int angle,
     int ops,
     char const text[5][32]);
-/* It rides with the player from `from` to `until` cycles from now, and is not in its place
- * meanwhile. */
+/* LOC_MERGE: from `start` to `end` the loc moves with a player, and is hidden at its place. */
 void
-GameCore_MergeLoc(
+GameCore_MergeLocWithPlayer(
     struct GameCore* core,
     struct GameWorldTile at,
     struct PktLocMerge const* merge,
@@ -307,7 +311,7 @@ GameCore_RemoveItem(
     struct GameWorldTile at,
     int obj);
 void
-GameCore_CountItem(
+GameCore_SetItemCount(
     struct GameCore* core,
     struct GameWorldTile at,
     int obj,
@@ -330,7 +334,7 @@ GameCore_CustomiseItem(
 
 /* `age`: the cycles that such an effect has waited for its map. It is as far on as it would be. */
 void
-GameCore_AddGraphic(
+GameCore_AddSpotanim(
     struct GameCore* core,
     struct GameWorldTile at,
     struct PktMapAnim const* graphic,

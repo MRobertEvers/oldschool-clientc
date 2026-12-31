@@ -139,10 +139,10 @@ frame(uint64_t us)
     struct ToriRS_Task* load;
 
     while( R.scene && (load = SceneLoads_CreateNextTask(R.scene, R.provider)) )
-        GameCoreScheduler_Start(R.scheduler, load);
+        GameCoreScheduler_StartTask(R.scheduler, load);
     run_frame_alone(R.scheduler, R.background, now_us(NULL) + us);
-    if( GameCoreScheduler_FirstTurnsUs(R.scheduler) > g_most_us )
-        g_most_us = GameCoreScheduler_FirstTurnsUs(R.scheduler);
+    if( GameCoreScheduler_GuaranteedTurnsUs(R.scheduler) > g_most_us )
+        g_most_us = GameCoreScheduler_GuaranteedTurnsUs(R.scheduler);
 }
 
 static void
@@ -151,24 +151,24 @@ settle(void)
     for( int i = 0; i < 3; i++ )
         do
             frame(1000000);
-        while( GameCoreScheduler_Count(R.scheduler) > 0 );
+        while( GameCoreScheduler_CountTasks(R.scheduler) > 0 );
 }
 
 static void
 run(struct ToriRS_Task* task)
 {
     if( task )
-        GameCoreScheduler_Start(R.scheduler, task);
-    while( GameCoreScheduler_Count(R.scheduler) > 0 )
+        GameCoreScheduler_StartTask(R.scheduler, task);
+    while( GameCoreScheduler_CountTasks(R.scheduler) > 0 )
         frame(1000000);
 }
 
 static SceneId
 moving_group(void)
 {
-    SceneId const group = Scene_GroupBegin(R.scene, SCENE_MOVING, NULL);
+    SceneId const group = Scene_BeginGroup(R.scene, SCENE_GROUP_DYNAMIC, NULL);
 
-    Scene_GroupEnd(R.scene, group);
+    Scene_EndGroup(R.scene, group);
     return group;
 }
 
@@ -189,12 +189,12 @@ timed(
     int id,
     struct Longest* longest)
 {
-    SceneId const at = Scene_LockBody(R.scene, recipe);
+    SceneId const at = Scene_LockRecipe(R.scene, recipe);
 
     g_most_us = 0;
     do
         frame(0);
-    while( GameCoreScheduler_Count(R.scheduler) > 0 );
+    while( GameCoreScheduler_CountTasks(R.scheduler) > 0 );
     longest->count++;
     longest->over += g_most_us > 1000;
     if( g_most_us > longest->us )
@@ -289,7 +289,7 @@ model_differs(
 static struct ToriDraw_Model const*
 body_of(SceneId body)
 {
-    union SceneData const* const data = Scene_Get(R.scene, body);
+    union SceneData const* const data = Scene_GetAsset(R.scene, body);
 
     return data ? ToriDraw_ModelRead(data->model) : NULL;
 }
@@ -621,9 +621,9 @@ show(
     SceneId body,
     struct ScenePose const* pose)
 {
-    (void)Scene_ShowBody(R.scene, group, thing, body, pose, &k_place);
+    (void)Scene_ShowPosedModel(R.scene, group, thing, body, pose, &k_place);
     settle();
-    return Scene_ShowBody(R.scene, group, thing, body, pose, &k_place);
+    return Scene_ShowPosedModel(R.scene, group, thing, body, pose, &k_place);
 }
 
 static struct
@@ -654,10 +654,15 @@ poses_are_as_v3(
         struct ToriDraw_Model const* const ours = show(g_moving, &g_thing, body, p);
         char const* differs;
 
-        v3_sequence(p->action);
-        v3_sequence(p->move);
+        v3_sequence(p->action_sequence);
+        v3_sequence(p->base_sequence);
         app_world_apply_entity_anim_tracks(
-            el, p->action, p->action_frame, p->move, p->move_frame, p->walks);
+            el,
+            p->action_sequence,
+            p->action_frame,
+            p->base_sequence,
+            p->base_frame,
+            p->base_is_walk);
         /* The pose before is not what this one starts from: v3 mounts a sequence so. */
         ToriDraw_ModelAnimateReset(v3);
         ToriDraw_ModelApplyPostTransforms(v3);
@@ -673,10 +678,10 @@ poses_are_as_v3(
                 "FAIL %s %d: action %d.%d, move %d.%d is not as v3 has it: %s\n",
                 what,
                 id,
-                p->action,
+                p->action_sequence,
                 p->action_frame,
-                p->move,
-                p->move_frame,
+                p->base_sequence,
+                p->base_frame,
                 differs);
             exit(1);
         }
@@ -725,27 +730,30 @@ test_npcs(void)
         if( v3 && v3->vertex_count > 0 && at % pose_step == 0 )
         {
             struct ScenePose const poses[] = {
-                { .action = -1, .move = type->readyanim },
-                { .action = -1, .move = type->readyanim, .move_frame = 3 },
-                { .action = -1, .move = type->walkanim, .move_frame = 2, .walks = true },
-                { .action = type->readyanim,
+                { .action_sequence = -1, .base_sequence = type->readyanim },
+                { .action_sequence = -1, .base_sequence = type->readyanim, .base_frame = 3 },
+                { .action_sequence = -1,
+                 .base_sequence = type->walkanim,
+                 .base_frame = 2,
+                 .base_is_walk = true },
+                { .action_sequence = type->readyanim,
                  .action_frame = 1,
-                 .move = type->walkanim,
-                 .move_frame = 1,
-                 .walks = true },
-                { .action = -1, .move = -1 },
+                 .base_sequence = type->walkanim,
+                 .base_frame = 1,
+                 .base_is_walk = true },
+                { .action_sequence = -1, .base_sequence = -1 },
             };
 
             poses_are_as_v3("npc", id, body, v3, poses, 5);
         }
         else
             ToriDraw_ModelFree(v3);
-        Scene_Unlock(R.scene, body);
+        Scene_UnlockAsset(R.scene, body);
 
         if( type->heads_count == 0 )
             continue;
         Recipe_NpcHead(&recipe, type, NULL);
-        body = Scene_LockBody(R.scene, &recipe);
+        body = Scene_LockRecipe(R.scene, &recipe);
         settle();
         {
             int const v3_id = UITreeSceneBridge_EnsureNpcHead(&R.bridge, id);
@@ -757,7 +765,7 @@ test_npcs(void)
                 v3_id > 0 ? ToriDraw_ModelRead(ToriDraw_SceneModelGet(R.v3, v3_id)) : NULL);
             heads += v3_id > 0;
         }
-        Scene_Unlock(R.scene, body);
+        Scene_UnlockAsset(R.scene, body);
     }
     CHECK(with_model > 0);
     CHECK(heads > 0);
@@ -780,18 +788,19 @@ test_colours(void)
     {
         struct ToriRS_Npctype const* const type = Configs_Npc(R.configs, id);
         struct ScenePose const poses[] = {
-            { .action = -1, .move = type->readyanim, .tint = tint, .fade = 100 },
-            { .action = -1, .move = -1, .tint = tint },
-            { .action = -1, .move = -1, .fade = 100 },
-            { .action = -1, .move = type->readyanim },
+            { .action_sequence = -1, .base_sequence = type->readyanim, .tint = tint, .fade = 100 },
+            { .action_sequence = -1, .base_sequence = -1, .tint = tint },
+            { .action_sequence = -1, .base_sequence = -1, .fade = 100 },
+            { .action_sequence = -1, .base_sequence = type->readyanim },
         };
         struct ToriDraw_Model const* body;
         SceneId at;
 
         Recipe_Npc(&recipe, type, NULL, R.features, false);
-        at = Scene_LockBody(R.scene, &recipe);
+        at = Scene_LockRecipe(R.scene, &recipe);
         settle();
-        body = Scene_Get(R.scene, at) ? ToriDraw_ModelRead(Scene_Get(R.scene, at)->model) : NULL;
+        body = Scene_GetAsset(R.scene, at) ? ToriDraw_ModelRead(Scene_GetAsset(R.scene, at)->model)
+                                           : NULL;
         for( int i = 0; body && body->face_count > 0 && i < 4; i++ )
         {
             struct ToriDraw_Model const* const m = show(g_moving, &g_thing, at, &poses[i]);
@@ -808,7 +817,7 @@ test_colours(void)
                 CHECK(m->face_colors_a[f] == (skip ? body->face_colors_a[f] : a));
                 CHECK(m->face_colors_b[f] == (skip || flat ? body->face_colors_b[f] : b));
                 CHECK((m->face_colors_c[f] == TORIDRAWHSL16_FLAT) == flat);
-                if( poses[i].fade && poses[i].move < 0 )
+                if( poses[i].fade && poses[i].base_sequence < 0 )
                     CHECK(
                         m->face_alphas[f] ==
                         (alphaint_t)WorldEntityTransparency_Face(
@@ -817,7 +826,7 @@ test_colours(void)
                 spared += dyed && skip;
             }
         }
-        Scene_Unlock(R.scene, at);
+        Scene_UnlockAsset(R.scene, at);
     }
     CHECK(tinted > 1000);
     CHECK(spared > 0);
@@ -861,12 +870,12 @@ test_changed_npcs(void)
             SceneId body;
 
             Recipe_Npc(&recipe, type, &changes[i], R.features, false);
-            body = Scene_LockBody(R.scene, &recipe);
+            body = Scene_LockRecipe(R.scene, &recipe);
             settle();
             v3 = v3_npc(type, &changes[i]);
             is_as_v3("changed npc", id, body, v3);
             ToriDraw_ModelFree(v3);
-            Scene_Unlock(R.scene, body);
+            Scene_UnlockAsset(R.scene, body);
             compared++;
         }
     /* One that changes nothing has the type's own body. */
@@ -880,11 +889,11 @@ test_changed_npcs(void)
             R.features,
             false);
         Recipe_Npc(&plain, Configs_Npc(R.configs, 1), NULL, R.features, false);
-        ids[0] = Scene_LockBody(R.scene, &recipe);
-        ids[1] = Scene_LockBody(R.scene, &plain);
+        ids[0] = Scene_LockRecipe(R.scene, &recipe);
+        ids[1] = Scene_LockRecipe(R.scene, &plain);
         CHECK(ids[0] == ids[1]);
-        Scene_Unlock(R.scene, ids[0]);
-        Scene_Unlock(R.scene, ids[1]);
+        Scene_UnlockAsset(R.scene, ids[0]);
+        Scene_UnlockAsset(R.scene, ids[1]);
     }
     /* A player's body on an npc: kits are id + 256, objs id + 2048. */
     {
@@ -900,13 +909,13 @@ test_changed_npcs(void)
         int slots[12];
         int worn_colours[5];
 
-        Recipe_NpcLook(&as, kits, slots, worn_colours);
+        Recipe_ResolveNpcAppearance(&as, kits, slots, worn_colours);
         CHECK(slots[0] == Appearance_PackObj(1155));
         CHECK(slots[1] == 0);
         CHECK(slots[2] == Appearance_PackKit(9));
         CHECK(slots[3] == 0);
         as.models_sent = false;
-        Recipe_NpcLook(&as, kits, slots, worn_colours);
+        Recipe_ResolveNpcAppearance(&as, kits, slots, worn_colours);
         CHECK(slots[8] == Appearance_PackKit(0));
         CHECK(slots[11] == Appearance_PackKit(10));
         CHECK(slots[10] == Appearance_PackKit(42));
@@ -927,7 +936,7 @@ test_objs(void)
 
     for( int id = g_first; id < OBJS; id += step_of(9) )
     {
-        int const counted = Recipe_CountedObj(Configs_Obj(R.configs, id), id % 3 ? 1 : 100000);
+        int const counted = Recipe_GetStackedObj(Configs_Obj(R.configs, id), id % 3 ? 1 : 100000);
         struct ToriRS_Objtype const* const obj = Configs_Obj(R.configs, counted);
         bool const note = obj->inventory_model_id <= 0 && obj->cert_template > 0;
         struct ToriRS_Objtype const* const paper =
@@ -959,7 +968,7 @@ test_objs(void)
             notes += v3 && note;
             textured += v3 && obj->retexture_count > 0 && !custom;
             ToriDraw_ModelFree(v3);
-            Scene_Unlock(R.scene, body);
+            Scene_UnlockAsset(R.scene, body);
         }
     }
     CHECK(with_model > 0);
@@ -988,7 +997,7 @@ test_shown_objs(void)
 
         if( obj->inventory_model_id <= 0 )
             continue;
-        Recipe_ShownObj(&recipe, obj);
+        Recipe_ObjModel(&recipe, obj);
         body = timed(&recipe, id, &longest);
         v3 = UITreeSceneBridge_EnsureObjModel(&R.bridge, id);
         is_as_v3(
@@ -999,7 +1008,7 @@ test_shown_objs(void)
         with_model += v3 >= 0;
         resized +=
             v3 >= 0 && (obj->resize_x != 128 || obj->resize_y != 128 || obj->resize_z != 128);
-        Scene_Unlock(R.scene, body);
+        Scene_UnlockAsset(R.scene, body);
     }
     CHECK(with_model > 0);
     CHECK(resized > 0);
@@ -1057,7 +1066,7 @@ test_icons(void)
         enum SceneIconBorder const border = (enum SceneIconBorder)(at % 4);
         int const count = id % 3 ? 1 : 100000;
         struct ToriRS_Objtype const* obj =
-            Configs_Obj(R.configs, Recipe_CountedObj(Configs_Obj(R.configs, id), count));
+            Configs_Obj(R.configs, Recipe_GetStackedObj(Configs_Obj(R.configs, id), count));
         struct ToriRS_Objtype const* paper = NULL;
         struct ToriDraw_Sprite const* ours = NULL;
         struct ToriDraw_Sprite const* v3;
@@ -1070,20 +1079,22 @@ test_icons(void)
         {
             paper = Configs_Obj(R.configs, obj->cert_template);
             obj = Configs_Obj(
-                R.configs, Recipe_CountedObj(Configs_Obj(R.configs, obj->cert_link), 10));
+                R.configs, Recipe_GetStackedObj(Configs_Obj(R.configs, obj->cert_link), 10));
         }
         if( Recipe_ObjIcon(&recipe, obj, paper, border) )
         {
             body = timed(&recipe, id, &longest);
-            CHECK(!Scene_Get(R.scene, body) || Scene_Get(R.scene, body)->sprite.count == 1);
-            ours = Scene_Get(R.scene, body) ? Scene_Get(R.scene, body)->sprite.frames[0] : NULL;
+            CHECK(
+                !Scene_GetAsset(R.scene, body) || Scene_GetAsset(R.scene, body)->sprite.count == 1);
+            ours = Scene_GetAsset(R.scene, body) ? Scene_GetAsset(R.scene, body)->sprite.frames[0]
+                                                 : NULL;
         }
         v3 = v3_icon(id, count, border);
         CHECK(!v3 == !ours);
         if( v3 && is_drawn_by_chance(obj) )
         {
             by_chance++;
-            Scene_Unlock(R.scene, body);
+            Scene_UnlockAsset(R.scene, body);
             continue;
         }
         if( v3 && (ours->width != v3->width || ours->height != v3->height ||
@@ -1105,7 +1116,7 @@ test_icons(void)
             v3 &&
             CacheProvider_ModelGet(R.provider, obj->inventory_model_id)->face_textures != NULL;
         if( body )
-            Scene_Unlock(R.scene, body);
+            Scene_UnlockAsset(R.scene, body);
     }
     CHECK(drawn > 0);
     CHECK(notes > 0);
@@ -1138,16 +1149,16 @@ test_spotanims(void)
         if( v3 )
         {
             struct ScenePose const poses[] = {
-                { .action = -1, .move = type->seq },
-                { .action = -1, .move = type->seq, .move_frame = 4 },
-                { .action = -1, .move = type->seq, .move_frame = 9 },
+                { .action_sequence = -1, .base_sequence = type->seq },
+                { .action_sequence = -1, .base_sequence = type->seq, .base_frame = 4 },
+                { .action_sequence = -1, .base_sequence = type->seq, .base_frame = 9 },
             };
 
             is_as_v3("graphic", id, body, v3);
             poses_are_as_v3("graphic", id, body, v3, poses, g_step || at % 5 == 0 ? 3 : 0);
             with_model++;
         }
-        Scene_Unlock(R.scene, body);
+        Scene_UnlockAsset(R.scene, body);
     }
     CHECK(with_model > 0);
     say_longest("graphics", with_model, &longest);
@@ -1325,10 +1336,10 @@ test_masks(void)
          id++ )
     {
         if( body )
-            Scene_Unlock(R.scene, body);
+            Scene_UnlockAsset(R.scene, body);
         type = Configs_Npc(R.configs, id);
         Recipe_Npc(&recipe, type, NULL, R.features, false);
-        body = Scene_LockBody(R.scene, &recipe);
+        body = Scene_LockRecipe(R.scene, &recipe);
         settle();
         CHECK(id < NPCS);
     }
@@ -1336,17 +1347,20 @@ test_masks(void)
     {
         int const walk = walk_on_the_bones_of(actions[i]);
         struct ScenePose const poses[] = {
-            { .action = actions[i],
+            { .action_sequence = actions[i],
              .action_frame = 3,
-             .move = walk,
-             .move_frame = 5,
-             .walks = true },
-            { .action = actions[i],
+             .base_sequence = walk,
+             .base_frame = 5,
+             .base_is_walk = true },
+            { .action_sequence = actions[i],
              .action_frame = 9,
-             .move = walk,
-             .move_frame = 2,
-             .walks = true },
-            { .action = actions[i], .action_frame = 9, .move = walk, .move_frame = 2 },
+             .base_sequence = walk,
+             .base_frame = 2,
+             .base_is_walk = true },
+            { .action_sequence = actions[i],
+             .action_frame = 9,
+             .base_sequence = walk,
+             .base_frame = 2 },
         };
         struct ToriDraw_Model* v3;
 
@@ -1359,7 +1373,7 @@ test_masks(void)
     printf(
         "bodies: %d of the %d masked sequences played over another on their bones\n", tried, count);
     CHECK(tried > 0);
-    Scene_Unlock(R.scene, body);
+    Scene_UnlockAsset(R.scene, body);
 }
 
 static void
@@ -1371,13 +1385,13 @@ player_as_npc(int npc_id)
     SceneId body;
 
     Recipe_Npc(&recipe, type, NULL, R.features, true);
-    body = Scene_LockBody(R.scene, &recipe);
+    body = Scene_LockRecipe(R.scene, &recipe);
     settle();
     v3 = v3_npc(type, NULL);
     v3->flags |= TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS;
     is_as_v3("player as npc", npc_id, body, v3);
     ToriDraw_ModelFree(v3);
-    Scene_Unlock(R.scene, body);
+    Scene_UnlockAsset(R.scene, body);
 }
 
 /* UITreeSceneBridge_EnsurePlayerHead */
@@ -1391,7 +1405,7 @@ player_head(
     SceneId body;
 
     Recipe_PlayerHead(&recipe, R.configs, a->slots, a->colors, a->gender, R.features);
-    body = Scene_LockBody(R.scene, &recipe);
+    body = Scene_LockRecipe(R.scene, &recipe);
     settle();
     v3 = PlayerHeadModel_BuildFromAppearance(R.provider, a->slots, a->colors, a->gender);
     if( v3 )
@@ -1401,7 +1415,7 @@ player_head(
         is_as_v3("head of player", i, body, v3);
         ToriDraw_ModelFree(v3);
     }
-    Scene_Unlock(R.scene, body);
+    Scene_UnlockAsset(R.scene, body);
 }
 
 /* Every colour of each part, and one below and one above: those change nothing. v3's builder has
@@ -1435,14 +1449,14 @@ test_design_colours(void)
                     }
                 a.colors[part] = colour;
                 Recipe_Player(&recipe, R.configs, a.slots, a.colors, gender);
-                body = Scene_LockBody(R.scene, &recipe);
+                body = Scene_LockRecipe(R.scene, &recipe);
                 settle();
                 v3 = PlayerModel_BuildFromAppearance(R.provider, a.slots, a.colors, gender);
                 CHECK(v3);
                 v3->flags |= TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS;
                 is_as_v3("colour of a player", part * 100 + colour, body, v3);
                 ToriDraw_ModelFree(v3);
-                Scene_Unlock(R.scene, body);
+                Scene_UnlockAsset(R.scene, body);
                 player_head(&a, part * 100 + colour);
                 compared++;
             }
@@ -1470,11 +1484,11 @@ test_recipe_limits(void)
     CHECK(recipe.count == 0);
     Recipe_Player(&recipe, R.configs, nothing, colours, 0);
     CHECK(recipe.count == 0);
-    body = Scene_LockBody(R.scene, &recipe);
+    body = Scene_LockRecipe(R.scene, &recipe);
     settle();
     CHECK(body_of(body));
     CHECK(body_of(body)->vertex_count == 0);
-    Scene_Unlock(R.scene, body);
+    Scene_UnlockAsset(R.scene, body);
 }
 
 static void
@@ -1510,26 +1524,32 @@ test_players(void)
         if( v3 )
         {
             struct ScenePose poses[8] = {
-                { .action = -1, .move = a->readyanim, .move_frame = 2 },
-                { .action = -1, .move = a->walkanim, .move_frame = 5, .walks = true },
-                { .action = -1, .move = a->runanim, .move_frame = 1, .walks = true },
+                { .action_sequence = -1, .base_sequence = a->readyanim, .base_frame = 2 },
+                { .action_sequence = -1,
+                 .base_sequence = a->walkanim,
+                 .base_frame = 5,
+                 .base_is_walk = true },
+                { .action_sequence = -1,
+                 .base_sequence = a->runanim,
+                 .base_frame = 1,
+                 .base_is_walk = true },
             };
 
             for( int k = 0; k < 5; k++ )
                 poses[3 + k] = (struct ScenePose){
-                    .action = k < 3 ? classic[(i * 3 + k) * 7 % classics]
-                                    : skeletal[(i * 2 + k) * 11 % skeletals],
+                    .action_sequence = k < 3 ? classic[(i * 3 + k) * 7 % classics]
+                                             : skeletal[(i * 2 + k) * 11 % skeletals],
                     .action_frame = 1 + k * 2,
-                    .move = a->walkanim,
-                    .move_frame = 1 + i % 5,
-                    .walks = true,
+                    .base_sequence = a->walkanim,
+                    .base_frame = 1 + i % 5,
+                    .base_is_walk = true,
                 };
             v3->flags |= TORIDRAW_MODEL_FLAG_ZBUF_OSRS_TWO_PASS;
             is_as_v3("player", i, body, v3);
             poses_are_as_v3("player", i, body, v3, poses, i % (g_step ? 1 : 4) == 0 ? 8 : 0);
             bodies++;
         }
-        Scene_Unlock(R.scene, body);
+        Scene_UnlockAsset(R.scene, body);
         player_head(a, i);
     }
     if( g_dressed_count == 0 )
@@ -1769,8 +1789,8 @@ half_is_as_v3(
         .z = el->world_position.z,
     };
     /* v3 poses one that follows the ground as if there were none. */
-    struct ScenePose pose = { .action = -1,
-                              .move = -1,
+    struct ScenePose pose = { .action_sequence = -1,
+                              .base_sequence = -1,
                               .ground = ground.type && !plays ? &ground : NULL };
     SceneId thing = 0;
 
@@ -1781,9 +1801,9 @@ half_is_as_v3(
 
         if( at > 0 )
         {
-            pose.move = type->seq_id;
-            pose.move_frame = (at * 2 - 1) % el->animation->frame_count;
-            ToriDraw_SceneElementApplyAnimation(R.v3, loc->element_id, true, pose.move_frame);
+            pose.base_sequence = type->seq_id;
+            pose.base_frame = (at * 2 - 1) % el->animation->frame_count;
+            ToriDraw_SceneElementApplyAnimation(R.v3, loc->element_id, true, pose.base_frame);
             g_poses.all++;
             g_poses.skeletal += el->is_skeletal;
         }
@@ -1795,13 +1815,13 @@ half_is_as_v3(
                 type->id,
                 loc->shape,
                 loc->angle,
-                pose.move_frame,
+                pose.base_frame,
                 differs);
             exit(1);
         }
     }
     if( thing )
-        Scene_Remove(R.scene, thing);
+        Scene_RemoveInstance(R.scene, thing);
     n->placed++;
     n->by_shape[loc->shape]++;
     n->on_ground += pose.ground != NULL;
@@ -1846,7 +1866,7 @@ one_loc(
         CHECK(!bodies[half] || !body_of(bodies[half]) || body_of(bodies[half])->face_count == 0);
     for( int i = 0; i < halves; i++ )
         if( bodies[i] )
-            Scene_Unlock(R.scene, bodies[i]);
+            Scene_UnlockAsset(R.scene, bodies[i]);
     WorldBuilder_ApplyLocChange(R.builder, x, z, 0, -1, shape, angle);
     World_EventsClear(R.world);
 }
@@ -1926,9 +1946,11 @@ test_life(void)
         .count = 2, .words = { STEP_ADD_MODEL, 999999 }
     };
     struct ToriRS_Npctype const* const type = Configs_Npc(R.configs, GOBLIN);
-    struct ScenePose const stands = { .action = -1, .move = type->readyanim };
-    struct ScenePose const walks = { .action = -1, .move = type->walkanim, .walks = true };
-    struct ScenePose const still = { .action = -1, .move = -1 };
+    struct ScenePose const stands = { .action_sequence = -1, .base_sequence = type->readyanim };
+    struct ScenePose const walks = { .action_sequence = -1,
+                                     .base_sequence = type->walkanim,
+                                     .base_is_walk = true };
+    struct ScenePose const still = { .action_sequence = -1, .base_sequence = -1 };
     SceneId const moving = moving_group();
     SceneId ids[20];
     SceneId more;
@@ -1943,51 +1965,51 @@ test_life(void)
     /* Twenty of one kind are one, and are there before their models are. */
     for( int i = 0; i < 20; i++ )
     {
-        ids[i] = Scene_LockBody(R.scene, &goblin);
+        ids[i] = Scene_LockRecipe(R.scene, &goblin);
         CHECK(ids[i] == ids[0]);
     }
-    more = Scene_LockBody(R.scene, &other);
+    more = Scene_LockRecipe(R.scene, &other);
     CHECK(more != ids[0]);
-    CHECK(!Scene_Get(R.scene, ids[0]));
+    CHECK(!Scene_GetAsset(R.scene, ids[0]));
     settle();
     CHECK(body_of(ids[0]));
-    CHECK(Scene_Get(R.scene, ids[0])->body.height > 0);
-    CHECK(Scene_Get(R.scene, ids[0])->body.reach > 0);
+    CHECK(Scene_GetAsset(R.scene, ids[0])->body.height > 0);
+    CHECK(Scene_GetAsset(R.scene, ids[0])->body.reach > 0);
 
     /* Nothing until its first sequence is here; then it stands. Its vertices are its own, its faces
      * are not. */
-    CHECK(!Scene_ShowBody(R.scene, moving, &thing, ids[0], &stands, &k_place));
+    CHECK(!Scene_ShowPosedModel(R.scene, moving, &thing, ids[0], &stands, &k_place));
     CHECK(thing);
     settle();
-    model = Scene_ShowBody(R.scene, moving, &thing, ids[0], &stands, &k_place);
+    model = Scene_ShowPosedModel(R.scene, moving, &thing, ids[0], &stands, &k_place);
     CHECK(model);
     CHECK(model->vertices_x != body_of(ids[0])->vertices_x);
     CHECK(model->face_indices_a == body_of(ids[0])->face_indices_a);
     /* The next one is on its way: it stays as it is. */
-    CHECK(Scene_ShowBody(R.scene, moving, &thing, ids[0], &walks, &k_place) == model);
+    CHECK(Scene_ShowPosedModel(R.scene, moving, &thing, ids[0], &walks, &k_place) == model);
     settle();
 
     /* All let it go: it stays as long as something shows it. One that does not move is shown as it
      * is. */
     for( int i = 0; i < 20; i++ )
-        Scene_Unlock(R.scene, ids[i]);
+        Scene_UnlockAsset(R.scene, ids[i]);
     CHECK(body_of(ids[0]));
-    CHECK(Scene_ShowBody(R.scene, moving, &thing, more, &still, &k_place) == body_of(more));
+    CHECK(Scene_ShowPosedModel(R.scene, moving, &thing, more, &still, &k_place) == body_of(more));
 
     /* An npc of which nothing is to be seen; and one that the cache has not. */
-    ids[0] = Scene_LockBody(R.scene, &none);
-    ids[1] = Scene_LockBody(R.scene, &missing);
+    ids[0] = Scene_LockRecipe(R.scene, &none);
+    ids[1] = Scene_LockRecipe(R.scene, &missing);
     settle();
     CHECK(body_of(ids[0]));
     CHECK(body_of(ids[0])->face_count == 0);
     CHECK(!body_of(ids[1]));
-    CHECK(Scene_ShowBody(R.scene, moving, &thing, ids[0], &walks, &k_place)->face_count == 0);
+    CHECK(Scene_ShowPosedModel(R.scene, moving, &thing, ids[0], &walks, &k_place)->face_count == 0);
 
-    Scene_Remove(R.scene, thing);
-    Scene_GroupDrop(R.scene, moving);
-    Scene_Unlock(R.scene, ids[0]);
-    Scene_Unlock(R.scene, ids[1]);
-    Scene_Unlock(R.scene, more);
+    Scene_RemoveInstance(R.scene, thing);
+    Scene_RemoveGroup(R.scene, moving);
+    Scene_UnlockAsset(R.scene, ids[0]);
+    Scene_UnlockAsset(R.scene, ids[1]);
+    Scene_UnlockAsset(R.scene, more);
     printf("bodies: one lives as long as it is locked or shown\n");
 }
 
@@ -2023,9 +2045,10 @@ gather(struct Crowd* c)
             type = Configs_Npc(R.configs, npc += 101);
         while( type->models_count == 0 || type->readyanim <= 0 || type->walkanim <= 0 );
         Recipe_Npc(&recipe, type, NULL, R.features, false);
-        c->bodies[i] = Scene_LockBody(R.scene, &recipe);
+        c->bodies[i] = Scene_LockRecipe(R.scene, &recipe);
         c->poses[i] =
-            (struct ScenePose){ .action = -1, .move = i % 2 ? type->walkanim : type->readyanim };
+            (struct ScenePose){ .action_sequence = -1,
+                                .base_sequence = i % 2 ? type->walkanim : type->readyanim };
     }
     for( int i = NPC_KINDS; i < NPC_COUNT; i++ )
     {
@@ -2040,9 +2063,9 @@ gather(struct Crowd* c)
             a = &g_dressed[player++];
         while( a->npc_id >= 0 );
         Recipe_Player(&recipe, R.configs, a->slots, a->colors, a->gender);
-        c->bodies[i] = Scene_LockBody(R.scene, &recipe);
-        c->poses[i] =
-            (struct ScenePose){ .action = -1, .move = i % 2 ? a->walkanim : a->readyanim };
+        c->bodies[i] = Scene_LockRecipe(R.scene, &recipe);
+        c->poses[i] = (struct ScenePose){ .action_sequence = -1,
+                                          .base_sequence = i % 2 ? a->walkanim : a->readyanim };
     }
     settle();
 }
@@ -2074,11 +2097,12 @@ test_crowd(void)
     for( int i = 0; i < CROWD; i++ ) /* the sequences come */
         (void)show(g_moving, &c.things[i], c.bodies[i], &c.poses[i]);
     for( int i = 0; i < CROWD; i++ )
-        Scene_Remove(R.scene, c.things[i]);
+        Scene_RemoveInstance(R.scene, c.things[i]);
     memset(c.things, 0, sizeof(c.things));
     before = ToriMem_LiveTotal();
     for( int i = 0; i < CROWD; i++ )
-        CHECK(Scene_ShowBody(R.scene, g_moving, &c.things[i], c.bodies[i], &c.poses[i], &k_place));
+        CHECK(Scene_ShowPosedModel(
+            R.scene, g_moving, &c.things[i], c.bodies[i], &c.poses[i], &k_place));
     poses = ToriMem_LiveTotal() - before;
     for( int i = 0; i < CROWD; i++ )
     {
@@ -2096,8 +2120,8 @@ test_crowd(void)
 
         for( int i = 0; i < CROWD; i++ )
         {
-            c.poses[i].move_frame = (f + i) % 8;
-            (void)Scene_ShowBody(
+            c.poses[i].base_frame = (f + i) % 8;
+            (void)Scene_ShowPosedModel(
                 R.scene, g_moving, &c.things[i], c.bodies[i], &c.poses[i], &k_place);
         }
         took += clock_gettime_nsec_np(CLOCK_MONOTONIC) - start;
@@ -2121,9 +2145,9 @@ test_crowd(void)
         took / 1e6 / FRAMES);
     for( int i = 0; i < CROWD; i++ )
     {
-        Scene_Remove(R.scene, c.things[i]);
+        Scene_RemoveInstance(R.scene, c.things[i]);
         if( i < NPC_KINDS || i >= NPC_COUNT )
-            Scene_Unlock(R.scene, c.bodies[i]);
+            Scene_UnlockAsset(R.scene, c.bodies[i]);
     }
 }
 
@@ -2184,7 +2208,7 @@ rig_open(void)
     R.cache_reader = CacheReader_New(
         &R.revision->cache,
         RevisionRules_CacheLimits(&R.revision->profile),
-        GameCoreScheduler_Queue(R.scheduler),
+        GameCoreScheduler_GetTaskQueue(R.scheduler),
         Background_Workers(R.background));
     R.configs = Configs_New(R.cache_reader->provider);
     task->task.vtable = &k_startup;
@@ -2198,7 +2222,7 @@ rig_open(void)
         TORIDRAW_SCRATCH_BUFFER_HIGH_8K);
     UITreeSceneBridge_Init(&R.bridge, R.v3, R.provider);
     v3_textures();
-    R.scene = Scene_New(NULL, (struct SceneNeeds){ 0 }, NULL, 8192, 32 * MB);
+    R.scene = Scene_New(NULL, (struct SceneRendererNeeds){ 0 }, NULL, 8192, 32 * MB);
     g_moving = moving_group();
 }
 
@@ -2262,7 +2286,7 @@ main(
             g_poses.skeletal,
             g_poses.blended,
             g_poses.blended_skeletal);
-    GameCoreScheduler_Clear(R.scheduler);
+    GameCoreScheduler_FreeTasks(R.scheduler);
     Background_Free(R.background);
     R.background = NULL;
     SceneLoads_FreeScene(R.scene);

@@ -13,7 +13,7 @@
 #include "game/rs_cs2_host.h"
 #include "game/world_changes.h"
 #include "interface/interface.h"
-#include "interface/interface_own.h"
+#include "interface/interface_internal.h"
 #include "mem/torirs_mem_libs.h"
 #include "platform/platform_x_io.h"
 #include "platform/plugin_window.h"
@@ -213,7 +213,7 @@ on_loc_changed(
     struct ToriRS_LocChangedEvent const* event)
 {
     struct World const* const world = g_core->world->root;
-    struct WorldEntity_Scenery const* const now = GameWorld_LocAt(
+    struct WorldEntity_Scenery const* const now = GameWorld_FindLoc(
         g_core->world,
         WORLDVIEW_ROOT,
         event->tile_x - world->_base_tile_x,
@@ -442,7 +442,7 @@ frames(int count)
             PluginWindow_CollectInput(g_window, GameCore_CommandBus(g_core));
         run_step(g_core, at, at + 20000);
         if( g_window )
-            PluginWindow_Draw(
+            PluginWindow_DrawContent(
                 g_window, GameCore_CommandBus(g_core), GameCore_GetPluginWindowContent(g_core));
         end_frame(g_core, at + 20000);
     }
@@ -578,7 +578,7 @@ test_asked(void)
 
     snprintf(line.text, sizeof(line.text), "book of names");
     RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &line);
-    GameCore_ApplyScriptRequest(g_core);
+    GameCore_HandleScriptOutbox(g_core);
     CHECK(g_book.commands == 1);
     CHECK(g_server.sent_in_game == sent);
     OK("a command goes to the plugin that has it, and not to the server");
@@ -660,7 +660,7 @@ static void
 test_menu(void)
 {
     struct UIMinimenu const* const menu = &g_core->pointer.interaction.minimenu;
-    struct UITreeEmitDesc const view = g_core->picture.view;
+    struct UITreeEmitDesc const view = g_core->picture.world_entry;
     int const x = view.x + view.w / 3;
     int const y = view.y + view.h / 2;
     int row = -1;
@@ -695,7 +695,7 @@ test_menu(void)
 static int
 drawn_over_all(void)
 {
-    struct PluginDrawing const* const d = &g_core->plugins->over_all;
+    struct PluginDrawing const* const d = &g_core->plugins->drawn_over_all;
 
     for( int i = 0; i < d->count; i++ )
         if( d->items[i].color == 0xff123456u && d->items[i].x == 20 && d->items[i].y == 30 &&
@@ -709,15 +709,15 @@ marks_of_mine(void)
 {
     int n = 0;
 
-    for( int i = 0; i < g_core->plugins->mark_count; i++ )
-        n += (g_core->plugins->marks[i].fill & 0xffffffu) == 0x123456;
+    for( int i = 0; i < g_core->plugins->ground_mark_count; i++ )
+        n += (g_core->plugins->ground_marks[i].fill_colour & 0xffffffu) == 0x123456;
     return n;
 }
 
 static bool
 word_is_there(void)
 {
-    struct UITree const* const tree = Interface_Tree(g_core->interface);
+    struct UITree const* const tree = Interface_GetTree(g_core->interface);
 
     for( int i = 0; i < (int)tree->component_count; i++ )
         if( UITree_CompType(tree, i) == UIELEM_RS_TEXT && UITree_CompRsText(tree, i)->text &&
@@ -812,12 +812,12 @@ cover_with(int obj)
 static bool
 is_listed(int32_t node)
 {
-    struct UITreeEmitBuffer const* const list = g_core->picture.interface;
+    struct UITreeEmitBuffer const* const list = g_core->picture.interface_list;
 
     for( int i = 0; i < list->count; i++ )
         if( list->cmds[i].kind == UITREE_EMIT_SPRITE && list->cmds[i].node_index == node &&
             list->cmds[i].scene_id ==
-                UITree_CompItemSceneId(Interface_Tree(g_core->interface), node) )
+                UITree_CompItemSceneId(Interface_GetTree(g_core->interface), node) )
             return true;
     return false;
 }
@@ -827,8 +827,8 @@ is_listed(int32_t node)
 static int32_t
 make_cell(int obj)
 {
-    struct UITreeEmitBuffer const* const list = g_core->picture.interface;
-    struct UITree const* const tree = Interface_Tree(g_core->interface);
+    struct UITreeEmitBuffer const* const list = g_core->picture.interface_list;
+    struct UITree const* const tree = Interface_GetTree(g_core->interface);
 
     CHECK(list);
     for( int i = 0; i < list->count; i++ )
@@ -861,7 +861,7 @@ is_held(int icon)
 static void
 look(void)
 {
-    g_core->interface->assets.closed = true;
+    g_core->interface->assets.scan_is_due = true;
     frames(2);
 }
 
@@ -893,16 +893,16 @@ test_rules(void)
 static void
 test_items(void)
 {
-    struct UITree const* const tree = Interface_Tree(g_core->interface);
+    struct UITree const* const tree = Interface_GetTree(g_core->interface);
     int const own_obj = 1205;
     int32_t const node = make_cell(own_obj);
     int const own = UITree_CompItemSceneId(tree, node);
     int held;
     int last;
 
-    g_cell = GameCore_PluginWidget(g_core, node);
+    g_cell = GameCore_MakeWidgetRef(g_core, node);
     look();
-    held = g_core->interface->assets.held_count;
+    held = g_core->interface->assets.locked_count;
     for( int i = 0; i < 100; i++ )
         cover_with(1100 + i);
     CHECK(UITree_CompItemId(tree, node) == 1199);
@@ -911,7 +911,7 @@ test_items(void)
     look();
     CHECK(is_held(own));
     CHECK(is_held(last));
-    CHECK(g_core->interface->assets.held_count <= held + 1);
+    CHECK(g_core->interface->assets.locked_count <= held + 1);
     OK("a hundred items over the game's own: the last one is locked, and the game's");
 
     cover_with(-1);
@@ -938,7 +938,7 @@ test_items(void)
     look();
     CHECK(UITree_CompItemId(tree, node) == own_obj);
     CHECK(is_held(UITree_CompItemSceneId(tree, node)));
-    CHECK(g_core->interface->assets.held_count <= held + 1);
+    CHECK(g_core->interface->assets.locked_count <= held + 1);
     PluginHost_SetEnabled(
         g_core->plugins->host, PluginHost_IndexOf(g_core->plugins->host, "book"), true);
     frames(2);
@@ -1044,7 +1044,7 @@ check_polygon(
     struct PluginDrawing d = { 0 };
     int in = 0;
 
-    (void)PluginDrawing_Polygon(&d, xs, ys, count, 0x112233, 255, 0, 0);
+    (void)PluginDrawing_AddPolygon(&d, xs, ys, count, 0x112233, 255, 0, 0);
     for( int y = 0; y < 120; y++ )
         for( int x = 0; x < 120; x++ )
         {
@@ -1135,9 +1135,9 @@ test_off(void)
     log_in();
     CHECK(g_core->raid_group > 0);
     CHECK(nothing_of_them());
-    GameCore_TellPluginsInterfaceChanged(g_core, TOP, true);
+    GameCore_NotifyPluginsInterfaceChanged(g_core, TOP, true);
     CHECK(nothing_of_them());
-    GameCore_TellPluginsInterfaceChanged(g_core, g_core->raid_group, true);
+    GameCore_NotifyPluginsInterfaceChanged(g_core, g_core->raid_group, true);
     CHECK(g_core->plugins);
     end();
     OK("so they are for the raid's interface");
@@ -1151,7 +1151,7 @@ test_off(void)
                                                    .count = 1 };
 
         CHECK(nothing_of_them());
-        GameCore_TellPluginsItemAdded(g_core, &item, PLUGIN_ITEM_CAME);
+        GameCore_NotifyPluginsItemChanged(g_core, &item, PLUGIN_ITEM_ADDED);
     }
     CHECK(g_core->plugins);
     end();
@@ -1164,13 +1164,13 @@ test_off(void)
         send_tick(&g_server, tick);
         frames(FRAMES);
     }
-    CHECK(g_core->marks); /* the game's own */
+    CHECK(g_core->has_highlights); /* the game's own */
     CHECK(nothing_of_them());
     item_falls(NEST + 100);
-    GameCore_FindHighlighted(g_core);
+    GameCore_LoadPluginForHighlights(g_core);
     CHECK(nothing_of_them());
     item_falls(MARK_OF_GRACE);
-    GameCore_FindHighlighted(g_core);
+    GameCore_LoadPluginForHighlights(g_core);
     CHECK(g_core->plugins);
     end();
     OK("and for a thing in the world that a script marks: a mark of grace");
@@ -1433,8 +1433,8 @@ test_field(int plugin)
     CHECK(is_on_page("Back to plugins"));
     click_beside(FIELD_HAS, 60); /* the caret goes behind it */
     frames(2);
-    CHECK(PluginPage_HasKeys(g_core->plugin_page));
-    CHECK(GameCore_GivePluginsKeys(g_core));
+    CHECK(PluginPage_HasFocus(g_core->plugin_page));
+    CHECK(GameCore_SendKeysToPlugins(g_core));
     g_surface.typed = "34";
     frames(2);
     CHECK(is_on_page(FIELD_HAS "34"));
@@ -1463,7 +1463,7 @@ test_window(void)
     (void)unlink(SETTINGS);
     memset(&g_surface, 0, sizeof(g_surface));
     g_window = PluginWindow_New(&g_surfaces);
-    g_host.features.plugin_window = true;
+    g_host.features.has_plugin_window = true;
     start(GAME_PLUGINS_ALL, false, SETTINGS);
     log_in();
     CHECK(!g_core->plugins);
@@ -1506,7 +1506,7 @@ test_window(void)
     PluginWindow_Free(g_window);
     CHECK(!g_surface.begun);
     CHECK(Plugins_HasSavedSettings(read_settings()));
-    g_host.features.plugin_window = false;
+    g_host.features.has_plugin_window = false;
     g_window = NULL;
     OK("the client is closed, and so is the page; the settings say that it is on");
 }
@@ -1549,7 +1549,7 @@ main(void)
     CHECK(RSCache_ProfileByName("osrs243", &profile));
     RSCache_Dat2DiskSetProfile(disk, &profile);
     g_px = PlatformX_IO_New();
-    g_host.store = g_px;
+    g_host.v3_io = g_px;
     PlatformX_IO_InitDat2Disk(g_px, disk);
     PlatformX_IO_InitScriptPath(g_px, "script");
     (void)mkdir("v4/build", 0777);
@@ -1586,7 +1586,7 @@ main(void)
     start(GAME_PLUGINS_NONE, false, NULL);
     log_in();
     CHECK(!g_core->plugins);
-    CHECK(!GameCore_GivePluginsCommand(g_core, "book of names"));
+    CHECK(!GameCore_SendCommandToPlugins(g_core, "book of names"));
     end();
     CHECK(g_book.frames == 0);
     OK("a client without plugins has nothing of them");

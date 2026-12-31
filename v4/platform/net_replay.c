@@ -38,7 +38,7 @@ enum ReplayPhase
     REPLAY_ENDED,
 };
 
-struct Bytes
+struct ByteBuffer
 {
     uint8_t* data;
     int count;
@@ -53,26 +53,26 @@ struct NetReplay
     enum ReplayPhase phase;
     int status; /* as last reported; -1: not yet */
 
-    struct Bytes from_client; /* of the login. What it sends in the game is not read */
-    struct Bytes to_client;   /* enciphered, from `to_client_at` on not yet on the bus */
+    struct ByteBuffer from_client; /* of the login. What it sends in the game is not read */
+    struct ByteBuffer to_client;   /* enciphered, from `to_client_at` on not yet on the bus */
     int to_client_at;
     struct Isaac* cipher;
 
-    int next;       /* the next frame of the recording */
-    int next_input; /* and of what its player sent */
-    int group_owed; /* above 0: bytes of a PACKET_GROUP still to come. The client counts them, so
-                     * nothing may come in between */
-    bool window_said;
+    int next;             /* the next frame of the recording */
+    int next_input;       /* and of what its player sent */
+    int group_bytes_left; /* above 0: bytes of a PACKET_GROUP still to come. The client counts them,
+                           * so nothing may come in between */
+    bool window_mode_sent;
     int sent;
     uint64_t cycle;
-    uint64_t began;   /* the cycle the game stream began in */
-    uint64_t gaps_ms; /* cut out of the recording so far */
+    uint64_t began;      /* the cycle the game stream began in */
+    uint64_t skipped_ms; /* cut out of the recording so far */
 };
 
 static struct NetTransportVTable const k_replay_table;
 
 static struct NetReplay*
-replay_of(struct NetTransport* transport)
+to_net_replay(struct NetTransport* transport)
 {
     assert(transport);
     assert(transport->vtable == &k_replay_table);
@@ -80,8 +80,8 @@ replay_of(struct NetTransport* transport)
 }
 
 static void
-bytes_add(
-    struct Bytes* bytes,
+append_bytes(
+    struct ByteBuffer* bytes,
     uint8_t const* data,
     int count)
 {
@@ -97,8 +97,8 @@ bytes_add(
 }
 
 static void
-bytes_drop_front(
-    struct Bytes* bytes,
+remove_front_bytes(
+    struct ByteBuffer* bytes,
     int count)
 {
     assert(count <= bytes->count);
@@ -119,7 +119,7 @@ send_status(
 }
 
 static void
-session_reset(struct NetReplay* self)
+reset_session(struct NetReplay* self)
 {
     self->phase = REPLAY_IDLE;
     self->from_client.count = 0;
@@ -127,17 +127,17 @@ session_reset(struct NetReplay* self)
     self->to_client_at = 0;
     self->next = 0;
     self->next_input = 0;
-    self->group_owed = 0;
-    self->window_said = false;
+    self->group_bytes_left = 0;
+    self->window_mode_sent = false;
     self->sent = 0;
-    self->gaps_ms = 0;
+    self->skipped_ms = 0;
 }
 
 /* ---- the login ---- */
 
 /* The slot the recorder had, a member; no authenticator, no staff level, no hashes. */
 static void
-answer_login(struct NetReplay* self)
+write_login_reply(struct NetReplay* self)
 {
     int const slot = self->recording.local_player_index;
     uint8_t ok[2 + LOGINRES_OK_BODY] = { LOGINRES_OK, LOGINRES_OK_LENGTH };
@@ -146,16 +146,16 @@ answer_login(struct NetReplay* self)
     ok[9] = (uint8_t)(slot >> 8);
     ok[10] = (uint8_t)slot;
     ok[11] = 1;
-    bytes_add(&self->to_client, ok, (int)sizeof(ok));
+    append_bytes(&self->to_client, ok, (int)sizeof(ok));
 }
 
 static void
-login_step(
+step_login(
     struct NetReplay* self,
     struct ToriRS_Network const* net,
     struct ToriRS_CmdBus* bus)
 {
-    struct Bytes* const in = &self->from_client;
+    struct ByteBuffer* const in = &self->from_client;
 
     if( self->phase == REPLAY_AWAIT_INIT && in->count >= 1 )
     {
@@ -165,11 +165,11 @@ login_step(
         {
             TORIRS_ERR("replay: the client opened with %d, not a login\n", in->data[0]);
             send_status(self, bus, TORIRS_NET_STATUS_FAILED);
-            session_reset(self);
+            reset_session(self);
             return;
         }
-        bytes_drop_front(in, 1);
-        bytes_add(&self->to_client, session_id, (int)sizeof(session_id));
+        remove_front_bytes(in, 1);
+        append_bytes(&self->to_client, session_id, (int)sizeof(session_id));
         self->phase = REPLAY_AWAIT_LOGIN;
     }
     if( self->phase == REPLAY_AWAIT_LOGIN && in->count >= 3 )
@@ -180,12 +180,12 @@ login_step(
         {
             TORIRS_ERR("replay: login prot %d is none the recording's revision has\n", in->data[0]);
             send_status(self, bus, TORIRS_NET_STATUS_FAILED);
-            session_reset(self);
+            reset_session(self);
             return;
         }
         if( in->count < 3 + length )
             return;
-        answer_login(self);
+        write_login_reply(self);
         self->phase = REPLAY_AWAIT_GAME;
     }
     if( self->phase == REPLAY_AWAIT_GAME && net->state == TORIRS_NET_GAME && net->has_prev_seed )
@@ -216,7 +216,7 @@ send_byte(
 {
     uint8_t const byte = (uint8_t)value;
 
-    bytes_add(&self->to_client, &byte, 1);
+    append_bytes(&self->to_client, &byte, 1);
 }
 
 static void
@@ -241,7 +241,7 @@ send_packet(
         send_byte(self, length);
     else
         assert(size == length);
-    bytes_add(&self->to_client, payload, length);
+    append_bytes(&self->to_client, payload, length);
 }
 
 /* v3's frames between the packets (net/torirs_control.h), for what no server says. */
@@ -257,12 +257,12 @@ send_control(
     send_byte(self, (TORIRS_CONTROL_ESCAPE >> 8 | 0x80) + isaac_next(self->cipher));
     send_byte(self, (TORIRS_CONTROL_ESCAPE & 0xff) + isaac_next(self->cipher));
     torirs_control_put_header(header, type, length);
-    bytes_add(&self->to_client, header, TORIRS_CONTROL_HEADER_BYTES);
-    bytes_add(&self->to_client, payload, length);
+    append_bytes(&self->to_client, header, TORIRS_CONTROL_HEADER_BYTES);
+    append_bytes(&self->to_client, payload, length);
 }
 
 static int
-group_bytes(
+read_group_length(
     struct NetReplay const* self,
     struct RsproxRecordingFrame const* start)
 {
@@ -280,7 +280,7 @@ group_bytes(
 }
 
 static void
-send_window(
+send_window_mode(
     struct NetReplay* self,
     int mode)
 {
@@ -295,7 +295,7 @@ send_window(
 }
 
 static void
-send_answer(
+send_prompt_answered(
     struct NetReplay* self,
     int opcode)
 {
@@ -318,24 +318,24 @@ send_answer(
 /* What the player did himself, behind the packet it followed: he answered a prompt, which closed by
  * that, and he changed his window's class. A phone says another thing with the same packet. */
 static void
-send_own_acts(struct NetReplay* self)
+send_player_actions(struct NetReplay* self)
 {
     struct RsproxRecording const* const recording = &self->recording;
     bool const desktop = !RsproxRecording_Mobile(recording);
 
-    if( self->group_owed > 0 )
+    if( self->group_bytes_left > 0 )
         return;
-    if( desktop && !self->window_said )
-        send_window(self, RsproxRecording_WindowModeBefore(recording, self->rev, 0));
-    self->window_said = true;
+    if( desktop && !self->window_mode_sent )
+        send_window_mode(self, RsproxRecording_WindowModeBefore(recording, self->rev, 0));
+    self->window_mode_sent = true;
     while( self->next_input < recording->client_packet_count &&
            recording->inputs[self->next_input].frame <= self->next )
     {
         int const at = self->next_input++;
 
-        send_answer(self, recording->inputs[at].opcode);
+        send_prompt_answered(self, recording->inputs[at].opcode);
         if( desktop )
-            send_window(self, RsproxRecording_InputWindowMode(recording, self->rev, at));
+            send_window_mode(self, RsproxRecording_InputWindowMode(recording, self->rev, at));
     }
 }
 
@@ -359,10 +359,10 @@ end_session(
 /* Every packet that is due by this cycle, but no more than one server tick's end: the client's
  * state is compared after each (compare/digest.h: THE MOMENT). */
 static void
-play(struct NetReplay* self)
+send_due_packets(struct NetReplay* self)
 {
     struct RsproxRecording const* const recording = &self->recording;
-    uint64_t now_ms = (self->cycle - self->began) * CYCLE_MS + self->gaps_ms;
+    uint64_t now_ms = (self->cycle - self->began) * CYCLE_MS + self->skipped_ms;
     int waiting;
     int name = -1;
 
@@ -372,7 +372,7 @@ play(struct NetReplay* self)
     {
         struct RsproxRecordingFrame const* const frame = &recording->frames[self->next];
 
-        send_own_acts(self);
+        send_player_actions(self);
         if( name == PKT_NAME_SERVER_TICK_END )
             return;
         if( self->next == recording->frame_count )
@@ -383,7 +383,7 @@ play(struct NetReplay* self)
 
             if( now_ms < before + MAX_GAP_MS )
                 return;
-            self->gaps_ms += frame->t_ms - now_ms;
+            self->skipped_ms += frame->t_ms - now_ms;
             now_ms = frame->t_ms;
         }
         if( frame->opcode == RSPROX_RECORDING_RECONNECT )
@@ -394,11 +394,11 @@ play(struct NetReplay* self)
             continue;
         waiting = self->to_client.count;
         send_packet(self, frame->opcode, recording->data + frame->offset, (int)frame->length);
-        self->group_owed -= self->to_client.count - waiting;
+        self->group_bytes_left -= self->to_client.count - waiting;
         self->sent++;
         name = self->rev->packetin_code(frame->opcode);
         if( name == PKT_NAME_PACKET_GROUP_START )
-            self->group_owed = group_bytes(self, frame);
+            self->group_bytes_left = read_group_length(self, frame);
         if( name == PKT_NAME_LOGOUT_TRANSFER )
             break;
     }
@@ -408,7 +408,7 @@ play(struct NetReplay* self)
 /* ---- the transport ---- */
 
 static void
-take_from_client(
+read_client_output(
     struct NetReplay* self,
     struct ToriRS_Network* net,
     struct ToriRS_CmdBus* bus)
@@ -420,28 +420,28 @@ take_from_client(
     {
         if( header.type == TORIRS_NET_OUT_CONNECT )
         {
-            session_reset(self);
+            reset_session(self);
             self->phase = REPLAY_AWAIT_INIT;
             self->status = -1;
             send_status(self, bus, TORIRS_NET_STATUS_CONNECTED);
         }
         else if( header.type == TORIRS_NET_OUT_DISCONNECT )
         {
-            session_reset(self);
+            reset_session(self);
             send_status(self, bus, TORIRS_NET_STATUS_DISCONNECTED);
         }
         else if( self->phase > REPLAY_IDLE && self->phase < REPLAY_AWAIT_GAME )
-            bytes_add(&self->from_client, payload, header.length);
+            append_bytes(&self->from_client, payload, header.length);
     }
 }
 
 /* As much as the bus has room for; the rest at the next poll. */
 static void
-give_to_client(
+push_to_bus(
     struct NetReplay* self,
     struct ToriRS_CmdBus* bus)
 {
-    struct Bytes* const out = &self->to_client;
+    struct ByteBuffer* const out = &self->to_client;
 
     while( self->to_client_at < out->count )
     {
@@ -464,22 +464,22 @@ replay_poll(
     struct ToriRS_Network* net,
     struct ToriRS_CmdBus* bus)
 {
-    struct NetReplay* const self = replay_of(transport);
+    struct NetReplay* const self = to_net_replay(transport);
 
     assert(net);
     assert(bus);
-    take_from_client(self, net, bus);
+    read_client_output(self, net, bus);
     if( self->phase > REPLAY_IDLE && self->phase < REPLAY_PLAYING )
-        login_step(self, net, bus);
+        step_login(self, net, bus);
     if( self->phase == REPLAY_PLAYING )
-        play(self);
-    give_to_client(self, bus);
+        send_due_packets(self);
+    push_to_bus(self, bus);
 }
 
 static void
 replay_free(struct NetTransport* transport)
 {
-    struct NetReplay* const self = replay_of(transport);
+    struct NetReplay* const self = to_net_replay(transport);
 
     RsproxRecording_Free(&self->recording);
     isaac_free(self->cipher);
@@ -527,20 +527,20 @@ NetReplay_SetCycle(
     struct NetTransport* transport,
     uint64_t cycle)
 {
-    struct NetReplay* const self = replay_of(transport);
+    struct NetReplay* const self = to_net_replay(transport);
 
     assert(cycle >= self->cycle);
     self->cycle = cycle;
 }
 
 int
-NetReplay_PacketsSent(struct NetTransport* transport)
+NetReplay_CountPacketsSent(struct NetTransport* transport)
 {
-    return replay_of(transport)->sent;
+    return to_net_replay(transport)->sent;
 }
 
 bool
-NetReplay_Ended(struct NetTransport* transport)
+NetReplay_HasEnded(struct NetTransport* transport)
 {
-    return replay_of(transport)->phase == REPLAY_ENDED;
+    return to_net_replay(transport)->phase == REPLAY_ENDED;
 }

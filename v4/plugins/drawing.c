@@ -19,14 +19,14 @@ PluginDrawing_Free(struct PluginDrawing* d)
 }
 
 int
-PluginDrawing_Add(
+PluginDrawing_AddItem(
     struct PluginDrawing* d,
     struct UITreeEntityOverlay const* item)
 {
     assert(d);
     assert(item);
-    if( d->wells )
-        return PanelOverlayStage_Push(d->wells, item);
+    if( d->panel_stage )
+        return PanelOverlayStage_Push(d->panel_stage, item);
     if( d->count == d->cap )
     {
         d->cap = d->cap ? d->cap * 2 : 64;
@@ -38,7 +38,7 @@ PluginDrawing_Add(
 }
 
 static int
-smaller(
+min_int(
     int a,
     int b)
 {
@@ -46,7 +46,7 @@ smaller(
 }
 
 int
-PluginDrawing_Line(
+PluginDrawing_AddLine(
     struct PluginDrawing* d,
     int x0,
     int y0,
@@ -56,22 +56,22 @@ PluginDrawing_Line(
     int width)
 {
     assert(width > 0);
-    return PluginDrawing_Add(
+    return PluginDrawing_AddItem(
         d,
         &(struct UITreeEntityOverlay){
             .kind = UITREE_ENTITY_OVERLAY_LINE,
-            .x = smaller(x0, x1),
-            .y = smaller(y0, y1),
+            .x = min_int(x0, x1),
+            .y = min_int(y0, y1),
             .w = abs(x1 - x0),
             .h = abs(y1 - y0),
             .color = rgb | OPAQUE,
-            .line_width = (uint8_t)smaller(width, 255),
+            .line_width = (uint8_t)min_int(width, 255),
             .line_direction = (x0 < x1) != (y0 < y1),
         });
 }
 
 int
-PluginDrawing_Rect(
+PluginDrawing_AddRect(
     struct PluginDrawing* d,
     int x,
     int y,
@@ -84,8 +84,8 @@ PluginDrawing_Rect(
     int const ys[4] = { y, y, y + h, y + h };
 
     if( alpha <= 0 )
-        return PluginDrawing_Polygon(d, xs, ys, 4, 0, 0, rgb, TORIRS_TILE_OUTLINE_WIDTH_DEFAULT);
-    return PluginDrawing_Add(
+        return PluginDrawing_AddPolygon(d, xs, ys, 4, 0, 0, rgb, TORIRS_TILE_OUTLINE_WIDTH_DEFAULT);
+    return PluginDrawing_AddItem(
         d,
         &(struct UITreeEntityOverlay){
             .kind = UITREE_ENTITY_OVERLAY_RECT,
@@ -94,7 +94,7 @@ PluginDrawing_Rect(
             .w = w,
             .h = h,
             .color = rgb | OPAQUE,
-            .trans = 255 - smaller(alpha, 255),
+            .trans = 255 - min_int(alpha, 255),
         });
 }
 
@@ -110,19 +110,20 @@ fill_convex(
     uint32_t rgb,
     int alpha)
 {
-    PluginDrawing_Add(
+    PluginDrawing_AddItem(
         d,
         &(struct UITreeEntityOverlay){
             .kind = UITREE_ENTITY_OVERLAY_POLY_BEGIN,
             .color = rgb | OPAQUE,
-            .trans = 255 - smaller(alpha, 255),
+            .trans = 255 - min_int(alpha, 255),
         });
     for( int i = 0; i < count; i++ )
-        PluginDrawing_Add(
+        PluginDrawing_AddItem(
             d,
             &(struct UITreeEntityOverlay){
                 .kind = UITREE_ENTITY_OVERLAY_POLY_POINT, .x = xs[i], .y = ys[i] });
-    PluginDrawing_Add(d, &(struct UITreeEntityOverlay){ .kind = UITREE_ENTITY_OVERLAY_POLY_END });
+    PluginDrawing_AddItem(
+        d, &(struct UITreeEntityOverlay){ .kind = UITREE_ENTITY_OVERLAY_POLY_END });
     return count + 2;
 }
 
@@ -156,7 +157,7 @@ is_convex(
 }
 
 /* One edge of the polygon, from its upper end to its lower one. */
-struct Edge
+struct PolygonEdge
 {
     int x0;
     int y0;
@@ -166,25 +167,26 @@ struct Edge
 };
 
 static double
-edge_at(
-    struct Edge const* e,
+get_edge_x(
+    struct PolygonEdge const* e,
     double y)
 {
     return e->x0 + (double)(e->x1 - e->x0) * (y - e->y0) / (e->y1 - e->y0);
 }
 
 static int
-by_middle(
+compare_edges(
     void const* a,
     void const* b)
 {
-    double const d = ((struct Edge const*)a)->middle - ((struct Edge const*)b)->middle;
+    double const d =
+        ((struct PolygonEdge const*)a)->middle - ((struct PolygonEdge const*)b)->middle;
 
     return (d > 0) - (d < 0);
 }
 
 static int
-by_number(
+compare_ints(
     void const* a,
     void const* b)
 {
@@ -193,13 +195,13 @@ by_number(
 
 /* The edges that run through the whole strip, from left to right. */
 static int
-edges_through(
+find_edges_in_strip(
     int const* xs,
     int const* ys,
     int count,
     int top,
     int bottom,
-    struct Edge* out)
+    struct PolygonEdge* out)
 {
     int n = 0;
 
@@ -208,29 +210,29 @@ edges_through(
         int const j = (i + 1) % count;
         int const a = ys[i] <= ys[j] ? i : j;
         int const b = a == i ? j : i;
-        struct Edge e = { xs[a], ys[a], xs[b], ys[b], 0 };
+        struct PolygonEdge e = { xs[a], ys[a], xs[b], ys[b], 0 };
 
         if( e.y0 == e.y1 || e.y0 > top || e.y1 < bottom )
             continue;
-        e.middle = edge_at(&e, (top + bottom) * 0.5);
+        e.middle = get_edge_x(&e, (top + bottom) * 0.5);
         out[n++] = e;
     }
-    qsort(out, (size_t)n, sizeof(*out), by_middle);
+    qsort(out, (size_t)n, sizeof(*out), compare_edges);
     return n;
 }
 
 /* Two that cross inside it: the strip ends there. */
 static int
-first_crossing(
-    struct Edge const* edges,
+find_first_crossing(
+    struct PolygonEdge const* edges,
     int count,
     int top,
     int bottom)
 {
     for( int i = 0; i + 1 < count; i++ )
     {
-        double const above = edge_at(&edges[i + 1], top) - edge_at(&edges[i], top);
-        double const below = edge_at(&edges[i + 1], bottom) - edge_at(&edges[i], bottom);
+        double const above = get_edge_x(&edges[i + 1], top) - get_edge_x(&edges[i], top);
+        double const below = get_edge_x(&edges[i + 1], bottom) - get_edge_x(&edges[i], bottom);
         int row;
 
         if( above * below >= 0 )
@@ -245,7 +247,7 @@ first_crossing(
 /* In strips from corner to corner. In one there are only edges that run through it, so between the
  * first and the second, the third and the fourth, it is inside. */
 static int
-fill_any(
+fill_polygon(
     struct PluginDrawing* d,
     int const* xs,
     int const* ys,
@@ -254,33 +256,33 @@ fill_any(
     int alpha)
 {
     int rows[TORIRS_PLUGIN_ENGINE_POLYGON_POINTS_MAX];
-    struct Edge* const edges =
+    struct PolygonEdge* const edges =
         ToriMem_Alloc(ToriMem_Plugins(), (size_t)count * sizeof(*edges)); /* too many for a stack */
     int taken = 0;
 
     assert(edges);
     memcpy(rows, ys, (size_t)count * sizeof(*rows));
-    qsort(rows, (size_t)count, sizeof(*rows), by_number);
+    qsort(rows, (size_t)count, sizeof(*rows), compare_ints);
     for( int i = 0; i + 1 < count; i++ )
         for( int top = rows[i]; top < rows[i + 1]; )
         {
             int bottom = rows[i + 1];
-            int n = edges_through(xs, ys, count, top, bottom, edges);
-            int const crossing = first_crossing(edges, n, top, bottom);
+            int n = find_edges_in_strip(xs, ys, count, top, bottom, edges);
+            int const crossing = find_first_crossing(edges, n, top, bottom);
 
             if( crossing < bottom )
             {
                 bottom = crossing;
                 for( int e = 0; e < n; e++ )
-                    edges[e].middle = edge_at(&edges[e], (top + bottom) * 0.5);
-                qsort(edges, (size_t)n, sizeof(*edges), by_middle);
+                    edges[e].middle = get_edge_x(&edges[e], (top + bottom) * 0.5);
+                qsort(edges, (size_t)n, sizeof(*edges), compare_edges);
             }
             for( int e = 0; e + 1 < n; e += 2 )
             {
-                int const px[4] = { (int)edge_at(&edges[e], top),
-                                    (int)edge_at(&edges[e + 1], top),
-                                    (int)edge_at(&edges[e + 1], bottom),
-                                    (int)edge_at(&edges[e], bottom) };
+                int const px[4] = { (int)get_edge_x(&edges[e], top),
+                                    (int)get_edge_x(&edges[e + 1], top),
+                                    (int)get_edge_x(&edges[e + 1], bottom),
+                                    (int)get_edge_x(&edges[e], bottom) };
                 int const py[4] = { top, top, bottom, bottom };
 
                 taken += fill_convex(d, px, py, 4, rgb, alpha);
@@ -292,7 +294,7 @@ fill_any(
 }
 
 int
-PluginDrawing_Polygon(
+PluginDrawing_AddPolygon(
     struct PluginDrawing* d,
     int const* xs,
     int const* ys,
@@ -312,10 +314,10 @@ PluginDrawing_Polygon(
     if( fill_alpha > 0 && count >= 3 )
         taken += count <= TORIRS_POLYGON_MAX_POINTS && is_convex(xs, ys, count)
                      ? fill_convex(d, xs, ys, count, fill_rgb, fill_alpha)
-                     : fill_any(d, xs, ys, count, fill_rgb, fill_alpha);
+                     : fill_polygon(d, xs, ys, count, fill_rgb, fill_alpha);
     if( outline_width > 0 )
         for( int i = 0; i < (count == 2 ? 1 : count) && count > 1; i++ )
-            taken += PluginDrawing_Line(
+            taken += PluginDrawing_AddLine(
                 d,
                 xs[i],
                 ys[i],

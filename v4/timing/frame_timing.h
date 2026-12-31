@@ -22,7 +22,7 @@
  *
  *     FrameTiming_TakeDueSteps(t, step_us);
  *     FrameTiming_CountLateStep(t, from_us, now_us);
- *     FrameTiming_AddLongFrameStep(t, now_us - from_us);
+ *     FrameTiming_AddStepBetweenFrames(t, now_us - from_us);
  */
 
 #include "perf/frame_clock.h"
@@ -35,7 +35,7 @@ enum
 {
     TIMING_STEP_MS = 20,
     /* v3's. After a longer pause the rest is left out: the game does not race to catch up. */
-    TIMING_STEPS_MOST = 5
+    TIMING_MAX_STEPS_PER_FRAME = 5
 };
 
 struct FrameTiming
@@ -48,25 +48,25 @@ struct FrameTiming
 
     /* ---- this frame ---- */
     uint64_t began_us;
-    uint64_t length_us;      /* how long it is to be */
-    uint64_t step_us;        /* when GameCore_Step began */
-    uint64_t slice_began_us; /* its Tasks before the picture, */
-    uint64_t slice_us;       /* and how long they took */
-    uint64_t draw_us;        /* when the renderer had its turn */
-    uint64_t drawn_us;       /* when that was over */
-    uint64_t long_steps_us;  /* what the steps since the last picture took */
-    uint64_t work_us;        /* of the frame before: what is not Tasks' */
+    uint64_t duration_us;             /* how long it is to be */
+    uint64_t step_began_us;           /* when GameCore_Step began */
+    uint64_t slice_began_us;          /* its Tasks before the picture, */
+    uint64_t slice_us;                /* and how long they took */
+    uint64_t draw_began_us;           /* when the renderer had its turn */
+    uint64_t draw_ended_us;           /* when that was over */
+    uint64_t steps_between_frames_us; /* what the steps since the last picture took */
+    uint64_t work_us;                 /* of the frame before: what is not Tasks' */
 
     /* ---- since the start ---- */
     uint32_t frames;
-    uint32_t late; /* over after the next one was to begin */
+    uint32_t late_frames; /* over after the next one was to begin */
     uint32_t tier_changes;
-    uint32_t long_frame_steps; /* done in a frame longer than a step, before its next picture */
-    uint64_t longest_us;
+    uint32_t steps_between_frames; /* done in a frame longer than a step, before its next picture */
+    uint64_t longest_frame_us;
 };
 
 /* What a frame was made of, in its order. */
-struct FrameParts
+struct FrameTimeBreakdown
 {
     uint64_t all_us;
     uint64_t before_us; /* until GameCore_Step */
@@ -81,7 +81,7 @@ FrameTiming_Init(
     struct FrameTiming* t,
     bool frame_locked,
     bool steps_by_clock);
-/* Another choice of tiers; it begins with the first. */
+/* Replaces the tiers and starts with the fastest. */
 void
 FrameTiming_SetTiers(
     struct FrameTiming* t,
@@ -89,14 +89,15 @@ FrameTiming_SetTiers(
 
 /* ---- how long ---- */
 
-/* By the tier, and never more frames a second than `most_fps`. 0: no such limit. */
+/* How long a frame lasts in the current tier, but never shorter than `max_fps` allows. 0: no
+ * such limit. */
 uint32_t
 FrameTiming_FrameDurationUs(
     struct FrameTiming const* t,
-    int most_fps);
+    int max_fps);
 int
-FrameTiming_TierFps(struct FrameTiming const* t);
-/* A step that takes many frames (a login's): until when it may go on in this one. */
+FrameTiming_GetTierFps(struct FrameTiming const* t);
+/* A login's first step may take many frames: until when it may run in this one. */
 uint64_t
 FrameTiming_LongStepEndUs(
     uint64_t now_us,
@@ -110,12 +111,12 @@ FrameTiming_BeginFrame(
     uint64_t began_us,
     uint64_t next_frame_us,
     uint64_t now_us);
-/* How many steps are due by then, TIMING_STEPS_MOST at most. They count as done. */
+/* How many steps are due by then, TIMING_MAX_STEPS_PER_FRAME at most. They count as done. */
 int
 FrameTiming_TakeDueSteps(
     struct FrameTiming* t,
     uint64_t at_us);
-/* Returns until when Tasks may run before the picture. */
+/* Starts the short time slice of the Tasks before drawing. Returns when it ends. */
 uint64_t
 FrameTiming_BeginShortSlice(
     struct FrameTiming* t,
@@ -133,15 +134,15 @@ void
 FrameTiming_EndDrawing(
     struct FrameTiming* t,
     uint64_t now_us);
-/* True: it was late. `parts` is written then, and else left alone. */
+/* True: the frame ended after the next one was due. Only then `parts` is written. */
 bool
 FrameTiming_EndFrame(
     struct FrameTiming* t,
     uint64_t now_us,
     uint64_t next_frame_us,
-    struct FrameParts* parts);
-/* The tier of the next frame (frame_tier.h). Returns the pictures a second until now if it is
- * another one, else 0. */
+    struct FrameTimeBreakdown* parts);
+/* Decides the frame rate of the next frame (frame_tier.h). Returns the old frames per second if
+ * it changed, else 0. */
 int
 FrameTiming_ChooseTier(
     struct FrameTiming* t,
@@ -150,18 +151,21 @@ FrameTiming_ChooseTier(
 
 /* ---- the steps in a long frame ---- */
 
-/* When the next one is due. UINT64_MAX: with the next picture, for this frame is no longer than a
- * step. */
+/* When the next game step is due, if that is before the next frame. UINT64_MAX: it is done with
+ * the next frame. */
 uint64_t
 FrameTiming_NextStepUs(struct FrameTiming const* t);
-/* True: it began in time and was over after the next picture was due. */
+/* A step that ran between two frames: counts it as late if it began in time but ended after the
+ * next frame was due. True: it was. */
 bool
 FrameTiming_CountLateStep(
     struct FrameTiming* t,
     uint64_t from_us,
     uint64_t end_us);
+
+/* Adds the time of a game step that ran between two frames to the cost of the next frame. */
 void
-FrameTiming_AddLongFrameStep(
+FrameTiming_AddStepBetweenFrames(
     struct FrameTiming* t,
     uint64_t took_us);
 

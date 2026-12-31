@@ -12,11 +12,11 @@
  * the atlas.
  */
 #include "platform/renderer.h"
-#include "platform/renderer_things.h"
+#include "platform/renderer_model_instances.h"
 
-struct Asset;
-struct BakeCheck;
-struct Found;
+struct UploadedAsset;
+struct VertexCheck;
+struct ReleasedZone;
 struct Picture;
 struct ToriRS_Frame;
 struct ToriRS_RenderCommand;
@@ -29,7 +29,7 @@ struct RendererGpu
         void* driver,
         struct ToriRS_RenderCommand const* command);
     /* What it knows of the faces of the model that this thing had. */
-    void (*forget)(
+    void (*forget_instance)(
         void* driver,
         SceneId thing);
 
@@ -40,22 +40,22 @@ struct RendererGpu
         bool scale);
 
     /* v3's scene, and the one element in it that is v4's: draw_moving. NULL before the first
-     * SCENE_BEGIN. */
+     * SCENE_RESET. */
     struct ToriDraw_Scene* scene;
-    int element;
+    int shared_element;
 
-    struct RendererThings things;
-    struct Asset* assets; /* by id */
+    struct RendererModelInstances instances;
+    struct UploadedAsset* assets; /* by id */
     int asset_count;
-    struct Found* found; /* a ring of FOUND_MOST. NULL: none was let go yet */
-    uint32_t found_next;
+    struct ReleasedZone* released_zones; /* a ring of FOUND_MOST. NULL: none was let go yet */
+    uint32_t released_next;
     /* The map that its zones are drawn for. */
     int zone_x;
     int zone_z;
     int zones;
-    bool away;               /* there is no window: nothing can be sent now */
-    struct BakeCheck* check; /* NULL: it is not asked for */
-    uint32_t parts;          /* uploaded so far */
+    bool has_no_window;               /* there is no window: nothing can be sent now */
+    struct VertexCheck* vertex_check; /* NULL: it is not asked for */
+    uint32_t chunks_sent;             /* uploaded so far */
 };
 
 void
@@ -67,15 +67,15 @@ RendererGpu_FindVertices(
     struct RendererGpu const* gpu,
     SceneId thing);
 
-/* Once in each frame, before its picture. What no picture on its way to the screen needs any more
- * goes: the zones that were dropped, and of those that are held what is over v3's budget. */
+/* Once a frame, before the picture: frees the buffers of removed zones that no picture needs any
+ * more, and of released zones over v3's limit. */
 void
 RendererGpu_FreeUnusedZones(void);
 
-/* Which square of zones is drawn, and where the player is, from whom the farthest zones go first
- * when the GPU is full. */
+/* Which zones are drawn, and where the player is: when the GPU is full, the farthest zones go
+ * first. */
 void
-RendererGpu_SetMap(
+RendererGpu_SetVisibleZones(
     struct RendererGpu* gpu,
     struct Picture const* picture);
 /* All of the picture, between the renderer's own begin and end of a frame. */
@@ -91,27 +91,29 @@ enum
 {
     RENDERER_BAR_FONT = 0 /* no SceneId */
 };
+
+/* v3's built-in font for the loading screen: the cache's are not loaded yet. Once, at the start.
+ */
 void
-RendererGpu_LoadBarFont(struct RendererGpu* gpu);
+RendererGpu_LoadLoadingFont(struct RendererGpu* gpu);
 
 /* struct Renderer's. */
 void
-RendererGpu_Handle(
+RendererGpu_HandleCommand(
     void* user,
     struct SceneCommand const* command);
 bool
-RendererGpu_Upload(
+RendererGpu_UploadData(
     void* user,
-    struct SceneUploadPart const* part);
+    struct SceneUploadRequest const* part);
 
-/* TORIRS_BAKE_TRACE=1, asked at the start: `made`, a record's vertices as they go up, against v3's
- * own bake of it. */
+/* TORIRS_BAKE_TRACE=1: compares our vertices with v3's as they go up. */
 void
-RendererGpu_StartCheck(struct RendererGpu* gpu);
+RendererGpu_StartVertexCheck(struct RendererGpu* gpu);
 struct TRSPK_Triangles;
 struct TRSPK_VBO;
 void
-RendererGpu_CheckRecord(
+RendererGpu_CheckVertices(
     struct RendererGpu* gpu,
     int format, /* enum TRSPK_VertexFormat */
     void (*bake)(
@@ -126,7 +128,7 @@ RendererGpu_CheckRecord(
     uint32_t count);
 /* False: it is not asked for. */
 bool
-RendererGpu_ReadCheck(
+RendererGpu_GetVertexCheck(
     struct RendererGpu const* gpu,
     uint32_t* records,
     uint32_t* different);

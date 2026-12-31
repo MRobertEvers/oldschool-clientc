@@ -16,13 +16,12 @@
 #include "game/chat_changes.h"
 #include "game/client_sprites.h"
 #include "game/entity_info_scratch.h"
-#include "game/frame_changes.h"
 #include "game/game_config.h"
+#include "game/gameframe_changes.h"
 #include "game/interface_changes.h"
 #include "game/loading_box.h"
 #include "game/login.h"
 #include "game/minimap_changes.h"
-#include "game/old_maps.h"
 #include "game/overlays_changes.h"
 #include "game/phone_changes.h"
 #include "game/picture.h"
@@ -40,6 +39,7 @@
 #include "game/rs_ui_slots.h"
 #include "game/sailing_changes.h"
 #include "game/scripts_changes.h"
+#include "game/server_maps.h"
 #include "game/title_changes.h"
 #include "game/worldmap_changes.h"
 #include "inv/inv_manager.h"
@@ -73,15 +73,15 @@
 struct Assets;
 struct CacheReader;
 struct Configs;
-struct DrawnMap;
-struct FilledHands;
+struct PainterMap;
+struct SequenceItems;
 struct GameProtoRevTable;
 struct GameWorld;
 struct GameCoreScheduler;
 struct GameHost;
 struct Interface;
-struct LateGraphic;
-struct LocToCome;
+struct PendingSpotanim;
+struct PendingLoc;
 struct PaintersBuffer;
 struct SettingsPickers;
 struct PktUpdateInvPartialEntry;
@@ -114,9 +114,9 @@ struct GameCore
 
     struct GameCoreScheduler* scheduler;
     struct Background* background; /* sealed tasks, and the thread for them */
-    struct Strand* main;
-    struct Strand* startup;
-    struct Strand* saves; /* what is written of the player's: GameCore_HasSaved */
+    struct Strand* main_strand;
+    struct Strand* startup_strand;
+    struct Strand* save_strand; /* what is written of the player's: GameCore_IsEverythingSaved */
 
     /* ---- the modules ---- */
     struct Revision const* revision;          /* the platform's */
@@ -147,26 +147,27 @@ struct GameCore
     struct RS_Chat chat;
     int chat_filters[RS_UI_CHAT_FILTER_COUNT];
     struct RS_Social friends;
-    /* A client of 2004 writes these itself (chat_changes.h, old_buttons.h). */
+    /* A client of 2004 writes these itself (chat_changes.h, component_buttons_2004.h). */
     struct TitleFlames* title_fire; /* title_fire.h. NULL: the title is closed, or has none */
     struct ChatBox chat_box;
     struct WordFilter* word_filter; /* old_chat_lines.h. NULL: nothing is censored */
     struct Actors* actors;
-    struct OldPlayers* old_players; /* world/old_players.h. NULL: a newer server, or none */
-    struct OldMaps old_maps;        /* of 225: which are here */
+    struct AppearanceCache*
+        appearance_cache;             /* world/appearance_cache.h. NULL: a newer server, or none */
+    struct ServerMapList server_maps; /* of 225: which are here */
     struct Report report;
     int report_group; /* the interface of a report. 0: none was ever opened */
-    struct RS_IdkDesign design;
+    struct RS_IdkDesign character_design;
     struct /* what the server's varps say to the client itself */
     {
         int music; /* 0, the loudest, to 4 */
         int sounds;
         bool bank_inserts;
-        bool plain_speech;  /* no colours and no effects */
-        bool one_button;    /* a click opens the menu, where there is a choice */
-        bool split_letters; /* private messages stand over the world, not in the chat box */
+        bool plain_speech;     /* no colours and no effects */
+        bool one_mouse_button; /* a click opens the menu, where there is a choice */
+        bool split_letters;    /* private messages stand over the world, not in the chat box */
     } client_varps;
-    bool client_rows_told; /* a name, or what else is in its rows, is another */
+    bool client_components_dirty; /* a name, or what else is in its rows, is another */
     struct LootStore loot;
     /* scripts_changes.h */
     struct RS_CS2Host* cs2; /* v3's: what scripts read and write. NULL until Configs has started */
@@ -174,8 +175,8 @@ struct GameCore
     struct Conditions conditions; /* what an interface of 2004 has instead */
     struct Listeners* listeners;
     struct VarCManager varcs; /* the variables that only scripts have */
-    int scripts_nested;       /* one presses the operation of another */
-    bool all_piles;           /* every label of what lies on the ground is to be made anew */
+    int script_depth;         /* one presses the operation of another */
+    bool ground_labels_dirty; /* every label of what lies on the ground is to be made anew */
     /* What another player's menu offers: SET_PLAYER_OP. */
     struct RS_PlayerOps player_ops;
     /* What a click may do in each view, and whose options are not offered at all. */
@@ -189,24 +190,25 @@ struct GameCore
     /* world_changes.h */
     struct GameWorld* world;
     struct ToriRS_Task*
-        world_windows[WORLDVIEW_MAX];      /* by view: the Task that brings its map, or NULL */
-    struct CacheLibraryCache cache;        /* its words for sealed tasks */
-    struct Assets* loading;                /* what the library is loading. NULL until then */
-    struct CacheLibrary* library;          /* NULL until Configs has started */
-    struct DrawnMap* drawn[WORLDVIEW_MAX]; /* by view: what Scene has of its map (painter/) */
+        map_tasks[WORLDVIEW_MAX];   /* by view: the Task that brings its map, or NULL */
+    struct CacheLibraryCache cache; /* its words for sealed tasks */
+    struct Assets* assets_loading;  /* what the library is loading. NULL until then */
+    struct CacheLibrary* library;   /* NULL until Configs has started */
+    struct PainterMap*
+        painter_maps[WORLDVIEW_MAX]; /* by view: what Scene has of its map (painter/) */
     struct WorldZoneFacts* zone_facts[WORLDVIEW_MAX]; /* what its zones were made of */
-    struct MapLoading maps; /* maploading/: what is next for a map that is wanted */
+    struct MapLoading map_loading; /* maploading/: what is next for a map that is wanted */
     /* What one packet leaves behind for reading the next. */
-    struct GameWorldZone zone;      /* of a header: those behind it are for it */
-    struct LocToCome* locs_to_come; /* the map's own is drawn until this one's body is there */
-    int locs_to_come_count;
-    int locs_to_come_cap;
-    struct FilledHands* hands; /* entity_looks.h */
-    int hands_count;
-    int hands_cap;
-    struct LateGraphic* late_graphics; /* entity_looks.h */
-    int late_graphic_count;
-    int late_graphic_cap;
+    struct GameWorldZone zone;       /* of a header: those behind it are for it */
+    struct PendingLoc* pending_locs; /* the map's own is drawn until this one's body is there */
+    int pending_loc_count;
+    int pending_loc_capacity;
+    struct SequenceItems* sequence_items; /* entity_model_changes.h */
+    int sequence_item_count;
+    int sequence_item_capacity;
+    struct PendingSpotanim* pending_spotanims; /* entity_model_changes.h */
+    int pending_spotanim_count;
+    int pending_spotanim_capacity;
     struct Boats boats;
     struct SailingHelm sailing_helm;     /* sailing_changes.h */
     struct SceneGround loc_ground;       /* that GameCore_PoseLoc's answer points to */
@@ -218,17 +220,18 @@ struct GameCore
 
     struct Phone phone; /* phone_changes.h */
 
-    struct ViewportBlank held_world;   /* v3's: the last picture of a map that has gone (paint.c) */
+    struct ViewportBlank
+        last_world_picture;            /* v3's: the last picture of a map that has gone (paint.c) */
     struct Title title;                /* title_changes.h */
     struct RS_TitleMusic title_music;  /* v3's: when its song begins and ends */
     struct RS_TitleAccounts* accounts; /* accounts.h. NULL: a password is one */
-    bool link_lost;                    /* and not taken up again yet */
+    bool connection_lost;              /* and not taken up again yet */
 
     /* interface_changes.h */
     struct Interface* interface; /* NULL until Configs has started */
-    struct UITreeHost tree_asks;
-    struct ComponentFigures figures;
-    struct FollowedHeads heads;
+    struct UITreeHost tree_host;
+    struct ComponentPlayers component_players;
+    struct ActiveNpcHeads active_npc_heads;
     /* In its list, those that are filled anew for every picture. NULL: the list has it not. Good
      * until another list is made. */
     struct
@@ -241,13 +244,13 @@ struct GameCore
     } entries;
 
     /* paint.h */
-    struct Scene* scene;           /* NULL until Configs has started */
-    int movers;                    /* its group of all that moves */
-    struct GameCamera camera;      /* camera.h */
-    bool with_depth;               /* ZBUF */
-    SceneId sky_wanted;            /* CAM_SKYBOX's model. Locked; 0: none */
-    SceneId sky_shown;             /* the one before, until that is here */
-    struct PaintersBuffer* listed; /* the CommandList's part of the world */
+    struct Scene* scene;                      /* NULL until Configs has started */
+    int dynamic_group;                        /* its group of all that moves */
+    struct GameCamera camera;                 /* camera.h */
+    bool has_depth_test;                      /* ZBUF */
+    SceneId requested_sky;                    /* CAM_SKYBOX's model. Locked; 0: none */
+    SceneId shown_sky;                        /* the one before, until that is here */
+    struct PaintersBuffer* world_paint_order; /* the CommandList's part of the world */
 
     struct ClientSprites client_sprites; /* client_sprites.h */
     struct MiniMap minimap;              /* minimap_changes.h */
@@ -257,15 +260,16 @@ struct GameCore
     struct ToriRS_Task* world_map_task;  /* that gets what it misses, or NULL */
 
     /* sound_changes.h */
-    struct Sound* sound; /* NULL: nobody hears */
-    uint32_t sound_dice; /* which of a frame's sounds */
-    int sound_places;    /* World's count of changes to what sounds by itself, as Sound was told */
+    struct Sound* sound;         /* NULL: nobody hears */
+    uint32_t sound_random_state; /* which of a frame's sounds */
+    int sound_source_version;    /* World's count of changes to what sounds by itself, as Sound was
+                                    told */
 
     struct RS_Prefs* settings;                /* settings_changes.h. NULL: none are kept */
     struct SettingsPickers* settings_pickers; /* settings_changes.h. NULL until one was open */
     SceneId
-        picker_pictures[TORIRS_CHROME_SKIN_SLOT_COUNT]; /* what they are drawn with. 0: not yet */
-    struct Plugins* plugins;                            /* plugin_changes.h. NULL: none is on */
+        picker_sprites[TORIRS_CHROME_SKIN_SLOT_COUNT]; /* what they are drawn with. 0: not yet */
+    struct Plugins* plugins;                           /* plugin_changes.h. NULL: none is on */
     /* What they have put into the world (plugin_exec_objects.c). NULL: nothing. */
     struct PluginWorldObjects* plugin_objects;
     struct PluginPage* plugin_page; /* their window beside the game. NULL: there is none */
@@ -273,88 +277,90 @@ struct GameCore
     int raid_group;
     /* A script marks something in the world, if it is there. Until there are plugins, which look by
      * themselves, it is looked for once a tick, and among the locs only if the second is true. */
-    bool marks;
-    bool marks_or_locs_changed;
+    bool has_highlights;
+    bool highlights_dirty;
 
     struct FrameTiming timing; /* timing/: how long a frame is, and what is due in it */
-    uint64_t steps;            /* since the start: 20 ms each */
+    uint64_t step_count;       /* since the start: 20 ms each */
     /* Of the frame: step.c. */
     bool runs_short_slice; /* GameCore_Step is at its Tasks, and is to be called again */
     uint64_t short_slice_end_us;
-    enum TasksReturn tasks_stopped; /* why, when they ran last */
-    bool frame_is_open;             /* the picture is shown, and not every Task has had its turn */
+    enum TasksStopReason tasks_stopped; /* why, when they ran last */
+    bool frame_is_open; /* the picture is shown, and not every Task has had its turn */
     uint64_t next_frame_us;
     /* Of the step that is being done: step.c. */
-    enum GameStepPart
+    enum GameStepPhase
     {
         STEP_ENDED,
         STEP_PACKETS,
         STEP_SCRIPTS
-    } step_part;
+    } step_phase;
     /* From a login to the end of the step that opened the interface: some thirty of them, which
      * takes a phone half a second. So a step has a part of each frame, and the picture is
      * "Loading - please wait." alone, as in the real client. */
     bool logging_in;
-    int server_ticks; /* ended, since the start */
+    int server_tick_count; /* ended, since the start */
 
     bool starting;                   /* the startup Task has not ended: the loading bar is its */
     struct IoCacheCheck cache_check; /* startup's */
-    int startup_rest; /* of what startup does after the configs and the interfaces, in percent */
+    int final_startup_percent; /* of what startup does after the configs and the interfaces, in
+                                  percent */
     int loading_percent;
-    char loading_words[96]; /* on the bar, or alone after a login; "": none */
+    char loading_text[96]; /* on the bar, or alone after a login; "": none */
     /* Set by whoever changes something that is seen; the next Paint clears it. */
-    bool seen_changed;
-    bool painted;           /* by the last GameCore_Step */
+    bool picture_dirty;
+    bool was_painted;       /* by the last GameCore_Step */
     char page_to_open[512]; /* in the browser of this machine. "": none */
     struct Picture picture;
     struct LoadingBox loading_box;
 
     /* For the lines at the end: in the world, and nothing of the interface changed. */
     uint32_t steady_frames;
-    char const* worst_lookup; /* that has been complained of. NULL: none */
+    char const* reported_tree_walk; /* that has been complained of. NULL: none */
     /* By name: those that no part of the game takes yet. */
-    uint32_t packets_untaken[PKT_NAME_COUNT];
+    uint32_t unhandled_packets[PKT_NAME_COUNT];
 };
 
-/* Once a frame, last: scan_meter.c. */
+/* Once a frame: v3's meter for walks over the whole component tree. In a build with asserts too
+ * many of them end the client. */
 void
-GameCore_CloseScanMeter(struct GameCore* core);
+GameCore_CheckScanMeter(struct GameCore* core);
 /* The loading bar, 0..100, or -1: gone. */
 void
-GameCore_SetLoading(
+GameCore_SetLoadingPercent(
     struct GameCore* core,
     int percent);
-/* A picture of these words alone. "": the usual one again. */
+/* A screen with only this text. "": back to the game. */
 void
 GameCore_ShowTextScreen(
     struct GameCore* core,
     char const* words);
-/* canvas.c. The game area of the window, in its pixels. */
+/* Size of the game's area of the window, in its pixels. */
 void
-GameCore_SetWindow(
+GameCore_SetWindowSize(
     struct GameCore* core,
     int width,
     int height);
 /* After whatever may change the canvas: the window mode, and the strip that scripts lay beside the
  * frame. */
 void
-GameCore_FitCanvas(struct GameCore* core);
+GameCore_UpdateCanvas(struct GameCore* core);
 
 /* Reads what a login needs, then logs in (startup.c). */
 struct ToriRS_Task*
 CreateTask_Startup(struct GameCore* core);
 int
-GameCore_StartupPercent(struct GameCore const* core);
+GameCore_GetStartupPercent(struct GameCore const* core);
 /* Its bar as it stands now, with what the revision says of what is being loaded. */
 void
-GameCore_ShowStartup(struct GameCore* core);
+GameCore_ShowStartupProgress(struct GameCore* core);
 
 /* ---- what can change (changes.c) ----
  * One function for each kind. It writes the module and tells whom that concerns. */
 
-/* What the server has said of the player's menu rows: as before its first word. */
+/* What the server has said of the options of other players' menus. */
 void
-GameCore_ForgetPlayerOps(struct GameCore* core);
+GameCore_ResetPlayerOps(struct GameCore* core);
 /* The server's value. (A script's own write is one that the server has not confirmed: v3's op does
  * it, and varp_written in scripts_changes.c tells.) */
 void
@@ -362,9 +368,9 @@ GameCore_SetVarp(
     struct GameCore* core,
     int id,
     int value);
-/* By a click, before the server says it. */
+/* By a click, before the server confirms it. */
 void
-GameCore_SetVarpAtOnce(
+GameCore_SetVarpOptimistic(
     struct GameCore* core,
     int id,
     int value);
@@ -412,7 +418,7 @@ GameCore_EmptyInventory(
     int inv);
 /* One is another: by who has changed it himself. */
 void
-GameCore_TellInventory(
+GameCore_NotifyInventoryChanged(
     struct GameCore* core,
     int inv);
 /* These have rules of their own for each packet, and v3 has them (rs_server_state.c). */
@@ -437,9 +443,8 @@ GameCore_SetMenuRules(
 
 /* What Session has to tell, there and then: what goes with a session is forgotten here. */
 void
-GameCore_SessionEvents(struct GameCore* core);
-/* All of a tick of the server has been taken: it said so (SERVER_TICK_END), or, before revisions
- * that say it, its PLAYER_INFO is taken, of which there is one in each. */
+GameCore_HandleSessionEvents(struct GameCore* core);
+/* The server's tick is complete: SERVER_TICK_END, or PLAYER_INFO in revisions without it. */
 void
 GameCore_EndServerTick(struct GameCore* core);
 /* Takes what is in `packet`. For the main strand, and it ends in its first step (packet.c). */
@@ -448,9 +453,9 @@ CreateTask_Packet(
     struct GameCore* core,
     struct RevPacket* packet);
 char const*
-PacketName(int name);
+Packet_GetName(int name);
 void
-GameCore_PrintPacketNames(struct GameCore const* core);
+GameCore_PrintUnhandledPackets(struct GameCore const* core);
 /* The families. False: not one of theirs. */
 bool
 GameCore_HandleDataPacket(

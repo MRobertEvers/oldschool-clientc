@@ -172,7 +172,7 @@ BODY(posts)
     struct Made* const self = (struct Made*)task;
 
     say(self->letter);
-    Strand_Post(g_strand, &make(&k_plain, "Posted", (char)(self->letter + 32))->task);
+    Strand_PostTask(g_strand, &make(&k_plain, "Posted", (char)(self->letter + 32))->task);
     return TORIRS_STEP_DONE;
 }
 
@@ -251,7 +251,7 @@ start_pieces(
     made->amount = 1;
     made->us = us;
     made->pieces = pieces;
-    GameCoreScheduler_Start(g_s, &made->task);
+    GameCoreScheduler_StartTask(g_s, &made->task);
     return made;
 }
 
@@ -274,8 +274,8 @@ start_sealed_task(
     struct MadeSealed* made,
     int kind)
 {
-    GameCoreScheduler_Queue(g_s)->sealed = &g_sealed;
-    TaskReadyList_Give(&GameCoreScheduler_Queue(g_s)->ready, &made->ready);
+    GameCoreScheduler_GetTaskQueue(g_s)->sealed = &g_sealed;
+    TaskReadyList_Give(&GameCoreScheduler_GetTaskQueue(g_s)->ready, &made->ready);
     TaskReadyList_Put(&g_sealed, &made->ready, 1 + kind);
 }
 
@@ -299,16 +299,16 @@ run_sealed_turn(void)
 static int
 run_test_tasks(uint64_t until_us)
 {
-    uint32_t const before = GameCoreScheduler_TurnCount(g_s);
-    enum TasksReturn why;
+    uint32_t const before = GameCoreScheduler_GetTurnCount(g_s);
+    enum TasksStopReason why;
 
-    while( (why = GameCoreScheduler_RunUntil(g_s, the_queue(), until_us)) == TASKS_ASK_FOR_IO ||
+    while( (why = GameCoreScheduler_RunUntil(g_s, the_queue(), until_us)) == TASKS_NEED_IO ||
            why == TASKS_HAVE_SEALED_TURN )
-        if( why == TASKS_ASK_FOR_IO )
+        if( why == TASKS_NEED_IO )
             pump_io();
         else
             run_sealed_turn();
-    return (int)(GameCoreScheduler_TurnCount(g_s) - before);
+    return (int)(GameCoreScheduler_GetTurnCount(g_s) - before);
 }
 
 static void
@@ -333,7 +333,7 @@ slice(
     bool last)
 {
     if( last )
-        GameCoreScheduler_VisitAll(g_s);
+        GameCoreScheduler_BeginGuaranteedTurns(g_s);
     return run_test_tasks(until_us);
 }
 
@@ -368,7 +368,7 @@ teach(
     uint32_t us)
 {
     start_pieces(0, kind, us, 2);
-    while( GameCoreScheduler_Count(g_s) > 0 )
+    while( GameCoreScheduler_CountTasks(g_s) > 0 )
         frame(0);
 }
 
@@ -379,20 +379,20 @@ test_main_strand(void)
 {
     begin();
     g_strand = Strand_New(g_s, "main", STRAND_BEFORE_FRAME);
-    Strand_Post(g_strand, &make(&k_plain, "Plain", '1')->task);
-    Strand_Post(g_strand, &make(&k_posts, "Posts", 'A')->task);
-    Strand_Post(g_strand, &make(&k_posts, "Posts", 'B')->task);
-    Strand_Post(g_strand, &make(&k_plain, "Plain", '2')->task);
-    CHECK(Strand_Count(g_strand) == 4);
-    CHECK(GameCoreScheduler_Count(g_s) == 4);
+    Strand_PostTask(g_strand, &make(&k_plain, "Plain", '1')->task);
+    Strand_PostTask(g_strand, &make(&k_posts, "Posts", 'A')->task);
+    Strand_PostTask(g_strand, &make(&k_posts, "Posts", 'B')->task);
+    Strand_PostTask(g_strand, &make(&k_plain, "Plain", '2')->task);
+    CHECK(Strand_CountTasks(g_strand) == 4);
+    CHECK(GameCoreScheduler_CountTasks(g_s) == 4);
     CHECK(!GameCoreScheduler_HadWork(g_s));
     CHECK(frame(1000) == 0);
     CHECK(said(""));
-    Strand_Run(g_strand);
+    Strand_RunAll(g_strand);
     /* What was posted meanwhile, behind all that was there. */
     CHECK(said("1AB2ab"));
-    CHECK(Strand_Count(g_strand) == 0);
-    Strand_Run(g_strand);
+    CHECK(Strand_CountTasks(g_strand) == 0);
+    Strand_RunAll(g_strand);
     CHECK(said(""));
     /* Its pieces are not weighed there. */
     {
@@ -401,12 +401,12 @@ test_main_strand(void)
         made->amount = 1;
         made->us = 1000000;
         made->pieces = 3;
-        Strand_Post(g_strand, &made->task);
+        Strand_PostTask(g_strand, &made->task);
     }
-    Strand_Run(g_strand);
+    Strand_RunAll(g_strand);
     CHECK(said("ppp"));
     /* It may start a Task that is on no strand. */
-    CHECK(GameCoreScheduler_Count(g_s) == 0);
+    CHECK(GameCoreScheduler_CountTasks(g_s) == 0);
     Strand_Free(g_strand);
     end();
 }
@@ -438,9 +438,9 @@ check_stops(
             struct Made* const made = make(body, name, 'X');
 
             made->pieces = 1;
-            Strand_Post(g_strand, &made->task);
+            Strand_PostTask(g_strand, &made->task);
         }
-        Strand_Run(g_strand);
+        Strand_RunAll(g_strand);
         _exit(0);
     }
     close(ends[1]);
@@ -457,7 +457,7 @@ check_stops(
 /* It posts another one like itself. */
 BODY(floods)
 {
-    Strand_Post(g_strand, &make(&k_floods, "Flood", 'F')->task);
+    Strand_PostTask(g_strand, &make(&k_floods, "Flood", 'F')->task);
     return TORIRS_STEP_DONE;
 }
 
@@ -566,7 +566,7 @@ test_every_task_is_visited(void)
         CHECK(slice(g_now + 4999, false) == 0);
         CHECK(g_now == now);
         CHECK(slice(g_now + 4999, true) == 3);
-        CHECK(GameCoreScheduler_FirstTurnsUs(g_s) == 16000);
+        CHECK(GameCoreScheduler_GuaranteedTurnsUs(g_s) == 16000);
         /* No second visit, nor in one more slice. */
         CHECK(slice(g_now, true) == 0);
     }
@@ -655,7 +655,7 @@ test_small_and_large(void)
 
     begin();
     teach(LEDGER_BUILD, 25000);
-    GameCoreScheduler_Start(g_s, &make(&k_frames, "Frames", 'f')->task);
+    GameCoreScheduler_StartTask(g_s, &make(&k_frames, "Frames", 'f')->task);
     large = start_pieces('L', LEDGER_BUILD, 25000, -1);
     whole_frame(20000);
     g_log[0] = '\0';
@@ -673,21 +673,21 @@ test_small_and_large(void)
 static void
 test_tier_sees_large_turns(void)
 {
-    struct FrameTierSettings const settings = FrameTier_Defaults();
+    struct FrameTierSettings const settings = FrameTier_GetDefaultSettings();
     struct FrameTier tier;
     int frames = 0;
 
     begin();
     FrameTier_Init(&tier, &settings);
     start_pieces(0, LEDGER_SMALL, 50, 2000);
-    while( GameCoreScheduler_Count(g_s) > 0 )
+    while( GameCoreScheduler_CountTasks(g_s) > 0 )
     {
         whole_frame(20000);
-        FrameTier_Next(
+        FrameTier_AddFrame(
             &tier,
             &settings,
             8000,
-            GameCoreScheduler_FirstTurnsUs(g_s),
+            GameCoreScheduler_GuaranteedTurnsUs(g_s),
             GameCoreScheduler_HadWork(g_s));
     }
     CHECK(tier.tier == 0);
@@ -696,15 +696,15 @@ test_tier_sees_large_turns(void)
     while( tier.tier == 0 && frames < 100 )
     {
         whole_frame(20000);
-        FrameTier_Next(
+        FrameTier_AddFrame(
             &tier,
             &settings,
             8000,
-            GameCoreScheduler_FirstTurnsUs(g_s),
+            GameCoreScheduler_GuaranteedTurnsUs(g_s),
             GameCoreScheduler_HadWork(g_s));
         frames++;
         /* In the first they only say what their pieces are. */
-        CHECK(GameCoreScheduler_FirstTurnsUs(g_s) == (frames == 1 ? 0 : 5 * 25000));
+        CHECK(GameCoreScheduler_GuaranteedTurnsUs(g_s) == (frames == 1 ? 0 : 5 * 25000));
     }
     CHECK(frames <= settings.drop_after + 1);
     CHECK(tier.tier == 2);
@@ -794,7 +794,7 @@ test_prices(void)
     /* No Task, no turn; and nothing is wanted. */
     begin();
     CHECK(frame(1000) == 0);
-    CHECK(GameCoreScheduler_FirstTurnsUs(g_s) == 0);
+    CHECK(GameCoreScheduler_GuaranteedTurnsUs(g_s) == 0);
     CHECK(!GameCoreScheduler_HadWork(g_s));
     end();
 }
@@ -805,7 +805,7 @@ static void
 test_next_frame(void)
 {
     begin();
-    GameCoreScheduler_Start(g_s, &make(&k_frames, "Frames", 'f')->task);
+    GameCoreScheduler_StartTask(g_s, &make(&k_frames, "Frames", 'f')->task);
     CHECK(GameCoreScheduler_HadWork(g_s));
     for( int i = 1; i <= 5; i++ )
     {
@@ -824,13 +824,13 @@ test_reads(void)
 {
     begin();
     /* Answered at once: it goes on in the same slice. */
-    GameCoreScheduler_Start(g_s, &make(&k_reads, "Reads", 'R')->task);
+    GameCoreScheduler_StartTask(g_s, &make(&k_reads, "Reads", 'R')->task);
     CHECK(frame(1000) == 2);
     CHECK(said("Rr"));
     /* Later. */
     g_reads_wait = true;
-    GameCoreScheduler_Start(g_s, &make(&k_reads, "Reads", 'R')->task);
-    GameCoreScheduler_Start(g_s, &make(&k_awaits, "Awaits", 'A')->task);
+    GameCoreScheduler_StartTask(g_s, &make(&k_reads, "Reads", 'R')->task);
+    GameCoreScheduler_StartTask(g_s, &make(&k_awaits, "Awaits", 'A')->task);
     CHECK(frame(1000) == 2);
     CHECK(said("RC"));
     CHECK(g_services == 2); /* the two were asked for together */
@@ -841,7 +841,7 @@ test_reads(void)
     answer_reads();
     CHECK(slice(g_now + 1000, true) == 2); /* in the next round, and not only in the next frame */
     CHECK(said("rcA"));
-    CHECK(GameCoreScheduler_Count(g_s) == 0);
+    CHECK(GameCoreScheduler_CountTasks(g_s) == 0);
     end();
 }
 
@@ -857,7 +857,7 @@ test_waiting_is_left_alone(void)
     begin();
     g_reads_wait = true;
     for( int i = 0; i < WAITING; i++ )
-        GameCoreScheduler_Start(g_s, &make(&k_reads, "Reads", 'r')->task);
+        GameCoreScheduler_StartTask(g_s, &make(&k_reads, "Reads", 'r')->task);
     CHECK(frame(1000) == WAITING);
     CHECK(g_asked_count == WAITING);
     for( int i = 0; i < 100; i++ )
@@ -866,7 +866,7 @@ test_waiting_is_left_alone(void)
     /* One is answered: that one goes on, and no other. */
     g_asked[500]->pending = 0;
     CHECK(frame(1000) == 1);
-    CHECK(GameCoreScheduler_Count(g_s) == WAITING - 1);
+    CHECK(GameCoreScheduler_CountTasks(g_s) == WAITING - 1);
     CHECK(frame(1000) == 0);
     end();
 }
@@ -882,13 +882,13 @@ test_fan_out(void)
         g_reads_wait = later;
         g_services = 0;
         made->pieces = 10;
-        GameCoreScheduler_Start(g_s, &made->task);
+        GameCoreScheduler_StartTask(g_s, &made->task);
         frame(1000);
         CHECK(g_services == 1);
         if( later )
         {
             CHECK(said("SSSSSSSSSS"));
-            CHECK(GameCoreScheduler_Count(g_s) == 11);
+            CHECK(GameCoreScheduler_CountTasks(g_s) == 11);
             answer_reads();
             CHECK(frame(1000) == 11);
             CHECK(said("ssssssssssF"));
@@ -901,14 +901,14 @@ test_fan_out(void)
         struct Made* const made = make(&k_fans_out, "Fan", 'F');
 
         made->pieces = 3;
-        GameCoreScheduler_Start(g_s, &made->task);
+        GameCoreScheduler_StartTask(g_s, &made->task);
         frame(1000);
-        GameCoreScheduler_Cancel(g_s, &made->task);
-        CHECK(GameCoreScheduler_Count(g_s) == 3);
+        GameCoreScheduler_CancelTask(g_s, &made->task);
+        CHECK(GameCoreScheduler_CountTasks(g_s) == 3);
         answer_reads();
         frame(1000);
         CHECK(said("SSSsss"));
-        CHECK(GameCoreScheduler_Count(g_s) == 0);
+        CHECK(GameCoreScheduler_CountTasks(g_s) == 0);
     }
     end();
 }
@@ -924,7 +924,7 @@ post_pieces(
     made->amount = 1;
     made->us = 5000;
     made->pieces = 2;
-    Strand_Post(strand, &made->task);
+    Strand_PostTask(strand, &made->task);
 }
 
 static void
@@ -935,11 +935,11 @@ test_startup_strand(void)
     g_strand = Strand_New(g_s, "startup", STRAND_NO_GUARANTEE);
     g_reads_wait = true;
     post_pieces(g_strand, '1');
-    Strand_Post(g_strand, &make(&k_reads, "Reads", 'A')->task);
-    Strand_Post(g_strand, &make(&k_awaits, "Awaits", 'B')->task);
+    Strand_PostTask(g_strand, &make(&k_reads, "Reads", 'A')->task);
+    Strand_PostTask(g_strand, &make(&k_awaits, "Awaits", 'B')->task);
     post_pieces(g_strand, '2');
-    Strand_Post(g_strand, &make(&k_posts, "Posts", 'P')->task);
-    CHECK(Strand_Count(g_strand) == 5);
+    Strand_PostTask(g_strand, &make(&k_posts, "Posts", 'P')->task);
+    CHECK(Strand_CountTasks(g_strand) == 5);
     /* The first has no time: the others, whose first step would fit, do not begin. */
     frame(100);
     CHECK(said(""));
@@ -949,7 +949,7 @@ test_startup_strand(void)
      * begins, and has no time. */
     CHECK(frame(5000) == 4);
     CHECK(said("1AC"));
-    CHECK(Strand_Count(g_strand) == 4);
+    CHECK(Strand_CountTasks(g_strand) == 4);
     GameCoreScheduler_BeginFrame(g_s, the_queue());
     CHECK(slice(g_now + 100, false) == 0);
     /* The first piece of `2`; then the reads are answered, and P has not begun yet. */
@@ -959,17 +959,17 @@ test_startup_strand(void)
     frame(5000);
     /* Those two waited longer than `2`. */
     CHECK(said("acB2Pp"));
-    CHECK(Strand_Count(g_strand) == 0);
+    CHECK(Strand_CountTasks(g_strand) == 0);
     /* On no strand: they do not wait for one another. */
     start_pieces('x', LEDGER_DECODE, 5000, 1);
-    GameCoreScheduler_Start(g_s, &make(&k_plain, "Plain", 'y')->task);
+    GameCoreScheduler_StartTask(g_s, &make(&k_plain, "Plain", 'y')->task);
     frame(100);
     CHECK(said("y"));
     /* Freed with what is on it, and with nothing else. */
     post_pieces(g_strand, '3');
-    Strand_Post(g_strand, &make(&k_reads, "Reads", 'A')->task);
+    Strand_PostTask(g_strand, &make(&k_reads, "Reads", 'A')->task);
     Strand_Free(g_strand);
-    CHECK(GameCoreScheduler_Count(g_s) == 1);
+    CHECK(GameCoreScheduler_CountTasks(g_s) == 1);
     frame(5000);
     CHECK(said("x"));
     end();
@@ -982,10 +982,10 @@ test_startup_strand_woken(void)
     begin();
     g_strand = Strand_New(g_s, "startup", STRAND_NO_GUARANTEE);
     teach(LEDGER_DECODE, 5000);
-    Strand_Post(g_strand, &make(&k_waits_first, "Waits", 'A')->task);
+    Strand_PostTask(g_strand, &make(&k_waits_first, "Waits", 'A')->task);
     frame(100);
     CHECK(said("A"));
-    Strand_Post(g_strand, &make(&k_plain, "Plain", 'B')->task);
+    Strand_PostTask(g_strand, &make(&k_plain, "Plain", 'B')->task);
     GameCoreScheduler_BeginFrame(g_s, the_queue());
     CHECK(slice(g_now + 100, false) == 1);
     CHECK(said(""));
@@ -1015,10 +1015,10 @@ test_clear(void)
             struct Made* const made = make(&k_fans_out, "Fan", 'F');
 
             made->pieces = 3;
-            GameCoreScheduler_Start(g_s, &made->task);
-            GameCoreScheduler_Start(g_s, &make(&k_awaits, "Awaits", 'A')->task);
-            GameCoreScheduler_Start(g_s, &make(&k_frames, "Frames", 'f')->task);
-            Strand_Post(startup, &make(&k_reads, "Reads", 'R')->task);
+            GameCoreScheduler_StartTask(g_s, &made->task);
+            GameCoreScheduler_StartTask(g_s, &make(&k_awaits, "Awaits", 'A')->task);
+            GameCoreScheduler_StartTask(g_s, &make(&k_frames, "Frames", 'f')->task);
+            Strand_PostTask(startup, &make(&k_reads, "Reads", 'R')->task);
             start_pieces('p', LEDGER_DECODE, 5000, -1);
         }
         frame(12000);
@@ -1028,15 +1028,15 @@ test_clear(void)
             answer_reads();
             GameCoreScheduler_BeginFrame(g_s, the_queue());
         }
-        Strand_Post(startup, &make(&k_reads, "Reads", 'R')->task);
-        GameCoreScheduler_Start(g_s, &make(&k_plain, "Plain", 'x')->task);
-        Strand_Post(g_strand, &make(&k_plain, "Plain", 'x')->task);
-        CHECK(GameCoreScheduler_Count(g_s) == 3 * 5 + 9 + 3);
-        GameCoreScheduler_Print(g_s);
-        GameCoreScheduler_Clear(g_s);
+        Strand_PostTask(startup, &make(&k_reads, "Reads", 'R')->task);
+        GameCoreScheduler_StartTask(g_s, &make(&k_plain, "Plain", 'x')->task);
+        Strand_PostTask(g_strand, &make(&k_plain, "Plain", 'x')->task);
+        CHECK(GameCoreScheduler_CountTasks(g_s) == 3 * 5 + 9 + 3);
+        GameCoreScheduler_PrintTasks(g_s);
+        GameCoreScheduler_FreeTasks(g_s);
         CHECK(g_alive == 0);
-        CHECK(GameCoreScheduler_Count(g_s) == 0);
-        CHECK(Strand_Count(startup) == 0 && Strand_Count(g_strand) == 0);
+        CHECK(GameCoreScheduler_CountTasks(g_s) == 0);
+        CHECK(Strand_CountTasks(startup) == 0 && Strand_CountTasks(g_strand) == 0);
         CHECK(!GameCoreScheduler_HadWork(g_s));
         Strand_Free(startup);
         Strand_Free(g_strand);
@@ -1060,12 +1060,12 @@ test_frame_locked(void)
 
             made->pieces = 2;
             start_pieces((char)('1' + i), LEDGER_DECODE, again ? 1 : 90000, 3);
-            GameCoreScheduler_Start(g_s, &made->task);
-            GameCoreScheduler_Start(g_s, &make(&k_awaits, "Awaits", 'A')->task);
+            GameCoreScheduler_StartTask(g_s, &made->task);
+            GameCoreScheduler_StartTask(g_s, &make(&k_awaits, "Awaits", 'A')->task);
         }
         GameCoreScheduler_BeginFrame(g_s, the_queue());
         slice(0, false);
-        CHECK(GameCoreScheduler_Count(g_s) == 0);
+        CHECK(GameCoreScheduler_CountTasks(g_s) == 0);
         CHECK(g_clock_reads == 0);
         if( again )
             CHECK(strcmp(first, g_log) == 0);
@@ -1103,7 +1103,7 @@ test_sealed_turns(void)
     {
         CHECK(frame(0) == 5);
         CHECK(said("1a2b3"));
-        CHECK(GameCoreScheduler_FirstTurnsUs(g_s) == 28000);
+        CHECK(GameCoreScheduler_GuaranteedTurnsUs(g_s) == 28000);
         /* No second visit, nor in one more slice. */
         CHECK(slice(g_now, true) == 0);
     }
@@ -1179,11 +1179,11 @@ test_blocked_read_is_retried(void)
     g_serves = block_first_read;
     g_blocked = NULL;
     GameCoreScheduler_SetNonBlockingReads(g_s, true);
-    GameCoreScheduler_Start(g_s, &make(&k_reads, "Reads", 'A')->task);
+    GameCoreScheduler_StartTask(g_s, &make(&k_reads, "Reads", 'A')->task);
     start_pieces('p', LEDGER_DECODE, 100, -1);
     GameCoreScheduler_BeginFrame(g_s, the_queue());
-    GameCoreScheduler_VisitAll(g_s);
-    CHECK(GameCoreScheduler_RunUntil(g_s, the_queue(), g_now) == TASKS_ASK_FOR_IO);
+    GameCoreScheduler_BeginGuaranteedTurns(g_s);
+    CHECK(GameCoreScheduler_RunUntil(g_s, the_queue(), g_now) == TASKS_NEED_IO);
     pump_io();
     CHECK(GameCoreScheduler_NextBlockedRead(g_s, &read));
     CHECK(read.number > 0);
@@ -1237,9 +1237,9 @@ print_costs(void)
     began = real_now(NULL);
     for( int i = 0; i < TASKS; i++ )
     {
-        Strand_Post(g_strand, &make(&k_empty, "Empty", 0)->task);
+        Strand_PostTask(g_strand, &make(&k_empty, "Empty", 0)->task);
         if( i % FRAME == FRAME - 1 )
-            Strand_Run(g_strand);
+            Strand_RunAll(g_strand);
     }
     printf(
         "scheduler: an empty Task, made, posted, run and freed: %.3f us on the main strand",
@@ -1248,7 +1248,7 @@ print_costs(void)
     began = real_now(NULL);
     for( int i = 0; i < TASKS; i++ )
     {
-        GameCoreScheduler_Start(g_s, &make(&k_empty, "Empty", 0)->task);
+        GameCoreScheduler_StartTask(g_s, &make(&k_empty, "Empty", 0)->task);
         if( i % FRAME == FRAME - 1 )
             slice(UINT64_MAX, true);
     }
@@ -1267,11 +1267,11 @@ test_slow_reads(void)
     open_with(&k_host, false);
     g_disk_us = 100;
     for( int i = 0; i < 40; i++ )
-        GameCoreScheduler_Start(g_s, &make(&k_reads, "Reader", 'R')->task);
+        GameCoreScheduler_StartTask(g_s, &make(&k_reads, "Reader", 'R')->task);
     GameCoreScheduler_BeginFrame(g_s, the_queue());
     slice(g_now + 1000, true);
     CHECK(g_services == 2);
-    CHECK(GameCoreScheduler_FirstTurnsUs(g_s) == 4000);
+    CHECK(GameCoreScheduler_GuaranteedTurnsUs(g_s) == 4000);
     end();
 }
 

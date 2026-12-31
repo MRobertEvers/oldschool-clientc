@@ -13,7 +13,7 @@
 #include "game/sound_changes.h"
 #include "game/world_changes.h"
 #include "mem/torirs_mem.h"
-#include "painter/drawn_map.h"
+#include "painter/painter_map.h"
 #include "painter/world_painter.h"
 #include "revision/revision.h"
 #include "scene/scene.h"
@@ -31,94 +31,95 @@
 /* An actor who is faded so far. */
 #define GONE 255
 
-struct SceneNeeds
-GameCore_SceneNeeds(struct GameCore const* core)
+struct SceneRendererNeeds
+GameCore_GetSceneNeeds(struct GameCore const* core)
 {
     struct RendererFeatures const* const renderer = &core->features.renderer;
 
     return core->host->renderer_commands
-               ? (struct SceneNeeds){ renderer->uploads, renderer->vertex_maker }
-               : (struct SceneNeeds){ 0 };
+               ? (struct SceneRendererNeeds){ renderer->needs_uploads, renderer->vertex_maker }
+               : (struct SceneRendererNeeds){ 0 };
 }
 
 void
-GameCore_OpenScene(struct GameCore* core)
+GameCore_CreateScene(struct GameCore* core)
 {
     struct GameHost const* const host = core->host;
 
     assert(!core->scene);
     core->scene = Scene_New(
         host->renderer_commands,
-        GameCore_SceneNeeds(core),
+        GameCore_GetSceneNeeds(core),
         host->mixer_commands,
         core->revision->profile.memory.model_scratch,
         SCENE_KEEPS);
-    core->movers = Scene_GroupBegin(core->scene, SCENE_MOVING, NULL);
-    Scene_GroupEnd(core->scene, core->movers);
-    Scene_GroupShow(core->scene, core->movers);
-    core->listed = painter_buffer_new();
+    core->dynamic_group = Scene_BeginGroup(core->scene, SCENE_GROUP_DYNAMIC, NULL);
+    Scene_EndGroup(core->scene, core->dynamic_group);
+    Scene_ShowGroup(core->scene, core->dynamic_group);
+    core->world_paint_order = painter_buffer_new();
     GameCamera_Reset(&core->camera, &core->rules.camera);
 }
 
 int
-GameCore_StartLoads(struct GameCore* core)
+GameCore_StartSceneTasks(struct GameCore* core)
 {
     struct ToriRS_Task* load;
-    struct LookUnused unused;
+    struct EntityModelUnused unused;
     int count = 0;
 
     if( !core->scene )
         return 0;
-    while( Looks_NextUnused(&core->world->looks, &unused) )
+    while( EntityModels_TakeUnused(&core->world->entity_models, &unused) )
         if( unused.thing )
-            Scene_Remove(core->scene, unused.id);
+            Scene_RemoveInstance(core->scene, unused.id);
         else
-            Scene_Unlock(core->scene, unused.id);
+            Scene_UnlockAsset(core->scene, unused.id);
     for( ; (load = SceneLoads_CreateNextTask(core->scene, Configs_Provider(core->configs)));
          count++ )
-        GameCoreScheduler_Start(core->scheduler, load);
+        GameCoreScheduler_StartTask(core->scheduler, load);
     return count;
 }
 
 /* ---- how entities look ---- */
 
 static void
-show_filled(
+show_if_ready(
     struct GameCore* core,
     SceneId asset)
 {
-    union SceneData const* const filled = Scene_Get(core->scene, asset);
+    union SceneData const* const filled = Scene_GetAsset(core->scene, asset);
 
     if( filled )
-        Looks_ShowFilled(&core->world->looks, asset, filled->body.height, filled->body.reach);
+        EntityModels_ShowLoaded(
+            &core->world->entity_models, asset, filled->body.height, filled->body.reach);
 }
 
 void
-GameCore_SetLook(
+GameCore_SetEntityModel(
     struct GameCore* core,
     int entity,
     int asset)
 {
-    Looks_SetWanted(&core->world->looks, entity, asset);
+    EntityModels_RequestModel(&core->world->entity_models, entity, asset);
     if( asset )
-        show_filled(core, asset);
+        show_if_ready(core, asset);
 }
 
 /* What Scene has filled since the last picture. */
 static void
-show_all_filled(struct GameCore* core)
+show_ready_models(struct GameCore* core)
 {
     SceneId asset;
 
-    while( (asset = Scene_NextFilledModel(core->scene)) )
-        show_filled(core, asset);
+    while( (asset = Scene_TakeReadyModel(core->scene)) )
+        show_if_ready(core, asset);
 }
 
 /* ---- the world in the picture ---- */
 
 /* How far one sees: a setting, which scripts write too; before that, the revision's. */
 static int
-draw_distance(struct GameCore* core)
+get_draw_distance(struct GameCore* core)
 {
     int const set =
         RS_CS2Host_GetOption(core->cs2, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_DRAW_DISTANCE);
@@ -129,23 +130,23 @@ draw_distance(struct GameCore* core)
 }
 
 static struct WorldPainterView
-view_of(struct GameCore* core)
+make_painter_view(struct GameCore* core)
 {
     struct WorldEntity_Player const* const player = GameWorld_LocalPlayer(core->world);
     struct WorldPainterView view = {
-        .eye = GameCore_PictureCamera(core),
-        .still = { core->camera.still, core->camera.eye },
-        .by_server = CamScript_IsScripted(&core->camera.server) != 0,
-        .width = core->picture.view.w,
-        .height = core->picture.view.h,
-        .distance = draw_distance(core),
-        .shots_of_all_levels =
+        .eye = GameCore_GetPictureCamera(core),
+        .steady_eye = { core->camera.steady, core->camera.eye },
+        .is_cutscene = CamScript_IsScripted(&core->camera.server) != 0,
+        .width = core->picture.world_entry.w,
+        .height = core->picture.world_entry.h,
+        .distance = get_draw_distance(core),
+        .projectiles_on_all_levels =
             core->rules.features.projectile_model == TORIRS_PROJECTILE_MODEL_REV239,
         .hides_roofs =
             RS_CS2Host_GetOption(core->cs2, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_HIDE_ROOFS) != 0,
         .boats = core->world,
-        .flat_boats = core->boats.patch,
-        .depth = core->features.renderer.tests_depth,
+        .boat_footprints = core->boats.footprints,
+        .has_depth_test = core->features.renderer.has_depth_test,
         .has_player = player != NULL,
     };
 
@@ -153,17 +154,17 @@ view_of(struct GameCore* core)
     {
         view.player_x = (int)player->draw_position.x;
         view.player_z = (int)player->draw_position.z;
-        GameWorld_DeckToMap(
+        GameWorld_DeckToRootPosition(
             core->world, player->view_placement.view_id, &view.player_x, &view.player_z);
-        view.player_level = GameWorld_PlayerFloor(core->world);
-        view.aboard = player->view_placement.view_id != WORLDVIEW_ROOT;
+        view.player_level = GameWorld_GetPlayerLevel(core->world);
+        view.is_on_boat = player->view_placement.view_id != WORLDVIEW_ROOT;
     }
     return view;
 }
 
 /* How high the sequence lifts him. (An action 0 is none, as in v3.) */
 int
-GameCore_SequenceHeight(
+GameCore_GetSequenceHeight(
     struct GameCore* core,
     struct WorldEntityFacet_Animation const* anim)
 {
@@ -174,24 +175,24 @@ GameCore_SequenceHeight(
 }
 
 static struct ScenePose
-actor_pose(
+make_actor_pose(
     struct WorldEntityFacet_Animation const* anim,
     struct WorldEntityFacet_IdleAnimations const* idle)
 {
     bool const acts = anim->primary.anim_id > 0 && anim->primary.delay == 0;
 
     return (struct ScenePose){
-        .action = acts ? anim->primary.anim_id : -1,
+        .action_sequence = acts ? anim->primary.anim_id : -1,
         .action_frame = anim->primary.frame,
-        .move = anim->secondary.anim_id,
-        .move_frame = anim->secondary.frame,
-        .walks = anim->secondary.anim_id != idle->readyanim,
+        .base_sequence = anim->secondary.anim_id,
+        .base_frame = anim->secondary.frame,
+        .base_is_walk = anim->secondary.anim_id != idle->readyanim,
     };
 }
 
 /* What the server has said of his colours for now. */
 static void
-colour_pose(
+add_tint_and_fade(
     struct GameCore* core,
     struct ScenePose* pose,
     struct WorldEntityTint const* tint,
@@ -207,7 +208,7 @@ colour_pose(
 
 /* A graphic plays its sequence from when it began, over and over. */
 static struct ScenePose
-graphic_pose(
+make_spotanim_pose(
     struct GameCore* core,
     int graphic,
     int cycles)
@@ -215,9 +216,9 @@ graphic_pose(
     int const seq = graphic >= 0 ? Configs_Spotanim(core->configs, graphic)->seq : -1;
 
     return (struct ScenePose){
-        .action = -1,
-        .move = seq,
-        .move_frame = seq >= 0 ? GameCore_SequenceFrameAt(
+        .action_sequence = -1,
+        .base_sequence = seq,
+        .base_frame = seq >= 0 ? GameCore_CalculateSequenceFrame(
                                      &Configs_Seq(core->configs, seq)->info,
                                      cycles > 0 ? (uint64_t)cycles : 0,
                                      true)
@@ -227,9 +228,9 @@ graphic_pose(
 
 /* On the ground of the map that he is on; `level`: that of a deck, where each has his own. */
 static struct ToriDraw_Position
-actor_place(
+get_actor_position(
     struct GameCore* core,
-    struct WorldLook const* look,
+    struct EntityModel const* look,
     struct WorldEntityFacet_DrawPosition const* at,
     int yaw,
     int level,
@@ -238,66 +239,67 @@ actor_place(
     struct ToriDraw_Position place = { .x = (int)at->x, .z = (int)at->z, .yaw = yaw };
 
     if( look->view == WORLDVIEW_ROOT )
-        level = GameWorld_PlayerFloor(core->world);
+        level = GameWorld_GetPlayerLevel(core->world);
     place.y = Ground_GetHeight(GameWorld_GetMap(core->world, look->view), place.x, place.z, level) -
-              GameCore_SequenceHeight(core, anim);
+              GameCore_GetSequenceHeight(core, anim);
     return place;
 }
 
 /* Where it stands and what it does now. False: whoever changes a loc poses it itself (it stands
  * still). */
 static bool
-pose_of(
+get_entity_pose(
     struct GameCore* core,
-    struct WorldLook const* look,
+    struct EntityModel const* look,
     struct ScenePose* pose,
     struct ToriDraw_Position* place)
 {
     struct World const* const map = GameWorld_GetMap(core->world, look->view);
     struct WorldEntityFacet_EntitySpotanims const* graphics = NULL;
 
-    *pose = (struct ScenePose){ .action = -1, .move = -1 };
-    if( look->of == LOOK_OF_PLAYER )
+    *pose = (struct ScenePose){ .action_sequence = -1, .base_sequence = -1 };
+    if( look->kind == ENTITY_MODEL_PLAYER )
     {
-        struct WorldEntity_Player const* const p = GameWorld_GetPlayer(core->world, look->at);
+        struct WorldEntity_Player const* const p =
+            GameWorld_GetPlayer(core->world, look->pool_index);
         struct WorldEntityFacet_Animation const* const anim =
             GameWorld_GetDrawnAnimation(&p->animation, &p->freeze);
 
-        *pose = actor_pose(anim, &p->idle_animations);
-        colour_pose(core, pose, &p->tint, &p->transparency);
-        *place = actor_place(
+        *pose = make_actor_pose(anim, &p->idle_animations);
+        add_tint_and_fade(core, pose, &p->tint, &p->transparency);
+        *place = get_actor_position(
             core, look, &p->draw_position, p->orientation.yaw, p->grid_position.level, anim);
         graphics = &p->spotanims;
     }
-    else if( look->of == LOOK_OF_NPC )
+    else if( look->kind == ENTITY_MODEL_NPC )
     {
-        struct WorldEntity_NPC const* const n = GameWorld_GetNpc(core->world, look->at);
+        struct WorldEntity_NPC const* const n = GameWorld_GetNpc(core->world, look->pool_index);
         struct WorldEntityFacet_Animation const* const anim =
             GameWorld_GetDrawnAnimation(&n->animation, &n->freeze);
 
-        *pose = actor_pose(anim, &n->idle_animations);
-        colour_pose(core, pose, &n->tint, &n->transparency);
-        *place = actor_place(
+        *pose = make_actor_pose(anim, &n->idle_animations);
+        add_tint_and_fade(core, pose, &n->tint, &n->transparency);
+        *place = get_actor_position(
             core,
             look,
             &n->draw_position,
             n->orientation.yaw,
-            look->view != WORLDVIEW_ROOT ? GameWorld_DeckLevel(core->world, look->view) : 0,
+            look->view != WORLDVIEW_ROOT ? GameWorld_GetDeckLevel(core->world, look->view) : 0,
             anim);
         graphics = &n->spotanims;
     }
-    else if( look->of == LOOK_OF_ITEM )
+    else if( look->kind == ENTITY_MODEL_ITEM )
     {
-        struct WorldEntity_ObjStack const* const item = GameWorld_GetItem(map, look->at);
+        struct WorldEntity_ObjStack const* const item = GameWorld_GetItem(map, look->pool_index);
 
         *place = (struct ToriDraw_Position){ .x = item->grid_position.x * 128 + 64,
                                              .y = Ground_GetItemHeight(map, item),
                                              .z = item->grid_position.z * 128 + 64 };
     }
-    else if( look->of == LOOK_OF_PROJECTILE )
+    else if( look->kind == ENTITY_MODEL_PROJECTILE )
     {
         struct WorldEntity_Projectile const* const shot =
-            GameWorld_GetProjectile(core->world, look->at);
+            GameWorld_GetProjectile(core->world, look->pool_index);
 
         *place = (struct ToriDraw_Position){
             .x = (int)shot->x,
@@ -306,11 +308,11 @@ pose_of(
             .pitch = shot->orientation.pitch,
             .yaw = shot->orientation.yaw,
         };
-        *pose = graphic_pose(core, shot->spotanim_id, shot->cycle - shot->t1 + 1);
+        *pose = make_spotanim_pose(core, shot->spotanim_id, shot->cycle - shot->t1 + 1);
     }
-    else if( look->of == LOOK_OF_GRAPHIC )
+    else if( look->kind == ENTITY_MODEL_SPOTANIM )
     {
-        struct WorldEntity_Spotanim const* const g = GameWorld_GetGraphic(map, look->at);
+        struct WorldEntity_Spotanim const* const g = GameWorld_GetGraphic(map, look->pool_index);
 
         *place = (struct ToriDraw_Position){
             .x = (int)g->draw_position.x,
@@ -318,16 +320,17 @@ pose_of(
             .z = (int)g->draw_position.z,
             .yaw = g->orientation.yaw,
         };
-        *pose = graphic_pose(core, g->spotanim_id, g->active_cycle);
+        *pose = make_spotanim_pose(core, g->spotanim_id, g->active_cycle);
     }
     else
         return false;
-    if( look->worn >= 0 )
+    if( look->spotanim_slot >= 0 )
     {
-        struct WorldEntityFacet_EntitySpotanim const* const g = &graphics->items[look->worn];
+        struct WorldEntityFacet_EntitySpotanim const* const g =
+            &graphics->items[look->spotanim_slot];
 
-        *pose = graphic_pose(core, g->id, 0);
-        pose->move_frame = g->frame;
+        *pose = make_spotanim_pose(core, g->id, 0);
+        pose->base_frame = g->frame;
         place->y -= g->height;
     }
     return true;
@@ -336,25 +339,25 @@ pose_of(
 struct ToriDraw_Model const*
 GameCore_PoseEntity(
     struct GameCore* core,
-    struct WorldLook* look)
+    struct EntityModel* look)
 {
     struct World const* const map = GameWorld_GetMap(core->world, look->view);
     struct ScenePose pose;
     struct ToriDraw_Position place;
 
     /* Nothing yet; or the renderer has lost everything, and is just told again. */
-    if( !look->shown || !Scene_Get(core->scene, look->shown) )
+    if( !look->shown_asset || !Scene_GetAsset(core->scene, look->shown_asset) )
         return NULL;
-    if( pose_of(core, look, &pose, &place) )
+    if( get_entity_pose(core, look, &pose, &place) )
     {
         place.x += map->_base_tile_x * 128;
         place.z += map->_base_tile_z * 128;
     }
-    else if( look->of == LOOK_OF_LOC )
+    else if( look->kind == ENTITY_MODEL_LOC )
         GameCore_PoseLoc(core, look, &pose, &place);
     else
     {
-        assert(look->of == LOOK_OF_ARROW);
+        assert(look->kind == ENTITY_MODEL_ARROW);
         place = (struct ToriDraw_Position){
             .x = look->x, .y = look->y, .z = look->z, .yaw = look->yaw
         };
@@ -362,22 +365,23 @@ GameCore_PoseEntity(
     }
     if( pose.fade >= GONE )
         return NULL; /* what he wears is still there */
-    return Scene_ShowBody(core->scene, core->movers, &look->thing, look->shown, &pose, &place);
+    return Scene_ShowPosedModel(
+        core->scene, core->dynamic_group, &look->thing, look->shown_asset, &pose, &place);
 }
 
 /* Those of the list that move: each is posed only now, for it is seen; and it goes by its SceneId
  * from here on. */
 static void
-pose_listed(struct GameCore* core)
+pose_visible_entities(struct GameCore* core)
 {
-    for( int i = 0; i < core->listed->command_count; i++ )
+    for( int i = 0; i < core->world_paint_order->command_count; i++ )
     {
-        int32_t* const id = &core->listed->commands[i]._element_id;
-        struct WorldLook* look;
+        int32_t* const id = &core->world_paint_order->commands[i]._element_id;
+        struct EntityModel* look;
 
         if( *id < 0 || !(*id & WORLD_PAINTER_ENTITY) )
             continue;
-        look = Looks_ByNumber(&core->world->looks, *id & ~WORLD_PAINTER_ENTITY);
+        look = EntityModels_FindByNumber(&core->world->entity_models, *id & ~WORLD_PAINTER_ENTITY);
         *id = GameCore_PoseEntity(core, look) ? look->thing
                                               : 0; /* its first sequence may not be here yet */
     }
@@ -389,31 +393,31 @@ GameCore_SetSky(
     struct GameCore* core,
     int model)
 {
-    if( core->sky_wanted && core->sky_wanted != core->sky_shown )
-        Scene_Unlock(core->scene, core->sky_wanted);
-    core->sky_wanted = model >= 0 ? Scene_Lock(core->scene, SCENE_MODEL, model) : 0;
-    if( core->sky_wanted && core->sky_wanted == core->sky_shown )
-        Scene_Unlock(core->scene, core->sky_wanted); /* one lock for both */
-    core->seen_changed = true;
+    if( core->requested_sky && core->requested_sky != core->shown_sky )
+        Scene_UnlockAsset(core->scene, core->requested_sky);
+    core->requested_sky = model >= 0 ? Scene_LockAsset(core->scene, SCENE_MODEL, model) : 0;
+    if( core->requested_sky && core->requested_sky == core->shown_sky )
+        Scene_UnlockAsset(core->scene, core->requested_sky); /* one lock for both */
+    core->picture_dirty = true;
 }
 
 /* The one before stays until the wanted one is here. */
 static void
-show_sky(struct GameCore* core)
+update_sky(struct GameCore* core)
 {
-    SceneId const wanted = core->sky_wanted;
+    SceneId const wanted = core->requested_sky;
     union SceneData const* sky;
 
-    if( wanted != core->sky_shown &&
-        (!wanted || Scene_Get(core->scene, wanted) || Scene_IsMissing(core->scene, wanted)) )
+    if( wanted != core->shown_sky &&
+        (!wanted || Scene_GetAsset(core->scene, wanted) || Scene_IsMissing(core->scene, wanted)) )
     {
-        if( core->sky_shown )
-            Scene_Unlock(core->scene, core->sky_shown);
-        core->sky_shown = wanted;
+        if( core->shown_sky )
+            Scene_UnlockAsset(core->scene, core->shown_sky);
+        core->shown_sky = wanted;
     }
-    sky = core->sky_shown ? Scene_Get(core->scene, core->sky_shown) : NULL;
+    sky = core->shown_sky ? Scene_GetAsset(core->scene, core->shown_sky) : NULL;
     if( sky )
-        core->picture.frame.skybox = sky->model;
+        core->picture.v3_frame.skybox = sky->model;
 }
 
 static void
@@ -422,35 +426,39 @@ paint_world(
     struct World* map)
 {
     struct Picture* const picture = &core->picture;
-    struct WorldPainterView view = view_of(core);
+    struct WorldPainterView view = make_painter_view(core);
     struct WorldPictureCamera const* const eye = &view.eye;
 
-    show_all_filled(core);
-    view.drawn = core->drawn;
-    GameCore_PutArrows(core, &view);
-    GameCore_PutPluginObjects(core, &view);
+    show_ready_models(core);
+    view.deck_maps = core->painter_maps;
+    GameCore_AddHelmArrows(core, &view);
+    GameCore_AddPluginObjects(core, &view);
     GameCore_SelectVisibleBoats(core);
-    WorldPainter_Paint(
-        map, core->drawn[WORLDVIEW_ROOT]->grid, &core->world->looks, &view, core->listed);
-    pose_listed(core);
-    GameCore_PlaceDecks(core);
+    WorldPainter_BuildPaintOrder(
+        map,
+        core->painter_maps[WORLDVIEW_ROOT]->grid,
+        &core->world->entity_models,
+        &view,
+        core->world_paint_order);
+    pose_visible_entities(core);
+    GameCore_UpdateDeckPositions(core);
     ToriRS_FrameSetWorld(
-        &picture->frame, NULL, NULL, &eye->camera, eye->pos.x, eye->pos.y, eye->pos.z);
-    show_sky(core);
-    picture->with_depth = core->with_depth;
-    picture->world = core->listed;
+        &picture->v3_frame, NULL, NULL, &eye->camera, eye->pos.x, eye->pos.y, eye->pos.z);
+    update_sky(core);
+    picture->has_depth_test = core->has_depth_test;
+    picture->world_order = core->world_paint_order;
     picture->zone_x = map->_base_tile_x >> 3;
     picture->zone_z = map->_base_tile_z >> 3;
-    picture->zones = map->_scene_size >> 3;
+    picture->zone_count_per_side = map->_scene_size >> 3;
     picture->player_zone_x = picture->zone_x + (view.player_x >> 10);
     picture->player_zone_z = picture->zone_z + (view.player_z >> 10);
 }
 
 static bool
-draws_world(struct GameCore const* core)
+can_draw_world(struct GameCore const* core)
 {
-    return core->scene && core->drawn[WORLDVIEW_ROOT] &&
-           core->picture.view.kind == UITREE_EMIT_WORLD && !GameCore_IsWorldAwaited(core);
+    return core->scene && core->painter_maps[WORLDVIEW_ROOT] &&
+           core->picture.world_entry.kind == UITREE_EMIT_WORLD && !GameCore_IsWorldHidden(core);
 }
 
 /* After a teleport nothing of the new map can be seen for some frames. The real client's last
@@ -459,20 +467,20 @@ draws_world(struct GameCore const* core)
  * v3's is black after ten seconds, so it is told no time. An instance may have other zones at the
  * same place, so it is kept for each. */
 static struct ViewportBlankFrame
-held_world_frame(struct GameCore const* core)
+make_viewport_frame(struct GameCore const* core)
 {
-    struct WorldAsk const* const wanted = GameWorld_RequestedMap(core->world, WORLDVIEW_ROOT);
-    struct WorldAsk const* const map = GameWorld_MapInUse(core->world, WORLDVIEW_ROOT);
-    bool const is_drawn = draws_world(core);
+    struct WorldAsk const* const wanted = GameWorld_GetRequestedMap(core->world, WORLDVIEW_ROOT);
+    struct WorldAsk const* const map = GameWorld_GetCurrentMap(core->world, WORLDVIEW_ROOT);
+    bool const is_drawn = can_draw_world(core);
 
     return (struct ViewportBlankFrame){
-        .viewport = core->picture.view.kind == UITREE_EMIT_WORLD,
+        .viewport = core->picture.world_entry.kind == UITREE_EMIT_WORLD,
         .world = is_drawn,
         .blanked = !is_drawn,
         .ends = wanted && map &&
                 (wanted->kind == WORLD_BUILD_INSTANCE || map->kind == WORLD_BUILD_INSTANCE ||
-                 GameCore_WillWorldBeAwaited(core)),
-        .world_id = (uint32_t)core->maps.views[WORLDVIEW_ROOT].in_use + 1,
+                 GameCore_WouldWorldBeHidden(core)),
+        .world_id = (uint32_t)core->map_loading.views[WORLDVIEW_ROOT].current_number + 1,
     };
 }
 
@@ -480,11 +488,11 @@ held_world_frame(struct GameCore const* core)
  * camera for some frames more, so here each of them is kept over the one before. Without a world
  * and with nothing kept, as in a login, its place is black: that is DRAW too. */
 static enum ToriRS_WorldHoldOp
-hold_world(
+choose_world_hold(
     struct GameCore* core,
     struct ViewportBlankFrame const* frame)
 {
-    enum ToriRS_WorldHoldOp const op = ViewportBlank_Step(&core->held_world, frame);
+    enum ToriRS_WorldHoldOp const op = ViewportBlank_Step(&core->last_world_picture, frame);
 
     if( frame->world )
         return frame->ends ? TORIRS_WORLD_HOLD_KEEP : op;
@@ -492,56 +500,57 @@ hold_world(
 }
 
 bool
-GameCore_IsLastPictureOwed(struct GameCore const* core)
+GameCore_NeedsPictureBeforeMap(struct GameCore const* core)
 {
-    struct ViewportBlankFrame const frame = held_world_frame(core);
+    struct ViewportBlankFrame const frame = make_viewport_frame(core);
 
     /* Without a clock what is near is there in the same frame. */
-    return !core->config.frame_locked && ViewportBlank_Owed(&core->held_world, &frame);
+    return !core->config.frame_locked && ViewportBlank_Owed(&core->last_world_picture, &frame);
 }
 
 void
-GameCore_Paint(struct GameCore* core)
+GameCore_PaintPicture(struct GameCore* core)
 {
     struct Picture* const picture = &core->picture;
-    bool const has_map = core->scene && core->drawn[WORLDVIEW_ROOT];
-    struct ViewportBlankFrame const held = held_world_frame(core);
+    bool const has_map = core->scene && core->painter_maps[WORLDVIEW_ROOT];
+    struct ViewportBlankFrame const held = make_viewport_frame(core);
 
     /* After a logout the last picture of the game stands until the title can be drawn, as in v3. */
     if( !core->starting && Title_IsOpen(&core->title) && !Title_IsShown(&core->title) )
     {
-        core->painted = false;
+        core->was_painted = false;
         return;
     }
-    core->painted = core->seen_changed || ViewportBlank_Owed(&core->held_world, &held) ||
-                    core->entries.world_map || /* that glides and flashes by itself */
-                    core->loading_box.shown != GameCore_IsLoadingBoxNeeded(core);
-    core->seen_changed = false;
-    if( !core->painted )
+    core->was_painted = core->picture_dirty ||
+                        ViewportBlank_Owed(&core->last_world_picture, &held) ||
+                        core->entries.world_map || /* that glides and flashes by itself */
+                        core->loading_box.shown != GameCore_NeedsLoadingBox(core);
+    core->picture_dirty = false;
+    if( !core->was_painted )
         return;
     picture->width = core->config.canvas_width;
     picture->height = core->config.canvas_height;
     picture->loading_percent = core->loading_percent;
-    picture->loading_words = core->loading_words[0] ? core->loading_words : NULL;
-    picture->world = NULL;
-    picture->mark_count = 0;
+    picture->loading_text = core->loading_text[0] ? core->loading_text : NULL;
+    picture->world_order = NULL;
+    picture->ground_mark_count = 0;
     GameCore_CollectPluginRequests(core);
-    ToriRS_FrameInit(&picture->frame);
-    ToriRS_FrameSetCanvas(&picture->frame, picture->width, picture->height);
-    if( picture->interface )
-        ToriRS_FrameSetEmitBuffer(&picture->frame, picture->interface);
+    ToriRS_FrameInit(&picture->v3_frame);
+    ToriRS_FrameSetCanvas(&picture->v3_frame, picture->width, picture->height);
+    if( picture->interface_list )
+        ToriRS_FrameSetEmitBuffer(&picture->v3_frame, picture->interface_list);
     else if( has_map )
-        ToriRS_FrameSetEmit(&picture->frame, &picture->view, 1);
+        ToriRS_FrameSetEmit(&picture->v3_frame, &picture->world_entry, 1);
     if( held.world )
         paint_world(core, core->world->root);
-    ToriRS_FrameSetWorldHold(&picture->frame, hold_world(core, &held));
+    ToriRS_FrameSetWorldHold(&picture->v3_frame, choose_world_hold(core, &held));
     if( core->scene )
     {
-        GameCore_SetFontIcons(core);
+        GameCore_InstallFontIcons(core);
         GameCore_PaintMiniMap(core);
         GameCore_PaintWorldMap(core);
         GameCore_PaintOverlays(core); /* the Painter has marked who stands where */
-        GameCore_PluginsPaintCanvas(core);
+        GameCore_PaintPluginsOverInterface(core);
         GameCore_PaintLoadingBox(core);
     }
 }

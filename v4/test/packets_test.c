@@ -133,9 +133,9 @@ post(
     struct Rig* r,
     struct RevPacket packet)
 {
-    Strand_Post(r->core->main, CreateTask_Packet(r->core, &packet));
-    Strand_Run(r->core->main);
-    CHECK(Strand_Count(r->core->main) == 0);
+    Strand_PostTask(r->core->main_strand, CreateTask_Packet(r->core, &packet));
+    Strand_RunAll(r->core->main_strand);
+    CHECK(Strand_CountTasks(r->core->main_strand) == 0);
 }
 
 static char*
@@ -320,28 +320,28 @@ test_each_kind(void)
             .packet_type = PKT_NAME_SET_PLAYER_OP,
             ._set_player_op = { .slot = 3, .primary = 1, .text = text("Trade with") }
     });
-    CHECK(Session_Records(core->session)->pid == 77);
-    CHECK(Session_Records(core->session)->info.reboot_timer == 300);
-    CHECK(strcmp(Session_Records(core->session)->info.site_settings, "abc") == 0);
+    CHECK(Session_GetServerInfo(core->session)->pid == 77);
+    CHECK(Session_GetServerInfo(core->session)->info.reboot_timer == 300);
+    CHECK(strcmp(Session_GetServerInfo(core->session)->info.site_settings, "abc") == 0);
     CHECK(strcmp(core->player_ops.text[2], "Trade with") == 0);
     frame(r);
-    CHECK(Session_Records(core->session)->info.reboot_timer == 299);
+    CHECK(Session_GetServerInfo(core->session)->info.reboot_timer == 299);
     OK("the account: pid, 10 ticks to an update that count down, a string, an option of another "
        "player's menu");
 
-    CHECK(!core->world_map.heat.is_on);
+    CHECK(!core->world_map.heatmap.is_on);
     post(
         r,
         (struct RevPacket){ .packet_type = PKT_NAME_SET_HEATMAP_ENABLED, ._int_value.value = 1 });
-    CHECK(core->world_map.heat.is_on);
+    CHECK(core->world_map.heatmap.is_on);
     post(r, (struct RevPacket){ .packet_type = PKT_NAME_SET_HEATMAP_ENABLED });
-    CHECK(!core->world_map.heat.is_on);
+    CHECK(!core->world_map.heatmap.is_on);
 
-    CHECK(core->packets_untaken[PKT_NAME_DATA_LAND] == 0);
+    CHECK(core->unhandled_packets[PKT_NAME_DATA_LAND] == 0);
     post(r, (struct RevPacket){ .packet_type = PKT_NAME_DATA_LAND });
-    CHECK(core->packets_untaken[PKT_NAME_DATA_LAND] == 1);
+    CHECK(core->unhandled_packets[PKT_NAME_DATA_LAND] == 1);
     for( int name = 0; name < PKT_NAME_COUNT; name++ )
-        CHECK(PacketName(name)[0]);
+        CHECK(Packet_GetName(name)[0]);
     OK("what nobody takes is counted; each of the %d packets has a name", PKT_NAME_COUNT - 1);
     rig_free(r);
 }
@@ -358,11 +358,11 @@ play(
 {
     for( int tick = 0; tick < TICKS; tick++ )
     {
-        int const ended = r->core->server_ticks;
+        int const ended = r->core->server_tick_count;
 
         send_tick(&r->server, tick);
         frame(r);
-        CHECK(r->core->server_ticks == ended + 1);
+        CHECK(r->core->server_tick_count == ended + 1);
         after[tick] = state_of(r->core);
     }
 }
@@ -424,7 +424,7 @@ test_lost_in_tick(void)
     frame(r);
     CHECK(core->stats.run_energy_raw == 0x1234);
     frame(r);
-    CHECK(Session_Reconnecting(core->session));
+    CHECK(Session_IsReconnecting(core->session));
     CHECK(same(state_of(core), before));
     CHECK(core->chat.message_count > 0);
     OK("a link lost in the middle of a tick: what came is done, and what the player has stays on "
@@ -457,7 +457,7 @@ nothing_left(struct GameCore* core)
             return false;
     return core->friends.friend_count == 0 && core->friends.ignore_count == 0 &&
            core->chat.message_count == 0 && !core->chat.newest && !core->player_ops.text[2][0] &&
-           Session_Records(core->session)->pid == -1;
+           Session_GetServerInfo(core->session)->pid == -1;
 }
 
 /* What is left of one player would be the next one's. */
@@ -601,30 +601,30 @@ test_map_in_slow_login(bool dropped)
         slow_frame(&server, core);
     CHECK(Session_IsInGame(core->session));
     send_tick(&server, 0);
-    for( ; count < 20000 && (count < 5 || core->logging_in || core->world_windows[0]); count++ )
+    for( ; count < 20000 && (count < 5 || core->logging_in || core->map_tasks[0]); count++ )
     {
-        struct ToriRS_Task const* const window = core->world_windows[0];
-        int const waiting = Strand_Count(core->main);
+        struct ToriRS_Task const* const window = core->map_tasks[0];
+        int const waiting = Strand_CountTasks(core->main_strand);
 
         slow_frame(&server, core);
-        if( waited || !window || window != core->world_windows[0] || core->drawn[0] ||
+        if( waited || !window || window != core->map_tasks[0] || core->painter_maps[0] ||
             !window->parked ||
-            window->park.trigger != GameCoreScheduler_NextFrame(core->scheduler) )
+            window->park.trigger != GameCoreScheduler_GetNextFrameTrigger(core->scheduler) )
             continue;
         CHECK(waiting > 1);
         waited = true;
         if( dropped )
-            GameCore_DropWorldWindow(core, 0);
+            GameCore_CancelMapLoading(core, 0);
     }
     CHECK(waited);
     CHECK(!core->logging_in);
-    CHECK((core->drawn[0] != NULL) == !dropped);
+    CHECK((core->painter_maps[0] != NULL) == !dropped);
     OK("a slow login of %d frames: the map waits behind the packets%s",
        count,
        dropped ? ", and is dropped" : "");
     /* A client that is closed in the middle of a read of the cache leaves 1 KB of v3's. Not
      * here. */
-    for( int i = 0; i < 6000 && GameCoreScheduler_Count(core->scheduler) > 0; i++ )
+    for( int i = 0; i < 6000 && GameCoreScheduler_CountTasks(core->scheduler) > 0; i++ )
         slow_frame(&server, core);
     free_game(core);
     server_stop(&server);
@@ -650,7 +650,7 @@ main(void)
     CHECK(RSCache_ProfileByName("osrs243", &profile));
     RSCache_Dat2DiskSetProfile(disk, &profile);
     g_px = PlatformX_IO_New();
-    g_host.store = g_px;
+    g_host.v3_io = g_px;
     PlatformX_IO_InitDat2Disk(g_px, disk);
     CHECK(recording_open(0));
     CHECK(g_rec.tick_count > TICKS);

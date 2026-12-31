@@ -12,9 +12,9 @@
  * over (v3's struct RS_Chat, which also has the typed lines).
  *
  *     ChatBox_HandleInput(box, chat, ...);        the frame's keys, wheel and presses
- *     while( ChatBox_NextRequest(box, &said) )    a line is to be sent, an amount, a name
+ *     while( ChatBox_TakeRequest(box, &said) )    a line is to be sent, an amount, a name
  *         ...
- *     ChatBox_MakeView(box, chat, ...)            what is drawn, when it is another
+ *     ChatBox_BuildView(box, chat, ...)            what is drawn, when it is another
  */
 #include "game/rs_chat.h"
 
@@ -24,7 +24,7 @@
 struct LibToriRS_Input;
 
 /* Where it is, on the canvas. */
-struct ChatPlace
+struct ChatBoxLayout
 {
     int x;
     int y;
@@ -32,19 +32,19 @@ struct ChatPlace
     int height;
     int font;
     char const* prompt;         /* while nobody types. "": the usual one */
-    bool covered;               /* something else is there: it is not seen */
-    bool takes_no_line;         /* a dialogue is: nothing is typed into it */
+    bool is_covered;            /* something else is there: it is not seen */
+    bool input_blocked;         /* a dialogue is: nothing is typed into it */
     char const* const* effects; /* "wave:": the first has the number 1 */
     int effect_count;
 };
 
 enum ChatRequestKind
 {
-    CHAT_SAYS,    /* text, colour, effect: in public */
-    CHAT_COMMAND, /* text: what is behind "::" */
-    CHAT_AMOUNT,  /* text: digits */
-    CHAT_NAMES,   /* text, name_for: enum RS_ChatSocialInput */
-    CHAT_LETTER   /* text, to: to a friend alone */
+    CHAT_PUBLIC,         /* text, colour, effect: in public */
+    CHAT_COMMAND,        /* text: what is behind "::" */
+    CHAT_AMOUNT,         /* text: digits */
+    CHAT_NAME,           /* text, name_for: enum RS_ChatSocialInput */
+    CHAT_PRIVATE_MESSAGE /* text, to: to a friend alone */
 };
 
 struct ChatRequest
@@ -59,87 +59,91 @@ struct ChatRequest
 
 struct ChatBox
 {
-    bool has_keys;
+    bool has_focus;
     bool changed; /* since the last view */
-    bool asks;
-    bool writes_letter; /* what is asked for is a line to a friend */
-    char letter_to[RS_CHAT_SENDER_LEN];
-    char letter[RS_CHAT_INPUT_LEN];
+    bool has_request;
+    bool writes_message; /* what is asked for is a line to a friend */
+    char message_to[RS_CHAT_SENDER_LEN];
+    char message[RS_CHAT_INPUT_LEN];
     struct ChatRequest request;
     struct UIChatView view;
 };
 
+/* Closes any prompt and forgets what was typed. */
 void
-ChatBox_Clear(struct ChatBox* box);
-/* A line was said, a filter is another, or what covers it. */
+ChatBox_Reset(struct ChatBox* box);
+/* A line was added, a filter was changed, or something covers the chat: ChatBox_BuildView has to
+ * do its work again. */
 void
-ChatBox_Changed(struct ChatBox* box);
-/* The server asks for an amount. */
+ChatBox_MarkChanged(struct ChatBox* box);
+/* "Enter amount": the server asks for a number. */
 void
-ChatBox_AskAmount(
+ChatBox_OpenAmountPrompt(
     struct ChatBox* box,
     struct RS_Chat* chat);
-/* For the lists of friends and of those who are not heard; `words`: what stands over the line. */
+/* Asks for a player's name, for the friend and ignore lists. `words`: the line above it. */
 void
-ChatBox_AskName(
+ChatBox_OpenNamePrompt(
     struct ChatBox* box,
     struct RS_Chat* chat,
     enum RS_ChatSocialInput name_for,
     char const* words);
 void
-ChatBox_WriteLetter(
+ChatBox_OpenMessagePrompt(
     struct ChatBox* box,
     struct RS_Chat* chat,
     char const* to);
-/* The server closed what it had asked for. */
+/* The server closes the prompt it had opened. */
 void
-ChatBox_StopAsking(
+ChatBox_CloseAmountPrompt(
     struct ChatBox* box,
     struct RS_Chat* chat);
 
-/* `pressed`: a click of this frame may be for it. True: this frame's keys were its own. */
+/* `pressed`: a click of this frame may be for the chat. True: the chat has used this frame's
+ * keys. */
 bool
 ChatBox_HandleInput(
     struct ChatBox* box,
     struct RS_Chat* chat,
     struct RS_ChatFilters const* filters,
-    struct ChatPlace const* place,
+    struct ChatBoxLayout const* place,
     struct LibToriRS_Input* input,
     bool pressed);
-/* One a frame. False: nothing. */
+/* What the player has entered: at most one in a frame. False: nothing. */
 bool
-ChatBox_NextRequest(
+ChatBox_TakeRequest(
     struct ChatBox* box,
     struct ChatRequest* request);
 
-/* Who said what is there, of those lines that have a name; `type`: enum RS_ChatMessageType. False:
- * none. */
+/* Who said the line at this point; `type`: enum RS_ChatMessageType. False: no line, or one
+ * without a name. */
 bool
 ChatBox_FindSpeaker(
     struct RS_Chat const* chat,
     struct RS_ChatFilters const* filters,
-    struct ChatPlace const* place,
+    struct ChatBoxLayout const* place,
     int x,
     int y,
     char name[RS_CHAT_SENDER_LEN],
     int* type);
 
-/* What a player says, as all see it in 2004: in small letters, but for the first one of each
- * sentence. `ends`: the letters behind which another one begins. */
+/* Public chat as everybody sees it in 2004: small letters, a capital at the start of each
+ * sentence. `ends`: the characters that end one. */
 void
-Chat_WriteSentence(
+Chat_FormatSentenceCase(
     char const* said,
     char const* ends,
     char* shown,
     size_t size);
 
-/* `measure`: v3's questions about the width of a text. */
+/* The lines as they are drawn; the last ones if nothing changed. `measure`: v3's questions about
+ * the width of a text. */
 struct UIChatView const*
-ChatBox_MakeView(
+ChatBox_BuildView(
     struct ChatBox* box,
     struct RS_Chat const* chat,
     struct RS_ChatFilters const* filters,
-    struct ChatPlace const* place,
+    struct ChatBoxLayout const* place,
     struct UITreeHost const* measure);
 
 #endif

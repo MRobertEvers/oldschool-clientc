@@ -17,7 +17,7 @@ enum
 {
     /* Of a proof of work's candidates, in one piece: 0.8 ms on a Moto X, 0.1 ms on a Mac. A real
      * server's takes 260,000 of them on average. */
-    CANDIDATES = 512
+    POW_CANDIDATES_PER_STEP = 512
 };
 
 struct Task_LoginOsrs
@@ -88,7 +88,7 @@ read_answer(struct Task_LoginOsrs* self)
 }
 
 static bool
-must_try_more(struct Task_LoginOsrs const* self)
+is_search_unfinished(struct Task_LoginOsrs const* self)
 {
     return !self->solved && self->answer.work.type == 0 &&
            self->search.next < LOGIN_OSRS_POW_MAX_ATTEMPTS &&
@@ -96,9 +96,9 @@ must_try_more(struct Task_LoginOsrs const* self)
 }
 
 static void
-try_candidates(struct Task_LoginOsrs* self)
+search_proof_of_work(struct Task_LoginOsrs* self)
 {
-    self->solved = pow_sha256_search_try(&self->search, CANDIDATES, &self->solution);
+    self->solved = pow_sha256_search_try(&self->search, POW_CANDIDATES_PER_STEP, &self->solution);
 }
 
 static void
@@ -162,7 +162,7 @@ finish_login(struct Task_LoginOsrs* self)
     struct LoginOsrsAnswer const* const answer = &self->answer;
     struct SessionAccepted const accepted = {
         .bytes = answer->used,
-        .taken_up_again = answer->kind == LOGIN_OSRS_ANSWER_RECONNECT_OK,
+        .resumed = answer->kind == LOGIN_OSRS_ANSWER_RECONNECT_OK,
         .player = { .slot = answer->local_index,
                    .staff_mod_level = answer->staff_mod_level,
                    .member = answer->member != 0 },
@@ -171,7 +171,7 @@ finish_login(struct Task_LoginOsrs* self)
     };
 
     if( answer->kind == LOGIN_OSRS_ANSWER_OK || answer->kind == LOGIN_OSRS_ANSWER_RECONNECT_OK )
-        GameCore_AcceptLogin(self->core, &accepted);
+        GameCore_CompleteLogin(self->core, &accepted);
     else
         report_failure(self);
 }
@@ -184,7 +184,7 @@ login_step(
     struct Task_LoginOsrs* const self = (struct Task_LoginOsrs*)task;
 
     PT_BEGIN(&self->pt);
-    GameCore_DialLogin(self->core, &self->account);
+    GameCore_ConnectLogin(self->core, &self->account);
     send_hello(self); /* the link keeps it until it is up */
     while( !read_session_id(self) )
         AWAIT_LINK_EVENT(self);
@@ -197,10 +197,10 @@ login_step(
     }
     while( self->answer.kind == LOGIN_OSRS_ANSWER_PROOF_OF_WORK )
     {
-        while( must_try_more(self) )
+        while( is_search_unfinished(self) )
         {
             TASK_YIELD_IF_SPENT(self);
-            try_candidates(self);
+            search_proof_of_work(self);
         }
         if( !self->solved )
             break;

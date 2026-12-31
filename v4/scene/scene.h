@@ -6,14 +6,14 @@
  * and the mixer have to know it hands over as data (scene/commands.h).
  *
  * To show something, lock it and keep the id. A Load fills it later, and the next picture finds it
- * with Scene_Get; of models and sprites Scene says which ones are filled now
- * (Scene_NextFilledModel, Scene_NextFilledModelOrSprite). Until
+ * with Scene_GetAsset; of models and sprites Scene says which ones are filled now
+ * (Scene_TakeReadyModel, Scene_TakeReadyModelOrSprite). Until
  * then the old one is drawn, or nothing.
  *
  *     lock      an empty id, and a Load is wanted for it. Again: the same id.
  *     load      Scene_NextRequest says what is wanted. GameCore loads it and gives it with
- *               Scene_FillAsset; with a GPU it is uploaded then, and filled when that is done. What
- *               the cache does not have stays empty for good.
+ *               Scene_SetAssetData; with a GPU it is uploaded then, and filled when that is done.
+ *               What the cache does not have stays empty for good.
  *     unlock    by all: it stays until the unlocked ones together are over `keep_bytes`; then the
  *               one unlocked the longest ago goes. One that is loading is loaded first.
  *
@@ -28,7 +28,7 @@
  *
  * A BODY is what is put together: an npc, a dressed player, a loc, an icon. It is an asset too,
  * named by its recipe (scene/recipe.h) and not by an id of the cache. Whoever moves shows a body in
- * its own pose: for each picture in which it is seen, Scene_ShowBody.
+ * its own pose: for each picture in which it is seen, Scene_ShowPosedModel.
  */
 
 #include "scene/commands.h"
@@ -46,7 +46,7 @@ struct ToriRS_Trigger;
 
 /* What the renderer that runs wants of Scene (RendererFeatures). All 0, as for the software one: an
  * asset is filled when it is in memory, no vertices are made, and nothing is asked for. */
-struct SceneNeeds
+struct SceneRendererNeeds
 {
     bool uploads;     /* sprites, fonts, textures and zones are to go onto a GPU */
     int vertex_maker; /* of a zone's vertices. 0: none */
@@ -59,12 +59,12 @@ struct SceneNeeds
 struct Scene*
 Scene_New(
     struct SceneCommands* to_renderer,
-    struct SceneNeeds needs,
+    struct SceneRendererNeeds needs,
     struct MixerCommands* to_mixer,
     int model_vertices,
     size_t keep_bytes);
-/* After GameCoreScheduler_Clear, and after the renderer and the mixer have ended: what is unread in
- * the buffers names what is gone then. Between the two calls the
+/* After GameCoreScheduler_FreeTasks, and after the renderer and the mixer have ended: what is
+ * unread in the buffers names what is gone then. Between the two calls the
  * caller takes its songs back (Scene_TakeUnusedSong). */
 void
 Scene_FreeAssets(struct Scene* s);
@@ -74,51 +74,51 @@ Scene_Free(struct Scene* s); /* NULL is fine */
 /* ---- assets ---- */
 
 SceneId
-Scene_Lock(
+Scene_LockAsset(
     struct Scene* s,
     enum SceneKind kind,
     int cache_id);
-/* A SCENE_MODEL (SceneData::body), or the SCENE_SPRITE of an icon. The recipe is copied. */
+/* A model or an icon that is built by a recipe, which is copied. Locked like any other asset. */
 SceneId
-Scene_LockBody(
+Scene_LockRecipe(
     struct Scene* s,
     struct SceneRecipe const* recipe);
-/* A SCENE_SPRITE that the caller has made and gives away: filled at once. Nobody can ask for it
- * again, so it goes when it is unlocked. */
+/* A sprite that the caller has made and hands over: ready at once, and freed when it is
+ * unlocked. */
 SceneId
-Scene_LockMade(
+Scene_AddLockedSprite(
     struct Scene* s,
     struct ToriDraw_Sprite* sprite);
-/* The same of a body. The model is lit, and as large as it is to be. */
+/* The same for a model, which is lit and has its final size. */
 SceneId
-Scene_LockMadeBody(
+Scene_AddLockedModel(
     struct Scene* s,
     struct ToriDraw_Model* model);
 void
-Scene_Unlock(
+Scene_UnlockAsset(
     struct Scene* s,
     SceneId id);
-/* NULL while it is empty. */
+/* The asset's data. NULL: it is not ready. */
 union SceneData const*
-Scene_Get(
+Scene_GetAsset(
     struct Scene const* s,
     SceneId id);
-/* A model or a body that has been filled since the last call; 0: no more. */
+/* A model that became ready since the last call. 0: no more. */
 SceneId
-Scene_NextFilledModel(struct Scene* s);
-/* The same for somebody else, who shows sprites too. A sprite that stays empty for good
- * (Scene_IsMissing) is among them. */
+Scene_TakeReadyModel(struct Scene* s);
+/* The same for a second reader who shows sprites too. A sprite that the cache does not have is
+ * among them. */
 SceneId
-Scene_NextFilledModelOrSprite(struct Scene* s);
-/* It stays empty for good: the cache has it not. So nothing is to be drawn, not even an old one. */
+Scene_TakeReadyModelOrSprite(struct Scene* s);
+/* The cache does not have this asset: it will never be ready, so nothing is drawn for it. */
 bool
 Scene_IsMissing(
     struct Scene const* s,
     SceneId id);
 
-/* A sprite's number in the cache. -1: it was made. */
+/* A sprite's number in the cache. -1: the client has made it. */
 int
-Scene_GraphicId(
+Scene_FindSpriteCacheId(
     struct Scene const* s,
     SceneId id);
 
@@ -134,21 +134,21 @@ struct SceneRequest
 };
 /* The next asset to load, the most urgent first. False: there is none, or SCENE_LOADS_AT_ONCE are
  * open already; ask again when one has ended, or was filled, for a model may want textures. For
- * each request GameCore loads the asset, calls Scene_FillAsset if the cache has it, runs a
+ * each request GameCore loads the asset, calls Scene_SetAssetData if the cache has it, runs a
  * CreateTask_SceneUpload to its end if that returns false, and always calls Scene_EndRequest. If
  * the asset is unlocked meanwhile it is released only after that. */
 bool
 Scene_NextRequest(
     struct Scene* s,
     struct SceneRequest* out);
-/* Takes ownership of `data`, but for the pixels of a texture, which must outlive Scene. False: the
- * asset has to be uploaded first (CreateTask_SceneUpload), and is not to be seen until then. */
+/* The loaded data of an asset. False: it is not ready before CreateTask_SceneUpload has uploaded
+ * it. */
 bool
-Scene_FillAsset(
+Scene_SetAssetData(
     struct Scene* s,
     SceneId id,
     union SceneData const* data);
-/* Without a Scene_FillAsset before it the asset is missing for good (Scene_IsMissing). */
+/* Without a Scene_SetAssetData before it the asset is missing for good (Scene_IsMissing). */
 void
 Scene_EndRequest(
     struct Scene* s,
@@ -161,9 +161,9 @@ Scene_NextMaintenanceTask(struct Scene* s);
 struct ToriRS_MusicPlayer*
 Scene_TakeUnusedSong(struct Scene* s);
 
-/* Loads the texture that a model's face names (its cache id; -1: none) and keeps it for good. */
+/* Loads the texture and keeps it for good. */
 void
-Scene_LockTexture(
+Scene_LockTextureOnce(
     struct Scene* s,
     int name);
 /* Fires when all textures that were asked for are loaded. NULL: they are. */
@@ -172,80 +172,81 @@ Scene_PendingTexturesTrigger(struct Scene* s);
 
 /* ---- groups ---- */
 
-/* `corner`: the south-west corner of a still group's zone, counted from the world's; NULL for a
- * moving one. */
+/* A new group. `corner`: the south-west corner of a static group's zone, counted from the
+ * world's; NULL for a dynamic group. */
 SceneId
-Scene_GroupBegin(
+Scene_BeginGroup(
     struct Scene* s,
     enum SceneGroup kind,
     struct ToriDraw_Position const* corner);
-/* Takes the model. `place` is counted from the world's corner. To a still group only before its
- * end. */
+/* A new instance. Takes the model. `place` is counted from the world's corner. A static group
+ * takes no more after Scene_EndGroup. */
 SceneId
-Scene_GroupAdd(
+Scene_AddToGroup(
     struct Scene* s,
     SceneId group,
     struct ToriDraw_ModelHandle model,
     struct ToriDraw_Position const* place);
-/* The thing's vertices are made already, by this maker. (If the renderer is another one since, they
- * are made again.) Before the group's end; good until the end of the group's
- * CreateTask_SceneUpload, or until the group is dropped. */
+/* The instance's vertices, made already by this maker. If the renderer was changed since, they
+ * are made again. Before Scene_EndGroup; they have to stay valid until the group's upload has
+ * ended or the group is removed. */
 void
-Scene_SetVertices(
+Scene_SetInstanceVertices(
     struct Scene* s,
     SceneId id,
     int vertex_maker,
     void const* vertices);
-/* A number for all that is drawn of a still group: another zone with the same one is the same,
- * thing by thing. Before its end. 0, or never called: nobody knows. */
+/* A number for everything in a static group: two groups with the same number are the same.
+ * Before Scene_EndGroup. 0, or never called: unknown. */
 void
-Scene_SetContent(
+Scene_SetGroupHash(
     struct Scene* s,
     SceneId group,
     uint64_t content);
 void
-Scene_GroupEnd(
+Scene_EndGroup(
     struct Scene* s,
     SceneId group);
-/* A still group is shown when it is asked for and all of it is up. */
+/* Draws the group from now on, or as soon as it is ready. */
 void
-Scene_GroupShow(
+Scene_ShowGroup(
     struct Scene* s,
     SceneId group);
 void
-Scene_GroupDrop(
+Scene_RemoveGroup(
     struct Scene* s,
     SceneId group);
-/* The same of a still group that may come again as it is: a renderer may hold it (commands.h). One
- * of which a thing was removed is not what comes again. */
+/* Removes a static group that may come back unchanged: the renderer may keep its buffers. A
+ * group from which an instance was removed is removed for good. */
 void
-Scene_GroupLetGo(
+Scene_ReleaseGroup(
     struct Scene* s,
     SceneId group);
-/* A thing of a moving group: its model was posed where it is, or is another one, which is taken. */
+/* Another model or position for an instance of a dynamic group; or the same model after its
+ * vertices were changed. Takes the model. */
 void
-Scene_SetPosed(
+Scene_SetInstanceModel(
     struct Scene* s,
     SceneId id,
     struct ToriDraw_ModelHandle model,
     struct ToriDraw_Position const* place);
 void
-Scene_Remove(
+Scene_RemoveInstance(
     struct Scene* s,
     SceneId id); /* a thing */
 /* What the pointer is asked against: the thing's model as it stands, and its place. False: it is no
  * thing any more, or it has no model yet. */
 bool
-Scene_FindThing(
+Scene_FindInstance(
     struct Scene const* s,
     SceneId id,
     struct ToriDraw_ModelHandle* model,
     struct ToriDraw_Position* place);
 
-/* A new thing of the moving group: what these things cover of the ground, as one flat patch of this
- * colour, as low as the lowest of them. 0: they cover nothing. */
+/* A new instance in the dynamic group: the ground that these instances cover, as one flat patch
+ * of this colour at the height of the lowest of them. 0: they cover nothing. */
 SceneId
-Scene_AddGroundPatch(
+Scene_AddFootprint(
     struct Scene* s,
     SceneId group,
     SceneId const* things,
@@ -266,11 +267,12 @@ struct SceneTint
 /* Sequences are the cache's, and their frames. */
 struct ScenePose
 {
-    int action; /* -1 (and 0, as in v3): none */
+    int action_sequence; /* -1 (and 0, as in v3): none */
     int action_frame;
-    int move; /* how it stands or walks, or all that a loc or a graphic plays */
-    int move_frame;
-    bool walks; /* `move` is no mere standing: it goes on under an action that leaves room for it */
+    int base_sequence; /* how it stands or walks, or all that a loc or a graphic plays */
+    int base_frame;
+    bool base_is_walk; /* `move` is no mere standing: it goes on under an action that leaves room
+                          for it */
     struct SceneTint tint;
     int fade; /* how much one sees through it, 0..254 */
     /* For what follows the ground (a loc whose type says so); NULL: it is as it is. The same at
@@ -292,12 +294,12 @@ struct SceneGround
     int z;
 };
 
-/* `*thing` (0: not yet) of the moving group shows `body`, which is filled, in this pose. It locks
- * the body, and the sequences. While they are loading it stays as it is, in its new place; at first
- * there is nothing. Returns its model, good until the next call for it; NULL: there is nothing to
- * be drawn yet. */
+/* Instance `*thing` of the dynamic group (0: it is made now) shows the model `body`, which has
+ * to be ready, in this pose and position. Locks the model and its animations. While an animation
+ * is loading the old pose stays, at the new position. Returns the posed model, valid until the
+ * next call for this instance. NULL: nothing can be drawn yet. */
 struct ToriDraw_Model const*
-Scene_ShowBody(
+Scene_ShowPosedModel(
     struct Scene* s,
     SceneId group,
     SceneId* thing,
@@ -307,29 +309,31 @@ Scene_ShowBody(
 
 /* Of an ended still group, once the textures that are on their way are there: makes the vertices
  * that it lacks, asks for the upload of its parts, a few at a time, and ends when it is on the GPU.
- * It may be dropped meanwhile. With SceneNeeds.uploads false there is nothing to be done. */
+ * It may be dropped meanwhile. With SceneRendererNeeds.uploads false there is nothing to be
+ * done. */
 struct ToriRS_Task*
 CreateTask_SceneUpload(
     struct Scene* s,
     SceneId id);
 
-/* The renderer lost its GPU, or is another one: SCENE_BEGIN is written here and now, and by the
+/* The renderer lost its GPU, or is another one: SCENE_RESET is written here and now, and by the
  * Task everything again. What has to be uploaded again is empty until then. */
 struct ToriRS_Task*
 CreateTask_SceneResend(struct Scene* s);
-/* Of another renderer. Then CreateTask_SceneResend. */
+/* Another renderer runs. CreateTask_SceneResend has to follow. */
 void
-Scene_SetNeeds(
+Scene_SetRendererNeeds(
     struct Scene* s,
-    struct SceneNeeds needs);
+    struct SceneRendererNeeds needs);
 
 /* Since the start. */
 struct SceneCounts
 {
-    uint32_t bakes;   /* pieces of vertices that were made here */
-    uint32_t uploads; /* requests */
-    uint32_t held;    /* groups that the renderer had still: nothing was made or sent for them */
-    int waiting;      /* now: what is freed when the reader has gone past it */
+    uint32_t vertex_steps; /* pieces of vertices that were made here */
+    uint32_t uploads;      /* requests */
+    uint32_t
+        cached_groups;  /* groups that the renderer had still: nothing was made or sent for them */
+    int deferred_frees; /* now: what is freed when the reader has gone past it */
 };
 struct SceneCounts
 Scene_GetCounts(struct Scene const* s);
@@ -345,12 +349,12 @@ void
 Scene_PlayVoice(
     struct Scene* s,
     int voice,
-    struct SceneHow const* how); /* its sound is filled */
+    struct SceneVoiceSettings const* how); /* its sound is filled */
 void
 Scene_ChangeVoice(
     struct Scene* s,
     int voice,
-    struct SceneHow const* how);
+    struct SceneVoiceSettings const* how);
 void
 Scene_StopVoice(
     struct Scene* s,
@@ -358,9 +362,9 @@ Scene_StopVoice(
 
 /* ---- for the software renderer, which reads as it draws ---- */
 
-/* v3's scene: sprites and fonts by their id here, textures and animations by the cache's, and the
- * scratch for drawing models. Its list of events is always empty. */
+/* v3's scene: sprites and fonts by their id here, textures and animations by the cache's, and
+ * the scratch memory for drawing models. Its list of events is always empty. */
 struct ToriDraw_Scene*
-Scene_ToriDraw(struct Scene* s);
+Scene_GetToriDrawScene(struct Scene* s);
 
 #endif

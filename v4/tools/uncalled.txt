@@ -17,7 +17,7 @@ TO COME, or needed by nobody: not looked at one by one yet
     ToriRSInkwell_Shutdown UIInk_Frame UIHoverText_Reset RS_Chat_SetEventSink RSCache_EpochName
     UIInvDrag_AddressingKey
 
-v3's way to a cache of 2004, its tabs, chat box, buttons, design screen and title fires. Here: platform/fetch_dat1.c and kept_dat1.c, configs/ and game/ startup_dat1.c, interface/frame.c and client_rows.c, chat/, game/old_buttons.c, game/title_fire.c
+v3's way to a cache of 2004, its tabs, chat box, buttons, design screen and title fires. Here: platform/cache_download_dat1.c and file_store_dat1.c, configs/ and game/ startup_dat1.c, interface/gameframe.c and client_components.c, chat/, game/component_buttons_2004.c, game/title_fire.c
     CacheMounts_ArmJagCrcFromOnDemand CacheMounts_JagCrcFromOnDemand CacheMounts_SetOnDemand
     CacheMounts_TakeDat1Prefetch CreateTask_Dat1Preload TitleFlames_ElapsedSince RS_Audio_SetFeatures
     RS_BootState_BakeStarted RS_BootState_ConfigReady RS_BootState_InterfaceId RS_BootState_MarkConfigReady
@@ -35,7 +35,7 @@ v3's way to a cache of 2004, its tabs, chat box, buttons, design screen and titl
 TO COME, for speed: what a run has learned of the models is kept for the next
     CreateTask_Dat2ModelFacts
 
-v3's second try of a load that failed. Here a read does not fail for the network's sake: platform/fetch.c and the browser's js5 ask again (fetch_test)
+v3's second try of a load that failed. Here a read does not fail for the network's sake: platform/cache_download.c and the browser's js5 ask again (fetch_test)
     Assets_BackoffNext Assets_SetClock
 
 TO COME, for speed: the software renderer shows only what has changed
@@ -92,7 +92,7 @@ v3's clocks, pacer and frame. Here: timing/, platform/frame_loop.c, session/ (wh
     FrameClockStep_PayHeld FrameClockStep_Skip FrameHistory_Copy FrameHistory_NewestUs UITreeRefresh_Pending
     UITreeRefresh_Raise UITreeRefresh_Take
 
-v3's network, login and title. Here: session/, title/, game/login*.c, game/accounts.c, platform/wire.c, platform/net_replay.c
+v3's network, login and title. Here: session/, title/, game/login*.c, game/accounts.c, platform/transport.c, platform/net_replay.c
     RS_AccountsLoad_TakeShow RS_ClientPhase_BakeSettled RS_ClientPhase_BakeStarted RS_ClientPhase_BootBake
     RS_ClientPhase_Booting RS_ClientPhase_GameRooted RS_ClientPhase_HoldsLastFrame RS_ClientPhase_LoginSubmitted
     RS_ClientPhase_LogoutHold RS_ClientPhase_OnTitle RS_ClientPhase_Ready RS_ClientPhase_Screen
@@ -117,7 +117,7 @@ v3's queues, and Tasks of its App. Here: scheduler/, game/scene_loads.c, configs
     ToriRS_Clock_Advance ToriRS_Clock_Init ToriRS_Clock_Retire ToriRS_TaskWaitName ToriRS_TaskWake ToriRS_TaskWakes
     ToriRS_TriggerOwner_Name CreateTask_SealedBegun TaskWorkers_IsRead TaskWorkers_WaitedFor
 
-v3's scene elements, pictures and picks. Here: scene/, world/looks.c, painter/, overlays/, minimap/, game/paint.c, game/recipes.c, game/pick.c, game/click.c, game/phone.c
+v3's scene elements, pictures and picks. Here: scene/, world/entity_models.c, painter/, overlays/, minimap/, game/paint.c, game/recipes.c, game/pick.c, game/click.c, game/phone.c
     ToriDraw_BonesFree ToriDraw_LightSetProfiles ToriDraw_ModelAnimayaFree ToriDraw_ModelMergeLit
     ToriDraw_RasterSetCompat ToriDraw_SceneAnimatedElements ToriDraw_SceneElementApplyAnimation
     ToriDraw_SceneElementModelForWrite ToriDraw_SceneElementPool ToriDraw_SceneElementPoseInvalidate
@@ -290,7 +290,7 @@ v3's tools: editor, developers' panels, test driver, measurements, replays that 
     collision_map_can_travel_typed ProjSpawnLatch_Press ProjSpawnLatch_Reset World_NpcAddHitmark
     World_PlayerAddHitmark
 
-v3's way to a new map and a changed loc. Here: maploading/, game/world_window.c, world/window.c, world/locs.c
+v3's way to a new map and a changed loc. Here: maploading/, game/map_loading_task.c, world/window.c, world/locs.c
     RebuildFrameStats_AfterPending RebuildFrameStats_Arm RebuildFrameStats_ClearMarks RebuildFrameStats_CountOver
     RebuildFrameStats_Drop RebuildFrameStats_Finished RebuildFrameStats_FormatMarks RebuildFrameStats_FormatSeries
     RebuildFrameStats_Mark RebuildFrameStats_Note RebuildFrameStats_Open RebuildFrameStats_Reset

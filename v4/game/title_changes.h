@@ -25,8 +25,8 @@ void
 GameCore_ToggleTitleMusic(struct GameCore* core);
 /* Into core->picture, in place of the interface's. */
 void
-GameCore_ListTitle(struct GameCore* core);
-/* The session has ended, or did not begin: what the title says of it. */
+GameCore_BuildTitleList(struct GameCore* core);
+/* The session has ended, or the login has failed: what the title says about it. */
 void
 GameCore_ShowLoginMessage(
     struct GameCore* core,
@@ -36,17 +36,17 @@ void
 GameCore_ShowLoginPause(
     struct GameCore* core,
     int seconds);
-/* What the player wants of it (TITLE_LOG_IN and the four behind it). */
+/* The player wants to log in, play an account or sign out (TITLE_LOG_IN and the next four). */
 void
-GameCore_HandlePlayerRequest(
+GameCore_HandleTitlePlayerRequest(
     struct GameCore* core,
     struct TitleRequest const* asked);
 
 /* ---- title_requests.c ---- */
 
-/* All that takes no time. */
+/* Requests of the title that need no loading. */
 void
-GameCore_AnswerTitle(struct GameCore* core);
+GameCore_HandleTitleRequests(struct GameCore* core);
 /* And the rest. */
 void
 GameCore_StartTitleTask(struct GameCore* core);

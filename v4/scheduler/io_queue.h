@@ -9,8 +9,9 @@
  *     while( GameCore_Step(core, io, ...) )     a Task puts a request in (io/io_door.h) and sleeps
  *                                               until its answer is here. True: something new is in
  *                                               the queue
- *         PlatformX_PumpIO(px, io);             the platform goes through it with IoQueue_Next, and
- *                                               writes at each request how it stands
+ *         PlatformX_PumpIO(px, io);             the platform goes through it with
+ *                                               IoQueue_NextRequest, and writes at each request how
+ *                                               it stands
  *
  * NOBODY COUNTS ON AN ANSWER WHEN THE PLATFORM HAS HAD ITS TURN. A disk answers at once. In a
  * browser no read is answered before everything has returned to the page's event loop; then they
@@ -31,48 +32,49 @@
 #include <stdint.h>
 
 /* Why Tasks have stopped (GameCoreScheduler_RunUntil). The first of these that is so. */
-enum TasksReturn
+enum TasksStopReason
 {
-    TASKS_ASK_FOR_IO,        /* there is something new in the queue */
-    TASKS_HAVE_SEALED_TURN,  /* a sealed one has its turn: GameCore gives it, and calls again */
-    TASKS_WAIT_OUTSIDE,      /* for a read, the network or the background thread */
-    TASKS_HAVE_NO_TIME,      /* what they would do next is not over by then */
-    TASKS_HAVE_NOTHING_TO_DO /* until something happens, or the next frame begins */
+    TASKS_NEED_IO,          /* there is something new in the queue */
+    TASKS_HAVE_SEALED_TURN, /* a sealed one has its turn: GameCore gives it, and calls again */
+    TASKS_WAIT_FOR_IO,      /* for a read, the network or the background thread */
+    TASKS_OUT_OF_TIME,      /* what they would do next is not over by then */
+    TASKS_IDLE              /* until something happens, or the next frame begins */
 };
 /* How a request stands: ToriRS_IOItem::pending. */
 enum IoState
 {
     IO_DONE = 0, /* its answer is in it */
     /* ---- by the scheduler ---- */
-    IO_DO = -1,         /* do it, even if the disk has to be waited for */
-    IO_DO_IF_FAST = -2, /* do it, or say IO_WOULD_BLOCK */
+    IO_REQUESTED = -1,         /* do it, even if the disk has to be waited for */
+    IO_REQUESTED_IF_FAST = -2, /* do it, or say IO_WOULD_BLOCK */
     /* ---- by the platform ---- */
     IO_WOULD_BLOCK = -3, /* for the disk: the background thread is to have it first */
-    IO_NOT_YET = -4,     /* its answer comes from outside: the platform looks for it again by
-                          * itself, with IoQueue_Next */
-    /* Greater than 0: a number of whoever has it. He finds it with IoQueue_Find when his answer is
-     * here, and keeps no pointer to it: the Task that asked may be gone. Numbers up to this one are
-     * the platform's. */
+    IO_IN_PROGRESS = -4, /* its answer comes from outside: the platform looks for it again by
+                          * itself, with IoQueue_NextRequest */
+    /* Greater than 0: a number of whoever has it. He finds it with IoQueue_FindRequest when his
+     * answer is here, and keeps no pointer to it: the Task that asked may be gone. Numbers up to
+     * this one are the platform's. */
     IO_PLATFORM_NUMBERS = 1 << 20
 };
 
 /* Requests of v4's own, beside v3's (enum ToriRS_IOKind). A Task awaits one like a read. What it is
  * about lies in a struct of the Task's, ToriRS_IOItem::data, until it is answered:
- * IoQueue_PutOwn. */
-enum IoOwnKind
+ * IoQueue_PutV4Request. */
+enum IoV4Kind
 {
-    IO_OWN_KINDS = 64,
-    IO_CHECK_CACHE = IO_OWN_KINDS, /* struct IoCacheCheck */
-    IO_KEEP_MAP_KEYS,              /* struct IoMapKeys */
-    IO_GIVE_MAP,                   /* struct IoGivenMap */
-    IO_UPLOAD                      /* struct SceneUploadPart (scene/commands.h): onto the GPU */
+    IO_V4_KINDS = 64,
+    IO_CHECK_CACHE = IO_V4_KINDS, /* struct IoCacheCheck */
+    IO_STORE_MAP_KEYS,            /* struct IoMapKeys */
+    IO_STORE_SERVER_MAP,          /* struct IoServerMap */
+    IO_UPLOAD                     /* struct SceneUploadRequest (scene/commands.h): onto the GPU */
 };
 
+/* Whether this is one of v4's own kinds of requests (enum IoV4Kind). */
 static inline bool
-IoQueue_IsOwn(struct ToriRS_IOItem const* item)
+IoQueue_IsV4Kind(struct ToriRS_IOItem const* item)
 {
     assert(item);
-    return (int)item->kind >= IO_OWN_KINDS;
+    return (int)item->kind >= IO_V4_KINDS;
 }
 
 /* Answered when all of the cache is known to be as the server has it. */
@@ -84,7 +86,7 @@ struct IoCacheCheck
 
 /* A map that did not come from a cache: a server of 225 sends it with the game's packets. From then
  * on it is read like any other, and whoever has read it before then waits for it. */
-struct IoGivenMap
+struct IoServerMap
 {
     int square; /* x << 8 | z */
     bool locs;  /* or its ground */
@@ -130,12 +132,13 @@ IoQueue_Free(struct IoQueue* queue)
     ToriMem_Free(ToriMem_Process(), queue);
 }
 
-/* In a Task, with `door` its pass's, and then TASK_AWAIT_READ. */
+/* Called in a Task, with `door` of its pass, before TASK_AWAIT_READ. `what`: the struct that
+ * belongs to this kind; it has to stay valid until the answer. */
 static inline void
-IoQueue_PutOwn(
+IoQueue_PutV4Request(
     struct ToriRS_IODoor* door,
     struct ToriRS_IOAsk* ask,
-    enum IoOwnKind kind,
+    enum IoV4Kind kind,
     void* what)
 {
     struct ToriRS_IOItem* item;
@@ -158,23 +161,24 @@ IoQueue_PutUpload(
     struct ToriRS_Unit unit)
 {
     assert(unit.amount > 0);
-    IoQueue_PutOwn(door, ask, IO_UPLOAD, what);
+    IoQueue_PutV4Request(door, ask, IO_UPLOAD, what);
     /* Nobody else writes these two of one of v4's own. */
     ask->item.error_code = unit.kind;
     ask->item.data_size = (int)unit.amount;
 }
 
+/* The kind and the amount of work that IoQueue_PutUpload was given. */
 static inline struct ToriRS_Unit
-IoQueue_UnitOf(struct ToriRS_IOItem const* upload)
+IoQueue_GetUploadCost(struct ToriRS_IOItem const* upload)
 {
     assert((int)upload->kind == IO_UPLOAD);
     return (struct ToriRS_Unit){ upload->error_code, (uint32_t)upload->data_size };
 }
 
-/* The one after `last` (NULL: the first) that the platform is to do now: IO_DO, IO_DO_IF_FAST or
- * IO_NOT_YET. NULL: no more. */
+/* The request after `last` (NULL: the first) that the platform is to work on now: IO_REQUESTED,
+ * IO_REQUESTED_IF_FAST or IO_IN_PROGRESS. NULL: no more. */
 static inline struct ToriRS_IOItem*
-IoQueue_Next(
+IoQueue_NextRequest(
     struct IoQueue const* queue,
     struct ToriRS_IOItem const* last)
 {
@@ -182,15 +186,15 @@ IoQueue_Next(
 
     assert(queue);
     ask = last ? ToriRS_IO_AskOf(last)->next : queue->requests->first;
-    while( ask && ask->item.pending != IO_DO && ask->item.pending != IO_DO_IF_FAST &&
-           ask->item.pending != IO_NOT_YET )
+    while( ask && ask->item.pending != IO_REQUESTED && ask->item.pending != IO_REQUESTED_IF_FAST &&
+           ask->item.pending != IO_IN_PROGRESS )
         ask = ask->next;
     return ask ? &ask->item : NULL;
 }
 
-/* NULL: nobody waits for it any more. */
+/* The request that is in progress under this number. NULL: nobody waits for it any more. */
 static inline struct ToriRS_IOItem*
-IoQueue_Find(
+IoQueue_FindRequest(
     struct IoQueue const* queue,
     int number)
 {

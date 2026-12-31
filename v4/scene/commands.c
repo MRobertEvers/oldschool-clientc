@@ -26,11 +26,11 @@ free_buffer(struct CommandBuffer* b)
 }
 
 static void const*
-next(struct CommandBuffer* b)
+take_next_command(struct CommandBuffer* b)
 {
-    if( b->read == b->count )
+    if( b->read_count == b->count )
         return NULL;
-    return (char const*)b->commands + (size_t)b->read++ * (size_t)b->command_bytes;
+    return (char const*)b->commands + (size_t)b->read_count++ * (size_t)b->command_bytes;
 }
 
 _Static_assert(
@@ -56,10 +56,10 @@ SceneCommands_Free(struct SceneCommands* c)
 }
 
 struct SceneCommand const*
-SceneCommands_Next(struct SceneCommands* c)
+SceneCommands_TakeNext(struct SceneCommands* c)
 {
     assert(c);
-    return next(&c->buffer);
+    return take_next_command(&c->buffer);
 }
 
 struct MixerCommands*
@@ -75,22 +75,23 @@ MixerCommands_Free(struct MixerCommands* c)
         free_buffer(&c->buffer);
 }
 
+/* The next command for the mixer. NULL: all are read. */
 struct MixerCommand const*
-MixerCommands_Next(struct MixerCommands* c)
+MixerCommands_TakeNext(struct MixerCommands* c)
 {
     assert(c);
-    return next(&c->buffer);
+    return take_next_command(&c->buffer);
 }
 
 uint64_t
-CommandBuffer_Put(
+CommandBuffer_WriteCommand(
     struct CommandBuffer* b,
     void const* command)
 {
     assert(b);
     assert(command);
-    if( b->read == b->count )
-        CommandBuffer_Empty(b);
+    if( b->read_count == b->count )
+        CommandBuffer_DiscardAll(b);
     if( b->count == b->capacity )
     {
         b->capacity = b->capacity ? b->capacity * 2 : 256;
@@ -103,28 +104,28 @@ CommandBuffer_Put(
         command,
         (size_t)b->command_bytes);
     b->count++;
-    return b->passed + (uint64_t)b->count;
+    return b->discarded_count + (uint64_t)b->count;
 }
 
 uint64_t
-CommandBuffer_Passed(struct CommandBuffer const* b)
+CommandBuffer_GetLastRead(struct CommandBuffer const* b)
 {
     assert(b);
-    return b->passed + (uint64_t)b->read;
+    return b->discarded_count + (uint64_t)b->read_count;
 }
 
 int
-CommandBuffer_Unread(struct CommandBuffer const* b)
+CommandBuffer_CountUnread(struct CommandBuffer const* b)
 {
     assert(b);
-    return b->count - b->read;
+    return b->count - b->read_count;
 }
 
 void
-CommandBuffer_Empty(struct CommandBuffer* b)
+CommandBuffer_DiscardAll(struct CommandBuffer* b)
 {
     assert(b);
-    b->passed += (uint64_t)b->count;
+    b->discarded_count += (uint64_t)b->count;
     b->count = 0;
-    b->read = 0;
+    b->read_count = 0;
 }

@@ -11,46 +11,49 @@
 
 struct Interface;
 
-/* That box, in every new tree: behind the gameframe. */
+/* The box over the world, behind the gameframe, in which scripts and plugins put layers that
+ * follow entities. Once for each new tree. */
 void
-Interface_MakeWorldLayers(struct Interface* ui);
-/* It is there now. False: it is empty. */
+Interface_AddWorldLayer(struct Interface* ui);
+/* The world is drawn at this place of the canvas. False: the box is empty. */
 bool
-Interface_PlaceWorldLayers(
+Interface_SetWorldLayerBox(
     struct Interface* ui,
     int x,
     int y,
     int width,
     int height);
 
-struct InterfaceLayer
+struct EntityLayer
 {
     int32_t node; /* -1: there is none */
     bool is_filled;
     int width;
     int height;
-    int lift; /* a plugin wants it so much higher in the world */
+    int extra_height; /* a plugin wants it so much higher in the world */
 };
-struct InterfaceLayer
-Interface_FindLayer(
+
+/* A layer in that box: its size, and whether it has something in it. */
+struct EntityLayer
+Interface_GetEntityLayer(
     struct Interface const* ui,
     int component);
 /* Its corner in the box. */
 void
-Interface_PlaceLayer(
+Interface_MoveEntityLayer(
     struct Interface* ui,
     int32_t layer,
     int x,
     int y);
 /* It is not on the canvas. */
 void
-Interface_HideLayer(
+Interface_HideEntityLayer(
     struct Interface* ui,
     int32_t layer);
-/* The labels of what lies on the ground: the texts in it of the width that their script gives them.
- * The one behind `label` (-1: the first). -1: no more. */
+/* Goes over the labels of items on the ground: the one after `label` (-1: the first). -1: no
+ * more. They are recognized by the width that their script gives them. */
 int32_t
-Interface_NextItemLabel(
+Interface_NextGroundItemLabel(
     struct Interface const* ui,
     int32_t layer,
     int32_t label);

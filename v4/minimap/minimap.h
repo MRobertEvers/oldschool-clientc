@@ -11,13 +11,14 @@
  *     while( MiniMap_NextRequest(m, &request) )
  *         do what it asks, and answer with the function that stands beside its kind
  *
- *     MiniMap_BeginPicture(m, &ground, level);     a new map, another floor: it asks for its
+ *     MiniMap_BeginImage(m, &ground, level);     a new map, another floor: it asks for its
  *                                                  pieces. The old picture stays meanwhile
  *
- *     MiniMap_BeginMarks(m, x, z, yaw);            every picture of the client
+ *     MiniMap_BeginDots(m, x, z, yaw);            every picture of the client
  *     answer the requests that take no time
- *     MiniMap_AddMark(...), MiniMap_AddIconMarks(...), MiniMap_AddHintArrow(...)
- *     MiniMap_FillEntry(m, entry);                 into the interface's list, where its component
+ *     MiniMap_AddDot(...), MiniMap_AddIconDots(...), MiniMap_AddHintArrow(...)
+ *     MiniMap_FillDrawEntry(m, entry);                 into the interface's list, where its
+ *                                                      component
  *                                                  is
  *
  * Places are fine units of the map in use, a tile is 128.
@@ -34,7 +35,7 @@ struct UITreeEmitDesc;
 /* What is drawn, of the map in use. */
 struct MiniMapGround
 {
-    struct Minimap* lines; /* and its list of the tiles whose lines have changed */
+    struct Minimap* walls; /* and its list of the tiles whose lines have changed */
     uint8_t const* flags;  /* World::tile_flags */
     int size;              /* tiles */
 };
@@ -47,15 +48,15 @@ enum MiniMapRequestKind
 {
     /* These take no time. */
     MINIMAP_FREE_SPRITE,    /* sprite. No answer */
-    MINIMAP_MAKE_SPRITE,    /* that has these pixels, and frees them: MiniMap_SetSprite. Doors are
+    MINIMAP_MAKE_SPRITE,    /* that has these pixels, and frees them: MiniMap_SetImage. Doors are
                                still drawn into them */
     MINIMAP_MEASURE_SPRITE, /* sprite, an icon's; in every picture until it is loaded:
                                MiniMap_SetIconSize */
     /* From here on it takes a piece of a frame, or something may have to be loaded first. */
-    MINIMAP_DRAW_PIECE,  /* some 0.1 ms: MiniMap_DrawPiece */
-    MINIMAP_DRAW_THINGS, /* the trees, rocks and altars of the map: MiniMap_DrawThing for each, then
-                            MiniMap_FinishPicture */
-    MINIMAP_FIND_ICON,   /* id, an element's number: MiniMap_SetIcon */
+    MINIMAP_DRAW_COLUMNS, /* some 0.1 ms: MiniMap_DrawColumns */
+    MINIMAP_DRAW_LOCS,    /* the trees, rocks and altars of the map: MiniMap_DrawLoc for each, then
+                               MiniMap_FinishImage */
+    MINIMAP_FIND_ICON,    /* id, an element's number: MiniMap_SetIconSprite */
 };
 
 struct MiniMapRequest
@@ -85,147 +86,154 @@ struct MiniMap
 {
     struct MinimapView view; /* v3's: the flag, a tile of the map in use; MINIMAP_TOGGLE's word;
                                 where it is on the canvas */
-    struct MinimapDots marks;
+    struct MinimapDots dots;
     /* The cache's drawings of the things. */
-    struct ToriDraw_Sprite** drawings;
-    int drawing_count;
+    struct ToriDraw_Sprite** loc_sprites;
+    int loc_sprite_count;
 
-    int picture;     /* the sprite that is shown. 0: none yet */
-    int unused;      /* one that is to be freed, or 0 */
-    uint32_t* shown; /* its pixels. NULL: none yet */
-    bool outdated;   /* it is of another map */
-    int west;        /* the tile of the map in use that is at its corner */
-    int south;
+    int image_sprite;       /* the sprite that is shown. 0: none yet */
+    int sprite_to_free;     /* one that is to be freed, or 0 */
+    uint32_t* image_pixels; /* its pixels. NULL: none yet */
+    bool image_is_old;      /* it is of another map */
+    int image_tile_x;       /* the tile of the map in use that is at its corner */
+    int image_tile_z;
 
-    uint32_t* coming; /* NULL: none is */
-    int coming_level;
-    int coming_width; /* tiles */
-    int coming_height;
-    int column;    /* those before it are drawn */
-    bool finished; /* the things are, too */
+    uint32_t* new_pixels; /* NULL: none is */
+    int new_level;
+    int new_width; /* tiles */
+    int new_height;
+    int next_column;      /* those before it are drawn */
+    bool new_is_complete; /* the things are, too */
 
     struct MiniMapIcon* icons; /* of the map in use */
     int icon_count;
     int icon_cap;
-    int found;      /* so many of them are known */
-    int measured;   /* so many are asked for in this picture, */
-    int to_measure; /* of so many */
+    int icons_known;      /* so many of them are known */
+    int icons_measured;   /* so many are asked for in this picture, */
+    int icons_to_measure; /* of so many */
 
     int x; /* the middle */
     int z;
-    struct MinimapRotation turned;
+    struct MinimapRotation rotation;
     int yaw;
 };
 
+/* Frees everything that belongs to it. */
 void
 MiniMap_Free(struct MiniMap* m); /* its parts */
 /* The session has ended: no flag, no picture, no icon. */
 void
-MiniMap_Clear(struct MiniMap* m);
-/* Takes them. */
+MiniMap_Reset(struct MiniMap* m);
+/* The cache's small sprites for trees, rocks and altars. Takes them. */
 void
-MiniMap_SetDrawings(
+MiniMap_SetLocSprites(
     struct MiniMap* m,
     struct ToriDraw_Sprite** drawings,
     int count);
 
 /* ---- its requests, and the answers ---- */
 
-/* False: nothing is missing. */
+/* The next thing GameCore has to do for the minimap; the same again until it is answered. False:
+ * none. */
 bool
 MiniMap_NextRequest(
     struct MiniMap* m,
     struct MiniMapRequest* request);
-/* It is shown from now on, until the next is whole. */
+/* The image of the new map as a sprite: shown from now on. */
 void
-MiniMap_SetSprite(
+MiniMap_SetImage(
     struct MiniMap* m,
     int sprite);
-/* 0 x 0: it is not loaded yet. */
+/* Size of the icon's sprite. 0 x 0: it is not loaded yet. */
 void
 MiniMap_SetIconSize(
     struct MiniMap* m,
     int width,
     int height);
-/* What the icon of this element is. `sprite` 0: it has none. */
+/* The sprite for this map element. 0: it has none. */
 void
-MiniMap_SetIcon(
+MiniMap_SetIconSprite(
     struct MiniMap* m,
     int element,
     int sprite);
 
 /* ---- the picture ---- */
 
+/* Starts a new image of this map and level. */
 void
-MiniMap_BeginPicture(
+MiniMap_BeginImage(
     struct MiniMap* m,
     struct MiniMapGround const* ground,
     int level);
+
+/* Draws the next few columns of tiles. */
 void
-MiniMap_DrawPiece(
+MiniMap_DrawColumns(
     struct MiniMap* m,
     struct MiniMapGround const* ground);
 /* A tree, a rock, an altar. `coming`: over the picture that comes, when that has all its pieces;
- * else over the tiles that MiniMap_DrawChanged has just drawn of the one that is shown. */
-struct MiniMapThing
+ * else over the tiles that MiniMap_DrawChangedTiles has just drawn of the one that is shown. */
+struct MiniMapLoc
 {
-    int drawing; /* which of MiniMap_SetDrawings */
+    int sprite_index; /* which of MiniMap_SetLocSprites */
     int x;
     int z;
     int level;
     int width;
     int length;
 };
+
+/* A tree, a rock, an altar. `coming`: into the new image, once all its tiles are drawn; else
+ * over the tiles that MiniMap_DrawChangedTiles has just drawn into the current one. */
 void
-MiniMap_DrawThing(
+MiniMap_DrawLoc(
     struct MiniMap const* m,
     struct MiniMapGround const* ground,
-    struct MiniMapThing const* thing,
+    struct MiniMapLoc const* thing,
     bool coming);
-/* All the things are drawn into the one that comes: it is whole. */
+/* Tiles and locs are drawn: the new image is complete. */
 void
-MiniMap_FinishPicture(struct MiniMap* m);
+MiniMap_FinishImage(struct MiniMap* m);
 /* A wall or a door, as a line. */
-struct MiniMapLine
+struct MiniMapWall
 {
     int shape;
     int angle;
-    bool door; /* it is red */
+    bool is_door; /* it is red */
 };
-/* On a tile of the map in use, on a floor of the cache's: `was` goes, `now` comes. NULL: there is
- * none. */
+/* On this tile the wall `was` is replaced by `now`; NULL: none. */
 void
-MiniMap_ChangeLine(
+MiniMap_ReplaceWall(
     struct MiniMapGround const* ground,
     int x,
     int z,
     int level,
-    struct MiniMapLine const* was,
-    struct MiniMapLine const* now);
-/* The tiles where that was are drawn again, in both pictures, where they are: a renderer turns the
- * picture anew from its pixels each time. The things come behind them, and then
- * MiniMap_FinishChanges. False: they are too many, and the picture is to be made anew. */
+    struct MiniMapWall const* was,
+    struct MiniMapWall const* now);
+/* Draws the changed tiles again, in the current and the new image. Then the caller draws the
+ * locs on them, and calls MiniMap_ClearChangedTiles. False: too many have changed, a new image is
+ * needed. */
 bool
-MiniMap_DrawChanged(
+MiniMap_DrawChangedTiles(
     struct MiniMap* m,
     struct MiniMapGround const* ground);
 void
-MiniMap_FinishChanges(struct MiniMapGround const* ground);
-/* Of the picture that is shown or comes. -1: neither. */
+MiniMap_ClearChangedTiles(struct MiniMapGround const* ground);
+/* The level of the new or the current image. -1: neither. */
 int
-MiniMap_Level(struct MiniMap const* m);
+MiniMap_GetLevel(struct MiniMap const* m);
 
 /* ---- what the server says ---- */
 
-/* Another map is in use: its corner is so many tiles further. The flag stays where it is in the
- * world. Its icons come with MiniMap_AddIcon. */
+/* Another map is in use, whose corner is so many tiles further. The flag stays at its place in
+ * the world. The icons have to be added again. */
 void
-MiniMap_Shift(
+MiniMap_MoveToMap(
     struct MiniMap* m,
     int tiles_x,
     int tiles_z,
     int size);
-/* `element` less than 0: it has none. */
+/* A loc with an icon (bank, altar) stands on this tile. `element` less than 0: it has none. */
 void
 MiniMap_AddIcon(
     struct MiniMap* m,
@@ -234,57 +242,57 @@ MiniMap_AddIcon(
     int z,
     int level);
 bool
-MiniMap_ShowsMap(struct MiniMap const* m); /* MINIMAP_TOGGLE */
+MiniMap_IsMapVisible(struct MiniMap const* m); /* MINIMAP_TOGGLE */
 bool
-MiniMap_ShowsCompass(struct MiniMap const* m);
+MiniMap_IsCompassVisible(struct MiniMap const* m);
 
 /* ---- a picture of the client ---- */
 
-/* `x`, `z`: what is in the middle. `yaw`: the camera's. */
+/* Starts the dots and icons of this frame. `x`, `z`: the centre; `yaw`: the camera's. */
 void
-MiniMap_BeginMarks(
+MiniMap_BeginDots(
     struct MiniMap* m,
     int x,
     int z,
     int yaw);
 
-struct MiniMapMark
+struct MiniMapDot
 {
     int sprite; /* Scene's id */
     int frame;
     int width;
     int height;
-    int turn; /* clockwise */
+    int rotation; /* clockwise */
 };
-/* Its middle is there. One that is too far away is left out. */
+/* A dot or icon at this position; left out if it is too far away. */
 void
-MiniMap_AddMark(
+MiniMap_AddDot(
     struct MiniMap* m,
     int x,
     int z,
-    struct MiniMapMark const* mark);
-/* The icons of this floor, as far as they are loaded. */
+    struct MiniMapDot const* mark);
+/* The icons of this level that are loaded. */
 void
-MiniMap_AddIconMarks(
+MiniMap_AddIconDots(
     struct MiniMap* m,
     int level);
-/* The hint arrow: `mark` there; or, too far away for that, `edge` at the rim, turned to it.
- * `width`: of the map. */
+/* The hint arrow: `mark` at the place; if that is too far away, `edge` at the rim, pointing to
+ * it. `width`: of the minimap. */
 void
 MiniMap_AddHintArrow(
     struct MiniMap* m,
     int x,
     int z,
-    struct MiniMapMark const* mark,
-    struct MiniMapMark const* edge,
+    struct MiniMapDot const* mark,
+    struct MiniMapDot const* edge,
     int width);
-/* The player's own white square. */
+/* The white square of the player. */
 void
-MiniMap_AddPlayerMark(struct MiniMap* m);
+MiniMap_AddPlayerDot(struct MiniMap* m);
 
-/* The entry of the minimap's or the compass's component. */
+/* Fills in the draw list's entry of the minimap or the compass. */
 void
-MiniMap_FillEntry(
+MiniMap_FillDrawEntry(
     struct MiniMap* m,
     struct UITreeEmitDesc* entry);
 

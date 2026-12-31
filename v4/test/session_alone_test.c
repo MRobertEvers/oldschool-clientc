@@ -114,11 +114,11 @@ take(void)
     struct RevPacket packet;
     int name;
 
-    if( !Session_NextPacket(g_session, &packet) )
+    if( !Session_TakePacket(g_session, &packet) )
         return -1;
     name = packet.packet_type;
     if( name == PKT_NAME_LOGOUT )
-        Session_ServerLogout(g_session, &packet);
+        Session_HandleLogoutPacket(g_session, &packet);
     gameproto_free(&packet);
     return name;
 }
@@ -131,7 +131,7 @@ step(int cycles)
 
     while( event == SESSION_NOTHING && cycles-- > 0 )
     {
-        Session_StepCycles(g_session, g_cycle++);
+        Session_AdvanceToCycle(g_session, g_cycle++);
         event = Session_TakeEvent(g_session);
     }
     return event;
@@ -207,7 +207,7 @@ enter_game(
     CHECK(!Session_IsInGame(g_session));
     accepted = (struct SessionAccepted){
         .bytes = answer.used,
-        .taken_up_again = answer.kind == LOGIN_OSRS_ANSWER_RECONNECT_OK,
+        .resumed = answer.kind == LOGIN_OSRS_ANSWER_RECONNECT_OK,
         .player = { answer.local_index, answer.staff_mod_level, answer.member != 0 },
         .player_info = answer.player_info,
         .player_info_bytes = answer.player_info_len,
@@ -227,7 +227,7 @@ log_in(int seed[4])
     struct SessionAccount const account = { "somebody", "secret7", false };
     uint8_t ok[2 + 34] = { 2, 37 };
 
-    Session_Dial(g_session, &account);
+    Session_Connect(g_session, &account);
     CHECK(Session_IsNewLogin(g_session));
     ask_for_login(seed);
     CHECK(g_heard.bytes[0] == 16);
@@ -248,18 +248,18 @@ test_refused(void)
     int seed[4];
 
     CHECK(Session_Player(g_session).slot == -1);
-    Session_Dial(g_session, &account);
+    Session_Connect(g_session, &account);
     ask_for_login(seed);
     Session_FailLogin(g_session, 3);
-    CHECK(Session_TakeEvent(g_session) == SESSION_LOST_REFUSED);
+    CHECK(Session_TakeEvent(g_session) == SESSION_LOGIN_FAILED);
     CHECK(Session_LoginReply(g_session) == 3);
     CHECK(!Session_IsLoggingIn(g_session));
-    Session_Dial(g_session, &account);
+    Session_Connect(g_session, &account);
     Session_FailLogin(g_session, SESSION_REPLY_NO_CONNECTION);
-    CHECK(Session_TakeEvent(g_session) == SESSION_LOST_REFUSED);
+    CHECK(Session_TakeEvent(g_session) == SESSION_LOGIN_FAILED);
     CHECK(Session_LoginReply(g_session) == SESSION_REPLY_NO_CONNECTION);
-    Session_Dial(g_session, &account);
-    Session_GiveUpLogin(g_session);
+    Session_Connect(g_session, &account);
+    Session_AbortLogin(g_session);
     CHECK(step(1000) == SESSION_NOTHING);
     listen();
     OK("refused, no connection, given up: told once each but the last, and not dialled again");
@@ -319,7 +319,7 @@ test_packets_out(void)
     CHECK(close < 0x80);
     CHECK(alive >= 0);
     CHECK(alive < 0x80);
-    SESSION_SEND(g_session, net_out_close_modal(net->rev, net->random_out, buf, sizeof(buf)));
+    SESSION_SEND(g_session, net_out_close_modal(net->rev, net->opcode_cipher, buf, sizeof(buf)));
     listen();
     CHECK(g_heard.count == 1);
     CHECK(read_opcode(0) == close);
@@ -338,10 +338,10 @@ test_lost_link(int seed[4])
     uint8_t const* const shown = g_heard.bytes + HIDDEN_AT + 25;
 
     tell_link(TORIRS_NET_STATUS_DISCONNECTED);
-    CHECK(step(3) == SESSION_LOST_LINK);
-    CHECK(Session_Reconnecting(g_session));
-    CHECK(step(1000) == SESSION_DIAL_AGAIN);
-    Session_DialAgain(g_session);
+    CHECK(step(3) == SESSION_CONNECTION_LOST);
+    CHECK(Session_IsReconnecting(g_session));
+    CHECK(step(1000) == SESSION_RECONNECT_NOW);
+    Session_Reconnect(g_session);
     CHECK(!Session_IsNewLogin(g_session));
     ask_for_login(seed);
     CHECK(g_heard.bytes[0] == 18);
@@ -350,7 +350,7 @@ test_lost_link(int seed[4])
     CHECK(memcmp(old, seed, sizeof(old)) != 0);
     enter_game(again, (int)sizeof(again), seed);
     CHECK(step(1) == SESSION_NOTHING);
-    CHECK(!Session_Reconnecting(g_session));
+    CHECK(!Session_IsReconnecting(g_session));
     CHECK(Session_Player(g_session).slot == PLAYER_SLOT);
     CHECK(Session_Player(g_session).staff_mod_level == 2);
     OK("a lost link: the old seed in place of the password, and the player is who he was");
@@ -360,8 +360,8 @@ test_lost_link(int seed[4])
 static void
 dial_in_vain(void)
 {
-    CHECK(step(1000) == SESSION_DIAL_AGAIN);
-    Session_DialAgain(g_session);
+    CHECK(step(1000) == SESSION_RECONNECT_NOW);
+    Session_Reconnect(g_session);
     listen();
     tell_link(TORIRS_NET_STATUS_FAILED);
     Session_FailLogin(g_session, SESSION_REPLY_NO_CONNECTION);
@@ -375,11 +375,11 @@ test_unreachable(int seed[4])
     uint8_t ok[2 + 34] = { 2, 37 };
 
     tell_link(TORIRS_NET_STATUS_DISCONNECTED);
-    CHECK(step(3) == SESSION_LOST_LINK);
+    CHECK(step(3) == SESSION_CONNECTION_LOST);
     dial_in_vain();
     dial_in_vain();
-    CHECK(step(1000) == SESSION_DIAL_AGAIN);
-    Session_DialAgain(g_session);
+    CHECK(step(1000) == SESSION_RECONNECT_NOW);
+    Session_Reconnect(g_session);
     CHECK(!Session_IsNewLogin(g_session));
     ask_for_login(seed);
     CHECK(g_heard.bytes[0] == 18);
@@ -389,8 +389,8 @@ test_unreachable(int seed[4])
 
     tell_link(TORIRS_NET_STATUS_DISCONNECTED);
     Session_FailLogin(g_session, SESSION_REPLY_NO_CONNECTION);
-    CHECK(step(1000) == SESSION_DIAL_AGAIN);
-    Session_DialAgain(g_session);
+    CHECK(step(1000) == SESSION_RECONNECT_NOW);
+    Session_Reconnect(g_session);
     CHECK(Session_IsNewLogin(g_session));
     ask_for_login(seed);
     CHECK(g_heard.bytes[0] == 16);
@@ -398,7 +398,7 @@ test_unreachable(int seed[4])
     ok[10] = PLAYER_SLOT & 255;
     enter_game(ok, (int)sizeof(ok), seed);
     CHECK(step(1) == SESSION_NOTHING);
-    CHECK(!Session_Reconnecting(g_session));
+    CHECK(!Session_IsReconnecting(g_session));
     OK("a server that saw it and closed the link: a new login");
 }
 
@@ -410,11 +410,11 @@ test_logout(void)
     Session_Logout(g_session);
     send_named(PKT_NAME_LOGOUT);
     CHECK(take() == PKT_NAME_LOGOUT);
-    CHECK(Session_TakeEvent(g_session) == SESSION_LOST_LOGGED_OUT);
+    CHECK(Session_TakeEvent(g_session) == SESSION_LOGGED_OUT);
     CHECK(!Session_IsInGame(g_session));
     listen();
     CHECK(g_heard.closed == 1);
-    SESSION_SEND(g_session, net_out_close_modal(net->rev, net->random_out, buf, sizeof(buf)));
+    SESSION_SEND(g_session, net_out_close_modal(net->rev, net->opcode_cipher, buf, sizeof(buf)));
     Session_SendLoginBytes(g_session, sent, 1);
     CHECK(step(1000) == SESSION_NOTHING);
     listen();

@@ -13,12 +13,12 @@
 #include "game/rs_cs2_host.h"
 #include "game/rs_entity_overlay.h"
 #include "game/rs_minimenu_build.h"
+#include "interface/component_roles.h"
+#include "interface/component_values.h"
 #include "interface/hooks.h"
 #include "interface/interface.h"
 #include "interface/layers.h"
-#include "interface/names.h"
 #include "interface/nodes.h"
-#include "interface/values.h"
 #include "interface/widgets.h"
 #include "mem/torirs_mem.h"
 #include "plugins/plugins.h"
@@ -45,7 +45,7 @@ _Static_assert(
 /* ---- references ---- */
 
 struct ToriRS_WidgetRef
-GameCore_PluginWidget(
+GameCore_MakeWidgetRef(
     struct GameCore* core,
     int32_t node)
 {
@@ -71,34 +71,34 @@ node_ref(struct ToriRS_WidgetRef ref)
 
 /* A list that a plugin gets: as many as it has room for, and how many there are. */
 static void
-list_node(
+add_node_result(
     struct GameCore* core,
     Request* r,
     int32_t node)
 {
     if( *r->count < r->capacity )
-        r->refs[*r->count] = GameCore_PluginWidget(core, node);
+        r->refs[*r->count] = GameCore_MakeWidgetRef(core, node);
     ++*r->count;
 }
 
 static Result
-listed(Request const* r)
+get_list_result(Request const* r)
 {
     return *r->count > r->capacity ? TORIRS_CONTRACT_BUDGET_EXCEEDED : TORIRS_CONTRACT_OK;
 }
 
 static Result
-one(
+return_node(
     struct GameCore* core,
     Request* r,
     int32_t node)
 {
-    *r->refs = GameCore_PluginWidget(core, node);
+    *r->refs = GameCore_MakeWidgetRef(core, node);
     return r->refs->opaque[2] ? TORIRS_CONTRACT_OK : TORIRS_CONTRACT_UNAVAILABLE;
 }
 
 static struct ToriRS_WidgetBounds
-bounds_of(struct InterfaceBox box)
+to_widget_bounds(struct InterfaceBox box)
 {
     return (struct ToriRS_WidgetBounds){ box.x, box.y, box.width, box.height };
 }
@@ -107,7 +107,7 @@ bounds_of(struct InterfaceBox box)
 
 /* The labels of what lies on the ground: the scripts make them in layers of their own. */
 static Result
-find_labels(
+list_ground_item_labels(
     struct GameCore* core,
     Request* r)
 {
@@ -124,15 +124,16 @@ find_labels(
                                   : -1;
         int32_t label = -1;
 
-        while( layer >= 0 && (label = Interface_NextItemLabel(core->interface, layer, label)) >= 0 )
-            list_node(core, r, label);
+        while( layer >= 0 &&
+               (label = Interface_NextGroundItemLabel(core->interface, layer, label)) >= 0 )
+            add_node_result(core, r, label);
     }
-    return listed(r);
+    return get_list_result(r);
 }
 
 /* A part of the frame that has members: each in the place of its number. */
 static Result
-find_all(
+list_region_members(
     struct GameCore* core,
     Request* r)
 {
@@ -142,21 +143,21 @@ find_all(
 
     *r->count = 0;
     if( strcmp(r->name, "ground_item_labels") == 0 )
-        return find_labels(core, r);
-    count = Interface_ListPartMembers(core->interface, r->name, members);
+        return list_ground_item_labels(core, r);
+    count = Interface_ListRegionMembers(core->interface, r->name, members);
     for( int i = 0; i < count; i++ )
-        list_node(core, r, members[i]);
+        add_node_result(core, r, members[i]);
     if( count )
-        return listed(r);
-    node = Interface_FindPart(core->interface, r->name);
+        return get_list_result(r);
+    node = Interface_FindRegion(core->interface, r->name);
     if( node < 0 )
         return TORIRS_CONTRACT_UNAVAILABLE;
-    list_node(core, r, node);
-    return listed(r);
+    add_node_result(core, r, node);
+    return get_list_result(r);
 }
 
 static Result
-children(
+list_children(
     struct GameCore* core,
     int32_t node,
     Request* r)
@@ -166,21 +167,21 @@ children(
         core->interface,
         node,
         r->kind == PLUGIN_WIDGET_CHILDREN           ? CHILDREN_ALL
-        : r->kind == PLUGIN_WIDGET_DYNAMIC_CHILDREN ? CHILDREN_OF_SCRIPT
-        : r->kind == PLUGIN_WIDGET_STATIC_CHILDREN  ? CHILDREN_OF_FILE
-                                                    : CHILDREN_OPEN_IN_IT,
+        : r->kind == PLUGIN_WIDGET_DYNAMIC_CHILDREN ? CHILDREN_FROM_SCRIPTS
+        : r->kind == PLUGIN_WIDGET_STATIC_CHILDREN  ? CHILDREN_FROM_CACHE
+                                                    : CHILDREN_FROM_OPEN_INTERFACES,
         &found);
 
     for( int i = 0; i < count; i++ )
-        list_node(core, r, found[i].node);
-    return listed(r);
+        add_node_result(core, r, found[i].node);
+    return get_list_result(r);
 }
 
 /* ---- what a node is ---- */
 
 /* How the game uses a part of the frame just now. */
 static uint32_t
-facets(
+get_region_facets(
     struct GameCore* core,
     int32_t node)
 {
@@ -198,10 +199,10 @@ facets(
     {
         char name[UITREE_ROLE_NAME_MAX];
         int32_t const page =
-            Interface_FindPartMember(core->interface, UITREE_FRAME_SLOT_SIDEBAR, tab);
+            Interface_FindRegionMember(core->interface, UITREE_FRAME_SLOT_SIDEBAR, tab);
 
         snprintf(name, sizeof(name), "sidetab_%d", tab);
-        if( page < 0 || (page != node && Interface_FindPart(core->interface, name) != node) )
+        if( page < 0 || (page != node && Interface_FindRegion(core->interface, name) != node) )
             continue;
         out |= Interface_HasChildren(core->interface, page) ? TORIRS_WIDGET_FACET_GIVEN : 0;
         out |= !Interface_IsHidden(core->interface, page) ? TORIRS_WIDGET_FACET_SELECTED : 0;
@@ -210,24 +211,24 @@ facets(
     }
     if( type == UIELEM_BUILTIN_MINIMAP || type == UIELEM_BUILTIN_COMPASS )
     {
-        out |= (type == UIELEM_BUILTIN_MINIMAP ? MiniMap_ShowsMap(&core->minimap)
-                                               : MiniMap_ShowsCompass(&core->minimap))
+        out |= (type == UIELEM_BUILTIN_MINIMAP ? MiniMap_IsMapVisible(&core->minimap)
+                                               : MiniMap_IsCompassVisible(&core->minimap))
                    ? TORIRS_WIDGET_FACET_DRAWN
                    : 0;
-        out |= MiniMap_ShowsCompass(&core->minimap) ? TORIRS_WIDGET_FACET_ORIENTED : 0;
-        out |= MiniMap_ShowsMap(&core->minimap) ? TORIRS_WIDGET_FACET_WALKABLE : 0;
+        out |= MiniMap_IsCompassVisible(&core->minimap) ? TORIRS_WIDGET_FACET_ORIENTED : 0;
+        out |= MiniMap_IsMapVisible(&core->minimap) ? TORIRS_WIDGET_FACET_WALKABLE : 0;
     }
     if( running >= 0 && VarPManager_GetVarp(&core->varps, running) &&
-        Interface_FindPart(core->interface, "orb_run") == node )
+        Interface_FindRegion(core->interface, "orb_run") == node )
         out |= TORIRS_WIDGET_FACET_ACTIVE;
     if( special >= 0 && VarPManager_GetVarp(&core->varps, special) &&
-        Interface_FindPart(core->interface, "orb_spec") == node )
+        Interface_FindRegion(core->interface, "orb_spec") == node )
         out |= TORIRS_WIDGET_FACET_ACTIVE;
     return out;
 }
 
 static void
-state_of(
+fill_widget_state(
     struct GameCore* core,
     int32_t node,
     struct ToriRS_WidgetState* out)
@@ -236,26 +237,26 @@ state_of(
 
     Interface_ReadWidgetState(
         core->interface,
-        &core->tree_asks,
+        &core->tree_host,
         core->pointer.interaction.published_hover_com_id,
         node,
         &now);
-    out->bounds = bounds_of(now.drawn);
-    out->local = bounds_of(now.in_parent);
-    out->presented = now.is_seen;
+    out->bounds = to_widget_bounds(now.drawn);
+    out->local = to_widget_bounds(now.in_parent);
+    out->presented = now.is_visible;
     out->own_hidden = now.is_hidden;
     out->native_hidden = now.is_hidden_by_game;
     out->input_present = now.is_usable;
-    out->graphic_token = (uint32_t)now.picture << 8 ^ ((uint32_t)now.frame & 0xff);
-    out->paints_own_art = now.paints;
+    out->graphic_token = (uint32_t)now.sprite << 8 ^ ((uint32_t)now.frame & 0xff);
+    out->paints_own_art = now.has_sprite;
     out->text_hash = now.text_hash;
-    out->facets = facets(core, node);
+    out->facets = get_region_facets(core, node);
     out->incarnation = now.incarnation;
 }
 
 /* A model is known by the number that v3's names are made of. */
 static void
-model_of(
+decode_model_name(
     int obj,
     int name,
     int* kind,
@@ -290,7 +291,7 @@ model_of(
 }
 
 static int
-runelite_type(int type)
+to_runelite_widget_type(int type)
 {
     switch( type )
     {
@@ -318,13 +319,13 @@ runelite_type(int type)
 
 /* One that a script made goes by the component that it is in. */
 static int
-runelite_id(struct InterfaceNode const* node)
+to_runelite_widget_id(struct InterfaceNode const* node)
 {
     return node->child >= 0 ? node->parent : node->component;
 }
 
 static void
-detail_of(
+fill_widget_detail(
     struct GameCore* core,
     int32_t node,
     struct ToriRS_WidgetDetail* d)
@@ -349,21 +350,21 @@ detail_of(
     Interface_ReadWidgetDetail(ui, node, &has);
     *d = (struct ToriRS_WidgetDetail){
         .struct_size = d->struct_size,
-        .id = runelite_id(&is),
+        .id = to_runelite_widget_id(&is),
         .index = is.child,
-        .type = runelite_type(is.type),
+        .type = to_runelite_widget_type(is.type),
         .content_type = is.client_code,
         .item_id = is.obj >= 0 ? is.obj : -1,
         .item_quantity = is.obj >= 0 ? has.obj_count : 0,
-        .sprite_id = is.obj < 0 && has.picture > 0 && is.type != UIELEM_BUILTIN_COMPASS
-                         ? Scene_GraphicId(core->scene, has.picture)
+        .sprite_id = is.obj < 0 && has.sprite > 0 && is.type != UIELEM_BUILTIN_COMPASS
+                         ? Scene_FindSpriteCacheId(core->scene, has.sprite)
                          : -1,
         .model_id = -1,
         .animation_id = has.animation,
         .font_id = has.font >= 0 ? has.font : -1,
         .text_color = has.colour,
-        .hidden = !Interface_IsWidgetSeen(
-            ui, &core->tree_asks, core->pointer.interaction.published_hover_com_id, node),
+        .hidden = !Interface_IsWidgetVisible(
+            ui, &core->tree_host, core->pointer.interaction.published_hover_com_id, node),
         .self_hidden = Interface_IsHidden(ui, node),
         .original_x = has.x,
         .original_y = has.y,
@@ -374,9 +375,9 @@ detail_of(
         .scroll_width = has.scroll_width,
         .scroll_height = has.scroll_height,
         .opacity = has.transparency,
-        .parent_id = runelite_id(&above),
+        .parent_id = to_runelite_widget_id(&above),
     };
-    model_of(is.obj, has.model, &kind, &d->model_id);
+    decode_model_name(is.obj, has.model, &kind, &d->model_id);
     d->model_type = model_types[kind];
     snprintf(d->text, sizeof(d->text), "%s", has.text);
     snprintf(d->name, sizeof(d->name), "%s", has.option);
@@ -386,7 +387,7 @@ detail_of(
         d->action_count = has.operations[i][0] ? i + 1 : d->action_count;
     }
     /* Last: a layout may move the words. */
-    Interface_FindBoxes(ui, node, &drawn, &in_parent);
+    Interface_GetBoxes(ui, node, &drawn, &in_parent);
     d->x = drawn.x;
     d->y = drawn.y;
     d->width = drawn.width;
@@ -398,7 +399,7 @@ detail_of(
 /* ---- a script that listens on it, and its arguments ---- */
 
 static void
-list_argument(
+add_listener_argument(
     Request* r,
     struct ToriRS_WidgetListenerArg const* arg)
 {
@@ -408,7 +409,7 @@ list_argument(
 }
 
 static Result
-listener_of(
+fill_listener(
     struct GameCore* core,
     int32_t node,
     Request* r)
@@ -466,7 +467,7 @@ listener_of(
     if( !sent && !found )
         return TORIRS_CONTRACT_UNAVAILABLE;
     count = sent ? sent->int_arg_count : hook.count;
-    list_argument(
+    add_listener_argument(
         r, &(struct ToriRS_WidgetListenerArg){ .int_value = sent ? sent->script_id : hook.script });
     for( int i = 0; i < count; i++ )
     {
@@ -482,16 +483,16 @@ listener_of(
                 "%s",
                 sent ? sent->str_args[strings] : hook.texts[strings]);
         strings += arg.is_string;
-        list_argument(r, &arg);
+        add_listener_argument(r, &arg);
     }
-    return listed(r);
+    return get_list_result(r);
 }
 
 /* ---- its options ---- */
 
 /* A plugin that hides a part may still use it. */
 static Result
-use_option(
+run_widget_option(
     struct GameCore* core,
     int32_t node,
     Request* r)
@@ -500,7 +501,7 @@ use_option(
     Result result = TORIRS_CONTRACT_STALE_REFERENCE;
     int row;
 
-    if( !Interface_IsWidgetUsable(core->interface, &core->tree_asks, node) )
+    if( !Interface_IsWidgetUsable(core->interface, &core->tree_host, node) )
         return TORIRS_CONTRACT_NATIVE_BLOCKED;
     menu = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*menu)); /* too large for a stack */
     assert(menu);
@@ -515,13 +516,13 @@ use_option(
             };
             snprintf(r->actions[i].label, sizeof(r->actions[i].label), "%s", menu->options[i].text);
         }
-        result = listed(r);
+        result = get_list_result(r);
     }
     else if(
         (row = RS_Minimenu_WidgetActionIndex(menu, r->action.operation, r->action.revision)) >= 0 )
     {
         menu->options[row].pick.allow_plugin_hidden = 1;
-        GameCore_RunMenuRow(core, &menu->options[row], 0, 0);
+        GameCore_RunMenuOption(core, &menu->options[row], 0, 0);
         result = TORIRS_CONTRACT_OK;
     }
     ToriMem_Free(ToriMem_Plugins(), menu);
@@ -549,7 +550,7 @@ click_node(
                  .allow_plugin_hidden = 1 },
     };
 
-    GameCore_RunMenuRow(core, &row, 0, 0);
+    GameCore_RunMenuOption(core, &row, 0, 0);
     return 1;
 }
 
@@ -568,41 +569,41 @@ if_click(
 /* ---- pictures, items and models on a node ---- */
 
 void
-GameCore_ReleasePluginImage(
+GameCore_RemovePluginSprite(
     struct GameCore* core,
     int image)
 {
     if( !core->interface )
         return;
-    Interface_ForgetPicture(core->interface, image);
-    GameCore_LendPicture(core, image, false);
+    Interface_RemoveSpriteEverywhere(core->interface, image);
+    GameCore_SetSpriteBorrowed(core, image, false);
 }
 
 /* v3's modes of the number on an icon, from the contract's. */
 static int
-number_mode(int quantity)
+to_number_mode(int quantity)
 {
     return quantity < 0 ? -1 : quantity == 0 ? 2 : quantity == 1 ? 1 : 0;
 }
 
 static Result
-result_of(enum InterfaceWidgetAnswer answer)
+to_contract_result(enum InterfaceWidgetResult answer)
 {
     static Result const results[] = {
         [WIDGET_CHANGED] = TORIRS_CONTRACT_OK,
         [WIDGET_FAILED] = TORIRS_CONTRACT_FAILED,
-        [WIDGET_IS_GONE] = TORIRS_CONTRACT_STALE_REFERENCE,
-        [WIDGET_IS_BLOCKED] = TORIRS_CONTRACT_NATIVE_BLOCKED,
-        [WIDGET_IS_WRONG] = TORIRS_CONTRACT_INVALID_ARGUMENT,
-        [WIDGET_IS_FULL] = TORIRS_CONTRACT_BUDGET_EXCEEDED,
-        [WIDGET_IS_ELSEWHERE] = TORIRS_CONTRACT_UNSUPPORTED_LAYOUT,
+        [WIDGET_NOT_FOUND] = TORIRS_CONTRACT_STALE_REFERENCE,
+        [WIDGET_NOT_ALLOWED] = TORIRS_CONTRACT_NATIVE_BLOCKED,
+        [WIDGET_BAD_ARGUMENT] = TORIRS_CONTRACT_INVALID_ARGUMENT,
+        [WIDGET_TOO_MANY_OWNERS] = TORIRS_CONTRACT_BUDGET_EXCEEDED,
+        [WIDGET_NOT_IN_WORLD_LAYER] = TORIRS_CONTRACT_UNSUPPORTED_LAYOUT,
     };
 
     return results[answer];
 }
 
 static Result
-set_picture(
+set_widget_sprite(
     struct GameCore* core,
     uint64_t owner,
     Request const* r,
@@ -611,12 +612,12 @@ set_picture(
     bool const sized = r->kind == PLUGIN_WIDGET_SET_IMAGE;
 
     if( picture > 0 )
-        GameCore_LendPicture(core, picture, true);
-    return result_of(Interface_ChangeWidget(
+        GameCore_SetSpriteBorrowed(core, picture, true);
+    return to_contract_result(Interface_ChangeWidget(
         core->interface,
         &(struct InterfaceWidgetChange){ .kind = r->kind == PLUGIN_WIDGET_SET_MASK ? WIDGET_SET_MASK
-                                                 : sized ? WIDGET_SET_SIZED_PICTURE
-                                                         : WIDGET_SET_PICTURE,
+                                                 : sized ? WIDGET_SET_SIZED_SPRITE
+                                                         : WIDGET_SET_SPRITE,
                                          .node = node_ref(r->ref),
                                          .owner = owner,
                                          .a = picture,
@@ -634,7 +635,7 @@ set_item(
     struct InterfaceNode const is = Interface_DescribeNode(core->interface, node);
     int const obj = r->a < 0 ? -1 : r->a;
     int const count = r->a < 0 ? 0 : r->b;
-    int const mode = number_mode(r->id);
+    int const mode = to_number_mode(r->id);
 
     if( is.type != UIELEM_RS_GRAPHIC && (is.type != UIELEM_CC_OBJ || is.owner) )
         return TORIRS_CONTRACT_NATIVE_BLOCKED;
@@ -643,10 +644,10 @@ set_item(
         GameCore_SetComponentObj(core, node, obj, count, mode < 0 ? 0 : mode);
         return TORIRS_CONTRACT_OK;
     }
-    return result_of(Interface_ChangeWidget(
+    return to_contract_result(Interface_ChangeWidget(
         core->interface,
         &(struct InterfaceWidgetChange){
-            .kind = WIDGET_SET_GAMES_ITEM,
+            .kind = WIDGET_SET_GAME_ITEM,
             .node = node_ref(r->ref),
             .owner = owner,
             .a = obj,
@@ -657,7 +658,7 @@ set_item(
 
 /* Of a model that this plugin has made. */
 static Result
-change_model(
+change_widget_model(
     struct GameCore* core,
     uint64_t owner,
     int32_t node,
@@ -682,9 +683,9 @@ change_model(
         GameCore_ShowModelOnComponent(
             core,
             node,
-            r->a == TORIRS_WIDGET_MODEL_NPC     ? COMPONENT_SHOWS_NPC_HEAD
-            : r->a == TORIRS_WIDGET_MODEL_MODEL ? COMPONENT_SHOWS_MODEL
-                                                : COMPONENT_SHOWS_OWN_HEAD,
+            r->a == TORIRS_WIDGET_MODEL_NPC     ? COMPONENT_MODEL_NPC_HEAD
+            : r->a == TORIRS_WIDGET_MODEL_MODEL ? COMPONENT_MODEL_CACHE
+                                                : COMPONENT_MODEL_PLAYER_HEAD,
             r->b);
     return TORIRS_CONTRACT_OK;
 }
@@ -705,38 +706,38 @@ read_node(
     switch( r->kind )
     {
     case PLUGIN_WIDGET_PARENT:
-        return one(core, r, Interface_FindParent(core->interface, node));
+        return return_node(core, r, Interface_FindParent(core->interface, node));
     case PLUGIN_WIDGET_CHILDREN:
     case PLUGIN_WIDGET_DYNAMIC_CHILDREN:
     case PLUGIN_WIDGET_STATIC_CHILDREN:
     case PLUGIN_WIDGET_NESTED_CHILDREN:
-        return children(core, node, r);
+        return list_children(core, node, r);
     case PLUGIN_WIDGET_BOUNDS:
     case PLUGIN_WIDGET_LOCAL_BOUNDS:
-        Interface_FindBoxes(core->interface, node, &drawn, &in_parent);
-        *r->bounds = bounds_of(r->kind == PLUGIN_WIDGET_BOUNDS ? drawn : in_parent);
+        Interface_GetBoxes(core->interface, node, &drawn, &in_parent);
+        *r->bounds = to_widget_bounds(r->kind == PLUGIN_WIDGET_BOUNDS ? drawn : in_parent);
         return TORIRS_CONTRACT_OK;
     case PLUGIN_WIDGET_VISIBLE:
-        *r->flag = Interface_IsWidgetSeen(
+        *r->flag = Interface_IsWidgetVisible(
             core->interface,
-            &core->tree_asks,
+            &core->tree_host,
             core->pointer.interaction.published_hover_com_id,
             node);
         return TORIRS_CONTRACT_OK;
     case PLUGIN_WIDGET_STATE:
-        state_of(core, node, r->state);
+        fill_widget_state(core, node, r->state);
         return TORIRS_CONTRACT_OK;
     case PLUGIN_WIDGET_DETAIL:
-        detail_of(core, node, r->detail);
+        fill_widget_detail(core, node, r->detail);
         return TORIRS_CONTRACT_OK;
     case PLUGIN_WIDGET_MODEL:
         Interface_ReadWidgetDetail(core->interface, node, &has);
-        model_of(
+        decode_model_name(
             Interface_DescribeNode(core->interface, node).obj, has.model, &kind, &r->model->id);
         r->model->kind = kind == TORIRS_WIDGET_MODEL_PLAYER ? TORIRS_WIDGET_MODEL_NONE : kind;
         return TORIRS_CONTRACT_OK;
     case PLUGIN_WIDGET_LISTENER:
-        return listener_of(core, node, r);
+        return fill_listener(core, node, r);
     case PLUGIN_WIDGET_TEXT:
         if( Interface_DescribeNode(core->interface, node).type != UIELEM_RS_TEXT )
             return TORIRS_CONTRACT_UNAVAILABLE;
@@ -744,9 +745,9 @@ read_node(
         *r->count = strlen(has.text) + 1;
         if( r->capacity )
             snprintf(r->text, r->capacity, "%s", has.text);
-        return listed(r);
+        return get_list_result(r);
     case PLUGIN_WIDGET_ACTIONS:
-        return use_option(core, node, r);
+        return run_widget_option(core, node, r);
     default:
         return TORIRS_CONTRACT_UNAVAILABLE;
     }
@@ -754,7 +755,7 @@ read_node(
 
 /* A node that this plugin makes in another one. */
 static Result
-create(
+create_widget(
     struct GameCore* core,
     uint64_t owner,
     Request* r)
@@ -763,13 +764,15 @@ create(
                                           : r->kind == PLUGIN_WIDGET_CREATE_RECT  ? WIDGET_RECT
                                           : r->kind == PLUGIN_WIDGET_CREATE_MODEL ? WIDGET_MODEL
                                                                                   : WIDGET_IMAGE;
-    int const font = kind == WIDGET_TEXT
-                         ? GameCore_FontForComponent(core, Revision_FindFont(core->revision, "p11"))
-                         : -1;
+    int const font =
+        kind == WIDGET_TEXT
+            ? GameCore_LockComponentFont(core, Revision_FindFont(core->revision, "p11"))
+            : -1;
     int32_t const made =
-        Interface_MakeWidget(core->interface, node_ref(r->ref), owner, kind, r->name, font);
+        Interface_CreateWidget(core->interface, node_ref(r->ref), owner, kind, r->name, font);
 
-    return one(core, r, made) == TORIRS_CONTRACT_OK ? TORIRS_CONTRACT_OK : TORIRS_CONTRACT_FAILED;
+    return return_node(core, r, made) == TORIRS_CONTRACT_OK ? TORIRS_CONTRACT_OK
+                                                            : TORIRS_CONTRACT_FAILED;
 }
 
 /* Those that are the interface's alone. */
@@ -778,7 +781,7 @@ static enum InterfaceWidgetChangeKind const k_changes[] = {
     [PLUGIN_WIDGET_SIZE] = WIDGET_SET_SIZE,
     [PLUGIN_WIDGET_HIDDEN] = WIDGET_SET_HIDDEN,
     [PLUGIN_WIDGET_TEXT_OUTLINE] = WIDGET_SET_OUTLINE,
-    [PLUGIN_WIDGET_PROJECTION_HEIGHT] = WIDGET_SET_LIFT,
+    [PLUGIN_WIDGET_PROJECTION_HEIGHT] = WIDGET_SET_EXTRA_HEIGHT,
     [PLUGIN_WIDGET_OPACITY] = WIDGET_SET_OPACITY,
     [PLUGIN_WIDGET_ANCHOR] = WIDGET_SET_ANCHOR,
     [PLUGIN_WIDGET_RESET] = WIDGET_RESET,
@@ -790,14 +793,14 @@ static enum InterfaceWidgetChangeKind const k_changes[] = {
     [PLUGIN_WIDGET_TEXT_COLOR] = WIDGET_SET_TEXT_COLOUR,
     [PLUGIN_WIDGET_TEXT_ALIGN] = WIDGET_SET_TEXT_ALIGN,
     [PLUGIN_WIDGET_SET_RECT] = WIDGET_SET_RECT,
-    [PLUGIN_WIDGET_NATIVE_HIDDEN] = WIDGET_SET_GAMES_HIDDEN,
+    [PLUGIN_WIDGET_NATIVE_HIDDEN] = WIDGET_SET_GAME_HIDDEN,
     [PLUGIN_WIDGET_SCROLL_SIZE] = WIDGET_SET_SCROLL_SIZE,
-    [PLUGIN_WIDGET_NATIVE_TEXT] = WIDGET_SET_GAMES_TEXT,
-    [PLUGIN_WIDGET_NATIVE_TEXT_COLOR] = WIDGET_SET_GAMES_TEXT_COLOUR,
+    [PLUGIN_WIDGET_NATIVE_TEXT] = WIDGET_SET_GAME_TEXT,
+    [PLUGIN_WIDGET_NATIVE_TEXT_COLOR] = WIDGET_SET_GAME_TEXT_COLOUR,
 };
 
 static Result
-change(
+change_widget(
     struct GameCore* core,
     uint64_t owner,
     int32_t node,
@@ -807,7 +810,7 @@ change(
     SceneId picture;
 
     if( kind < sizeof(k_changes) / sizeof(k_changes[0]) && k_changes[kind] != WIDGET_CHANGE_NONE )
-        return result_of(Interface_ChangeWidget(
+        return to_contract_result(Interface_ChangeWidget(
             core->interface,
             &(struct InterfaceWidgetChange){ .kind = k_changes[kind],
                                              .node = node_ref(r->ref),
@@ -820,29 +823,30 @@ change(
     switch( r->kind )
     {
     case PLUGIN_WIDGET_REVALIDATE:
-        Interface_Layout(core->interface);
+        Interface_UpdateLayout(core->interface);
         return TORIRS_CONTRACT_OK;
     case PLUGIN_WIDGET_INVOKE:
-        return use_option(core, node, r);
+        return run_widget_option(core, node, r);
     case PLUGIN_WIDGET_SET_ITEM:
         return set_item(core, owner, node, r);
     case PLUGIN_WIDGET_SET_MODEL:
     case PLUGIN_WIDGET_SET_MODEL_POSE:
     case PLUGIN_WIDGET_SET_MODEL_ANIM:
-        return change_model(core, owner, node, r);
+        return change_widget_model(core, owner, node, r);
     case PLUGIN_WIDGET_SET_MASK:
-        return set_picture(core, owner, r, r->id < 0 ? 0 : core->plugins->images[r->id]);
+        return set_widget_sprite(core, owner, r, r->id < 0 ? 0 : core->plugins->images[r->id]);
     case PLUGIN_WIDGET_SET_IMAGE:
-        return set_picture(core, owner, r, core->plugins->images[r->id]);
+        return set_widget_sprite(core, owner, r, core->plugins->images[r->id]);
     default:
         assert(r->kind == PLUGIN_WIDGET_SET_SPRITE);
-        picture = GameCore_LoadGraphic(core, r->a);
-        return picture <= 0 ? TORIRS_CONTRACT_UNAVAILABLE : set_picture(core, owner, r, picture);
+        picture = GameCore_LoadSprite(core, r->a);
+        return picture <= 0 ? TORIRS_CONTRACT_UNAVAILABLE
+                            : set_widget_sprite(core, owner, r, picture);
     }
 }
 
 static Result
-request(
+handle_widget_request(
     void* user,
     uint64_t owner,
     Request* r)
@@ -853,15 +857,15 @@ request(
 
     if( r->kind == PLUGIN_WIDGET_RESET_OWNER )
     {
-        Interface_ResetWidgetsOf(core->interface, owner);
+        Interface_ResetPluginChanges(core->interface, owner);
         return TORIRS_CONTRACT_OK;
     }
     if( r->kind == PLUGIN_WIDGET_FIND_ALL )
-        return find_all(core, r);
+        return list_region_members(core, r);
     if( r->kind == PLUGIN_WIDGET_FIND )
-        return one(core, r, Interface_FindPart(core->interface, r->name));
+        return return_node(core, r, Interface_FindRegion(core->interface, r->name));
     if( r->kind == PLUGIN_WIDGET_GET )
-        return one(core, r, Interface_FindNode(core->interface, r->id));
+        return return_node(core, r, Interface_FindNode(core->interface, r->id));
     node = Interface_ResolveNode(core->interface, node_ref(r->ref));
     if( node < 0 )
         return TORIRS_CONTRACT_STALE_REFERENCE;
@@ -877,9 +881,9 @@ request(
     case PLUGIN_WIDGET_CREATE_ITEM:
     case PLUGIN_WIDGET_CREATE_RECT:
     case PLUGIN_WIDGET_CREATE_MODEL:
-        return create(core, owner, r);
+        return create_widget(core, owner, r);
     default:
-        return change(core, owner, node, r);
+        return change_widget(core, owner, node, r);
     }
 }
 
@@ -896,7 +900,7 @@ component_rect(
     int32_t const node = Interface_FindNode(core->interface, component);
     struct InterfaceBox drawn;
 
-    if( node < 0 || !Interface_FindLaidOutBox(core->interface, node, &drawn) )
+    if( node < 0 || !Interface_GetLastBox(core->interface, node, &drawn) )
         return 0;
     *out_x = drawn.x;
     *out_y = drawn.y;
@@ -908,13 +912,13 @@ component_rect(
 /* Whoever watches a component is told when it comes, goes or changes. v3's host compares each that
  * is watched with what it was, for a plugin that is on has asked for that. */
 void
-GameCore_PluginsLayout(struct GameCore* core)
+GameCore_LayoutPlugins(struct GameCore* core)
 {
-    struct InterfaceAge age;
+    struct InterfaceTreeVersion age;
 
     if( !core->plugins || !core->interface || !PluginHost_Started(core->plugins->host) )
         return;
-    age = Interface_Age(core->interface);
+    age = Interface_GetTreeVersion(core->interface);
     PluginHost_WidgetsChanged(
         core->plugins->host, Interface_TopGroup(core->interface) >= 0 ? age.tree : 0, age.changes);
     PluginHost_WidgetStates(core->plugins->host);
@@ -923,7 +927,7 @@ GameCore_PluginsLayout(struct GameCore* core)
 void
 PluginExec_Widgets(struct ToriRS_PluginEngine* t)
 {
-    t->widget_request = request;
+    t->widget_request = handle_widget_request;
     t->component_rect = component_rect;
     t->if_click = if_click;
 }

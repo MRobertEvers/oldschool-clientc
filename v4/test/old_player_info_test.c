@@ -5,7 +5,7 @@
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
 #include "streams/rsprot_info.h"
-#include "world/old_players.h"
+#include "world/appearance_cache.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -52,7 +52,7 @@ is_look(
 int
 main(void)
 {
-    struct OldPlayers* old;
+    struct AppearanceCache* old;
     struct RsprotInfoOp* ops;
     int const none[1] = { -1 };
     int const both[2] = { 5, 9 };
@@ -101,44 +101,44 @@ main(void)
     setvbuf(stdout, NULL, _IOLBF, 0);
     ToriMem_Init();
     ToriMem_InstallAll();
-    old = OldPlayers_New();
+    old = AppearanceCache_New();
     ops = come;
-    CHECK(OldPlayers_Read(old, none, 0, &ops, 8) == 8);
+    CHECK(AppearanceCache_CompletePacket(old, none, 0, &ops, 8) == 8);
     CHECK(ops == come);
     ops = go;
-    CHECK(OldPlayers_Read(old, both, 2, &ops, 5) == 5);
+    CHECK(AppearanceCache_CompletePacket(old, both, 2, &ops, 5) == 5);
     CHECK(ops == go);
 
     ops = back;
-    CHECK(OldPlayers_Read(old, one, 1, &ops, 4) == 5);
+    CHECK(AppearanceCache_CompletePacket(old, one, 1, &ops, 4) == 5);
     CHECK(ops[2].kind == RSPROT_OP_ADD_NEW && ops[2].value == 9);
     CHECK(is_look(&ops[3], "a hat"));
     CHECK(ops[4].kind == RSPROT_OP_DELTA_XZ);
     printf("ok   he looks as he did when he was last in sight\n");
 
     ops = back_in_another;
-    CHECK(OldPlayers_Read(old, none, 0, &ops, 4) == 5);
+    CHECK(AppearanceCache_CompletePacket(old, none, 0, &ops, 4) == 5);
     CHECK(is_look(&ops[2], "a crown"));
     CHECK(is_look(&ops[4], "a crown"));
     ops = &back[2];
-    CHECK(OldPlayers_Read(old, none, 0, &ops, 1) == 2);
+    CHECK(AppearanceCache_CompletePacket(old, none, 0, &ops, 1) == 2);
     CHECK(is_look(&ops[1], "a crown"));
     ops = &come[2];
-    CHECK(OldPlayers_Read(old, none, 0, &ops, 1) == 2);
+    CHECK(AppearanceCache_CompletePacket(old, none, 0, &ops, 1) == 2);
     CHECK(is_look(&ops[1], "shoes"));
     printf("ok   the newest is kept\n");
 
     ops = speak;
-    CHECK(OldPlayers_Read(old, both, 2, &ops, 7) == 7);
+    CHECK(AppearanceCache_CompletePacket(old, both, 2, &ops, 7) == 7);
     CHECK(old->speech_count == 2);
     CHECK(old->speeches[0].player == -1 && strcmp(old->speeches[0].forced_text, "One") == 0);
     CHECK(old->speeches[1].player == 9 && strcmp(old->speeches[1].forced_text, "Two") == 0);
     CHECK(ops[2].kind == RSPROT_OP_NONE && ops[6].kind == RSPROT_OP_NONE);
     ops = &back[3];
-    CHECK(OldPlayers_Read(old, both, 2, &ops, 1) == 1);
+    CHECK(AppearanceCache_CompletePacket(old, both, 2, &ops, 1) == 1);
     CHECK(old->speech_count == 0);
     ops = chat;
-    CHECK(OldPlayers_Read(old, both, 2, &ops, 2) == 2);
+    CHECK(AppearanceCache_CompletePacket(old, both, 2, &ops, 2) == 2);
     CHECK(old->speech_count == 1);
     CHECK(old->speeches[0].player == 9 && !old->speeches[0].forced_text);
     CHECK(old->speeches[0].packed_text == packed && old->speeches[0].packed_size == 2);
@@ -147,11 +147,11 @@ main(void)
     CHECK(ops[1].kind == RSPROT_OP_NONE); /* v3 would show it as it came */
     printf("ok   what is said, by whom, and once\n");
 
-    OldPlayers_Free(old);
-    old = OldPlayers_New();
+    AppearanceCache_Free(old);
+    old = AppearanceCache_New();
     ops = &back[2];
-    CHECK(OldPlayers_Read(old, none, 0, &ops, 1) == 1);
-    OldPlayers_Free(old);
+    CHECK(AppearanceCache_CompletePacket(old, none, 0, &ops, 1) == 1);
+    AppearanceCache_Free(old);
     printf("old_player_info: PASS\n");
     return 0;
 }

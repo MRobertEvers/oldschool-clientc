@@ -72,7 +72,7 @@ listen_to(struct Server* server)
     struct ToriRS_CmdHeader header;
 
     g_heard.dialled = g_heard.closed = g_heard.messages = g_heard.count = 0;
-    while( ToriRS_Network_PopOut(GameCore_Network(server->core), &header, payload) )
+    while( ToriRS_Network_PopOut(GameCore_GetNetwork(server->core), &header, payload) )
     {
         g_heard.dialled += header.type == TORIRS_NET_OUT_CONNECT;
         g_heard.closed += header.type == TORIRS_NET_OUT_DISCONNECT;
@@ -238,12 +238,12 @@ check_failed(
     struct GameCore* core,
     int reply)
 {
-    struct RS_LoginReply const* const words = RS_LoginReplies_Get(&core->revision->words, reply);
+    struct RS_LoginReply const* const words = RS_LoginReplies_Get(&core->revision->texts, reply);
     char number[32];
 
     frames(core, 2);
     CHECK(!GameCore_IsLoggingIn(core));
-    CHECK(GameCore_Network(core)->state == TORIRS_NET_DISCONNECTED);
+    CHECK(GameCore_GetNetwork(core)->state == TORIRS_NET_DISCONNECTED);
     CHECK(Session_LoginReply(core->session) == reply);
     CHECK(Title_IsOpen(&core->title));
     if( !words )
@@ -262,9 +262,9 @@ wait_for_tick(
     struct Server* server,
     int tick)
 {
-    for( int i = 0; i < 500 && server->core->server_ticks < tick; i++ )
+    for( int i = 0; i < 500 && server->core->server_tick_count < tick; i++ )
         frames(server->core, 1);
-    CHECK(server->core->server_ticks == tick);
+    CHECK(server->core->server_tick_count == tick);
 }
 
 static void
@@ -304,7 +304,7 @@ test_accepted(struct Server* server)
 
     /* A tick of the game directly behind it, in the same read. */
     bring_to(server, REQUEST_SENT);
-    ticks = server->core->server_ticks;
+    ticks = server->core->server_tick_count;
     send_bytes(server, ok, count);
     send_tick(server, 0);
     server_give(server, 1 << 20);
@@ -321,7 +321,7 @@ test_accepted(struct Server* server)
     answer_in(server, k_session_id, 9, 1);
     frames(server->core, 1);
     start_ciphers(server);
-    ticks = server->core->server_ticks;
+    ticks = server->core->server_tick_count;
     send_bytes(server, ok, count);
     send_tick(server, 0);
     answer_in(server, NULL, 0, 1);
@@ -466,16 +466,16 @@ static void
 test_given_up_everywhere(struct Server* server)
 {
     struct GameCore* const core = server->core;
-    int const tasks = GameCoreScheduler_Count(core->scheduler);
+    int const tasks = GameCoreScheduler_CountTasks(core->scheduler);
 
     for( int stage = 0; stage < STAGES; stage++ )
     {
-        GameCore_Network(core)->login_reply = 0;
+        GameCore_GetNetwork(core)->login_reply = 0;
         bring_to(server, stage);
-        CHECK(GameCoreScheduler_Count(core->scheduler) == tasks + 1);
+        CHECK(GameCoreScheduler_CountTasks(core->scheduler) == tasks + 1);
         press(core, TORIRS_OSRSKEY_ESCAPE);
         CHECK(!GameCore_IsLoggingIn(core));
-        CHECK(GameCoreScheduler_Count(core->scheduler) == tasks);
+        CHECK(GameCoreScheduler_CountTasks(core->scheduler) == tasks);
         listen_to(server);
         CHECK(g_heard.closed == 1);
         CHECK(g_heard.count == 0);
@@ -483,7 +483,7 @@ test_given_up_everywhere(struct Server* server)
         server_give(server, 100);
         link_status(server, TORIRS_NET_STATUS_DISCONNECTED);
         frames(core, 3);
-        CHECK(GameCore_Network(core)->state == TORIRS_NET_DISCONNECTED);
+        CHECK(GameCore_GetNetwork(core)->state == TORIRS_NET_DISCONNECTED);
         CHECK(Session_LoginReply(core->session) == TORIRS_NET_LOGIN_REPLY_CONNECT_FAILED);
         CHECK(!shows(core, "rror connecting"));
         CHECK(Title_IsOpen(&core->title));
@@ -527,7 +527,7 @@ test_taken_up_again(struct Server* server)
     frames(core, 2);
     CHECK(Session_IsInGame(core->session));
     CHECK(!Session_IsNewLogin(core->session));
-    CHECK(!Session_Reconnecting(core->session));
+    CHECK(!Session_IsReconnecting(core->session));
     CHECK(Session_Player(core->session).slot == g_rec.local_player_index);
     CHECK(Session_Player(core->session).staff_mod_level == 2);
     log_out(server);
@@ -548,9 +548,9 @@ test_left_another_world(struct Server* server)
     char line[64];
 
     core->protocol = GameProtoRev_ByName("rs289");
-    its_server = RevisionRules_Server(core->revision, core->protocol);
+    its_server = RevisionRules_MakeSessionServer(core->revision, core->protocol);
     core->session = Session_New(&its_server);
-    ToriRS_Network_SetSeedFn(GameCore_Network(core), seed_fn, server);
+    ToriRS_Network_SetSeedFn(GameCore_GetNetwork(core), seed_fn, server);
     GameCore_LogIn(core, NAME, PASSWORD);
     frames(core, 1);
     link_status(server, TORIRS_NET_STATUS_CONNECTED);
@@ -693,7 +693,7 @@ start_client_as(
     static struct GameHost host = { .now_us = now_us };
     struct GameCore* core;
 
-    host.store = g_px;
+    host.v3_io = g_px;
     g_revision = load_revision(MANIFEST);
     config.revision = g_revision;
     core = GameCore_New(&config, &host);

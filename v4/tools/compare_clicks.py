@@ -9,7 +9,7 @@ with what in them.
 
 --taps: each left click becomes the shortest tap there is. The finger comes, presses, lifts and is gone in ONE frame, and
 nothing pointed at the place before. v4 has to send for it what v4 sends for the mouse. (v3 keeps such a tap until a
-frame has picked at its place, src/input/torirs_world_tap.c; v4 picks before it runs the click: GameCore_Pick.)
+frame has picked at its place, src/input/torirs_world_tap.c; v4 picks before it runs the click: GameCore_PickUnderPointer.)
 
 Two things are not in a recording, so three numbers may differ a little, and it is said where they do:
   how far v3's clock was into a step (0..19 ms) when its first frame began: that is tried, in steps of 2 ms;

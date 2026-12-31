@@ -86,7 +86,7 @@ who_it_is(
     {
         struct Who const* const w = &k_who[i];
 
-        core->features.is_phone = core->features.fingers = w->phone;
+        core->features.is_phone = core->features.has_touch = w->phone;
         r->profile.features.clienttype = w->of_revision;
         r->profile.features.on_mobile = w->of_revision < 0 ? -1 : is_mobile(w->of_revision);
         r->manifest.clienttype = w->of_manifest;
@@ -98,9 +98,9 @@ who_it_is(
         GameCore_ChooseClientType(core);
         CHECK(core->phone.client_type == w->type);
         CHECK(core->phone.mobile == w->mobile);
-        CHECK(core->phone.fingers == w->fingers);
-        CHECK(GameCore_Network(core)->client_type == w->type);
-        CHECK(GameCore_Network(core)->platform_type == w->in_login);
+        CHECK(core->phone.has_touch == w->fingers);
+        CHECK(GameCore_GetNetwork(core)->client_type == w->type);
+        CHECK(GameCore_GetNetwork(core)->platform_type == w->in_login);
     }
 }
 
@@ -121,7 +121,7 @@ keyboard(struct GameCore* core)
 {
     bool shown = false;
 
-    core->features.screen_keyboard = true;
+    core->features.has_screen_keyboard = true;
     CHECK(!GameCore_TakeKeyboardRequest(core, &shown)); /* it is down, and nobody wants it */
     Phone_RequestKeyboard(&core->phone, true);
     CHECK(GameCore_TakeKeyboardRequest(core, &shown));
@@ -139,21 +139,21 @@ keyboard(struct GameCore* core)
     Phone_RequestKeyboard(&core->phone, true);
     CHECK(GameCore_TakeKeyboardRequest(core, &shown));
     CHECK(shown);
-    core->features.screen_keyboard = false;
+    core->features.has_screen_keyboard = false;
     Phone_RequestKeyboard(&core->phone, false);
     CHECK(!GameCore_TakeKeyboardRequest(core, &shown)); /* a desktop has none */
 }
 
 /* ---- fingers ---- */
 
-struct Said
+struct FeatureSource
 {
     char text[2048]; /* what a frame put on the bus, a letter and its numbers each */
 };
 
 static void
 say(
-    struct Said* said,
+    struct FeatureSource* said,
     uint32_t type,
     uint8_t const* payload)
 {
@@ -207,7 +207,7 @@ play(
     struct ToriRS_CmdBus* const bus = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*bus));
     struct ToriRS_CmdHeader header;
     _Alignas(8) uint8_t payload[TORIRS_CMD_MAX_PAYLOAD];
-    struct Said said = { "" };
+    struct FeatureSource said = { "" };
     struct Touch* touch;
 
     CHECK(out != NULL);
@@ -218,11 +218,11 @@ play(
     remove(path);
     CHECK(touch != NULL);
     Touch_SetHitTest(touch, is_on_interface, NULL);
-    Touch_SetWorld(touch, 0, 0, WORLD_WIDTH, HEIGHT);
+    Touch_SetWorldView(touch, 0, 0, WORLD_WIDTH, HEIGHT);
     /* What the window has of a mouse is not a finger of the file. */
-    CHECK(Touch_InputBus(touch, bus) != bus);
+    CHECK(Touch_GetInputBus(touch, bus) != bus);
     (void)CmdBus_PushMouseButton(
-        Touch_InputBus(touch, bus), TORIRS_CMD_INPUT_MOUSE_DOWN, TORIRSM_LEFT, 5, 5);
+        Touch_GetInputBus(touch, bus), TORIRS_CMD_INPUT_MOUSE_DOWN, TORIRSM_LEFT, 5, 5);
     for( uint64_t ms = 1000; ms <= 2500; ms += 50 )
     {
         Touch_PushInput(touch, bus, ms, false);
@@ -296,7 +296,7 @@ main(void)
     revision = load_revision(MANIFEST);
     core->revision = revision;
     core->protocol = GameCore_FindProtocolTable(revision);
-    server = RevisionRules_Server(revision, core->protocol);
+    server = RevisionRules_MakeSessionServer(revision, core->protocol);
     core->session = Session_New(&server);
     who_it_is(core, revision);
     keyboard(core);

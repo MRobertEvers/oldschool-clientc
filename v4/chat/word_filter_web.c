@@ -1,5 +1,5 @@
 /* Finds web addresses and IP addresses. */
-#include "chat/word_filter_own.h"
+#include "chat/word_filter_internal.h"
 
 #include <stddef.h>
 
@@ -96,7 +96,7 @@ classify_adjacent_text(
     if( at < 0 || at >= text->length )
         return ADJACENT_TEXT_END;
     for( int i = at; i >= 0 && i < text->length && is_symbol(text->at[i]); i += direction )
-        if( is_one_of(text->at[i], separators) )
+        if( contains_character(text->at[i], separators) )
             return ADJACENT_SEPARATOR;
     for( int i = at; i >= 0 && i < text->length && is_symbol(censored_copy->at[i]); i += direction )
         stars += censored_copy->at[i] == STAR;

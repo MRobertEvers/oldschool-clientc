@@ -9,7 +9,7 @@
  *
  *     while( GameCore_Step(core, io, began, next_frame) )
  *         PlatformX_PumpIO(px, io);
- *     PlatformX_Present(px, GameCore_Picture(core));
+ *     PlatformX_PresentPicture(px, GameCore_GetPicture(core));
  *     ... Tasks, up to the next frame ...
  *     PlatformX_WaitUntil(px, next_frame);
  *
@@ -24,10 +24,11 @@
  *     GameCore_EndFrame            after the picture. From here on each Task that can go on has its
  *                                  turn, even if that makes the frame longer
  *     GameCore_RunUntilDeadline    those Tasks, in the same shape as GameCore_Step; and again after
- *                                  each short sleep, while Tasks wait (GameCore_WhyTasksStopped)
- *     GameCore_StepLongFrame       when a frame is longer than 20 ms: each time that a step is due
+ *                                  each short sleep, while Tasks wait (GameCore_GetTasksStopReason)
+ *     GameCore_RunStepsBetweenFrames       when a frame is longer than 20 ms: each time that a step
+ *                                          is due
  *                                  before the next picture (after PlatformX_WaitForStep)
- *     GameCore_SaveLastChanges          at the end, and Tasks until GameCore_HasSaved
+ *     GameCore_SaveLastChanges          at the end, and Tasks until GameCore_IsEverythingSaved
  *
  * next_frame = began + GameCore_FrameDurationUs(core).
  */
@@ -52,18 +53,19 @@ struct GameCore*
 GameCore_New(
     struct GameConfig const* config,
     struct GameHost const* host);
-/* What the player has set last and is not written yet is given to Tasks that write it: at the end,
- * where the main loop runs Tasks until GameCore_HasSaved, or gives up; and whenever the client may
- * be gone in the next moment, as when a page of a browser is hidden. It goes on as before. */
+/* Starts to write everything the player has changed: at the end of the client, where the main
+ * loop then runs Tasks until GameCore_IsEverythingSaved; and whenever the client may end at any
+ * moment, as when a browser's page is hidden. */
 void
 GameCore_SaveLastChanges(struct GameCore* core);
+
+/* No file of the player is being written. */
 bool
-GameCore_HasSaved(struct GameCore const* core);
+GameCore_IsEverythingSaved(struct GameCore const* core);
 void
 GameCore_Free(struct GameCore* core); /* NULL is fine */
 
-/* A fact of the platform is another one now (platform_features.h; at the start GameHost has them).
- * Whom it concerns is told here. */
+/* The platform's features, at the start and when they change. */
 void
 GameCore_SetFeatures(
     struct GameCore* core,
@@ -80,9 +82,9 @@ GameCore_CommandBus(struct GameCore* core);
 /* For PlatformX_CollectInput: what is to be sent, and the client's cycle, by which a recording
  * plays. */
 struct ToriRS_Network*
-GameCore_Network(struct GameCore* core);
+GameCore_GetNetwork(struct GameCore* core);
 uint64_t
-GameCore_Cycle(struct GameCore const* core);
+GameCore_GetCycle(struct GameCore const* core);
 /* True: there is something new in the queue that is wanted for this picture: pump, and call it
  * again at once with the same times. It asks once for each request, so the loop ends. False: the
  * picture is made, with what has come. `io`: always the same one. */
@@ -92,10 +94,9 @@ GameCore_Step(
     struct IoQueue* io,
     uint64_t began_us,
     uint64_t next_frame_us);
-/* What the last GameCore_Step painted; NULL: nothing that is seen has changed, the last picture
- * stands. */
+/* What the platform draws in this frame; valid until the next GameCore_Step. */
 struct Picture const*
-GameCore_Picture(struct GameCore const* core);
+GameCore_GetPicture(struct GameCore const* core);
 /* The renderer has drawn it. */
 void
 GameCore_EndFrame(
@@ -109,15 +110,13 @@ GameCore_RunUntilDeadline(
     struct GameCore* core,
     struct IoQueue* io,
     uint64_t deadline_us);
-/* Why the last run of Tasks has stopped, for whoever decides when to call again.
- * TASKS_WAIT_OUTSIDE: for the disk, the network or the background thread; with some time left,
- * sleep a little, pump, and run Tasks again. */
-enum TasksReturn
-GameCore_WhyTasksStopped(struct GameCore const* core);
-/* A packet waits for no picture: under a cap, or in a slower tier, the game's steps are done when
- * they are due, with what the server has sent until then. Nothing is painted. */
+/* Why GameCore_RunUntilDeadline returned: whether it is worth waiting for IO. */
+enum TasksStopReason
+GameCore_GetTasksStopReason(struct GameCore const* core);
+/* In a frame longer than 20 ms: received packets and the steps that are due at `at_us`. Nothing
+ * is drawn. */
 void
-GameCore_StepLongFrame(
+GameCore_RunStepsBetweenFrames(
     struct GameCore* core,
     uint64_t at_us);
 uint64_t
@@ -127,8 +126,8 @@ bool
 GameCore_TakeKeyboardRequest(
     struct GameCore* core,
     bool* shown);
-/* A page of the web that a script or the server wants shown in this machine's browser: once a
- * frame, after the picture. NULL: none. */
+/* A web page that a script or the server wants opened in the browser. Asked once a frame, after
+ * the picture. NULL: none. */
 char const*
 GameCore_TakePageToOpen(struct GameCore* core);
 /* What is in the window of the plugins beside the game (pluginpage/plugin_window.h): once a frame,
@@ -136,32 +135,32 @@ GameCore_TakePageToOpen(struct GameCore* core);
  * the command bus. */
 struct PluginWindowContent const*
 GameCore_GetPluginWindowContent(struct GameCore* core);
-/* A place of the picture is not the world's: something of the interface is over it. */
+/* The interface, and not the world, is under this point. */
 bool
 GameCore_IsPointOnInterface(
     struct GameCore* core,
     int x,
     int y);
-/* The app was away, or the machine slept, for so long. */
+/* The computer slept, or the app was in the background, for so long. */
 void
-GameCore_HandleSleep(
+GameCore_AddSleepTime(
     struct GameCore* core,
     uint64_t ms);
-/* The renderer is another one now (after GameCore_SetFeatures), or has lost all that was on its
- * GPU: it is told everything again, in pieces. */
+/* Another renderer runs (after GameCore_SetFeatures), or it has lost its GPU data: sends
+ * everything again, piece by piece. */
 void
 GameCore_ResendToRenderer(struct GameCore* core);
-/* The player's choice: 0, the usual one; else its kind + 1 (enum ToriRS_RendererKind); -1: his
- * settings are not read yet, or there is none to choose. */
+/* The player's choice: 0 default, else enum ToriRS_RendererKind + 1; -1: the settings are not
+ * read yet. */
 int
-GameCore_ChosenRenderer(struct GameCore const* core);
-/* What it is doing, in a line, for whoever looks for the reason of its death. Nobody's name. */
+GameCore_GetRendererChoice(struct GameCore const* core);
+/* One line about what the client is doing, for a crash report. Contains no names. */
 void
 GameCore_WriteStatus(
     struct GameCore const* core,
     char* to,
     size_t size);
-/* By the frame tier, and never more a second than the player wants. */
+/* How long a frame lasts now: by the frame tier, and the player's limit. */
 uint32_t
 GameCore_FrameDurationUs(struct GameCore const* core);
 
@@ -169,7 +168,7 @@ GameCore_FrameDurationUs(struct GameCore const* core);
 int
 GameCore_ServerTickCount(struct GameCore const* core); /* ended so far */
 struct Digest
-GameCore_TakeDigest(
+GameCore_CalculateDigest(
     struct GameCore const* core,
     FILE* dump); /* `dump` NULL: none */
 void

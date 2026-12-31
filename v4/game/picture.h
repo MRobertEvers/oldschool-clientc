@@ -2,7 +2,7 @@
 #define V4_GAME_PICTURE_H
 
 /*
- * One picture: painted by GameCore_Step, drawn by PlatformX_Present, good to the next
+ * One picture: painted by GameCore_Step, drawn by PlatformX_PresentPicture, good to the next
  * GameCore_Step.
  *
  * THE COMMAND LIST. Whoever draws walks it from the first to the last, and asks the game nothing:
@@ -26,10 +26,10 @@ struct PaintersBuffer;
 
 /* A tile that a plugin has marked, as part of the ground: drawn behind the entry `after` of
  * `world`, and so under all that stands on it. They are in that order. */
-struct PictureMark
+struct PictureGroundMark
 {
-    int after;
-    struct UITreeEmitDesc drawn; /* an entry like those of the interface's list */
+    int after_command;
+    struct UITreeEmitDesc draw_entry; /* an entry like those of the interface's list */
 };
 
 struct PluginShot
@@ -47,35 +47,35 @@ struct Picture
     struct ClientScaleSettings scaling;
     int interface_filter; /* with which it is scaled for that; enum ClientScaleFilter */
     /* The window has this size, in points, and else it may not be smaller. 0: no matter. */
-    bool fixed;
+    bool window_is_fixed;
     int window_width;
     int window_height;
-    int loading_percent;       /* of the loading bar, 0..100. -1: none */
-    char const* loading_words; /* on it, or alone on black. NULL: none */
+    int loading_percent;      /* of the loading bar, 0..100. -1: none */
+    char const* loading_text; /* on it, or alone on black. NULL: none */
 
-    struct ToriRS_Frame frame;
-    struct UITreeEmitBuffer const* interface; /* `frame`'s own list. NULL: nothing is open */
-    struct UITreeEmitDesc view; /* the world's entry in it: UITREE_EMIT_NONE, it has none. Without a
-                                   list: all of it */
+    struct ToriRS_Frame v3_frame;
+    struct UITreeEmitBuffer const* interface_list; /* `frame`'s own list. NULL: nothing is open */
+    struct UITreeEmitDesc world_entry; /* the world's entry in it: UITREE_EMIT_NONE, it has none.
+                                   Without a list: all of it */
     /* NULL: none is here. What is between PNTR_CMD_BEGIN_WORLD and PNTR_CMD_END_WORLD is on the
      * deck that these name. */
-    struct PaintersBuffer const* world;
+    struct PaintersBuffer const* world_order;
     /* ZBUF: the software renderer draws the world with a depth buffer. The others have one. */
-    bool with_depth;
-    struct PictureDeck decks[WORLDVIEW_MAX]; /* those that are named there */
-    struct PictureMark const* marks;         /* for a painter; for one that tests depth they are in
-                                                `frame`, with END_3D */
-    int mark_count;
+    bool has_depth_test;
+    struct PictureDeck decks[WORLDVIEW_MAX];      /* those that are named there */
+    struct PictureGroundMark const* ground_marks; /* for a painter; for one that tests depth they
+                                        are in `frame`, with END_3D */
+    int ground_mark_count;
     /* What a plugin wants of the platform with this picture: to be kept under these names, and a
      * page to be shown (NULL: none). */
-    struct PluginShot const* shots;
-    int shot_count;
+    struct PluginShot const* screenshots;
+    int screenshot_count;
     char const* open_url;
     /* The map: its south-west zone, by which a renderer knows which zones to draw, and its side.
      * The eye is counted from its corner. */
     int zone_x;
     int zone_z;
-    int zones;
+    int zone_count_per_side;
     /* The player's. */
     int player_zone_x;
     int player_zone_z;

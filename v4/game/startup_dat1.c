@@ -37,7 +37,7 @@ struct Task_ReadDat1
 /* A server of 2004 lets nobody in whose archives are not its own: the login says their sums. They
  * are the server's own list, or the manifest's for a cache on the disk. */
 static void
-take_sums(struct Task_ReadDat1* self)
+set_login_checksums(struct Task_ReadDat1* self)
 {
     struct BootManifest const* const said = &self->core->revision->manifest;
     int32_t sums[SUMS] = { 0 };
@@ -55,7 +55,7 @@ take_sums(struct Task_ReadDat1* self)
 
 /* Who is on this world comes first, then who is on another; else as they came. */
 static void
-order_friends(struct RS_Social* friends)
+init_friend_order(struct RS_Social* friends)
 {
     friends->node_id = FIRST_WORLD;
     RS_Social_SortReset(&friends->friend_sort);
@@ -64,7 +64,7 @@ order_friends(struct RS_Social* friends)
 }
 
 static enum ToriRS_TaskStep
-read_step(
+startup_dat1_step(
     struct ToriRS_Task* task,
     struct ToriRS_Pass* pass)
 {
@@ -77,31 +77,31 @@ read_step(
         Configs_Provider(core->configs),
         &self->sums,
         TaskArchiveBytes_SpaceKey(TASK_ARCHIVE_DAT1, RSCACHE_DAT1_DISK_TABLE_CONFIGS, 0));
-    take_sums(self);
-    order_friends(&core->friends);
+    set_login_checksums(self);
+    init_friend_order(&core->friends);
     TASK_AWAIT_TASK(self, CreateTask_LoadWordFilter(core));
     /* Varps first: their types make the values anew. */
     TASK_AWAIT_TASK(self, CreateTask_Dat1VarpLoad(Configs_Provider(core->configs), &core->varps));
     TASK_AWAIT_TASK(self, CreateTask_Dat1VarbitLoad(Configs_Provider(core->configs), &core->varps));
-    core->startup_rest = 1;
-    for( self->at = 0; self->at < core->revision->frame.font_count; self->at++ )
+    core->final_startup_percent = 1;
+    for( self->at = 0; self->at < core->revision->gameframe.font_count; self->at++ )
         TASK_AWAIT_TASK_IF(
             self,
             CreateTask_FontLoadByName(
                 Configs_Provider(core->configs),
-                core->revision->frame.fonts[self->at].font_name,
-                core->revision->frame.fonts[self->at].cache_font_id));
-    core->startup_rest = STARTUP_FONTS_HERE;
+                core->revision->gameframe.fonts[self->at].font_name,
+                core->revision->gameframe.fonts[self->at].cache_font_id));
+    core->final_startup_percent = STARTUP_FONTS_LOADED;
     /* The title loads its own (title_requests.c). */
-    for( self->at = 0; self->at < core->revision->frame.sprite_count; self->at++ )
-        if( !core->revision->frame.sprites[self->at].group[0] )
+    for( self->at = 0; self->at < core->revision->gameframe.sprite_count; self->at++ )
+        if( !core->revision->gameframe.sprites[self->at].group[0] )
             TASK_AWAIT_TASK_IF(
-                self, CreateTask_NamedSprite(core, &core->revision->frame.sprites[self->at]));
+                self, CreateTask_NamedSprite(core, &core->revision->gameframe.sprites[self->at]));
     PT_END(&self->pt);
 }
 
 static void
-read_free(struct ToriRS_Task* task)
+startup_dat1_free(struct ToriRS_Task* task)
 {
     StoreRead_End(&((struct Task_ReadDat1*)task)->sums);
     ToriMem_Free(ToriMem_Process(), task);
@@ -110,7 +110,8 @@ read_free(struct ToriRS_Task* task)
 struct ToriRS_Task*
 CreateTask_ReadDat1(struct GameCore* core)
 {
-    static struct ToriRS_TaskVTable const k_read = { .step = read_step, .free = read_free };
+    static struct ToriRS_TaskVTable const k_read = { .step = startup_dat1_step,
+                                                     .free = startup_dat1_free };
     struct Task_ReadDat1* const self = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*self));
 
     assert(self);
@@ -123,7 +124,7 @@ CreateTask_ReadDat1(struct GameCore* core)
 
 /* They are among the configs' archives. */
 int
-GameCore_Dat1InterfacesPercent(struct GameCore const* core)
+GameCore_GetDat1InterfacesPercent(struct GameCore const* core)
 {
     return core->cache_reader->configs_percent == 100 ? 100 : 0;
 }

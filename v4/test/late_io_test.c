@@ -75,7 +75,7 @@ enum
 static void
 pump_nothing(struct IoQueue* io)
 {
-    for( struct ToriRS_IOItem* item = NULL; (item = IoQueue_Next(io, item)); )
+    for( struct ToriRS_IOItem* item = NULL; (item = IoQueue_NextRequest(io, item)); )
         item->pending = IN_SILENCE;
 }
 
@@ -84,8 +84,8 @@ pump(struct IoQueue* io)
 {
     int fresh = 0;
 
-    for( struct ToriRS_IOItem* item = NULL; (item = IoQueue_Next(io, item)); )
-        fresh += item->pending != IO_NOT_YET;
+    for( struct ToriRS_IOItem* item = NULL; (item = IoQueue_NextRequest(io, item)); )
+        fresh += item->pending != IO_IN_PROGRESS;
     /* The game is heard only when it has something new: so its loop ends. */
     CHECK(!g_was_asked || fresh > 0);
     g_asked += fresh;
@@ -100,8 +100,8 @@ pump(struct IoQueue* io)
 static void
 answer_all_that_is_held(struct IoQueue* io)
 {
-    for( struct ToriRS_IOItem* item; (item = IoQueue_Find(io, IN_SILENCE)); )
-        item->pending = IO_DO;
+    for( struct ToriRS_IOItem* item; (item = IoQueue_FindRequest(io, IN_SILENCE)); )
+        item->pending = IO_REQUESTED;
 }
 
 /* As in main.c; `see`: the moment of compare/digest.h. */
@@ -122,7 +122,7 @@ frame(
         pump(the_queue());
     if( see )
         see(core);
-    PlatformX_Present(g_px, GameCore_Picture(core));
+    PlatformX_PresentPicture(g_px, GameCore_GetPicture(core));
     GameCore_EndFrame(core, began + 20000);
     for( ; GameCore_RunUntilDeadline(core, the_queue(), began + 20000); rounds++ )
         pump(the_queue());
@@ -146,7 +146,7 @@ static bool
 is_whole(struct GameWorld const* w)
 {
     for( int view = 0; view < WORLDVIEW_MAX; view++ )
-        if( WorldviewRegistry_IsLive(&w->views, view) && GameWorld_RequestedMap(w, view) )
+        if( WorldviewRegistry_IsLive(&w->views, view) && GameWorld_GetRequestedMap(w, view) )
             return false;
     return true;
 }
@@ -159,7 +159,7 @@ open_client(char const* recording)
     char* argv[] = { "late_io",    "--manifest", MANIFEST,   "--replay", (char*)recording,
                      "--renderer", "null",       "--digest", "--window", "1066x523" };
 
-    CHECK(PlatformConfig_Read(&g_config, (int)(sizeof(argv) / sizeof(argv[0])), argv));
+    CHECK(PlatformConfig_ReadCommandLine(&g_config, (int)(sizeof(argv) / sizeof(argv[0])), argv));
     g_px = PlatformX_Open(&g_config);
     CHECK(g_px);
     g_late_answer_count = g_frame = g_silent_until = 0;
@@ -180,7 +180,7 @@ static uint64_t
 collect(struct GameCore* core)
 {
     return PlatformX_CollectInput(
-        g_px, GameCore_CommandBus(core), GameCore_Network(core), GameCore_Cycle(core));
+        g_px, GameCore_CommandBus(core), GameCore_GetNetwork(core), GameCore_GetCycle(core));
 }
 
 /* V4_DUMP_TICK=<T>, V4_DUMP=<path>: the state at that tick, to <path>.0 and <path>.1. */
@@ -208,10 +208,10 @@ see_tick(struct GameCore* core)
     run->count++;
     CHECK(run->count == GameCore_ServerTickCount(core) && run->count < TICKS_MOST);
     dump = dump_of(run->count);
-    run->ticks[run->count] = GameCore_TakeDigest(core, dump);
+    run->ticks[run->count] = GameCore_CalculateDigest(core, dump);
     if( dump )
         fclose(dump);
-    run->cycle[run->count] = core->steps;
+    run->cycle[run->count] = core->step_count;
     run->whole[run->count] = is_whole(core->world);
 }
 
@@ -325,7 +325,7 @@ test_silence(void)
     for( ; frames < 100; frames++ )
         frame(core, collect(core), NULL);
     CHECK(core->starting);
-    CHECK(GameCore_Picture(core) || frames > 1);
+    CHECK(GameCore_GetPicture(core) || frames > 1);
     CHECK(core->loading_percent >= 0);
     CHECK(g_asked > 0 && g_asked < 100);
     CHECK(g_most_rounds < 10);
@@ -363,7 +363,7 @@ test_save_at_the_end(void)
     snprintf(file, sizeof(file), "%s/v4_late_io_%d.ini", getenv("TMPDIR"), (int)getpid());
     snprintf(
         recording, sizeof(recording), "%s/.rsprox-index-cache/bin/idx4737.bin", getenv("HOME"));
-    CHECK(PlatformConfig_Read(&g_config, 8, argv));
+    CHECK(PlatformConfig_ReadCommandLine(&g_config, 8, argv));
     g_px = PlatformX_Open(&g_config);
     CHECK(g_px);
     g_answers = LATER;
@@ -379,11 +379,11 @@ test_save_at_the_end(void)
     CHECK(access(file, F_OK) != 0);
     /* A page that is hidden: it may be gone in the next moment, or go on. */
     GameCore_SaveLastChanges(core);
-    CHECK(!GameCore_HasSaved(core));
+    CHECK(!GameCore_IsEverythingSaved(core));
     g_was_asked = false;
-    for( int i = 0; i < 10 && !GameCore_HasSaved(core); i++, at += 20000 )
+    for( int i = 0; i < 10 && !GameCore_IsEverythingSaved(core); i++, at += 20000 )
         frame(core, at, NULL);
-    CHECK(GameCore_HasSaved(core));
+    CHECK(GameCore_IsEverythingSaved(core));
     CHECK(access(file, F_OK) == 0);
     unlink(file);
     /* And the end. */

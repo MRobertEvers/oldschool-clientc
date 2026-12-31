@@ -81,8 +81,8 @@ serve(
 static void
 pump(struct IoQueue* io)
 {
-    for( struct ToriRS_IOItem* item = NULL; (item = IoQueue_Next(io, item)); )
-        if( item->pending == IO_DO_IF_FAST )
+    for( struct ToriRS_IOItem* item = NULL; (item = IoQueue_NextRequest(io, item)); )
+        if( item->pending == IO_REQUESTED_IF_FAST )
         {
             g_said_waits++;
             item->pending = IO_WOULD_BLOCK;
@@ -119,7 +119,7 @@ open_all(bool thread)
 static void
 close_all(void)
 {
-    GameCoreScheduler_Clear(g_s);
+    GameCoreScheduler_FreeTasks(g_s);
     Background_Free(g_b);
     GameCoreScheduler_Free(g_s);
     free_queue();
@@ -216,7 +216,7 @@ send_block(void)
     self->seed = dice(1u << 20);
     self->size = g_size ? g_size : 1 + (int)(dice(8) == 0 ? dice(200000) : dice(3000));
     PT_INIT(&self->pt);
-    GameCoreScheduler_Start(g_s, &self->task);
+    GameCoreScheduler_StartTask(g_s, &self->task);
     g_alive++;
     return &self->task;
 }
@@ -268,10 +268,11 @@ test_blocks(
                 frame();
             if( g_alive == 0 || !TaskWorkers_Busy(Background_Workers(g_b)) )
                 continue;
-            for( struct ToriRS_Task* at = GameCoreScheduler_Queue(g_s)->tail; at; at = at->prev )
+            for( struct ToriRS_Task* at = GameCoreScheduler_GetTaskQueue(g_s)->tail; at;
+                 at = at->prev )
                 if( at == task )
                 {
-                    GameCoreScheduler_Cancel(g_s, task);
+                    GameCoreScheduler_CancelTask(g_s, task);
                     let_go++;
                     break;
                 }
@@ -479,9 +480,9 @@ read_all(
         self->group = 7 + i * 61;
         self->sum = &sums[i];
         PT_INIT(&self->pt);
-        GameCoreScheduler_Start(g_s, &self->task);
+        GameCoreScheduler_StartTask(g_s, &self->task);
     }
-    for( int i = 0; GameCoreScheduler_Count(g_s) > 0; i++ )
+    for( int i = 0; GameCoreScheduler_CountTasks(g_s) > 0; i++ )
     {
         CHECK(i < 100000);
         frame();

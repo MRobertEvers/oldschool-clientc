@@ -14,8 +14,8 @@
 
 enum
 {
-    CONNECT_MS = 5000,
-    SILENT_MS = 10000,
+    CONNECT_TIMEOUT_MS = 5000,
+    RECEIVE_TIMEOUT_MS = 10000,
     REPLY_MOST = 8192 /* an answer that is longer is none */
 };
 
@@ -77,7 +77,7 @@ HttpPost_New(
     post->moved_ms = PlatformWindow_Ticks64();
     post->stream = sockstream_new();
     assert(post->stream);
-    sockstream_connect(post->stream, host, port, CONNECT_MS / 1000);
+    sockstream_connect(post->stream, host, port, CONNECT_TIMEOUT_MS / 1000);
     return post;
 }
 
@@ -121,7 +121,7 @@ HttpPost_Step(struct HttpPost* post)
     int count;
 
     assert(post);
-    if( now - post->moved_ms > (post->connected ? SILENT_MS : CONNECT_MS) )
+    if( now - post->moved_ms > (post->connected ? RECEIVE_TIMEOUT_MS : CONNECT_TIMEOUT_MS) )
         return true;
     if( !post->connected )
     {

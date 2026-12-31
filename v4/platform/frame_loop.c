@@ -26,8 +26,8 @@ handle_phone_events(
     bool shown;
 
     if( slept_ms > 0 )
-        GameCore_HandleSleep(core, slept_ms);
-    if( PlatformX_TakeResumed(px) )
+        GameCore_AddSleepTime(core, slept_ms);
+    if( PlatformX_TakeNeedsResend(px) )
         GameCore_ResendToRenderer(core);
     if( GameCore_TakeKeyboardRequest(core, &shown) )
         PlatformX_ShowKeyboard(px, shown);
@@ -50,7 +50,7 @@ void
 FrameLoop_Close(struct FrameLoop* loop)
 {
     assert(loop);
-    PlatformX_EndOutput(loop->px);
+    PlatformX_StopRendererAndSound(loop->px);
     GameCore_Free(loop->core);
     IoQueue_Free(loop->io);
 }
@@ -62,49 +62,49 @@ apply_platform_changes(struct FrameLoop* loop)
 {
     struct PlatformX* const px = loop->px;
     struct GameCore* const core = loop->core;
-    bool const renderer_is_new = PlatformX_SwitchRenderer(px, GameCore_ChosenRenderer(core));
+    bool const renderer_is_new = PlatformX_SwitchRenderer(px, GameCore_GetRendererChoice(core));
 
-    loop->changed = PlatformX_TakeChangedFeatures(px);
-    if( loop->changed )
-        GameCore_SetFeatures(core, loop->changed);
+    loop->changed_features = PlatformX_TakeChangedFeatures(px);
+    if( loop->changed_features )
+        GameCore_SetFeatures(core, loop->changed_features);
     if( renderer_is_new )
         GameCore_ResendToRenderer(core);
     handle_phone_events(px, core);
 }
 
 void
-FrameLoop_Begin(struct FrameLoop* loop)
+FrameLoop_BeginFrame(struct FrameLoop* loop)
 {
     struct PlatformX* const px = loop->px;
     struct GameCore* const core = loop->core;
 
     loop->began_us = PlatformX_CollectInput(
-        px, GameCore_CommandBus(core), GameCore_Network(core), GameCore_Cycle(core));
+        px, GameCore_CommandBus(core), GameCore_GetNetwork(core), GameCore_GetCycle(core));
     PlatformX_PumpIO(px, loop->io); /* what has come since the last frame */
-    loop->next_us = loop->began_us + GameCore_FrameDurationUs(core);
+    loop->next_frame_us = loop->began_us + GameCore_FrameDurationUs(core);
     apply_platform_changes(loop);
-    if( loop->number++ % 25 == 0 ) /* twice a second: Android has it in a file */
-        GameCore_SetMemoryUsed(core, PlatformX_MemoryUsed());
+    if( loop->frame_number++ % 25 == 0 ) /* twice a second: Android has it in a file */
+        GameCore_SetMemoryUsed(core, PlatformX_MeasureMemory());
 }
 
 /* The game never calls the platform for IO, and never waits: it returns, and is called again. */
 void
-FrameLoop_Step(struct FrameLoop* loop)
+FrameLoop_RunStep(struct FrameLoop* loop)
 {
-    while( GameCore_Step(loop->core, loop->io, loop->began_us, loop->next_us) )
+    while( GameCore_Step(loop->core, loop->io, loop->began_us, loop->next_frame_us) )
         PlatformX_PumpIO(loop->px, loop->io);
 }
 
 void
-FrameLoop_Draw(
+FrameLoop_DrawFrame(
     struct FrameLoop* loop,
     bool is_seen)
 {
     char const* page;
 
-    PlatformX_Present(loop->px, is_seen ? GameCore_Picture(loop->core) : NULL);
+    PlatformX_PresentPicture(loop->px, is_seen ? GameCore_GetPicture(loop->core) : NULL);
     PlatformX_DrawPluginWindow(loop->px, GameCore_GetPluginWindowContent(loop->core));
-    GameCore_EndFrame(loop->core, loop->next_us);
+    GameCore_EndFrame(loop->core, loop->next_frame_us);
     if( (page = GameCore_TakePageToOpen(loop->core)) )
         PlatformX_OpenPage(loop->px, page);
 }

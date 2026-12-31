@@ -23,7 +23,7 @@ GameCore_SendHeading(
     int heading);
 /* The arrows of this picture. */
 void
-GameCore_PutArrows(
+GameCore_AddHelmArrows(
     struct GameCore* core,
     struct WorldPainterView* view);
 

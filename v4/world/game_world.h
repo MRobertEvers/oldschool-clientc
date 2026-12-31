@@ -31,7 +31,7 @@
 #include "engine/world_builder/world_ask.h"
 #include "game/rs_entity_sync.h"
 #include "game/rs_loc_tasks.h"
-#include "world/looks.h"
+#include "world/entity_models.h"
 #include "world/wev.h"
 #include "world/world.h"
 #include "world/world_set.h"
@@ -66,9 +66,9 @@ struct GameWorldTile
 struct GameWorldRules
 {
     bool still_decor_blocks; /* a floor decoration that nothing can be done with blocks, too */
-    int near_ground;         /* where he goes who clicks on ground that cannot be reached: v3's enum
-                                ToriRS_NearestModel */
-    int route_window;        /* as far a route is looked for, in tiles; 0: over all the map */
+    int nearest_tile_rule;   /* where he goes who clicks on ground that cannot be reached: v3's enum
+                          ToriRS_NearestModel */
+    int route_search_size;   /* as far a route is looked for, in tiles; 0: over all the map */
     /* What v3's World asks the revision itself. The caller's: it is read as long as World is. */
     struct ToriRS_FeatureTable const* features;
 };
@@ -77,19 +77,19 @@ struct GameWorldRules
 struct GameWorldView
 {
     /* kind WORLD_BUILD_NONE: there is none; nothing is wanted. */
-    struct WorldAsk in_use;
-    struct WorldAsk wanted;
-    uint64_t wanted_since; /* a cycle: since then the map in use is not the server's any more */
+    struct WorldAsk current_map;
+    struct WorldAsk requested_map;
+    uint64_t requested_cycle; /* a cycle: since then the map in use is not the server's any more */
     /* Locs of the map in use that varps choose. */
     struct RS_LocChange* multilocs;
     int multiloc_count;
     /* Changed locs that are to be put on the map that was just installed. */
-    struct World_LocChange* standing;
-    int standing_count;
+    struct World_LocChange* carried_changes;
+    int carried_change_count;
 };
 
 /* LOC_MERGE: a loc is away for a time. */
-struct LocMerge
+struct HiddenLoc
 {
     struct GameWorldZone at; /* its own tile; the level is the cache's */
     int shape;
@@ -107,13 +107,13 @@ struct GameWorld
     struct WorldSet set;
     struct RS_EntitySync sync;                 /* server slot -> entity */
     struct GameWorldView* view[WORLDVIEW_MAX]; /* NULL: no window was wanted for it */
-    struct Looks looks;                        /* by EntityId */
-    struct LocMerge* merges;
-    int merge_count;
-    int merge_cap;
+    struct EntityModels entity_models;         /* by EntityId */
+    struct HiddenLoc* hidden_locs;
+    int hidden_loc_count;
+    int hidden_loc_capacity;
     int* route; /* the last that was found (routes.h). NULL: none was looked for */
     uint64_t cycle;
-    int last_id;
+    int last_entity_id;
     bool sound_events_enabled;
     bool has_npc_info_origin;
     int npc_info_origin_x;
@@ -125,7 +125,7 @@ struct GameWorld
 
 struct GameWorld*
 GameWorld_New(void);
-/* From now on, and for every session. */
+/* How this game's world behaves, from now on. v3's World has further rules (World_SetFeatures). */
 void
 GameWorld_SetRules(
     struct GameWorld* w,
@@ -134,13 +134,13 @@ void
 GameWorld_Free(struct GameWorld* w); /* NULL is fine */
 /* The session has ended: no map, nobody, no boats. */
 void
-GameWorld_Clear(struct GameWorld* w);
-/* 20 ms. */
+GameWorld_Reset(struct GameWorld* w);
+/* Moves everything by one step of 20 ms. */
 void
 GameWorld_Step(struct GameWorld* w);
-/* For a new entity. */
+/* A number for a new entity; none is ever used again. */
 int
-GameWorld_NewId(struct GameWorld* w);
+GameWorld_NewEntityId(struct GameWorld* w);
 
 /* ---- what World needs, and what it has to tell ---- */
 
@@ -185,38 +185,39 @@ GameWorld_EnableSoundEvents(struct GameWorld* w);
 
 /* ---- the map: window.c ---- */
 
-/* Takes `ask`. An older wish is forgotten. */
+/* The server has sent a new map: it is requested, and an older request is dropped. Takes `ask`. */
 void
 GameWorld_RequestMap(
     struct GameWorld* w,
     struct WorldAsk* ask);
-/* NULL: nothing is on its way. It stays where it is until another is wanted or it is installed. */
+/* The map that is being loaded for this view. NULL: none. Valid until it is installed or
+ * replaced by another request. */
 struct WorldAsk const*
-GameWorld_RequestedMap(
+GameWorld_GetRequestedMap(
     struct GameWorld const* w,
     int view);
-/* NULL: there is none yet. */
+/* The map that this view shows. NULL: none yet. */
 struct WorldAsk const*
-GameWorld_MapInUse(
+GameWorld_GetCurrentMap(
     struct GameWorld const* w,
     int view);
 bool
 GameWorld_HasMap(
     struct GameWorld const* w,
     int view);
-/* The map in use is an instance: what it has there is a copy of this zone, as the packet named it.
- * 0: of none. */
+/* In an instanced map: the zone of the cache that is shown in this zone, as the packet named it.
+ * 0: none, or it is no instance. */
 int32_t
-GameWorld_InstanceZone(
+GameWorld_FindInstanceSource(
     struct GameWorld const* w,
     int view,
     int zone_x,
     int zone_z,
     int level);
-/* `made`: the wanted one, built. It is the map now, and everybody has moved; `made` has the old
- * one, for the caller to free. Takes `multilocs`. Then, in this order: every
- * GameWorld_NextStandingLoc is placed, every multiloc is chosen again, every packet that was kept
- * is applied. */
+/* Puts the requested map in, now that it was built (`made`), and moves all actors. `made` then
+ * holds the old map, for the caller to free. Takes `multilocs`. After it the caller, in this
+ * order: makes the changes of GameWorld_TakeCarriedLocChange, chooses every multiloc again, and
+ * applies the packets that waited. */
 void
 GameWorld_InstallMap(
     struct GameWorld* w,
@@ -224,21 +225,24 @@ GameWorld_InstallMap(
     struct World* made,
     struct RS_LocChange* multilocs,
     int multiloc_count);
+
+/* The next loc change of the old map that has to be made on the new one. False: no more. */
 bool
-GameWorld_NextStandingLoc(
+GameWorld_TakeCarriedLocChange(
     struct GameWorld* w,
     int view,
     struct RS_LocChange* out);
 
-/* Can a packet for this zone be applied now? (If none for it was kept.) */
+/* Whether a packet for this zone can be applied now, or has to wait for the requested map. */
 bool
-GameWorld_Contains(
+GameWorld_CanApplyZonePacket(
     struct GameWorld const* w,
     struct GameWorldZone zone);
 
-/* The south-west tile of the map that the server counts from. */
+/* The south-west tile from which the server's coordinates count: that of the requested map, if
+ * there is one. */
 void
-GameWorld_ServerBase(
+GameWorld_GetServerBase(
     struct GameWorld const* w,
     int view,
     int* out_x,
@@ -266,7 +270,7 @@ GameWorld_SetNpcInfoOrigin(
     struct GameWorld* w,
     int x,
     int z);
-/* For v3's rules of players and npcs. */
+/* The coordinates in v3's form, for its code that applies player and npc packets. */
 void
 GameWorld_FillSceneFrame(
     struct GameWorld const* w,
@@ -275,9 +279,10 @@ GameWorld_FillSceneFrame(
 
 /* ---- locs: locs.c. Tiles of the map in use, the level the cache's ---- */
 
-/* The one that stands there in the layer of `shape`, or NULL. Good until the next change. */
+/* The loc on this tile in the layer of `shape`. NULL: none. Valid until the next change of a
+ * loc. */
 struct WorldEntity_Scenery const*
-GameWorld_LocAt(
+GameWorld_FindLoc(
     struct GameWorld* w,
     int view,
     int x,
@@ -293,17 +298,17 @@ enum
  * model. */
 struct PlacedLoc
 {
-    int gone_count;
+    int removed_count;
     struct
     {
-        int at; /* its place in the pool */
+        int pool_index; /* its place in the pool */
         int entity;
-        bool of_map; /* as the map was made, and so in the grid */
-    } gone[LOCS_ON_A_TILE];
+        bool is_original; /* as the map was made, and so in the grid */
+    } removed[LOCS_ON_A_TILE];
     int count;
-    int at[2];
+    int pool_index[2];
 };
-/* What there is instead of `old`, the loc that GameWorld_LocAt says: `c`, whose loc_id is -1 for
+/* What there is instead of `old`, the loc that GameWorld_FindLoc says: `c`, whose loc_id is -1 for
  * nothing. `old_type`, `type`: as shown, with the size of the loc itself (RegionBuild does it so);
  * NULL: nothing is shown. `turns`: varps choose it. `until`: it is a merge's, which no other map
  * gets; -1: for good. */
@@ -317,14 +322,17 @@ GameWorld_PlaceLoc(
     bool turns,
     int until,
     struct PlacedLoc* out);
-/* The zone is as its map again: what is to be placed for that. */
+/* The zone goes back to the map as it was built: lists the locs to place for that. Returns how
+ * many. */
 int
-GameWorld_ResetZone(
+GameWorld_ListZoneResets(
     struct GameWorld* w,
     struct GameWorldZone zone,
     struct RS_LocChange out[RS_LOC_ZONE_KEYS]);
+
+/* Hides the loc on this tile from cycle `from` until cycle `until`. */
 void
-GameWorld_AddTimedLoc(
+GameWorld_HideLoc(
     struct GameWorld* w,
     int view,
     int x,
@@ -333,9 +341,9 @@ GameWorld_AddTimedLoc(
     int shape,
     int from,
     int until);
-/* The next one whose time has come. */
+/* The next loc that is to be hidden or shown again in this cycle. False: none. */
 bool
-GameWorld_NextExpiredLoc(
+GameWorld_TakeDueHiddenLoc(
     struct GameWorld* w,
     int* out_view,
     struct RS_LocChange* out,
@@ -343,11 +351,10 @@ GameWorld_NextExpiredLoc(
 
 /* ---- boats: boats.c ---- */
 
-/* A new view, of the one that packets are for: the deck of a boat that is still to be put there
- * (Wevs_Spawn), so many tiles large. `id`: the server's. -1: that is not possible, or there are too
- * many. */
+/* A new map view for the deck of a boat, `size_x` by `size_z` tiles; the boat itself is added
+ * later (Wevs_Spawn). `id`: the server's number for the boat. -1: too many, or a wrong size. */
 int
-GameWorld_AddDeck(
+GameWorld_AddDeckView(
     struct GameWorld* w,
     int id,
     int size_x,
@@ -356,38 +363,38 @@ void
 GameWorld_RemoveBoat(
     struct GameWorld* w,
     int view);
-/* A deck has come, moved or gone: whoever stands in its place is on it. */
+/* A deck was added, moved or removed: finds out again which actors stand on which deck. */
 void
 GameWorld_AssignActorsToDecks(struct GameWorld* w);
-/* The plane that is walked on this deck. */
+/* The level of this deck's map that actors walk on. */
 int
-GameWorld_DeckLevel(
+GameWorld_GetDeckLevel(
     struct GameWorld const* w,
     int view);
-/* How the deck lies on the map that its boat floats on. */
+/* Position, size and direction of the deck on the map that its boat floats on. */
 void
-GameWorld_DeckBox(
+GameWorld_GetDeckBounds(
     struct GameWorld const* w,
     int view,
     struct WevDeckBox* out);
-/* A place of the view's map, in fine units, becomes one of the big map: where the boat has it. */
+/* Converts a position on a deck's map, in fine units, to the root map, where the boat is now. */
 void
-GameWorld_DeckToMap(
+GameWorld_DeckToRootPosition(
     struct GameWorld const* w,
     int view,
     int* x,
     int* z);
-/* On whose deck an actor stands who is just there on his own map; 0: on none. (World says where a
- * step was heard, and not whose it was.) */
+/* The deck on which an actor stands whose position on the deck's own map is `x`, `z`; 0: on
+ * none. For World's footstep events, which have the position and not the actor. */
 int
-GameWorld_DeckOfActor(
+GameWorld_FindActorDeck(
     struct GameWorld const* w,
     int x,
     int z);
-/* How high the ground is there, on that map's own `level`: on a deck, with the height of the boat,
- * and `bobs`, as the waves have it now. */
+/* Height of the ground at this position of the view's map, on that map's `level`. On a deck the
+ * boat's height is added, and with `bobs` its movement on the waves. */
 int
-GameWorld_GroundAt(
+GameWorld_GroundHeightAt(
     struct GameWorld const* w,
     int view,
     int x,
@@ -397,13 +404,13 @@ GameWorld_GroundAt(
 
 /* ---- who the player is ---- */
 
-/* The pid the local player is filed under. */
+/* The local player's index. */
 int
 GameWorld_LocalPid(struct GameWorld const* w);
 struct WorldEntity_Player*
 GameWorld_LocalPlayer(struct GameWorld* w); /* NULL: not here yet */
 /* The level of the big map that is his: aboard, the one on which the boat floats. */
 int
-GameWorld_PlayerFloor(struct GameWorld* w);
+GameWorld_GetPlayerLevel(struct GameWorld* w);
 
 #endif

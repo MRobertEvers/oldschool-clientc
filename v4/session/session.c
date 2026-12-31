@@ -35,19 +35,19 @@ struct Session
     /* The revision's table, but for its login: that is k_login. */
     struct GameProtoRevTable table;
     struct SessionWriter writer;
-    struct NetLinkWatch link;
-    struct SessionRecords records;
+    struct NetLinkWatch link_watch;
+    struct SessionServerInfo server_info;
     char host[160];
     uint64_t cycle;
 
     /* Packets wait in the network's own queue, however many. Of its first `seen`, up to
-     * `last_seen`, it is known where a tick opens and ends; the first `ready` may be taken. */
-    struct RevPacketItem* last_seen;
-    int seen;
-    int ready;
+     * `last_scanned`, it is known where a tick opens and ends; the first `ready` may be taken. */
+    struct RevPacketItem* last_scanned;
+    int scanned_packets;
+    int takeable_packets;
     bool ticks_have_ends;
     bool tick_open;
-    uint64_t tick_opened;
+    uint64_t tick_open_cycle;
     /* The last one seen ends the session. */
     bool logout_seen;
 
@@ -62,20 +62,20 @@ struct Session
 
     /* Not told yet, in this order: a session is dialled again only after it was lost. */
     bool logged_in;
-    enum SessionEvent lost;
-    bool dial_again;
+    enum SessionEvent pending_event;
+    bool reconnect_pending;
 
-    bool is_new;    /* Session_IsNewLogin */
-    bool key_shown; /* the server has seen the old session's key in this login */
+    bool is_new_login; /* Session_IsNewLogin */
+    bool old_key_sent; /* the server has seen the old session's key in this login */
     int game_streams;
     /* Bytes of the game stream came since the last cycle. */
-    bool heard;
+    bool received_bytes;
     uint64_t slept_ms;
     /* The send ring's head at the last cycle, and when it last moved, whoever sent. */
     uint32_t sent_head;
-    uint64_t sent_at;
+    uint64_t last_send_cycle;
     /* The player asked to leave: a link lost before this is 0 is the logout. */
-    int logout_wait;
+    int logout_cycles_left;
 };
 
 /*
@@ -95,7 +95,7 @@ login_begin(
 }
 
 static int
-login_take_answer(
+login_accept_reply(
     void* session,
     uint8_t const* bytes,
     int count)
@@ -149,7 +149,7 @@ login_end(void* session)
 
 static struct NetLoginVTable const k_login = {
     .new_ = login_begin,
-    .recv = login_take_answer,
+    .recv = login_accept_reply,
     .send = login_send_nothing,
     .poll = login_state,
     .local_index = login_player_slot,
@@ -158,15 +158,15 @@ static struct NetLoginVTable const k_login = {
 };
 
 static void
-forget_records(struct Session* s)
+reset_server_info(struct Session* s)
 {
-    RS_SessionInfo_Reset(&s->records.info);
-    s->records.pid = -1;
+    RS_SessionInfo_Reset(&s->server_info.info);
+    s->server_info.pid = -1;
 }
 
 /* v3's network hands these over as it reads them, and frees them. */
 static void
-take_map_piece(
+handle_map_packet(
     void* user,
     struct RevPacket const* packet)
 {
@@ -178,16 +178,16 @@ take_map_piece(
         MapFiles_AddPiece(
             &s->map_files, square, p->kind == 1, p->offset, p->total, p->data, p->data_length);
     else
-        MapFiles_EndFile(&s->map_files, square, p->kind == 1);
+        MapFiles_MarkComplete(&s->map_files, square, p->kind == 1);
 }
 
 bool
-Session_NextMapFile(
+Session_TakeMapFile(
     struct Session* s,
     struct MapFile* file)
 {
     assert(s);
-    return MapFiles_Next(&s->map_files, file);
+    return MapFiles_TakeComplete(&s->map_files, file);
 }
 
 struct Session*
@@ -206,16 +206,16 @@ Session_New(struct SessionServer const* server)
     else
         snprintf(s->host, sizeof(s->host), "%s", server->host[0] ? server->host : "replay");
     ToriRS_Network_Enable(&s->net);
-    s->writer = (struct SessionWriter){ .rev = &s->table, .random_out = s->net.random_out };
+    s->writer = (struct SessionWriter){ .rev = &s->table, .opcode_cipher = s->net.random_out };
     s->table = *server->rev;
     s->table.login = &k_login;
     s->net.rev = &s->table;
     /* Asked of the table, not learned from the first end: the login's tick is a tick too. */
     s->ticks_have_ends = s->table.packetin_wire(PKT_NAME_SERVER_TICK_END) >= 0;
     ToriRS_Network_SetPackRevconfig(&s->net, server->pack[0] ? server->pack : OSRS_LOGIN_PACK_NONE);
-    ToriRS_Network_SetMapDataSink(&s->net, take_map_piece, s);
-    NetLinkWatch_Reset(&s->link);
-    forget_records(s);
+    ToriRS_Network_SetMapDataSink(&s->net, handle_map_packet, s);
+    NetLinkWatch_Reset(&s->link_watch);
+    reset_server_info(s);
     return s;
 }
 
@@ -298,11 +298,12 @@ Session_SendPacket(
     ToriRS_Network_SendRaw(&s->net, bytes, count);
 }
 
-struct SessionRecords*
-Session_Records(struct Session* s)
+/* What the server's packets said of the session: reboot timer, pid. GameCore writes it. */
+struct SessionServerInfo*
+Session_GetServerInfo(struct Session* s)
 {
     assert(s);
-    return &s->records;
+    return &s->server_info;
 }
 
 bool
@@ -316,14 +317,14 @@ bool
 Session_IsNewLogin(struct Session const* s)
 {
     assert(s);
-    return s->is_new;
+    return s->is_new_login;
 }
 
 bool
-Session_Reconnecting(struct Session const* s)
+Session_IsReconnecting(struct Session const* s)
 {
     assert(s);
-    return NetLinkWatch_Lost(&s->link);
+    return NetLinkWatch_Lost(&s->link_watch);
 }
 
 enum SessionEvent
@@ -337,12 +338,12 @@ Session_TakeEvent(struct Session* s)
         s->logged_in = false;
         return SESSION_LOGGED_IN;
     }
-    event = s->lost;
-    s->lost = SESSION_NOTHING;
-    if( event == SESSION_NOTHING && s->dial_again )
+    event = s->pending_event;
+    s->pending_event = SESSION_NOTHING;
+    if( event == SESSION_NOTHING && s->reconnect_pending )
     {
-        s->dial_again = false;
-        event = SESSION_DIAL_AGAIN;
+        s->reconnect_pending = false;
+        event = SESSION_RECONNECT_NOW;
     }
     return event;
 }
@@ -353,33 +354,34 @@ static void
 close_tick(struct Session* s)
 {
     s->tick_open = false;
-    s->ready = s->seen;
+    s->takeable_packets = s->scanned_packets;
 }
 
 static bool
-ends_session(enum GameProtoPktName name)
+is_logout_packet(enum GameProtoPktName name)
 {
     return name == PKT_NAME_LOGOUT || name == PKT_NAME_LOGOUT_WITHREASON ||
            name == PKT_NAME_LOGOUT_TRANSFER;
 }
 
 static void
-see_new_packets(struct Session* s)
+scan_new_packets(struct Session* s)
 {
-    struct RevPacketItem* item = s->last_seen ? s->last_seen->next_nullable : s->net.packets_head;
+    struct RevPacketItem* item =
+        s->last_scanned ? s->last_scanned->next_nullable : s->net.packets_head;
 
     /* `held`: of a PACKET_GROUP that is not all here. */
     for( ; item && !item->held && !s->logout_seen; item = item->next_nullable )
     {
         enum GameProtoPktName const name = item->packet.packet_type;
 
-        s->last_seen = item;
-        s->seen++;
-        s->logout_seen = ends_session(name);
+        s->last_scanned = item;
+        s->scanned_packets++;
+        s->logout_seen = is_logout_packet(name);
         if( s->ticks_have_ends && !s->tick_open && gameproto_packet_latches(name) )
         {
             s->tick_open = true;
-            s->tick_opened = s->cycle;
+            s->tick_open_cycle = s->cycle;
         }
         /* No end follows a logout. */
         if( !s->tick_open || name == PKT_NAME_SERVER_TICK_END || s->logout_seen )
@@ -388,7 +390,7 @@ see_new_packets(struct Session* s)
 }
 
 bool
-Session_NextPacket(
+Session_TakePacket(
     struct Session* s,
     struct RevPacket* out)
 {
@@ -396,15 +398,15 @@ Session_NextPacket(
 
     assert(s);
     assert(out);
-    if( s->ready == 0 )
+    if( s->takeable_packets == 0 )
         return false;
-    if( s->net.packets_head == s->last_seen )
-        s->last_seen = NULL;
+    if( s->net.packets_head == s->last_scanned )
+        s->last_scanned = NULL;
     popped = ToriRS_Network_PopPacket(&s->net, out);
     assert(popped);
     (void)popped;
-    s->seen--;
-    s->ready--;
+    s->scanned_packets--;
+    s->takeable_packets--;
     return true;
 }
 
@@ -419,7 +421,7 @@ handle_link_status(
     void const* status,
     int bytes)
 {
-    bool const keeps_key = s->net.has_prev_seed && !s->key_shown;
+    bool const keeps_key = s->net.has_prev_seed && !s->old_key_sent;
 
     if( keeps_key )
         s->net.has_prev_seed = 0;
@@ -430,15 +432,15 @@ handle_link_status(
 
 /* The network has another state, or more packets. */
 static void
-take_network_changes(struct Session* s)
+handle_network_change(struct Session* s)
 {
     if( s->net.game_stream_serial != s->game_streams )
     {
         s->game_streams = s->net.game_stream_serial;
         s->logged_in = true;
-        s->heard = true;
+        s->received_bytes = true;
     }
-    see_new_packets(s);
+    scan_new_packets(s);
     /* The link closed inside a tick: what came of it counts, as in the real client, and no more
      * comes. */
     if( !Session_IsInGame(s) )
@@ -447,7 +449,7 @@ take_network_changes(struct Session* s)
 
 /* The login that was dialled asks for the session that was lost. */
 static bool
-asks_for_lost_session(struct Session const* s)
+requests_lost_session(struct Session const* s)
 {
     if( s->net.rev->reconnect_kind == NET_RECONNECT_CREDS )
         return s->net.reconnect != 0;
@@ -455,18 +457,18 @@ asks_for_lost_session(struct Session const* s)
 }
 
 static void
-begin_login(struct Session* s)
+reset_login(struct Session* s)
 {
     TORI_TELEM_LINE(DEBUG_TRACE, "session: log in to %s\n", s->host);
     s->login_count = 0;
-    s->key_shown = false;
+    s->old_key_sent = false;
     MapFiles_Clear(&s->map_files);
-    s->is_new = !asks_for_lost_session(s);
+    s->is_new_login = !requests_lost_session(s);
     s->net.conn_status = TORIRS_NET_STATUS_CONNECTING; /* what it was is the last link's */
 }
 
 void
-Session_Dial(
+Session_Connect(
     struct Session* s,
     struct SessionAccount const* account)
 {
@@ -474,26 +476,26 @@ Session_Dial(
     assert(account);
     assert(account->user[0]);
     assert(s->net.state == TORIRS_NET_DISCONNECTED);
-    NetLinkWatch_Reset(&s->link);
+    NetLinkWatch_Reset(&s->link_watch);
     if( account->with_token )
         ToriRS_Network_ConnectLoginToken(&s->net, s->host, account->user, account->secret);
     else
         ToriRS_Network_ConnectLogin(&s->net, s->host, account->user, account->secret);
-    begin_login(s);
+    reset_login(s);
 }
 
 void
-Session_DialAgain(struct Session* s)
+Session_Reconnect(struct Session* s)
 {
     int dialled;
 
     assert(s);
-    if( !Session_Reconnecting(s) )
+    if( !Session_IsReconnecting(s) )
         ToriRS_Network_Hop(&s->net); /* its word for a new login */
     dialled = ToriRS_Network_Reconnect(&s->net);
     assert(dialled && "somebody was logged in");
     (void)dialled;
-    begin_login(s);
+    reset_login(s);
 }
 
 bool
@@ -504,7 +506,7 @@ Session_IsLoggingIn(struct Session const* s)
 }
 
 static void
-keep_login_bytes(
+store_login_bytes(
     struct Session* s,
     void const* bytes,
     int count)
@@ -555,7 +557,7 @@ Session_SendLoginBytes(
 }
 
 static void
-send_request(
+send_login_request(
     struct Session* s,
     uint8_t const* bytes,
     int count)
@@ -577,10 +579,10 @@ Session_SendOsrsLoginRequest(
     request = login_osrs_request_from(&s->net);
     request.seed = s->seed;
     request.session_id = session_id;
-    s->key_shown = login_osrs_can_present_seed(&s->net);
-    if( s->key_shown )
+    s->old_key_sent = login_osrs_can_present_seed(&s->net);
+    if( s->old_key_sent )
         request.prev_seed = s->net.prev_seed;
-    send_request(s, bytes, login_osrs_write_request(&request, bytes));
+    send_login_request(s, bytes, login_osrs_write_request(&request, bytes));
 }
 
 void
@@ -593,7 +595,7 @@ Session_SendOsrs1LoginRequest(struct Session* s)
     login_os1_make_seed(&s->net, s->seed);
     request = login_os1_request_from(&s->net);
     request.seed = s->seed;
-    send_request(s, bytes, login_os1_write_request(&request, bytes));
+    send_login_request(s, bytes, login_os1_write_request(&request, bytes));
 }
 
 void
@@ -618,7 +620,7 @@ Session_SendLostCityLoginRequest(
     login_lc_take_server_seed(server_seed, s->seed);
     request = login_lc_request_from(&s->net);
     request.seed = s->seed;
-    send_request(s, bytes, login_lc_write_request(&request, bytes));
+    send_login_request(s, bytes, login_lc_write_request(&request, bytes));
 }
 
 void
@@ -637,8 +639,8 @@ Session_EnterGame(
     /* By its key a session is taken up again or refused. The older kinds ask for it, and are let in
      * either way. */
     if( net->rev->reconnect_kind == NET_RECONNECT_CREDS )
-        s->is_new = !accepted->taken_up_again;
-    if( !accepted->taken_up_again )
+        s->is_new_login = !accepted->resumed;
+    if( !accepted->resumed )
     {
         net->local_index = accepted->player.slot;
         net->staff_mod_level = accepted->player.staff_mod_level;
@@ -650,7 +652,7 @@ Session_EnterGame(
     s->accepted = NULL;
     s->login_count = 0;
     assert(Session_IsInGame(s));
-    take_network_changes(s);
+    handle_network_change(s);
 }
 
 _Static_assert(
@@ -673,12 +675,12 @@ Session_FailLogin(
         ToriRS_Network_Logout(&s->net); /* our end of the link too */
     }
     s->net.login_reply = reply;
-    if( !Session_Reconnecting(s) )
-        s->lost = SESSION_LOST_REFUSED;
+    if( !Session_IsReconnecting(s) )
+        s->pending_event = SESSION_LOGIN_FAILED;
 }
 
 void
-Session_GiveUpLogin(struct Session* s)
+Session_AbortLogin(struct Session* s)
 {
     assert(s);
     if( Session_IsLoggingIn(s) )
@@ -699,19 +701,19 @@ end_session(
         (int)why,
         (unsigned long long)s->cycle);
     ToriRS_Network_Logout(&s->net); /* its queue goes too */
-    s->last_seen = NULL;
-    s->seen = 0;
+    s->last_scanned = NULL;
+    s->scanned_packets = 0;
     close_tick(s);
     s->logout_seen = false;
-    s->heard = false;
-    s->logout_wait = 0;
-    s->dial_again = false;
-    if( why != SESSION_LOST_LINK )
-        forget_records(s);
+    s->received_bytes = false;
+    s->logout_cycles_left = 0;
+    s->reconnect_pending = false;
+    if( why != SESSION_CONNECTION_LOST )
+        reset_server_info(s);
     /* The other two dial again; a watch that knows of no session does not. */
-    if( why != SESSION_LOST_LINK && why != SESSION_LOST_HOP )
-        NetLinkWatch_Reset(&s->link);
-    s->lost = why;
+    if( why != SESSION_CONNECTION_LOST && why != SESSION_WORLD_HOP )
+        NetLinkWatch_Reset(&s->link_watch);
+    s->pending_event = why;
 }
 
 void
@@ -719,42 +721,42 @@ Session_Logout(struct Session* s)
 {
     assert(s);
     if( Session_IsInGame(s) )
-        s->logout_wait = SESSION_END_LOGOUT_WAIT_CYCLES;
+        s->logout_cycles_left = SESSION_END_LOGOUT_WAIT_CYCLES;
     else
-        end_session(s, SESSION_LOST_LOGGED_OUT); /* nobody to ask */
+        end_session(s, SESSION_LOGGED_OUT); /* nobody to ask */
 }
 
 void
-Session_ServerLogout(
+Session_HandleLogoutPacket(
     struct Session* s,
     struct RevPacket const* packet)
 {
-    enum SessionEvent why = SESSION_LOST_LOGGED_OUT;
+    enum SessionEvent why = SESSION_LOGGED_OUT;
 
     assert(s);
     assert(packet);
-    assert(ends_session(packet->packet_type));
+    assert(is_logout_packet(packet->packet_type));
     assert(s->logout_seen);
-    assert(s->seen == 0);
+    assert(s->scanned_packets == 0);
     if( packet->packet_type == PKT_NAME_LOGOUT_TRANSFER )
     {
-        why = SESSION_LOST_HOP;
-        (void)NetLinkWatch_Drop(&s->link);
+        why = SESSION_WORLD_HOP;
+        (void)NetLinkWatch_Drop(&s->link_watch);
         ToriRS_Network_Hop(&s->net);
     }
     else if(
         packet->packet_type == PKT_NAME_LOGOUT_WITHREASON &&
         packet->_logout_withreason.reason == 1 )
-        why = SESSION_LOST_KICKED;
+        why = SESSION_KICKED;
     else if(
         packet->packet_type == PKT_NAME_LOGOUT_WITHREASON &&
         packet->_logout_withreason.reason == 2 )
-        why = SESSION_LOST_UPDATING;
+        why = SESSION_SERVER_UPDATING;
     end_session(s, why);
 }
 
 void
-Session_CheckAfterSleep(
+Session_AddSleepTime(
     struct Session* s,
     uint64_t ms)
 {
@@ -779,7 +781,7 @@ Session_HandleNetCommand(
         assert(payload);
     if( type == TORIRS_CMD_NET_RECV && Session_IsLoggingIn(s) )
     {
-        keep_login_bytes(s, payload, bytes);
+        store_login_bytes(s, payload, bytes);
         return;
     }
     if( type == TORIRS_CMD_NET_STATUS )
@@ -787,21 +789,22 @@ Session_HandleNetCommand(
     else
         ToriRS_Network_HandleCmd(&s->net, (uint32_t)type, payload, bytes);
     if( type == TORIRS_CMD_NET_RECV && Session_IsInGame(s) )
-        s->heard = true;
-    take_network_changes(s);
+        s->received_bytes = true;
+    handle_network_change(s);
 }
 
 static void
-keep_alive(
+send_keepalive(
     struct Session* s,
     bool now)
 {
-    if( s->net.out.head == s->sent_head && (now || s->cycle - s->sent_at >= KEEPALIVE_CYCLES) )
-        SESSION_SEND(s, net_out_no_timeout(net->rev, net->random_out, buf, sizeof(buf)));
+    if( s->net.out.head == s->sent_head &&
+        (now || s->cycle - s->last_send_cycle >= KEEPALIVE_CYCLES) )
+        SESSION_SEND(s, net_out_no_timeout(net->rev, net->opcode_cipher, buf, sizeof(buf)));
     if( s->net.out.head == s->sent_head )
         return;
     s->sent_head = s->net.out.head;
-    s->sent_at = s->cycle;
+    s->last_send_cycle = s->cycle;
 }
 
 static void
@@ -813,32 +816,32 @@ watch_link(struct Session* s)
         .in_game = Session_IsInGame(s),
         .logging_in = Session_IsLoggingIn(s),
         /* What came before the close is taken first. */
-        .socket_closed = s->net.state == TORIRS_NET_DISCONNECTED && s->ready == 0 &&
+        .socket_closed = s->net.state == TORIRS_NET_DISCONNECTED && s->takeable_packets == 0 &&
                          (s->net.conn_status == TORIRS_NET_STATUS_DISCONNECTED ||
                           s->net.conn_status == TORIRS_NET_STATUS_FAILED),
         .peer_remote = s->net.peer_remote != 0,
     };
     char const* why = "";
 
-    if( s->heard && !Session_Reconnecting(s) )
-        NetLinkWatch_NotePacket(&s->link, seen.now_ms);
-    s->heard = false;
-    switch( NetLinkWatch_Step(&s->link, &seen, &why) )
+    if( s->received_bytes && !Session_IsReconnecting(s) )
+        NetLinkWatch_NotePacket(&s->link_watch, seen.now_ms);
+    s->received_bytes = false;
+    switch( NetLinkWatch_Step(&s->link_watch, &seen, &why) )
     {
     case NET_LINK_LOST:
         TORI_TELEM_LINE(DEBUG_TRACE, "session: the link is lost: %s\n", why);
-        end_session(s, s->logout_wait > 0 ? SESSION_LOST_LOGGED_OUT : SESSION_LOST_LINK);
+        end_session(s, s->logout_cycles_left > 0 ? SESSION_LOGGED_OUT : SESSION_CONNECTION_LOST);
         break;
     case NET_LINK_WOKE:
-        keep_alive(s, true);
+        send_keepalive(s, true);
         break;
     case NET_LINK_RECONNECT:
         TORI_TELEM_LINE(
-            DEBUG_TRACE, "session: dial again, attempt %d\n", s->link.reconnect_attempts);
-        s->dial_again = true;
+            DEBUG_TRACE, "session: dial again, attempt %d\n", s->link_watch.reconnect_attempts);
+        s->reconnect_pending = true;
         break;
     case NET_LINK_GAVE_UP:
-        end_session(s, SESSION_LOST_GAVE_UP);
+        end_session(s, SESSION_RECONNECT_FAILED);
         break;
     case NET_LINK_REESTABLISHED:
     case NET_LINK_IDLE:
@@ -847,16 +850,16 @@ watch_link(struct Session* s)
 }
 
 void
-Session_StepCycles(
+Session_AdvanceToCycle(
     struct Session* s,
     uint64_t cycle)
 {
     assert(s);
     s->cycle = cycle;
-    (void)RS_SessionInfo_StepRebootTimer(&s->records.info);
+    (void)RS_SessionInfo_StepRebootTimer(&s->server_info.info);
     if( Session_IsInGame(s) )
-        keep_alive(s, false);
-    if( s->tick_open && cycle - s->tick_opened >= TICK_OPEN_MAX_CYCLES )
+        send_keepalive(s, false);
+    if( s->tick_open && cycle - s->tick_open_cycle >= TICK_OPEN_MAX_CYCLES )
     {
         TORI_TELEM_LINE(
             DEBUG_TRACE,
@@ -867,6 +870,6 @@ Session_StepCycles(
     /* The server has said goodbye: its closed socket is no lost link. */
     if( !s->logout_seen )
         watch_link(s);
-    if( s->logout_wait > 0 )
-        s->logout_wait--;
+    if( s->logout_cycles_left > 0 )
+        s->logout_cycles_left--;
 }

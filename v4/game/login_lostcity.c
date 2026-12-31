@@ -23,20 +23,20 @@ struct Task_LoginLostCity
     bool is_rs225;                 /* nobody says hello */
     enum AnswerForm
     {
-        ANSWER_OF_225,
-        ANSWER_OF_245, /* one byte, with his rank in it */
-        ANSWER_OF_254  /* and since then */
+        ANSWER_FORMAT_225,
+        ANSWER_FORMAT_245, /* one byte, with his rank in it */
+        ANSWER_FORMAT_254  /* and since then */
     } form;
     /* The last one. LOGIN_LC_ANSWER_NEEDS_MORE: the link was closed before it was all here. */
     struct LoginLcAnswer answer;
-    bool dials_again;
+    bool will_retry;
 };
 
 /* ---- the steps ---- */
 
 /* `answer` was read of the bytes that are here. False: it is not all here, and more can come. */
 static bool
-take_answer(
+store_answer(
     struct Task_LoginLostCity* self,
     struct LoginLcAnswer answer)
 {
@@ -55,7 +55,7 @@ read_hello_answer(struct Task_LoginLostCity* self)
     int count;
     uint8_t const* const bytes = Session_LoginBytes(self->core->session, &count);
 
-    return take_answer(self, login_lc_read_hello_answer(bytes, count));
+    return store_answer(self, login_lc_read_hello_answer(bytes, count));
 }
 
 static bool
@@ -64,12 +64,12 @@ read_server_seed(struct Task_LoginLostCity* self)
     int count;
     uint8_t const* const bytes = Session_LoginBytes(self->core->session, &count);
 
-    return take_answer(self, login_lc_read_server_seed(bytes, count));
+    return store_answer(self, login_lc_read_server_seed(bytes, count));
 }
 
 /* Client.java of 244 and 245.2, login(). */
 static struct LoginLcAnswer
-read_answer_of_245(
+read_answer_245(
     uint8_t const* bytes,
     int count)
 {
@@ -99,14 +99,14 @@ read_answer(struct Task_LoginLostCity* self)
 
     switch( self->form )
     {
-    case ANSWER_OF_225:
-        return take_answer(self, login_lc225_read_answer(bytes, count));
-    case ANSWER_OF_245:
-        return take_answer(self, read_answer_of_245(bytes, count));
-    case ANSWER_OF_254:
+    case ANSWER_FORMAT_225:
+        return store_answer(self, login_lc225_read_answer(bytes, count));
+    case ANSWER_FORMAT_245:
+        return store_answer(self, read_answer_245(bytes, count));
+    case ANSWER_FORMAT_254:
         break;
     }
-    return take_answer(self, login_lc_read_answer(bytes, count));
+    return store_answer(self, login_lc_read_answer(bytes, count));
 }
 
 /* The server may want the client to come again after a while. False: how long is not here yet, and
@@ -119,16 +119,16 @@ plan_next_attempt(struct Task_LoginLostCity* self)
     int count;
     uint8_t const* const bytes = Session_LoginBytes(session, &count);
 
-    self->dials_again = false;
+    self->will_retry = false;
     if( self->answer.kind != LOGIN_LC_ANSWER_TRY_AGAIN && self->answer.kind != LOGIN_LC_ANSWER_HOP )
         return true;
-    if( !GameCore_LoginMayDialAgain(self->core) )
+    if( !GameCore_CanLoginRetry(self->core) )
         return true;
     if( self->answer.kind == LOGIN_LC_ANSWER_HOP )
         seconds = login_lc_read_hop_seconds(bytes, count);
     if( seconds < 0 )
         return !Session_IsLoggingIn(session);
-    self->dials_again = true;
+    self->will_retry = true;
     GameCore_PauseLogin(self->core, seconds, self->answer.kind == LOGIN_LC_ANSWER_HOP);
     return true;
 }
@@ -169,12 +169,12 @@ finish_login(struct Task_LoginLostCity* self)
     struct LoginLcAnswer const* const answer = &self->answer;
     struct SessionAccepted const accepted = {
         .bytes = answer->used,
-        .taken_up_again = answer->kind == LOGIN_LC_ANSWER_RECONNECT_OK,
+        .resumed = answer->kind == LOGIN_LC_ANSWER_RECONNECT_OK,
         .player = { .slot = -1, .staff_mod_level = answer->staff_mod_level },
     };
 
     if( answer->kind == LOGIN_LC_ANSWER_OK || answer->kind == LOGIN_LC_ANSWER_RECONNECT_OK )
-        GameCore_AcceptLogin(self->core, &accepted);
+        GameCore_CompleteLogin(self->core, &accepted);
     else
         report_failure(self);
 }
@@ -189,7 +189,7 @@ login_step(
     PT_BEGIN(&self->pt);
     do
     {
-        GameCore_DialLogin(self->core, &self->account);
+        GameCore_ConnectLogin(self->core, &self->account);
         self->answer.kind = LOGIN_LC_ANSWER_GO_ON;
         if( !self->is_rs225 )
         {
@@ -209,9 +209,9 @@ login_step(
         }
         while( !plan_next_attempt(self) )
             AWAIT_LINK_EVENT(self);
-        while( self->dials_again && GameCore_IsLoginPaused(self->core) )
+        while( self->will_retry && GameCore_IsLoginPaused(self->core) )
             TASK_AWAIT_NEXT_FRAME(self, self->core->scheduler);
-    } while( self->dials_again );
+    } while( self->will_retry );
     finish_login(self);
     PT_END(&self->pt);
 }
@@ -241,9 +241,9 @@ CreateTask_LoginLostCity(
     self->core = core;
     self->account = *account;
     self->is_rs225 = core->protocol->login == &g_login_lc225_vtable;
-    self->form = self->is_rs225                  ? ANSWER_OF_225
-                 : core->protocol->number <= 245 ? ANSWER_OF_245
-                                                 : ANSWER_OF_254;
+    self->form = self->is_rs225                  ? ANSWER_FORMAT_225
+                 : core->protocol->number <= 245 ? ANSWER_FORMAT_245
+                                                 : ANSWER_FORMAT_254;
     PT_INIT(&self->pt);
     return &self->task;
 }

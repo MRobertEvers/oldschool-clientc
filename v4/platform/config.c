@@ -81,7 +81,7 @@ read_text_file(
 }
 
 int
-PlatformConfig_SavedOption(int option)
+PlatformConfig_ReadSavedOption(int option)
 {
     struct RS_Prefs* const saved = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*saved));
     int size;
@@ -189,7 +189,7 @@ open_recording(
 
 /* Once the revision is there: its packets are looked through. */
 static bool
-use_recording(
+apply_recording(
     struct PlatformConfig* config,
     char const* path)
 {
@@ -217,7 +217,7 @@ use_recording(
  * being told. The variables, for SDL and v3's window read them. On a phone the app is the
  * screen. */
 static void
-read_presence(
+read_visibility(
     struct PlatformConfig* config,
     bool is_check)
 {
@@ -240,7 +240,7 @@ read_presence(
 
 /* Of [client:args], which is v3's command line, the one argument that is v4's. */
 static char const*
-report_to(struct BootManifest const* manifest)
+find_report_address(struct BootManifest const* manifest)
 {
     for( int i = 0; i + 1 < manifest->client_arg_count; i++ )
         if( strcmp(manifest->client_args[i], "--report-to") == 0 )
@@ -249,7 +249,7 @@ report_to(struct BootManifest const* manifest)
 }
 
 static int
-number_from(char const* variable)
+read_env_number(char const* variable)
 {
     char const* const text = getenv(variable);
 
@@ -266,7 +266,7 @@ number_from(char const* variable)
  * As v3: TORIRS_PLUGINS, else the manifest's plugins=. That none is switched on by itself is the
  * settings' affair. */
 static void
-decide_plugins(
+choose_plugin_settings(
     struct PlatformConfig* config,
     bool recorded)
 {
@@ -285,7 +285,7 @@ decide_plugins(
         path = NULL;
     config->game.plugins = decided.none           ? GAME_PLUGINS_NONE
                            : decided.user_plugins ? GAME_PLUGINS_ALL
-                                                  : GAME_PLUGINS_OWN;
+                                                  : GAME_PLUGINS_CLIENT_ONLY;
     config->game.plugins_are_on = getenv("TORIRS_PLUGIN_MANIFEST") != NULL;
     /* As in v3: another than "native" is none. What is played again keeps the canvas that it had.
      */
@@ -338,7 +338,7 @@ load_revision(
 }
 
 bool
-PlatformConfig_Read(
+PlatformConfig_ReadCommandLine(
     struct PlatformConfig* config,
     int argc,
     char** argv)
@@ -355,7 +355,7 @@ PlatformConfig_Read(
     memset(config, 0, sizeof(*config));
     config->game.canvas_width = APP_CANVAS_MIN_W;
     config->game.canvas_height = APP_CANVAS_MIN_H;
-    config->slower = 1;
+    config->clock_divisor = 1;
     config->worker = true;
     for( int i = 1; i < argc; i++ )
     {
@@ -376,7 +376,7 @@ PlatformConfig_Read(
         }
         if( strcmp(name, "--live") == 0 )
         {
-            config->play_live = true;
+            config->play_input_only = true;
             continue;
         }
         if( strcmp(name, "--show") == 0 )
@@ -386,7 +386,7 @@ PlatformConfig_Read(
         }
         if( strcmp(name, "--turn-camera") == 0 )
         {
-            config->game.turns_camera = true;
+            config->game.camera_turns_always = true;
             continue;
         }
         value = i + 1 < argc ? argv[++i] : NULL;
@@ -407,20 +407,20 @@ PlatformConfig_Read(
         else if( strcmp(name, "--seconds") == 0 )
             good = (config->seconds = atoi(value)) > 0;
         else if( strcmp(name, "--zoom") == 0 )
-            good = (config->game.zoom = atoi(value)) > 0;
+            good = (config->game.camera_distance = atoi(value)) > 0;
         else if( strcmp(name, "--worker") == 0 )
         {
             good = strcmp(value, "0") == 0 || strcmp(value, "1") == 0;
             config->worker = value[0] == '1';
         }
         else if( strcmp(name, "--fps") == 0 )
-            good = (config->game.most_fps = atoi(value)) > 0;
+            good = (config->game.max_fps = atoi(value)) > 0;
         else if( strcmp(name, "--slower") == 0 )
-            good = (config->slower = atoi(value)) > 0;
+            good = (config->clock_divisor = atoi(value)) > 0;
         else if( strcmp(name, "--replay-from") == 0 )
             good = (config->replay_from = atoi(value)) > 0;
         else if( strcmp(name, "--renderer") == 0 )
-            good = (config->renderer = Renderer_Find(value)) != NULL;
+            good = (config->renderer = Renderer_FindByName(value)) != NULL;
         else if( strcmp(name, "--play") == 0 )
             config->play_path = value;
         else if( strcmp(name, "--play-phase") == 0 )
@@ -428,7 +428,7 @@ PlatformConfig_Read(
         else if( strcmp(name, "--mobile") == 0 )
             mobile = value;
         else if( strcmp(name, "--fingers") == 0 )
-            config->fingers_path = value;
+            config->touch_script_path = value;
         else if( strcmp(name, "--sent") == 0 )
             config->sent_path = value;
         else if( strcmp(name, "--present-bmp") == 0 )
@@ -448,7 +448,7 @@ PlatformConfig_Read(
         fputs(k_usage, stderr);
         return false;
     }
-    config->game.steps_by_clock = config->play_path != NULL && !config->play_live;
+    config->game.steps_by_clock = config->play_path != NULL && !config->play_input_only;
     config->game.frame_locked |= config->game.steps_by_clock;
     config->game.settings = config->game.frame_locked ? NULL : RS_Prefs_Path();
     /* v3's RevConfig reads a phone's [..@mobile] sections by the machine that it was built for. */
@@ -456,7 +456,7 @@ PlatformConfig_Read(
         setenv("TORIRS_REVCONFIG_PLATFORM", "mobile", 1);
     if( (replay && !open_recording(config, replay, &from)) || !load_revision(config, from) )
         return false;
-    decide_plugins(config, replay != NULL || config->play_path != NULL);
+    choose_plugin_settings(config, replay != NULL || config->play_path != NULL);
     if( user )
         config->game.user = user;
     if( password )
@@ -476,16 +476,16 @@ PlatformConfig_Read(
         fprintf(stderr, "torirs4: --mobile %s: WxH@D or WxH@D,L,T,R,B; D is 1 to 4\n", mobile);
         return false;
     }
-    read_presence(
+    read_visibility(
         config,
         !show && (replay || config->play_path || config->frames || config->seconds ||
                   config->bmp_path[0]));
-    config->game.strict_lookups = number_from("TORIRS_SCAN_METER_STRICT") == 1;
-    config->renderer_failed = number_from("TORIRS_RENDERER_FAILED") == 1;
-    config->low_memory = config->revision->lowmem.on || number_from("TORIRS_LOW_MEMORY") == 1;
-    config->scales_points =
-        config->revision->manifest.hidpi < 0 && number_from("TORIRS_HIDPI") != 1;
-    config->report_to = report_to(&config->revision->manifest);
+    config->game.strict_lookups = read_env_number("TORIRS_SCAN_METER_STRICT") == 1;
+    config->renderer_failed = read_env_number("TORIRS_RENDERER_FAILED") == 1;
+    config->low_memory = config->revision->lowmem.on || read_env_number("TORIRS_LOW_MEMORY") == 1;
+    config->percent_of_points =
+        config->revision->manifest.hidpi < 0 && read_env_number("TORIRS_HIDPI") != 1;
+    config->report_to = find_report_address(&config->revision->manifest);
     config->account_server = getenv("TORIRS_AUTH_URL");
     config->gate_ticket = getenv("TORIRS_GATE_COOKIE");
     config->game.accounts = RS_Accounts_Path();
@@ -493,9 +493,9 @@ PlatformConfig_Read(
     if( !config->runs_dir && !config->hidden )
         config->runs_dir = "logs/v4";
     config->dump_path = getenv("TORIRS_DIGEST_DUMP");
-    config->dump_tick = number_from("TORIRS_DIGEST_DUMP_TICK");
-    config->last_tick = number_from("TORIRS_DIGEST_LAST_TICK");
-    return !replay || use_recording(config, replay);
+    config->dump_tick = read_env_number("TORIRS_DIGEST_DUMP_TICK");
+    config->last_tick = read_env_number("TORIRS_DIGEST_LAST_TICK");
+    return !replay || apply_recording(config, replay);
 }
 
 void

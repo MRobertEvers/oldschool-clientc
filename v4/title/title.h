@@ -17,7 +17,7 @@
  * its components, in every frame:
  *
  *     Title_HandleInput(t, input, now_ms);     then answer what the player asks for
- *     Title_ListDrawn(t, ...);                 the picture
+ *     Title_BuildDrawList(t, ...);                 the picture
  *
  * All zero: closed. It is closed when a login is done, and opened again after a logout.
  *
@@ -44,7 +44,7 @@ enum TitleRequestKind
     TITLE_REPEAT_KEYBOARD, /* a button was pressed: a phone shows its keyboard again, if a field has
                               the keys */
     TITLE_CANCEL_LOGIN,    /* Escape: a login that is on its way is given up */
-    TITLE_TOGGLE_MUSIC,    /* the button in the corner: Title_SetMusic */
+    TITLE_TOGGLE_MUSIC,    /* the button in the corner: Title_SetMusicOn */
     /* One of these a frame: the player wants it. While a login is on its way it is nothing. */
     TITLE_LOG_IN,          /* user, password */
     TITLE_LINK_ACCOUNT,    /* the same, and it is to be linked to the site's login */
@@ -65,7 +65,7 @@ struct TitleRequest
     char const* password;
 };
 
-/* False: nothing is missing. */
+/* The next thing GameCore has to do for the title screen. False: nothing. */
 bool
 Title_NextRequest(
     struct Title* t,
@@ -107,9 +107,8 @@ void
 Title_SetComponents(
     struct Title* t,
     struct TitleComponents const* components);
-/* The accounts that need no password; also whenever they are others. If there is one, the title
- * begins with their page, and Cancel goes back to it. `chosen`: whom Play Now is for; -1: no
- * change. */
+/* The accounts that need no password. If there is one, the title begins with their page.
+ * `chosen`: the one that Play Now uses; -1: unchanged. */
 void
 Title_SetAccounts(
     struct Title* t,
@@ -117,38 +116,38 @@ Title_SetAccounts(
     int count,
     int chosen);
 
-/* Its button shows whether the song is heard. */
+/* Whether the music button shows that music is on. */
 void
-Title_SetMusic(
+Title_SetMusicOn(
     struct Title* t,
     bool on);
-/* The song that the button names. -1: none, or it was never drawn. */
+/* The song that the title's button names. -1: none, or it was not drawn yet. */
 int
-Title_Song(struct Title const* t);
+Title_GetSong(struct Title const* t);
 
 /* ---- its fires ---- */
 
-/* NULL: the revision has none there, or it was not drawn yet. */
+/* Where the fire of this side is. NULL: the revision has none, or it was not drawn yet. */
 struct TitleFire const*
-Title_FirePlace(
+Title_GetFire(
     struct Title const* t,
     int side);
-/* Its picture from now on; returns the one before, the caller's again. 0: none. */
+/* The fire's next image; returns the one before, for the caller to free. 0: none. */
 int
-Title_SwapFire(
+Title_SetFireSprite(
     struct Title* t,
     int side,
     int sprite);
 
 /* ---- it comes and goes ---- */
 
-/* `enter_credentials`: what it says of a form that is still empty; NULL: nothing. It outlives the
+/* `enter_credentials`: the message for an empty form, NULL for none; it has to outlive the
  * title. */
 void
 Title_Open(
     struct Title* t,
     char const* enter_credentials);
-/* It forgets all, the password first, and asks for its sprites to be freed. */
+/* Forgets everything, the password first, and asks for its sprites to be freed. */
 void
 Title_Close(struct Title* t);
 bool
@@ -158,15 +157,16 @@ Title_IsShown(struct Title const* t); /* and its components are there */
 
 /* ---- what it says ---- */
 
-/* NULL: an empty line. `screen` -1: as it is. */
+/* The three lines of the message, and another page of the title (`screen`), or less than 0 to
+ * stay. */
 void
-Title_Say(
+Title_ShowMessage(
     struct Title* t,
     int screen,
     char const* line1,
     char const* line2,
     char const* line3);
-/* The form's. `user` NULL: no change. `password` NULL: empty. */
+/* `user` NULL: unchanged. `password` NULL: empty. */
 void
 Title_SetFields(
     struct Title* t,
@@ -175,31 +175,31 @@ Title_SetFields(
 
 /* ---- a frame ---- */
 
-/* Its keys and clicks. */
+/* Keys and clicks of this frame. */
 void
 Title_HandleInput(
     struct Title* t,
     struct LibToriRS_Input* input,
     uint64_t now_ms);
-/* What is drawn, for a canvas of this size: v3's list, in which a font is the cache's number.
- * `connecting`: a login is on its way. `made`: it is another list than the last time. */
+/* The draw list for a canvas of this size; fonts have the cache's numbers. `connecting`: a login
+ * is in progress. `made`: it is another list than the last one. */
 struct UITreeEmitBuffer*
-Title_ListDrawn(
+Title_BuildDrawList(
     struct Title* t,
     int width,
     int height,
     bool connecting,
     bool* made);
-/* A keyboard covers another part of the canvas, or all is lifted higher over it. */
+/* The keyboard covers another area: the draw list has to be made again. */
 void
-Title_LayOutAnew(struct Title* t);
-/* A field has the keys: a phone shows its keyboard. */
+Title_InvalidateLayout(struct Title* t);
+/* A text field has the focus, so a phone shows its keyboard. */
 bool
 Title_HasFocusedField(struct Title const* t);
-/* The first and the last row of that field, as if nothing was lifted over a keyboard. False: none
- * has the keys. */
+/* First and last canvas row of the focused text field, before anything is moved for the
+ * keyboard. False: none has the focus. */
 bool
-Title_FindFocusedRows(
+Title_FindFocusedFieldRows(
     struct Title const* t,
     int* top,
     int* bottom);
@@ -208,13 +208,13 @@ Title_FindFocusedRows(
 
 enum
 {
-    TITLE_FIRES = 2 /* left and right */
+    TITLE_FIRE_COUNT = 2 /* left and right */
 };
 
 /* A fire of the revision's: its place in its strip, in v3's words (engine/title_flames.h). */
 struct TitleFire
 {
-    bool placed; /* it was drawn: so all of this is known */
+    bool is_placed; /* it was drawn: so all of this is known */
     int bias;
     int sway;
     int run;
@@ -225,12 +225,12 @@ struct TitleFire
 
 struct Title
 {
-    bool open;
+    bool is_open;
     char const* enter_credentials;
     struct RS_Title form; /* v3's: the page, the fields, the three lines */
     struct TitleComponents components;
-    struct UIInteraction* pointer; /* on them */
-    struct TitleFire fires[TITLE_FIRES];
+    struct UIInteraction* interaction; /* on them */
+    struct TitleFire fires[TITLE_FIRE_COUNT];
     char account_names[TITLE_ACCOUNTS_MAX][64];
     int account_count;
     bool accounts_known;
@@ -238,22 +238,23 @@ struct Title
     bool music_on;
 
     /* ---- asked for ---- */
-    bool keyboard_wanted;
-    bool cancel_wanted;
+    bool keyboard_requested;
+    bool cancel_requested;
     bool music_pressed;
     bool sign_out_pressed;
-    bool player_asks;
-    struct TitleRequest asked; /* what for */
+    bool has_player_request;
+    struct TitleRequest player_request; /* what for */
 
     /* ---- the last picture ---- */
     bool changed; /* it is not what is to be seen any more */
     int width;    /* of its canvas */
     int height;
     bool connecting;
-    int blinks; /* steps of 20 ms from one caret to the next. 0: there is none in the list */
-    bool caret;
+    int caret_blink_steps; /* steps of 20 ms from one caret to the next. 0: there is none in the
+                              list */
+    bool caret_visible;
     uint64_t now_ms;
-    char line[RS_TITLE_FIELD_COUNT][RS_TITLE_FIELD_LEN + 64]; /* a field as it is drawn */
+    char field_text[RS_TITLE_FIELD_COUNT][RS_TITLE_FIELD_LEN + 64]; /* a field as it is drawn */
     struct UITreeEmitBuffer list;
 };
 

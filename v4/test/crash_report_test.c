@@ -39,7 +39,7 @@ begin_process(void)
     if( begun )
         return;
     begun = true;
-    CrashReport_CaptureStderr();
+    CrashReport_BufferStderr();
     ToriTelemetry_Init();
     ToriMem_Init();
     ToriMem_InstallAll();

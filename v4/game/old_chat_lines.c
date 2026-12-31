@@ -9,7 +9,7 @@
 #include "game/plugin_changes.h"
 #include "game/revision_rules.h"
 #include "game/rs_cs2_host.h"
-#include "interface/frame.h"
+#include "interface/gameframe.h"
 #include "interface/interface.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
@@ -22,15 +22,15 @@
 #include "session/session.h"
 #include "task/asyncio.h"
 #include "world/actor_changes.h"
+#include "world/appearance_cache.h"
 #include "world/entities.h"
-#include "world/old_players.h"
 
 #include <assert.h>
 #include <filelist.h>
 #include <stdio.h>
 #include <string.h>
 
-#define OUT net->rev, net->random_out, buf, sizeof(buf)
+#define OUT net->rev, net->opcode_cipher, buf, sizeof(buf)
 
 enum
 {
@@ -38,10 +38,10 @@ enum
     LAST_RANK_WITH_CROWN = 2 /* the ranks above wear this one's */
 };
 
-static struct OldChatRules const*
+static struct ChatRules2004 const*
 find_chat_rules(struct GameCore const* core)
 {
-    return RevisionRules_OldChat(core->protocol->number);
+    return RevisionRules_GetChatRules2004(core->protocol->number);
 }
 
 /* ---- the word filter's lists ---- */
@@ -135,7 +135,7 @@ write_sentence_and_censor(
     char const* text,
     char shown[RS_CHAT_TEXT_LEN])
 {
-    Chat_WriteSentence(text, find_chat_rules(core)->sentence_ends, shown, RS_CHAT_TEXT_LEN);
+    Chat_FormatSentenceCase(text, find_chat_rules(core)->sentence_ends, shown, RS_CHAT_TEXT_LEN);
     if( core->word_filter )
         WordFilter_CensorText(core->word_filter, shown);
 }
@@ -194,7 +194,7 @@ add_plain_line(
 
     TextMarkup_EscapeAll(text, escaped, sizeof(escaped));
     RS_Chat_AddMessage(&core->chat, type, shown_name, name, escaped, core->cs2->client_clock);
-    GameCore_TellChatBox(core);
+    GameCore_InvalidateChatBox(core);
 }
 
 /* ---- received ---- */
@@ -225,7 +225,7 @@ show_public_chat(
     struct GameCore* core,
     int pid,
     char const* name,
-    struct OldPlayerSpeech const* speech)
+    struct PlayerSpeech const* speech)
 {
     char shown[RS_CHAT_TEXT_LEN];
     char crowned[RS_CHAT_SENDER_LEN];
@@ -241,7 +241,7 @@ show_public_chat(
     GameWorld_SetPlayerOverheadText(core->world, pid, shown, speech->colour, speech->effect);
     write_crowned_name(core, speech->rank, name, crowned);
     add_plain_line(core, type, crowned, name, shown);
-    GameCore_TellPluginsChatLine(core, type, name, shown);
+    GameCore_NotifyPluginsChatLine(core, type, name, shown);
 }
 
 /* As Client.java does it (getPlayerPosExtended): it is not filtered, and only the local player's
@@ -265,12 +265,12 @@ show_forced_speech(
 void
 GameCore_ShowPublicChat(struct GameCore* core)
 {
-    struct OldPlayers const* const old = core->old_players;
+    struct AppearanceCache const* const old = core->appearance_cache;
     int const local_pid = GameWorld_LocalPid(core->world);
 
     for( int i = 0; old && i < old->speech_count; i++ )
     {
-        struct OldPlayerSpeech const* const speech = &old->speeches[i];
+        struct PlayerSpeech const* const speech = &old->speeches[i];
         int const pid = speech->player < 0 ? local_pid : speech->player;
         struct WorldEntity_Player const* const player = GameWorld_FindPlayer(core->world, pid);
         char const* name;
@@ -304,7 +304,7 @@ add_private_message(
     write_sentence_and_censor(core, message->text, shown);
     write_crowned_name(core, rank, name, crowned);
     add_plain_line(core, type, crowned, name, shown);
-    GameCore_TellPluginsChatLine(core, type, name, shown);
+    GameCore_NotifyPluginsChatLine(core, type, name, shown);
 }
 
 /* The server of 2004 sends "bob:tradereq:" as a game message. False: the text is no request. */
@@ -349,17 +349,17 @@ add_game_message(
         return;
     TORIRS_LOG("message_game: %s\n", text);
     add_plain_line(core, RS_CHAT_TYPE_GAME, NULL, NULL, text);
-    GameCore_TellPluginsChatLine(core, RS_CHAT_TYPE_GAME, NULL, text);
+    GameCore_NotifyPluginsChatLine(core, RS_CHAT_TYPE_GAME, NULL, text);
 }
 
 bool
-GameCore_AddOldChatLine(
+GameCore_AddChatLine2004(
     struct GameCore* core,
     struct RevPacket const* packet)
 {
     assert(core);
     assert(packet);
-    if( !Interface_HasFrame(core->interface) )
+    if( !Interface_HasGameframe(core->interface) )
         return false;
     if( packet->packet_type == PKT_NAME_MESSAGE_PRIVATE )
         add_private_message(core, &packet->_message_private);

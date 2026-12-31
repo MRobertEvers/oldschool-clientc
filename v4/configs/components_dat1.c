@@ -26,7 +26,7 @@ enum
 /* ---- which interface each is of ---- */
 
 static void
-stop(
+exit_on_shared_component(
     int component,
     int root,
     int other)
@@ -38,7 +38,7 @@ stop(
 /* The cache says it of each; and what a layer has in it must be of the same one, or a component
  * would have two numbers. */
 static void
-check_children(
+check_children_interface(
     struct Dat1Components const* all,
     struct IfStore const* store,
     int component)
@@ -56,12 +56,12 @@ check_children(
 
         RSCache_Dat1ComponentViewChild(&def, i, &child, &x, &y);
         if( IfStore_Has(store, child) && all->roots[child] != all->roots[component] )
-            stop(child, all->roots[child], all->roots[component]);
+            exit_on_shared_component(child, all->roots[child], all->roots[component]);
     }
 }
 
 void
-Dat1Components_Read(struct Configs* c)
+Dat1Components_ReadInterfaces(struct Configs* c)
 {
     struct IfStore const* const store = c->dat1.files.interfaces;
     struct Dat1Components* const all = &c->dat1.components;
@@ -80,11 +80,11 @@ Dat1Components_Read(struct Configs* c)
                 all->roots[IfStore_Member(store, first + i)] = (uint16_t)root;
     for( int i = 0; i < all->count; i++ )
         if( IfStore_Has(store, i) )
-            check_children(all, store, i);
+            check_children_interface(all, store, i);
 }
 
 int
-Dat1Components_NumberOf(
+Dat1Components_FindId(
     struct Configs* c,
     int place)
 {
@@ -96,7 +96,7 @@ Dat1Components_NumberOf(
 }
 
 int
-Configs_FindInterfaceFor(
+Configs_FindInterfaceWithClientCode(
     struct Configs const* c,
     int code)
 {
@@ -121,7 +121,7 @@ Configs_FindInterfaceFor(
 
 /* Two of a condition's operations name a component: whose items are counted. */
 static void
-renumber_script(
+renumber_condition(
     struct Configs* c,
     int* script,
     int length)
@@ -139,22 +139,22 @@ renumber_script(
         int const op = script[at];
 
         if( (op == CS1_OP_INV_COUNT || op == CS1_OP_INV_CONTAINS) && at + 1 < length )
-            script[at + 1] = Dat1Components_NumberOf(c, script[at + 1]);
+            script[at + 1] = Dat1Components_FindId(c, script[at + 1]);
         at += 1 + k_operands[op];
     }
 }
 
 static void
-renumber(
+renumber_component(
     struct Configs* c,
     struct ToriRS_Component* component)
 {
-    component->id = Dat1Components_NumberOf(c, component->id);
-    component->parent_id = Dat1Components_NumberOf(c, component->parent_id);
-    component->over_layer_id = Dat1Components_NumberOf(c, component->over_layer_id);
+    component->id = Dat1Components_FindId(c, component->id);
+    component->parent_id = Dat1Components_FindId(c, component->parent_id);
+    component->over_layer_id = Dat1Components_FindId(c, component->over_layer_id);
     for( int i = 0; i < component->scripts_count; i++ )
         if( component->scripts[i] )
-            renumber_script(c, component->scripts[i], component->scripts_lengths[i]);
+            renumber_condition(c, component->scripts[i], component->scripts_lengths[i]);
 }
 
 /* `<` is a letter in 2004 (revision/text_markup.h). */
@@ -197,13 +197,13 @@ Dat1Components_IsInterface(
 }
 
 void
-Dat1Components_Renumber(
+Dat1Components_AssignIds(
     struct Configs* c,
     struct ToriRS_ComponentPack* read)
 {
     for( int i = 0; i < read->component_count; i++ )
     {
-        renumber(c, &read->components[i]);
+        renumber_component(c, &read->components[i]);
         escape_angle_brackets(&read->components[i]);
     }
 }

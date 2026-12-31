@@ -33,9 +33,9 @@ struct PlatformConfig;
 struct Renderer;
 struct ToriPlatform_WorkerThread;
 
-/* NULL: this run has none, for the machine has no core to spare, the revision gives it no memory
- * ([memory] worker_heap_mb=0: the client of 64 MB), the player switched it off, or every frame is
- * to be the same (GameConfig.frame_locked). `out`: what it is good for. */
+/* Starts the background thread. NULL: this run has none: no spare core, no memory for it
+ * ([memory] worker_heap_mb=0), switched off by the player, or a frame-locked run. `out`: what it
+ * can do. */
 struct ToriPlatform_WorkerThread*
 Worker_Start(
     struct PlatformConfig const* config,
@@ -43,13 +43,13 @@ Worker_Start(
 /* After all that use it. NULL is fine. */
 void
 Worker_Stop(struct ToriPlatform_WorkerThread* worker);
-/* Once a frame: true when it is found to have died, and `out` is emptied. */
+/* Once a frame. True: the thread has died; `out` is emptied. */
 bool
-Worker_TakeDied(
+Worker_CheckDied(
     struct ToriPlatform_WorkerThread* worker,
     struct WorkerFeatures* out);
 
-/* `renderer` draws with it from now on, whenever it is free as a picture begins. */
+/* From now on this renderer draws with the thread too, whenever it is free when a frame begins. */
 void
 Worker_AttachRenderer(
     struct ToriPlatform_WorkerThread* worker,

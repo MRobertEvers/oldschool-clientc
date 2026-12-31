@@ -2,7 +2,7 @@
 
 #include "game/rs_cs2_host.h" /* the modes and the properties */
 #include "game/rs_minimenu_build.h"
-#include "interface/cells.h"
+#include "interface/item_cells.h"
 #include "pointer/pointer.h"
 #include "revconfig/revconfig.h"
 #include "toridraw_font.h"
@@ -176,7 +176,7 @@ is_row_allowed(
 }
 
 void
-Menu_Filter(
+Menu_FilterRows(
     struct UIMinimenu* menu,
     unsigned char const* block_modes,
     unsigned char const* add_modes,
@@ -273,7 +273,7 @@ Pointer_HasInvalidMenuRow(
 
     assert(p);
     for( int i = 0; menu->visible && i < menu->option_count; i++ )
-        if( !Interface_IsMenuRowValid(ui, asks, &menu->options[i].pick) )
+        if( !Interface_IsMenuOptionValid(ui, asks, &menu->options[i].pick) )
             return true;
     return false;
 }

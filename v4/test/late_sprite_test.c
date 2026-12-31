@@ -7,7 +7,7 @@
 #include "game/game_host.h"
 #include "game/interface_changes.h"
 #include "interface/interface.h"
-#include "interface/interface_own.h"
+#include "interface/interface_internal.h"
 #include "mem/torirs_mem_libs.h"
 #include "platform/platform_x_io.h"
 #include "scene/scene.h"
@@ -108,8 +108,8 @@ log_in(void)
 static int
 some_sprite(int nth)
 {
-    struct UITreeEmitBuffer const* const list = g_core->picture.interface;
-    struct UITree const* const tree = Interface_Tree(g_core->interface);
+    struct UITreeEmitBuffer const* const list = g_core->picture.interface_list;
+    struct UITree const* const tree = Interface_GetTree(g_core->interface);
 
     CHECK(list);
     for( int i = 0; i < list->count; i++ )
@@ -123,7 +123,7 @@ some_sprite(int nth)
 static SceneId
 listed(int node)
 {
-    struct UITreeEmitBuffer const* const list = g_core->picture.interface;
+    struct UITreeEmitBuffer const* const list = g_core->picture.interface_list;
 
     for( int i = 0; i < list->count; i++ )
         if( list->cmds[i].kind == UITREE_EMIT_SPRITE && list->cmds[i].node_index == node )
@@ -136,16 +136,16 @@ put(
     int node,
     int graphic)
 {
-    int const id = GameCore_SpriteForComponent(g_core, graphic);
+    int const id = GameCore_LockComponentSprite(g_core, graphic);
 
-    CHECK(UITree_SetGraphicAt(Interface_Tree(g_core->interface), node, id, 0));
+    CHECK(UITree_SetGraphicAt(Interface_GetTree(g_core->interface), node, id, 0));
     return id;
 }
 
 static bool
 there(SceneId id)
 {
-    return Scene_Get(g_core->scene, id) != NULL;
+    return Scene_GetAsset(g_core->scene, id) != NULL;
 }
 
 static bool
@@ -178,10 +178,10 @@ test_late(void)
     CHECK(listed(node) == first);
     /* The list is made anew while it waits, and what nobody shows is let go. */
     (void)put(other, FIRST);
-    g_core->interface->assets.closed = true;
-    lists = g_core->interface->assets.lists;
+    g_core->interface->assets.scan_is_due = true;
+    lists = g_core->interface->assets.list_count;
     frames(5);
-    CHECK(g_core->interface->assets.lists > lists);
+    CHECK(g_core->interface->assets.list_count > lists);
     CHECK(listed(node) == first);
     CHECK(there(first));
     CHECK(is_held(first));
@@ -192,17 +192,17 @@ test_late(void)
     third = put(node, THIRD);
     frames(5);
     CHECK(listed(node) == first);
-    lists = g_core->interface->assets.lists;
+    lists = g_core->interface->assets.list_count;
     answer();
     for( int i = 0; i < 5 && listed(node) != third; i++ )
         frames(1);
     CHECK(there(third));
     CHECK(listed(node) == third);
-    CHECK(g_core->interface->assets.lists == lists);
-    CHECK(g_core->interface->assets.late_count == 0);
+    CHECK(g_core->interface->assets.list_count == lists);
+    CHECK(g_core->interface->assets.pending_count == 0);
     OK("it is there: the picture has it, and no new list was made for that");
 
-    g_core->interface->assets.closed = true;
+    g_core->interface->assets.scan_is_due = true;
     frames(2);
     CHECK(!is_held(second));
     OK("what is not wanted any more is let go");
@@ -211,7 +211,7 @@ test_late(void)
     frames(50);
     CHECK(Scene_IsMissing(g_core->scene, second));
     CHECK(listed(node) == second);
-    CHECK(g_core->interface->assets.late_count == 0);
+    CHECK(g_core->interface->assets.pending_count == 0);
     OK("one that the cache has not: nothing, and nobody waits for it");
 }
 
@@ -221,7 +221,7 @@ test_nothing_before(void)
     int const node = some_sprite(0);
     SceneId fourth;
 
-    CHECK(UITree_SetGraphicAt(Interface_Tree(g_core->interface), node, -1, 0));
+    CHECK(UITree_SetGraphicAt(Interface_GetTree(g_core->interface), node, -1, 0));
     frames(2);
     CHECK(listed(node) <= 0);
     g_holds = true;
@@ -258,7 +258,7 @@ main(void)
     CHECK(RSCache_ProfileByName("osrs243", &profile));
     RSCache_Dat2DiskSetProfile(disk, &profile);
     g_px = PlatformX_IO_New();
-    g_host.store = g_px;
+    g_host.v3_io = g_px;
     PlatformX_IO_InitDat2Disk(g_px, disk);
     CHECK(recording_open(0));
 

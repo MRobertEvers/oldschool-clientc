@@ -87,7 +87,7 @@ compare_row(
     struct Loader* l,
     int first)
 {
-    struct MapWindow const* const wanted = &g_maps.views[l->view].wanted;
+    struct MapWindow const* const wanted = &g_maps.views[l->view].requested;
 
     for( int zone = first; zone < first + wanted->side; zone++ )
     {
@@ -97,9 +97,9 @@ compare_row(
         if( old < 0 || !MapLoading_IsZoneShown(&g_maps, l->view, old) ||
             (l->other && l->other[zone]) )
             continue;
-        MapLoading_KeepZone(&g_maps, l->view, zone, true);
+        MapLoading_ReuseZone(&g_maps, l->view, zone, true);
         l->kept++;
-        l->redone += g_maps.views[l->view].wanted_zones[zone].shown == MAP_ZONE_SHOWS_OLD;
+        l->redone += g_maps.views[l->view].requested_zones[zone].shown == MAP_ZONE_SHOWS_OLD_MAP;
     }
 }
 
@@ -111,13 +111,13 @@ take_requests(struct Loader* l)
 
     while( MapLoading_NextRequest(&g_maps, l->view, l->player, l->zones_most, &r) )
     {
-        if( r.kind == MAP_MAKE_REGION )
+        if( r.kind == MAP_BUILD_REGION )
             l->region = true;
         else if( r.kind == MAP_COMPARE_ZONES )
             compare_row(l, r.zone);
         else if( r.kind == MAP_INSTALL )
             l->install = true;
-        else if( r.kind == MAP_MAKE_ZONE )
+        else if( r.kind == MAP_BUILD_ZONE )
         {
             for( int i = 0; i < l->making_count; i++ )
                 CHECK(l->making[i] != r.zone);
@@ -128,7 +128,7 @@ take_requests(struct Loader* l)
             l->shown[l->shown_count++] = r.zone;
         else
         {
-            CHECK(r.kind == MAP_NEAR_SHOWN);
+            CHECK(r.kind == MAP_PLAYER_AREA_SHOWN);
             CHECK(!l->near_shown);
             l->near_shown = true;
         }
@@ -143,7 +143,7 @@ begin(
     uint64_t step)
 {
     *l = (struct Loader){ .view = view, .zones_most = AHEAD, .player = k_nobody };
-    MapLoading_WantMap(&g_maps, view, window, step);
+    MapLoading_RequestMap(&g_maps, view, window, step);
     take_requests(l);
     CHECK(l->region);
     CHECK(!l->install);
@@ -152,7 +152,7 @@ begin(
 static void
 make_region(struct Loader* l)
 {
-    MapLoading_SetRegionMade(&g_maps, l->view);
+    MapLoading_SetRegionBuilt(&g_maps, l->view);
     take_requests(l);
     CHECK(l->install);
     CHECK(l->making_count == 0);
@@ -172,7 +172,7 @@ make_zone(struct Loader* l)
 
     CHECK(l->making_count > 0);
     memmove(l->making, l->making + 1, (size_t)--l->making_count * sizeof(l->making[0]));
-    MapLoading_SetZoneMade(&g_maps, l->view, zone);
+    MapLoading_SetZoneBuilt(&g_maps, l->view, zone);
     take_requests(l);
 }
 
@@ -383,7 +383,7 @@ test_two_maps(void)
 
     begin(&l[0], BIG_MAP, &sea, 500);
     begin(&l[1], DECK, &deck, 500);
-    CHECK(g_maps.views[BIG_MAP].number != g_maps.views[DECK].number);
+    CHECK(g_maps.views[BIG_MAP].request_number != g_maps.views[DECK].request_number);
     make_region(&l[1]);
     make_region(&l[0]);
     /* He is on the deck: of the big map the middle is near, and not that tile. */
@@ -396,11 +396,11 @@ test_two_maps(void)
     for( int i = 0; i < 8; i++ )
         make_zone(&l[0]);
     CHECK(!l[0].near_shown);
-    CHECK(MapLoading_IsNearLate(&g_maps, BIG_MAP, l[0].player, 600, 1000));
+    CHECK(MapLoading_IsPlayerAreaLate(&g_maps, BIG_MAP, l[0].player, 600, 1000));
     finish(&l[1]);
     make_zone(&l[0]);
     CHECK(l[0].near_shown);
-    MapLoading_ForgetView(&g_maps, DECK); /* the boat has gone */
+    MapLoading_RemoveView(&g_maps, DECK); /* the boat has gone */
     CHECK(!g_maps.views[DECK].zones);
     finish(&l[0]);
     OK("a deck and the sea at the same time: each has its own zones, and the deck goes first");
@@ -417,9 +417,9 @@ keep(
     uint64_t cycle,
     int packet)
 {
-    struct MapPacketPlace const place = { view, x, z, ends_with_map, cycle };
+    struct MapPacketTarget const place = { view, x, z, ends_with_map, cycle };
 
-    MapLoading_KeepPacket(&g_maps, &place, &packet);
+    MapLoading_DeferPacket(&g_maps, &place, &packet);
 }
 
 static int
@@ -431,7 +431,7 @@ take(
     struct MapPacket packet = { 0 };
     int count = 0;
 
-    while( MapLoading_TakePacket(&g_maps, view, &packet) )
+    while( MapLoading_TakeDeferredPacket(&g_maps, view, &packet) )
     {
         memcpy(&out[count], packet.bytes, sizeof(out[0]));
         cycles[count++] = packet.cycle;
@@ -454,10 +454,10 @@ test_packets(void)
     keep(BIG_MAP, 105, 100, false, 11, 2);
     keep(BIG_MAP, 105, 100, true, 12, 3);
     keep(BIG_MAP, 107, 100, false, 13, 4); /* outside */
-    CHECK(MapLoading_HasPacketFor(&g_maps, BIG_MAP, 105, 100));
-    CHECK(!MapLoading_HasPacketFor(&g_maps, BIG_MAP, 105, 101));
-    CHECK(!MapLoading_HasPacketFor(&g_maps, BIG_MAP, 107, 100));
-    CHECK(!MapLoading_HasPacketFor(&g_maps, DECK, 105, 100));
+    CHECK(MapLoading_HasDeferredPacket(&g_maps, BIG_MAP, 105, 100));
+    CHECK(!MapLoading_HasDeferredPacket(&g_maps, BIG_MAP, 105, 101));
+    CHECK(!MapLoading_HasDeferredPacket(&g_maps, BIG_MAP, 107, 100));
+    CHECK(!MapLoading_HasDeferredPacket(&g_maps, DECK, 105, 100));
     /* Another map: the first is outside of it, and the third was an effect. */
     MapLoading_StopLoading(&g_maps, BIG_MAP);
     keep(BIG_MAP, 104, 100, false, 14, 5); /* nothing is being loaded, and it is wanted still */
@@ -475,17 +475,17 @@ test_packets(void)
     for( int i = 0; i < 200; i++ )
         CHECK(packets[2 + i] == 100 + i && cycles[2 + i] == (uint64_t)(20 + i));
     CHECK(take(BIG_MAP, packets, cycles) == 0);
-    CHECK(!MapLoading_HasPacketFor(&g_maps, BIG_MAP, 105, 100));
+    CHECK(!MapLoading_HasDeferredPacket(&g_maps, BIG_MAP, 105, 100));
     install(&l[1]);
     CHECK(take(DECK, packets, cycles) == 1);
     CHECK(packets[0] == 6);
     CHECK(!g_maps.packets);
     finish(&l[0]);
     finish(&l[1]);
-    MapLoading_WantMap(&g_maps, DECK, &deck, 702);
+    MapLoading_RequestMap(&g_maps, DECK, &deck, 702);
     keep(DECK, 999, 9, false, 16, 7);
     MapLoading_StopLoading(&g_maps, DECK);
-    MapLoading_ForgetView(&g_maps, DECK);
+    MapLoading_RemoveView(&g_maps, DECK);
     CHECK(g_maps.packet_count == 0);
     OK("packets wait for their map, in their order and with their time; an effect ends with the "
        "map, and so does what the new one has no place for");
@@ -501,8 +501,8 @@ test_late(void)
     int said = 0;
 
     begin(&l, BIG_MAP, &window, 1000);
-    CHECK(!MapLoading_IsNearLate(&g_maps, BIG_MAP, k_nobody, 1050, 1000));
-    CHECK(MapLoading_IsNearLate(&g_maps, BIG_MAP, k_nobody, 1051, 1000));
+    CHECK(!MapLoading_IsPlayerAreaLate(&g_maps, BIG_MAP, k_nobody, 1050, 1000));
+    CHECK(MapLoading_IsPlayerAreaLate(&g_maps, BIG_MAP, k_nobody, 1051, 1000));
     for( uint64_t step = 1000; step < 3000; step++ )
     {
         struct LateMap late = { .view = -1 };
@@ -511,7 +511,7 @@ test_late(void)
         {
             CHECK(late.view == BIG_MAP);
             CHECK(late.seconds == 10);
-            CHECK(late.window.middle_x == 700);
+            CHECK(late.window.center_x == 700);
             CHECK(!late.is_installed);
             CHECK(step == 1500);
             said++;
@@ -521,15 +521,15 @@ test_late(void)
     make_region(&l);
     l.player = (struct MapPlayer){ BIG_MAP, 52, 52 };
     install(&l);
-    CHECK(MapLoading_IsNearLate(&g_maps, BIG_MAP, l.player, 1100, 1000));
+    CHECK(MapLoading_IsPlayerAreaLate(&g_maps, BIG_MAP, l.player, 1100, 1000));
     for( int i = 0; i < 9; i++ )
         make_zone(&l);
-    CHECK(!MapLoading_IsNearLate(&g_maps, BIG_MAP, l.player, 1100, 1000));
+    CHECK(!MapLoading_IsPlayerAreaLate(&g_maps, BIG_MAP, l.player, 1100, 1000));
     /* He walks on to what is not there yet: he has seen the map, and no box comes. */
     l.player.x = 100;
-    CHECK(!MapLoading_IsNearLate(&g_maps, BIG_MAP, l.player, 1100, 1000));
+    CHECK(!MapLoading_IsPlayerAreaLate(&g_maps, BIG_MAP, l.player, 1100, 1000));
     finish(&l);
-    CHECK(!MapLoading_IsNearLate(&g_maps, BIG_MAP, l.player, 9000, 1000));
+    CHECK(!MapLoading_IsPlayerAreaLate(&g_maps, BIG_MAP, l.player, 9000, 1000));
     OK("a late map: the box until the zones round the player are shown, and one line in the log");
 }
 
@@ -544,40 +544,40 @@ test_awaited(void)
     struct Loader l;
 
     begin(&l, BIG_MAP, &window, 1000);
-    CHECK(!MapLoading_IsNearAwaited(&g_maps, BIG_MAP, k_nobody));
+    CHECK(!MapLoading_IsPlayerAreaPending(&g_maps, BIG_MAP, k_nobody));
     make_region(&l);
     l.player = (struct MapPlayer){ BIG_MAP, 52, 52 };
     install(&l);
-    CHECK(MapLoading_IsNearAwaited(&g_maps, BIG_MAP, l.player));
+    CHECK(MapLoading_IsPlayerAreaPending(&g_maps, BIG_MAP, l.player));
     for( int i = 0; i < 9; i++ )
         make_zone(&l);
-    CHECK(!MapLoading_IsNearAwaited(&g_maps, BIG_MAP, l.player));
+    CHECK(!MapLoading_IsPlayerAreaPending(&g_maps, BIG_MAP, l.player));
     /* He walks on to what is not there yet: he has seen the map, and it stays. */
     l.player.x = 100;
-    CHECK(!MapLoading_IsNearAwaited(&g_maps, BIG_MAP, l.player));
+    CHECK(!MapLoading_IsPlayerAreaPending(&g_maps, BIG_MAP, l.player));
     finish(&l);
-    CHECK(!MapLoading_WillAwaitNear(&g_maps, BIG_MAP, l.player));
+    CHECK(!MapLoading_WouldPlayerAreaBePending(&g_maps, BIG_MAP, l.player));
     /* The next map, on foot: what is round him goes along. */
     l.player.x = 92;
     begin(&l, BIG_MAP, &near, 1100);
     l.player = (struct MapPlayer){ BIG_MAP, 88, 52 };
-    CHECK(!MapLoading_WillAwaitNear(&g_maps, BIG_MAP, l.player));
+    CHECK(!MapLoading_WouldPlayerAreaBePending(&g_maps, BIG_MAP, l.player));
     /* The new one is late, and he is over the edge of the old one before it comes. */
     l.player.x = 104;
-    CHECK(MapLoading_WillAwaitNear(&g_maps, BIG_MAP, l.player));
+    CHECK(MapLoading_WouldPlayerAreaBePending(&g_maps, BIG_MAP, l.player));
     make_region(&l);
-    CHECK(MapLoading_WillAwaitNear(&g_maps, BIG_MAP, l.player));
+    CHECK(MapLoading_WouldPlayerAreaBePending(&g_maps, BIG_MAP, l.player));
     install(&l);
     l.player.x -= 5 * 8;
-    CHECK(MapLoading_IsNearAwaited(&g_maps, BIG_MAP, l.player));
+    CHECK(MapLoading_IsPlayerAreaPending(&g_maps, BIG_MAP, l.player));
     finish(&l);
-    CHECK(!MapLoading_IsNearAwaited(&g_maps, BIG_MAP, l.player));
+    CHECK(!MapLoading_IsPlayerAreaPending(&g_maps, BIG_MAP, l.player));
     /* A teleport. */
     begin(&l, BIG_MAP, &far, 1200);
     l.player = (struct MapPlayer){ BIG_MAP, 52 + (500 - 305) * 8, 52 };
-    CHECK(MapLoading_WillAwaitNear(&g_maps, BIG_MAP, l.player));
+    CHECK(MapLoading_WouldPlayerAreaBePending(&g_maps, BIG_MAP, l.player));
     MapLoading_StopLoading(&g_maps, BIG_MAP);
-    MapLoading_ForgetView(&g_maps, BIG_MAP);
+    MapLoading_RemoveView(&g_maps, BIG_MAP);
     OK("nothing of the new map is there: known before it is put in, by where the player is");
 }
 
@@ -599,7 +599,7 @@ main(void)
     test_packets();
     test_late();
     test_awaited();
-    MapLoading_Clear(&g_maps);
+    MapLoading_Reset(&g_maps);
     CHECK((long long)ToriMem_LiveTotal() == before);
     ToriMem_Shutdown();
     printf("maploading_alone: PASS\n");

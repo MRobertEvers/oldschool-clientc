@@ -10,11 +10,11 @@
 #include "chat/chat_box.h"
 #include "configs/configs.h"
 #include "game/chat_changes.h"
-#include "game/frame_changes.h"
+#include "game/gameframe_changes.h"
 #include "game/interface_changes.h"
-#include "game/old_names.h"
+#include "game/player_names_2004.h"
 #include "game/rs_clientcode.h"
-#include "interface/frame.h"
+#include "interface/gameframe.h"
 #include "interface/interface.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
@@ -51,7 +51,7 @@ static void
 run_one_frame(void)
 {
     uint64_t const began = PlatformX_CollectInput(
-        g_px, GameCore_CommandBus(g_core), GameCore_Network(g_core), GameCore_Cycle(g_core));
+        g_px, GameCore_CommandBus(g_core), GameCore_GetNetwork(g_core), GameCore_GetCycle(g_core));
 
     run_frame(g_core, began, began + 20000);
 }
@@ -60,9 +60,9 @@ run_one_frame(void)
 static void
 run_one_step(void)
 {
-    uint64_t const steps = g_core->steps;
+    uint64_t const steps = g_core->step_count;
 
-    while( g_core->steps == steps )
+    while( g_core->step_count == steps )
         run_one_frame();
 }
 
@@ -84,7 +84,7 @@ hear_friend(
 static int32_t
 find_row(int code)
 {
-    struct UITree const* const tree = Interface_Tree(g_core->interface);
+    struct UITree const* const tree = Interface_GetTree(g_core->interface);
 
     for( int i = 0; i < tree->client_code.count; i++ )
         if( UITree_CompClientCode(tree, tree->client_code.slots[i]) == code )
@@ -97,7 +97,7 @@ static char const*
 text_of(int code)
 {
     char const* const text =
-        UITree_CompRsText(Interface_Tree(g_core->interface), find_row(code))->text;
+        UITree_CompRsText(Interface_GetTree(g_core->interface), find_row(code))->text;
 
     return text ? text : "";
 }
@@ -189,8 +189,8 @@ test_window(void)
 
     for( size_t i = 0; i < sizeof(k_windows) / sizeof(k_windows[0]); i++ )
     {
-        GameCore_SetWindow(g_core, k_windows[i][0], k_windows[i][1]);
-        CHECK(g_core->picture.fixed);
+        GameCore_SetWindowSize(g_core, k_windows[i][0], k_windows[i][1]);
+        CHECK(g_core->picture.window_is_fixed);
         CHECK(g_core->config.canvas_width == 765);
         CHECK(g_core->config.canvas_height == 503);
     }
@@ -229,14 +229,14 @@ test_letter(void)
         last_line_is(RS_CHAT_TYPE_PRIVATE_FROM_MOD, "<img=1>Bob Smith", "Hello there. Is it you"));
     /* Split: they stand over the world, and not in the chat box. */
     g_core->client_varps.split_letters = true;
-    GameCore_TellChatBox(g_core);
-    GameCore_ListChatBox(g_core);
+    GameCore_InvalidateChatBox(g_core);
+    GameCore_UpdateChatBox(g_core);
     CHECK(!chat_box_shows("Hello there. Is it you"));
     CHECK(
         last_line_is(RS_CHAT_TYPE_PRIVATE_FROM_MOD, "<img=1>Bob Smith", "Hello there. Is it you"));
     g_core->client_varps.split_letters = false;
-    GameCore_TellChatBox(g_core);
-    GameCore_ListChatBox(g_core);
+    GameCore_InvalidateChatBox(g_core);
+    GameCore_UpdateChatBox(g_core);
     CHECK(chat_box_shows("Hello there. Is it you"));
     printf("ok   a private message has the name and the sentences as they were shown\n");
 }
@@ -245,7 +245,7 @@ test_letter(void)
 static void
 test_report(void)
 {
-    struct ToriRS_Network* const net = GameCore_Network(g_core);
+    struct ToriRS_Network* const net = GameCore_GetNetwork(g_core);
     static uint8_t sent[TORIRS_CMD_MAX_PAYLOAD];
     struct ToriRS_CmdHeader about;
     int64_t name = 0;
@@ -254,9 +254,9 @@ test_report(void)
     while( ToriRS_Network_PopOut(net, &about, sent) )
         continue;
     GameCore_OpenReport(g_core, "Bad Man");
-    CHECK(GameCore_IsReporting(g_core));
+    CHECK(GameCore_IsReportOpen(g_core));
     GameCore_SendReport(g_core, 3);
-    CHECK(!GameCore_IsReporting(g_core));
+    CHECK(!GameCore_IsReportOpen(g_core));
     do
         CHECK(ToriRS_Network_PopOut(net, &about, sent));
     while( about.length != 11 );
@@ -286,10 +286,10 @@ main(void)
     ToriMem_InstallAll();
     start_game();
     CHECK(has_rules_of_revision(g_core));
-    GameCore_OpenFrame(g_core);
+    GameCore_CreateGameframe(g_core);
     for( int place = 1; place < 65535; place++ )
-        if( Configs_ComponentNumber(g_core->configs, place) == (place << 16 | place) )
-            GameCore_OpenInterface(g_core, Interface_FrameSlot(FRAME_SLOT_MAIN), place, 0);
+        if( Configs_TranslateComponentId(g_core->configs, place) == (place << 16 | place) )
+            GameCore_OpenInterface(g_core, Interface_GetGameframeSlotId(FRAME_SLOT_MAIN), place, 0);
     test_rows();
     test_who_came();
     test_letter();

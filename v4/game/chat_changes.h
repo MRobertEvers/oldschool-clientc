@@ -24,22 +24,23 @@ struct UITreeHostRequest;
 
 /* A line was said, or a filter or a list of names is another. */
 void
-GameCore_TellChatBox(struct GameCore* core);
-/* PLAYER_CHAT_LINE, of a newer server. For one of 2004: old_chat_lines.h. */
+GameCore_InvalidateChatBox(struct GameCore* core);
+/* Public chat of another player: a line in the chat, and above the head. A 2004 server sends the
+ * name as a number, which has only small letters. */
 void
-GameCore_HearPlayer(
+GameCore_AddPlayerChat(
     struct GameCore* core,
     struct ActorNote const* n);
 /* What the player has chosen to see. */
 struct RS_ChatFilters
-GameCore_ChatFilters(struct GameCore const* core);
+GameCore_GetChatFilters(struct GameCore const* core);
 /* "Bob has logged in.": after GameCore_SetFriends. */
 void
-GameCore_SayWhoCame(struct GameCore* core);
+GameCore_AddFriendLoginNotices(struct GameCore* core);
 /* RS_ENTITY_NOTE_PLAYER_APPEARANCE. A server of 2004 sends a name as a number, which has only small
  * letters. */
 void
-GameCore_WritePlayerName(
+GameCore_SetPlayerName(
     struct GameCore* core,
     struct ActorNote const* n);
 /* True: this frame's keys were its own. */
@@ -47,9 +48,9 @@ bool
 GameCore_HandleChatBoxInput(
     struct GameCore* core,
     struct UIInteractOut const* out);
-/* P_COUNTDIALOG. */
+/* Packet P_COUNTDIALOG. */
 void
-GameCore_AskAmount(struct GameCore* core);
+GameCore_OpenAmountPrompt(struct GameCore* core);
 /* Changes what the player sees of the public, private or trade lines, and tells the server.
  * `filter`: enum RS_UIChatFilter. `mode`: enum ChatFilterMode. */
 void
@@ -62,9 +63,9 @@ void
 GameCore_PressChatButton(
     struct GameCore* core,
     int button);
-/* A row of its menu names the mode. False: it is another row. */
+/* An option of the chat buttons' menu. False: it is another option. */
 bool
-GameCore_RunChatButtonRow(
+GameCore_RunChatFilterOption(
     struct GameCore* core,
     struct UIMinimenuOption const* row);
 /* Who said the line there (chat/chat_box.h). */
@@ -75,12 +76,12 @@ GameCore_FindSpeaker(
     int y,
     char* name,
     int* type);
-/* Before the list is made. */
+/* Before the draw list is made: the lines of the chat. */
 void
-GameCore_ListChatBox(struct GameCore* core);
+GameCore_UpdateChatBox(struct GameCore* core);
 /* What v3's walk asks of it. False: not one of these. */
 bool
-GameCore_AnswerTreeChat(
+GameCore_AnswerTreeChatRequest(
     struct GameCore* core,
     struct UITreeHostRequest* request,
     int* answer);

@@ -230,7 +230,7 @@ test_with(struct Renderer const* renderer)
     begin_client(&run);
     to_tick(&run, 1);
     /* Behind the welcome screen. */
-    while( !Interface_WorldEntry(run.core->interface) )
+    while( !Interface_GetWorldEntry(run.core->interface) )
         to_tick(&run, GameCore_ServerTickCount(run.core) + 1);
     to_tick(&run, GameCore_ServerTickCount(run.core) + 3);
     test_resizable(&run, renderer);

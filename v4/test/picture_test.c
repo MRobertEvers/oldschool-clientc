@@ -34,7 +34,7 @@
 #include "platform/platform_renderer_soft3d.h"
 #include "platform/platform_x_io.h"
 #include "platform/renderer.h"
-#include "platform/vertices.h"
+#include "platform/vertex_makers.h"
 #include "render/torirs_viewport_projection.h"
 #include "revconfig/revconfig.h"
 #include "revision/revision.h"
@@ -47,7 +47,7 @@
 #include "toridraw_scene_zones.h"
 #include "torirs_viewport_letterbox.h"
 #include "varp/varp_manager.h"
-#include "world/looks.h"
+#include "world/entity_models.h"
 #include "world/map/heightmap.h"
 
 /* v3's "world for a program with no client". */
@@ -170,8 +170,8 @@ PlatformWindow_Resize(
     w->height = height;
     return true;
 }
+#include "platform/renderer_model_instances.c"
 #include "platform/renderer_soft.c"
-#include "platform/renderer_things.c"
 #endif
 
 static struct PlatformWindow*
@@ -248,9 +248,9 @@ settle(
         do
         {
             while( s && (load = SceneLoads_CreateNextTask(s, Configs_Provider(r->configs))) )
-                GameCoreScheduler_Start(r->scheduler, load);
+                GameCoreScheduler_StartTask(r->scheduler, load);
             run_frame_alone(r->scheduler, r->background, now_us(NULL) + 1000000);
-        } while( GameCoreScheduler_Count(r->scheduler) > 0 );
+        } while( GameCoreScheduler_CountTasks(r->scheduler) > 0 );
 }
 
 static void
@@ -268,25 +268,25 @@ rig_open(struct Rig* r)
     r->cache_reader = CacheReader_New(
         &r->revision->cache,
         RevisionRules_CacheLimits(&r->revision->profile),
-        GameCoreScheduler_Queue(r->scheduler),
+        GameCoreScheduler_GetTaskQueue(r->scheduler),
         Background_Workers(r->background));
     r->configs = Configs_New(r->cache_reader->provider);
     task->task.vtable = &k_startup;
     strcpy(task->task.name, "Startup");
     task->rig = r;
     PT_INIT(&task->pt);
-    GameCoreScheduler_Start(r->scheduler, &task->task);
+    GameCoreScheduler_StartTask(r->scheduler, &task->task);
     settle(r, NULL);
 
     r->v3 = CacheMounts_OpenDat2BuildCache(&r->mounts);
     CacheProvider_SetProfile(r->v3, &r->revision->cache);
-    CacheProvider_SetAssetQueue(r->v3, GameCoreScheduler_Queue(r->scheduler));
+    CacheProvider_SetAssetQueue(r->v3, GameCoreScheduler_GetTaskQueue(r->scheduler));
     CacheProvider_SetTaskWorkers(r->v3, Background_Workers(r->background));
-    r->assets = Assets_New(ToriRS_TaskQueue_Triggers(GameCoreScheduler_Queue(r->scheduler)));
+    r->assets = Assets_New(ToriRS_TaskQueue_Triggers(GameCoreScheduler_GetTaskQueue(r->scheduler)));
     Dat2BuildCache_AttachAssets((struct Dat2BuildCache*)r->v3, r->assets);
     AssetCache_RegisterLoaders(r->assets, r->v3);
-    r->library =
-        CacheLibrary_NewClient(r->v3, g_px, &r->builds_in, GameCoreScheduler_Queue(r->scheduler));
+    r->library = CacheLibrary_NewClient(
+        r->v3, g_px, &r->builds_in, GameCoreScheduler_GetTaskQueue(r->scheduler));
     TaskWorkers_SetLibrary(Background_Workers(r->background), r->library);
 }
 
@@ -294,7 +294,7 @@ static void
 rig_close(struct Rig* r)
 {
     Assets_Close(r->assets);
-    GameCoreScheduler_Clear(r->scheduler);
+    GameCoreScheduler_FreeTasks(r->scheduler);
     Background_Free(r->background);
     r->background = NULL;
     CacheLibrary_Free(r->library);
@@ -362,7 +362,7 @@ side_open(
             squares[count++] = z;
         }
     ask = WorldWhole_Ask(s->builder, squares, count / 2, place->x >> 3, place->z >> 3, SIDE, NULL);
-    GameCoreScheduler_Start(
+    GameCoreScheduler_StartTask(
         r->scheduler, CreateTask_WorldWhole(r->v3, s->builder, &ask, &s->whole));
     settle(r, NULL);
     CHECK(s->whole.failed == 0);
@@ -405,7 +405,7 @@ struct Mine
     struct PlatformWindow* window;
     void* drawn_by;
     struct Scene* scene;
-    struct Looks looks;
+    struct EntityModels looks;
     SceneId* zones; /* by place */
     SceneId* of_element;
     SceneId moving;
@@ -431,22 +431,22 @@ read_commands(void)
 {
     struct SceneCommand const* c;
 
-    while( g_drawn && (c = SceneCommands_Next(g_commands)) )
+    while( g_drawn && (c = SceneCommands_TakeNext(g_commands)) )
     {
-        if( c->kind == SCENE_BEGIN )
-            g_begin = c->u.begin.number;
-        g_drawn->renderer->handle(g_drawn->drawn_by, c);
+        if( c->kind == SCENE_RESET )
+            g_begin = c->u.reset.number;
+        g_drawn->renderer->handle_command(g_drawn->drawn_by, c);
     }
 }
 
 static bool
-do_upload(struct SceneUploadPart const* part)
+do_upload(struct SceneUploadRequest const* part)
 {
-    if( !part->of->id )
+    if( !part->upload->id )
         return true;
-    if( part->step == UPLOAD_OPEN || (!part->of->is_group && part->part == 0) )
-        part->of->begin = g_begin;
-    CHECK(part->of->begin == g_begin);
+    if( part->step == UPLOAD_PREPARE_CHUNKS || (!part->upload->is_group && part->chunk == 0) )
+        part->upload->reset_number = g_begin;
+    CHECK(part->upload->reset_number == g_begin);
     return g_drawn->renderer->upload(g_drawn->drawn_by, part);
 }
 
@@ -472,7 +472,7 @@ add_zone(
     struct ToriDraw_Scene* const from = m->side.scene;
     int const count = ToriDraw_SceneZoneElementCount(from, zone);
     struct ToriDraw_Position const corner = { .x = zone_x * 1024, .z = zone_z * 1024 };
-    SceneId const group = Scene_GroupBegin(m->scene, SCENE_STILL, &corner);
+    SceneId const group = Scene_BeginGroup(m->scene, SCENE_GROUP_STATIC, &corner);
 
     for( int i = 0; i < count; i++ )
     {
@@ -482,7 +482,7 @@ add_zone(
         if( !element || element->model.kind == TORIDRAWMK_NONE )
             continue;
         m->of_element[ElementId_Index(ElementId_FromRaw(id))] =
-            Scene_GroupAdd(m->scene, group, element->model, &element->world_position);
+            Scene_AddToGroup(m->scene, group, element->model, &element->world_position);
         if( zone == m->side.whole.zones[m->second] )
         {
             CHECK(m->copy_count < 4096);
@@ -495,7 +495,7 @@ add_zone(
         element->model =
             (struct ToriDraw_ModelHandle){ .kind = TORIDRAWMK_NONE }; /* it is Scene's */
     }
-    TOLD(Scene_GroupEnd(m->scene, group));
+    TOLD(Scene_EndGroup(m->scene, group));
     return group;
 }
 
@@ -554,15 +554,16 @@ replace_zone(
     SceneId const old = m->zones[m->second];
     SceneId group;
 
-    TOLD(Scene_GroupDrop(m->scene, old));
-    group = Scene_GroupBegin(m->scene, SCENE_STILL, &corner);
+    TOLD(Scene_RemoveGroup(m->scene, old));
+    group = Scene_BeginGroup(m->scene, SCENE_GROUP_STATIC, &corner);
     for( int i = 0; i < m->copy_count; i++ )
-        m->of_element[i] = Scene_GroupAdd(m->scene, group, m->copies[i].model, &m->copies[i].place);
-    TOLD(Scene_GroupEnd(m->scene, group));
-    TOLD(Scene_GroupShow(m->scene, group));
+        m->of_element[i] =
+            Scene_AddToGroup(m->scene, group, m->copies[i].model, &m->copies[i].place);
+    TOLD(Scene_EndGroup(m->scene, group));
+    TOLD(Scene_ShowGroup(m->scene, group));
     m->zones[m->second] = group;
     rename_grid(m, of_copy);
-    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneUpload(m->scene, group));
+    GameCoreScheduler_StartTask(r->scheduler, CreateTask_SceneUpload(m->scene, group));
     settle(r, m->scene);
 }
 
@@ -579,7 +580,7 @@ mine_open(
     memset(m, 0, sizeof(*m));
     m->renderer = renderer;
     side_open(r, &m->side, place);
-    m->window = window_open(renderer->gl);
+    m->window = window_open(renderer->uses_opengl);
     ToriMem_RendererBegin();
     ToriMem_PointTRSPK(ToriMem_Renderer());
     m->drawn_by = renderer->start(m->window, WIDTH, HEIGHT);
@@ -588,21 +589,22 @@ mine_open(
     g_commands = SceneCommands_New();
     m->scene = Scene_New(
         g_commands,
-        (struct SceneNeeds){ renderer->features.uploads, renderer->features.vertex_maker },
+        (struct SceneRendererNeeds){ renderer->features.needs_uploads,
+                                     renderer->features.vertex_maker },
         NULL,
         16384,
         0);
-    m->moving = Scene_GroupBegin(m->scene, SCENE_MOVING, NULL);
-    Scene_GroupEnd(m->scene, m->moving);
-    Scene_GroupShow(m->scene, m->moving);
+    m->moving = Scene_BeginGroup(m->scene, SCENE_GROUP_DYNAMIC, NULL);
+    Scene_EndGroup(m->scene, m->moving);
+    Scene_ShowGroup(m->scene, m->moving);
 
     /* In v3's order here: where a texture is in the GPU's atlas decides about a few pixels at the
      * edges of its texels (13 of 384795 at most). */
-    for( int name = 0; renderer->gl && name < TORIDRAW_TEXTURE_ID_CAPACITY; name++ )
+    for( int name = 0; renderer->uses_opengl && name < TORIDRAW_TEXTURE_ID_CAPACITY; name++ )
         if( ToriDraw_TextureMapGet(
-                &ToriDraw_SceneTexState(Scene_ToriDraw(shelf))->texture_map, name) )
+                &ToriDraw_SceneTexState(Scene_GetToriDrawScene(shelf))->texture_map, name) )
         {
-            (void)Scene_Lock(m->scene, SCENE_TEXTURE, name);
+            (void)Scene_LockAsset(m->scene, SCENE_TEXTURE, name);
             settle(r, m->scene);
         }
     places = m->side.whole.window.side * m->side.whole.window.side;
@@ -629,8 +631,9 @@ mine_upload(
     for( int i = 0; i < m->side.whole.window.side * m->side.whole.window.side; i++ )
         if( m->zones[i] )
         {
-            TOLD(Scene_GroupShow(m->scene, m->zones[i]));
-            GameCoreScheduler_Start(r->scheduler, CreateTask_SceneUpload(m->scene, m->zones[i]));
+            TOLD(Scene_ShowGroup(m->scene, m->zones[i]));
+            GameCoreScheduler_StartTask(
+                r->scheduler, CreateTask_SceneUpload(m->scene, m->zones[i]));
         }
     settle(r, m->scene);
 }
@@ -640,8 +643,8 @@ mine_close(struct Mine* m)
 {
     for( int i = 0; i < m->side.whole.window.side * m->side.whole.window.side; i++ )
         if( m->zones[i] )
-            TOLD(Scene_GroupDrop(m->scene, m->zones[i]));
-    Looks_Free(&m->looks);
+            TOLD(Scene_RemoveGroup(m->scene, m->zones[i]));
+    EntityModels_Free(&m->looks);
     m->renderer->stop(m->drawn_by);
     SceneLoads_FreeScene(m->scene);
     SceneCommands_Free(g_commands);
@@ -754,7 +757,8 @@ mine_spawn(
         struct Mover const it = mover(place, m->side.world, i);
 
         spawn(m->side.world, &it, 1000 + i);
-        Looks_SetWanted(&m->looks, 1000 + i, Scene_Lock(m->scene, SCENE_MODEL, it.model));
+        EntityModels_RequestModel(
+            &m->looks, 1000 + i, Scene_LockAsset(m->scene, SCENE_MODEL, it.model));
     }
 }
 
@@ -769,23 +773,24 @@ pose_seen(
 
     for( int i = 0; i < list->command_count; i++ )
     {
-        struct WorldLook* look;
+        struct EntityModel* look;
         struct Mover it;
         struct ToriDraw_Position at;
-        struct ScenePose const rests = { .action = -1, .move = -1 };
+        struct ScenePose const rests = { .action_sequence = -1, .base_sequence = -1 };
 
         if( list->commands[i]._element_id < 0 ||
             !(list->commands[i]._element_id & WORLD_PAINTER_ENTITY) )
             continue;
-        look = Looks_ByNumber(&m->looks, list->commands[i]._element_id & ~WORLD_PAINTER_ENTITY);
-        CHECK(look->shown);
+        look = EntityModels_FindByNumber(
+            &m->looks, list->commands[i]._element_id & ~WORLD_PAINTER_ENTITY);
+        CHECK(look->shown_asset);
         it = mover(place, m->side.world, look->entity - 1000);
         at = place_of(m->side.world, &it);
         at.x += m->side.world->_base_tile_x * 128;
         at.z += m->side.world->_base_tile_z * 128;
-        if( Scene_Get(m->scene, look->shown) ) /* not while all is told again */
-            TOLD(
-                CHECK(Scene_ShowBody(m->scene, m->moving, &look->thing, look->shown, &rests, &at)));
+        if( Scene_GetAsset(m->scene, look->shown_asset) ) /* not while all is told again */
+            TOLD(CHECK(Scene_ShowPosedModel(
+                m->scene, m->moving, &look->thing, look->shown_asset, &rests, &at)));
         list->commands[i]._element_id = look->thing;
         ++*out_posed;
     }
@@ -805,8 +810,8 @@ v3_spawn(
         struct ToriDraw_SceneElement* const element = ToriDraw_SceneElementGet(s->scene, id);
         struct ToriDraw_ModelHandle model = { .kind = TORIDRAWMK_MODEL };
 
-        model.u.model.model = ToriDraw_ModelCopy(
-            ToriDraw_ModelRead(Scene_Get(shelf, Scene_Lock(shelf, SCENE_MODEL, it.model))->model));
+        model.u.model.model = ToriDraw_ModelCopy(ToriDraw_ModelRead(
+            Scene_GetAsset(shelf, Scene_LockAsset(shelf, SCENE_MODEL, it.model))->model));
         ToriDraw_SceneElementSetModel(s->scene, id, model);
         element->world_position = place_of(s->world, &it);
         element->dynamic = true;
@@ -845,11 +850,11 @@ view_from(
     struct CameraFocus const focus = { x, z, World_HeightAt(world, x, z, stand[2]) };
 
     GameCamera_Reset(&camera, rules);
-    camera.still.projection_scale =
+    camera.steady.projection_scale =
         ToriRS_ProjectionForViewport(
             TORIRS_ENV_SCALE_AUTO, -1, rules->viewport_zoom, true, WIDTH, HEIGHT, 256, 256, &clamp)
             .scale;
-    limits = GameCamera_Limits(&camera, rules, 256, 320, HEIGHT);
+    limits = GameCamera_CalculateLimits(&camera, rules, 256, 320, HEIGHT);
     for( int i = 0; i < 400; i++ )
     {
         before = camera.eye;
@@ -859,8 +864,8 @@ view_from(
         if( memcmp(&before, &camera.eye, sizeof(before)) == 0 && i > 200 )
             break;
     }
-    v.paint.eye = (struct WorldPictureCamera){ camera.still, camera.eye };
-    v.paint.still = v.paint.eye;
+    v.paint.eye = (struct WorldPictureCamera){ camera.steady, camera.eye };
+    v.paint.steady_eye = v.paint.eye;
     v.paint.width = WIDTH;
     v.paint.height = HEIGHT;
     v.paint.distance = DISTANCE;
@@ -868,7 +873,7 @@ view_from(
     v.paint.player_x = x;
     v.paint.player_z = z;
     v.paint.player_level = stand[2];
-    v.paint.depth = depth;
+    v.paint.has_depth_test = depth;
     return v;
 }
 
@@ -971,7 +976,7 @@ v3_paint(
             NULL,
             camera.pitch,
             camera.yaw);
-    if( v->paint.depth )
+    if( v->paint.has_depth_test )
         painter_collect_visible_depth(painter, s->list, cam_sx, cam_sz, 0);
     else
         painter_paint_bucket(painter, s->list, cam_sx, cam_sz, 0);
@@ -1184,33 +1189,33 @@ mine_draw(
     uint64_t const from = NOW;
     uint64_t between;
 
-    for( SceneId id; (id = Scene_NextFilledModel(m->scene)); )
-        Looks_ShowFilled(
+    for( SceneId id; (id = Scene_TakeReadyModel(m->scene)); )
+        EntityModels_ShowLoaded(
             &m->looks,
             id,
-            Scene_Get(m->scene, id)->body.height,
-            Scene_Get(m->scene, id)->body.reach);
-    WorldPainter_Paint(world, m->side.builder->paint, &m->looks, &v->paint, m->side.list);
+            Scene_GetAsset(m->scene, id)->body.height,
+            Scene_GetAsset(m->scene, id)->body.reach);
+    WorldPainter_BuildPaintOrder(world, m->side.builder->paint, &m->looks, &v->paint, m->side.list);
     pose_seen(m, place, &g_posed);
     p->width = WIDTH;
     p->height = HEIGHT;
     p->loading_percent = -1;
-    p->view = everywhere();
-    ToriRS_FrameInit(&p->frame);
-    ToriRS_FrameSetCanvas(&p->frame, WIDTH, HEIGHT);
-    ToriRS_FrameSetEmit(&p->frame, &p->view, 1);
+    p->world_entry = everywhere();
+    ToriRS_FrameInit(&p->v3_frame);
+    ToriRS_FrameSetCanvas(&p->v3_frame, WIDTH, HEIGHT);
+    ToriRS_FrameSetEmit(&p->v3_frame, &p->world_entry, 1);
     ToriRS_FrameSetWorld(
-        &p->frame,
+        &p->v3_frame,
         NULL,
         NULL,
         &v->paint.eye.camera,
         v->paint.eye.pos.x,
         v->paint.eye.pos.y,
         v->paint.eye.pos.z);
-    p->world = m->side.list;
+    p->world_order = m->side.list;
     p->zone_x = world->_base_tile_x >> 3;
     p->zone_z = world->_base_tile_z >> 3;
-    p->zones = SIDE / 8;
+    p->zone_count_per_side = SIDE / 8;
     p->player_zone_x = p->zone_x + (v->paint.player_x >> 10);
     p->player_zone_z = p->zone_z + (v->paint.player_z >> 10);
     between = NOW;
@@ -1218,7 +1223,7 @@ mine_draw(
     m->renderer->draw(m->drawn_by, p);
     took(t, from, between, NOW);
     if( pixels )
-        CHECK(m->renderer->read(m->drawn_by, pixels, WIDTH, HEIGHT));
+        CHECK(m->renderer->read_pixels(m->drawn_by, pixels, WIDTH, HEIGHT));
 }
 
 /* ---- compared ---- */
@@ -1370,7 +1375,7 @@ mine_remove(
             at.z,
             World_LocPaintLevel(m->side.world, at.x, at.z, at.level),
             id);
-        TOLD(Scene_Remove(m->scene, id));
+        TOLD(Scene_RemoveInstance(m->scene, id));
         /* Nor is it in the zone when that is made again. */
         for( int copy = 0; copy < m->copy_count; copy++ )
             if( m->copies[copy].was == id )
@@ -1399,21 +1404,21 @@ v3_textures(
         for( int face = 0; model && model->face_textures && face < model->face_count; face++ )
             if( model->face_textures[face] >= 0 &&
                 !ToriDraw_TextureMapGet(
-                    &ToriDraw_SceneTexState(Scene_ToriDraw(shelf))->texture_map,
+                    &ToriDraw_SceneTexState(Scene_GetToriDrawScene(shelf))->texture_map,
                     model->face_textures[face]) )
             {
-                (void)Scene_Lock(shelf, SCENE_TEXTURE, model->face_textures[face]);
+                (void)Scene_LockAsset(shelf, SCENE_TEXTURE, model->face_textures[face]);
                 settle(r, shelf);
             }
     }
     for( int name = 0; name < TORIDRAW_TEXTURE_ID_CAPACITY; name++ )
         if( ToriDraw_TextureMapGet(
-                &ToriDraw_SceneTexState(Scene_ToriDraw(shelf))->texture_map, name) )
+                &ToriDraw_SceneTexState(Scene_GetToriDrawScene(shelf))->texture_map, name) )
             ToriDraw_SceneSetTexture(
                 s->scene,
                 name,
                 ToriDraw_TextureMapGet(
-                    &ToriDraw_SceneTexState(Scene_ToriDraw(shelf))->texture_map, name));
+                    &ToriDraw_SceneTexState(Scene_GetToriDrawScene(shelf))->texture_map, name));
 }
 
 /* The player's zone made again; then the renderer has lost everything, and is told again. */
@@ -1434,7 +1439,7 @@ test_again(
         mine_draw(m, place, &views[i], got, &t);
         CHECK(different(got, pictures + (size_t)i * PIXELS) == 0);
     }
-    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(m->scene));
+    GameCoreScheduler_StartTask(r->scheduler, CreateTask_SceneResend(m->scene));
     mine_draw(m, place, &views[0], got, &t);
     settle(r, m->scene);
     for( int i = 0; i < 12; i++ )
@@ -1456,7 +1461,7 @@ test_turning(
 
     for( int i = 0; i < 256; i++ )
     {
-        view.paint.eye.camera.yaw = view.paint.still.camera.yaw =
+        view.paint.eye.camera.yaw = view.paint.steady_eye.camera.yaw =
             (from->paint.eye.camera.yaw + i * 8) & 0x7ff;
         mine_draw(m, place, &view, NULL, &t);
     }
@@ -1475,7 +1480,7 @@ v3_turning(
 
     for( int i = 0; i < 256; i++ )
     {
-        view.paint.eye.camera.yaw = view.paint.still.camera.yaw =
+        view.paint.eye.camera.yaw = view.paint.steady_eye.camera.yaw =
             (from->paint.eye.camera.yaw + i * 8) & 0x7ff;
         v3_draw(v3, s, &view, v3->gl ? NULL : pixels, &t);
     }
@@ -1490,7 +1495,7 @@ test_place(
 {
     static struct View views[VIEWS_MOST];
     static struct Mine mine;
-    struct Scene* const shelf = Scene_New(NULL, (struct SceneNeeds){ 0 }, NULL, 16384, 0);
+    struct Scene* const shelf = Scene_New(NULL, (struct SceneRendererNeeds){ 0 }, NULL, 16384, 0);
     struct V3Renderer v3 = { 0 };
     struct Side side;
     struct Gone gone;
@@ -1507,16 +1512,16 @@ test_place(
     CHECK(is_flagged(side.world, 1, 0x2)); /* a bridge */
     CHECK(is_flagged(side.world, 0, 0x4)); /* a roof that is taken off */
     for( int i = 0; i < 8; i++ )
-        (void)Scene_Lock(shelf, SCENE_MODEL, k_models[i]);
+        (void)Scene_LockAsset(shelf, SCENE_MODEL, k_models[i]);
     settle(r, shelf);
     v3_textures(r, &side, shelf);
     v3_spawn(&side, place, shelf);
-    count = views_of(r, side.world, place, renderer->features.tests_depth, views);
+    count = views_of(r, side.world, place, renderer->features.has_depth_test, views);
     pictures = malloc((size_t)count * PIXELS * sizeof(int));
-    v3_open(&v3, &side, renderer->gl);
+    v3_open(&v3, &side, renderer->uses_opengl);
     v3_remove(&side, place, &gone);
 #ifndef NO_WINDOW
-    if( renderer->gl )
+    if( renderer->uses_opengl )
         v3_upload(&v3, &side); /* what is gone, and who came */
 #endif
     for( int i = 0; i < count; i++ )
@@ -1567,7 +1572,7 @@ test_place(
 #ifndef NO_WINDOW
     /* Nothing was baked to stay by a draw: what stands still went up when Scene asked, and what
      * moves is sent with each picture. */
-    CHECK(!renderer->gl || trspk_bake_host_active()->pose_writes == 0);
+    CHECK(!renderer->uses_opengl || trspk_bake_host_active()->pose_writes == 0);
 #endif
     test_again(r, &mine, place, views, pictures, got);
     CHECK(mine.copy_count > 0);
@@ -1596,7 +1601,7 @@ main(void)
     ToriMem_InstallAll();
     ToriDraw_Init();
 #ifndef NO_WINDOW
-    Vertices_SetMakers();
+    VertexMakers_InstallAll();
 #endif
     disk = RSCache_Dat2DiskNewFromDirectory("cache.osrs243");
     if( !disk )

@@ -99,16 +99,16 @@ static void
 test_ground(void)
 {
     stand(10, 10);
-    CHECK(goes(GameWorld_GroundGoal(20, 10)));
+    CHECK(goes(GameWorld_MakeGroundGoal(20, 10)));
     CHECK(g_route.count == 1);
     CHECK(ends_at(20, 10));
-    CHECK(!g_route.is_near);
+    CHECK(!g_route.ends_beside);
     printf("ok   straight on: the end alone\n");
 
     /* A wall on the east side of x = 14, from z = 5 to 15. */
     for( int z = 5; z <= 15; z++ )
         collision_map_add_wall(map(), 14, z, WALL_STRAIGHT, COLL_ANGLE_EAST, 0);
-    CHECK(goes(GameWorld_GroundGoal(20, 10)));
+    CHECK(goes(GameWorld_MakeGroundGoal(20, 10)));
     CHECK(g_route.count >= 2);
     CHECK(ends_at(20, 10));
     CHECK(g_route.x[g_route.count - 1] <= 14);
@@ -128,13 +128,13 @@ test_no_way(void)
         collision_map_add_wall(map(), 42, 40 + i, WALL_STRAIGHT, COLL_ANGLE_EAST, 0);
     }
     stand(35, 41);
-    CHECK(goes(GameWorld_GroundGoal(40, 41)));
-    CHECK(g_route.is_near);
-    CHECK(ends_at(39, 40));                     /* as near as 39,41, and looked at before it */
-    CHECK(!goes(GameWorld_GroundGoal(41, 41))); /* two tiles from where he could stand */
-    CHECK(!goes(GameWorld_ItemGoal(40, 41, false)));
-    CHECK(!goes(GameWorld_GroundGoal(-1, 41)));
-    CHECK(!goes(GameWorld_GroundGoal(41, SIZE)));
+    CHECK(goes(GameWorld_MakeGroundGoal(40, 41)));
+    CHECK(g_route.ends_beside);
+    CHECK(ends_at(39, 40));                         /* as near as 39,41, and looked at before it */
+    CHECK(!goes(GameWorld_MakeGroundGoal(41, 41))); /* two tiles from where he could stand */
+    CHECK(!goes(GameWorld_MakeItemGoal(40, 41, false)));
+    CHECK(!goes(GameWorld_MakeGroundGoal(-1, 41)));
+    CHECK(!goes(GameWorld_MakeGroundGoal(41, SIZE)));
     printf(
         "ok   where nobody comes: one tile beside it, for ground alone; and nothing off the map\n");
 }
@@ -151,20 +151,20 @@ test_things(void)
 
     collision_map_add_loc(map(), 60, 60, 2, 1, COLL_ANGLE_WEST, 0);
     stand(55, 60);
-    CHECK(goes(GameWorld_LocGoal(&counter, 60, 60)));
+    CHECK(goes(GameWorld_MakeLocGoal(&counter, 60, 60)));
     CHECK(ends_at(59, 60));
     /* From the east he comes to its other end. */
     stand(66, 60);
-    CHECK(goes(GameWorld_LocGoal(&counter, 60, 60)));
+    CHECK(goes(GameWorld_MakeLocGoal(&counter, 60, 60)));
     CHECK(ends_at(62, 60));
     /* It may be used from the north alone: the bits are of the sides that are shut. */
     counter.force_approach = 0xf & ~1;
     stand(55, 60);
-    CHECK(goes(GameWorld_LocGoal(&counter, 60, 60)));
+    CHECK(goes(GameWorld_MakeLocGoal(&counter, 60, 60)));
     CHECK(g_route.z[0] == 61);
     /* An item on it cannot be stood on: from beside it. */
-    CHECK(!goes(GameWorld_ItemGoal(60, 60, false)));
-    CHECK(goes(GameWorld_ItemGoal(60, 60, true)));
+    CHECK(!goes(GameWorld_MakeItemGoal(60, 60, false)));
+    CHECK(goes(GameWorld_MakeItemGoal(60, 60, true)));
     CHECK(ends_at(59, 60));
     printf(
         "ok   a counter: from its nearest side, or the one that is open; an item on it from "
@@ -172,10 +172,10 @@ test_things(void)
 
     collision_map_add_wall(map(), 80, 80, WALL_STRAIGHT, COLL_ANGLE_WEST, 0);
     stand(75, 80);
-    CHECK(goes(GameWorld_LocGoal(&door, 80, 80)));
+    CHECK(goes(GameWorld_MakeLocGoal(&door, 80, 80)));
     CHECK(ends_at(79, 80));
     stand(85, 80);
-    CHECK(goes(GameWorld_LocGoal(&door, 80, 80)));
+    CHECK(goes(GameWorld_MakeLocGoal(&door, 80, 80)));
     CHECK(ends_at(80, 80));
     printf("ok   a door: from the side on which he is\n");
 }
@@ -184,11 +184,11 @@ static void
 test_nobody(void)
 {
     g_world->root->load_complete = false;
-    CHECK(!goes(GameWorld_GroundGoal(76, 76)));
+    CHECK(!goes(GameWorld_MakeGroundGoal(76, 76)));
     g_world->root->load_complete = true;
-    CHECK(goes(GameWorld_GroundGoal(76, 76)));
+    CHECK(goes(GameWorld_MakeGroundGoal(76, 76)));
     RS_EntitySync_RemovePlayer(&g_world->sync, g_world->root, ME);
-    CHECK(!goes(GameWorld_GroundGoal(76, 76)));
+    CHECK(!goes(GameWorld_MakeGroundGoal(76, 76)));
     printf("ok   no map, or nobody there: no way\n");
 }
 
@@ -211,7 +211,7 @@ main(void)
     }
     g_world->root->load_complete = true;
     GameWorld_SetRules(
-        g_world, (struct GameWorldRules){ .near_ground = TORIRS_NEAREST_RING3_STEPS });
+        g_world, (struct GameWorldRules){ .nearest_tile_rule = TORIRS_NEAREST_RING3_STEPS });
     g_world->sync.local_pid = ME;
     index = World_PlayerSpawn(g_world->root, 1, 0, 10, 10, none);
     RS_EntitySync_RegisterPlayer(&g_world->sync, ME, 1, index);

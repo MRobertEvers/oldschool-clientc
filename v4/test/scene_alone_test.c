@@ -50,23 +50,23 @@ open_scene(bool uploads)
     g_to_mixer = MixerCommands_New();
     return Scene_New(
         g_to_renderer,
-        (struct SceneNeeds){ .uploads = uploads, .vertex_maker = uploads },
+        (struct SceneRendererNeeds){ .uploads = uploads, .vertex_maker = uploads },
         g_to_mixer,
         2048,
         0);
 }
 
-static uint32_t g_begin; /* the last SCENE_BEGIN that the renderer has read */
+static uint32_t g_begin; /* the last SCENE_RESET that the renderer has read */
 
 static void
 read_commands(void)
 {
     struct SceneCommand const* command;
 
-    while( (command = SceneCommands_Next(g_to_renderer)) )
-        if( command->kind == SCENE_BEGIN )
-            g_begin = command->u.begin.number;
-    while( MixerCommands_Next(g_to_mixer) )
+    while( (command = SceneCommands_TakeNext(g_to_renderer)) )
+        if( command->kind == SCENE_RESET )
+            g_begin = command->u.reset.number;
+    while( MixerCommands_TakeNext(g_to_mixer) )
         ;
 }
 
@@ -96,14 +96,14 @@ complete_uploads(void)
     read_commands();
     for( int i = 0; i < count; i++ )
     {
-        struct SceneUploadPart const* const part = door->active[i]->data;
+        struct SceneUploadRequest const* const part = door->active[i]->data;
 
         CHECK((int)door->active[i]->kind == IO_UPLOAD);
-        part->of->begin = g_begin;
-        if( part->of->id && part->step == UPLOAD_OPEN )
-            part->of->part_count = 1;
-        if( part->of->id && part->step == UPLOAD_MAKE_BUFFER )
-            part->of->parts[part->part].has_buffer = true;
+        part->upload->reset_number = g_begin;
+        if( part->upload->id && part->step == UPLOAD_PREPARE_CHUNKS )
+            part->upload->chunk_count = 1;
+        if( part->upload->id && part->step == UPLOAD_MAKE_BUFFER )
+            part->upload->chunks[part->chunk].has_buffer = true;
         door->active[i]->pending = IO_DONE;
         door->active[i]->data = NULL; /* the Task's */
     }
@@ -196,7 +196,7 @@ fill_asset(
     SceneId id,
     union SceneData data)
 {
-    CHECK(Scene_FillAsset(s, id, &data));
+    CHECK(Scene_SetAssetData(s, id, &data));
     Scene_EndRequest(s, id);
 }
 
@@ -206,28 +206,28 @@ static void
 test_two_askers(void)
 {
     struct Scene* const s = open_scene(false);
-    SceneId const id = Scene_Lock(s, SCENE_SPRITE, 5);
+    SceneId const id = Scene_LockAsset(s, SCENE_SPRITE, 5);
     struct SceneRequest asked;
 
-    CHECK(Scene_Lock(s, SCENE_SPRITE, 5) == id);
-    CHECK(Scene_Lock(s, SCENE_MODEL, 5) != id);
+    CHECK(Scene_LockAsset(s, SCENE_SPRITE, 5) == id);
+    CHECK(Scene_LockAsset(s, SCENE_MODEL, 5) != id);
     asked = expect_request(s, id);
     CHECK(asked.kind == SCENE_SPRITE);
     CHECK(asked.cache_id == 5);
     CHECK(!asked.recipe);
-    CHECK(Scene_Lock(s, SCENE_SPRITE, 5) == id);
+    CHECK(Scene_LockAsset(s, SCENE_SPRITE, 5) == id);
     CHECK(expect_request(s, id + 1).kind == SCENE_MODEL);
     expect_no_request(s);
-    CHECK(!Scene_Get(s, id));
+    CHECK(!Scene_GetAsset(s, id));
     fill_asset(s, id, create_sprite_data());
-    CHECK(Scene_Get(s, id)->sprite.count == 1);
-    CHECK(Scene_NextFilledModelOrSprite(s) == id);
+    CHECK(Scene_GetAsset(s, id)->sprite.count == 1);
+    CHECK(Scene_TakeReadyModelOrSprite(s) == id);
     /* The cache has no such model: nobody is asked again. */
     CHECK(!Scene_IsMissing(s, id + 1));
     Scene_EndRequest(s, id + 1);
     CHECK(Scene_IsMissing(s, id + 1));
-    Scene_Unlock(s, id + 1);
-    CHECK(Scene_Lock(s, SCENE_MODEL, 5) == id + 1);
+    Scene_UnlockAsset(s, id + 1);
+    CHECK(Scene_LockAsset(s, SCENE_MODEL, 5) == id + 1);
     expect_no_request(s);
     Scene_FreeAssets(s);
     Scene_Free(s);
@@ -238,20 +238,20 @@ static void
 test_let_go_meanwhile(void)
 {
     struct Scene* const s = open_scene(false);
-    SceneId id = Scene_Lock(s, SCENE_SPRITE, 5);
+    SceneId id = Scene_LockAsset(s, SCENE_SPRITE, 5);
 
-    Scene_Unlock(s, id);
+    Scene_UnlockAsset(s, id);
     expect_no_request(s); /* before it was asked for: never */
-    id = Scene_Lock(s, SCENE_SPRITE, 5);
+    id = Scene_LockAsset(s, SCENE_SPRITE, 5);
     (void)expect_request(s, id);
-    Scene_Unlock(s, id);
+    Scene_UnlockAsset(s, id);
     fill_asset(s, id, create_sprite_data()); /* this scene keeps nothing: it has gone */
-    CHECK(Scene_Lock(s, SCENE_SPRITE, 6) == id);
+    CHECK(Scene_LockAsset(s, SCENE_SPRITE, 6) == id);
     (void)expect_request(s, id);
-    Scene_Unlock(s, id);
-    CHECK(Scene_Lock(s, SCENE_SPRITE, 6) == id); /* wanted again in time */
+    Scene_UnlockAsset(s, id);
+    CHECK(Scene_LockAsset(s, SCENE_SPRITE, 6) == id); /* wanted again in time */
     fill_asset(s, id, create_sprite_data());
-    CHECK(Scene_Get(s, id));
+    CHECK(Scene_GetAsset(s, id));
     Scene_FreeAssets(s);
     Scene_Free(s);
     OK("what is let go of while it is loaded goes when it has come");
@@ -268,16 +268,16 @@ test_order(void)
     SceneId texture;
 
     for( int i = 0; i < SCENE_LOADS_AT_ONCE + 2; i++ )
-        sprites[i] = Scene_Lock(s, SCENE_SPRITE, 100 + i);
+        sprites[i] = Scene_LockAsset(s, SCENE_SPRITE, 100 + i);
     (void)expect_request(s, sprites[0]);
-    sequence = Scene_Lock(s, SCENE_ANIMATION, 1);
-    texture = Scene_Lock(s, SCENE_TEXTURE, TEXTURE_ID);
+    sequence = Scene_LockAsset(s, SCENE_ANIMATION, 1);
+    texture = Scene_LockAsset(s, SCENE_TEXTURE, TEXTURE_ID);
     (void)expect_request(s, texture);
     (void)expect_request(s, sequence);
     for( int i = 1; i < SCENE_LOADS_AT_ONCE; i++ )
         (void)expect_request(s, sprites[i]);
     expect_no_request(s);
-    sequence = Scene_Lock(s, SCENE_ANIMATION, 2);
+    sequence = Scene_LockAsset(s, SCENE_ANIMATION, 2);
     (void)expect_request(s, sequence);
     expect_no_request(s);
     fill_asset(s, sprites[3], create_sprite_data());
@@ -298,12 +298,12 @@ test_body(void)
     struct SceneRecipe const icon = {
         .is_icon = true, .count = 3, .words = { 1, 2, 4 }
     };
-    SceneId const id = Scene_LockBody(s, &goblin);
-    SceneId const other = Scene_LockBody(s, &icon);
+    SceneId const id = Scene_LockRecipe(s, &goblin);
+    SceneId const other = Scene_LockRecipe(s, &icon);
     struct SceneRequest asked;
     SceneId texture;
 
-    CHECK(Scene_LockBody(s, &goblin) == id);
+    CHECK(Scene_LockRecipe(s, &goblin) == id);
     memset(goblin.words, 0, sizeof(goblin.words)); /* Scene has its own */
     asked = expect_request(s, id);
     CHECK(asked.kind == SCENE_MODEL);
@@ -315,10 +315,10 @@ test_body(void)
     CHECK(asked.recipe->is_icon);
     CHECK(!Scene_PendingTexturesTrigger(s));
     fill_asset(s, id, create_model_data(200));
-    CHECK(Scene_Get(s, id)->body.height == 200);
-    CHECK(Scene_Get(s, id)->body.reach == 200);
-    CHECK(Scene_NextFilledModel(s) == id);
-    CHECK(!Scene_NextFilledModel(s));
+    CHECK(Scene_GetAsset(s, id)->body.height == 200);
+    CHECK(Scene_GetAsset(s, id)->body.reach == 200);
+    CHECK(Scene_TakeReadyModel(s) == id);
+    CHECK(!Scene_TakeReadyModel(s));
     /* Its texture is wanted with it, and by nobody else. */
     CHECK(Scene_PendingTexturesTrigger(s));
     CHECK(Scene_NextRequest(s, &asked));
@@ -328,7 +328,7 @@ test_body(void)
     fill_asset(s, texture, create_texture_data());
     CHECK(!Scene_PendingTexturesTrigger(s));
     CHECK(ToriDraw_TextureMapGet(
-        &ToriDraw_SceneTexState(Scene_ToriDraw(s))->texture_map, TEXTURE_ID));
+        &ToriDraw_SceneTexState(Scene_GetToriDrawScene(s))->texture_map, TEXTURE_ID));
     Scene_FreeAssets(s);
     Scene_Free(s);
     OK("a body is named by its numbers, and its textures are asked for with it");
@@ -339,7 +339,7 @@ static void
 test_song(void)
 {
     struct Scene* const s = open_scene(false);
-    SceneId const id = Scene_Lock(s, SCENE_SONG, 3);
+    SceneId const id = Scene_LockAsset(s, SCENE_SONG, 3);
     SceneId other;
     union SceneData const song = create_song_data();
     union SceneData const last = create_song_data();
@@ -347,14 +347,14 @@ test_song(void)
     (void)expect_request(s, id);
     fill_asset(s, id, song);
     free_released_assets(s);
-    CHECK(Scene_Get(s, id)->song == song.song);
-    Scene_Unlock(s, id);
+    CHECK(Scene_GetAsset(s, id)->song == song.song);
+    Scene_UnlockAsset(s, id);
     CHECK(!Scene_TakeUnusedSong(s)); /* it may still play */
     free_released_assets(s);
     CHECK(Scene_TakeUnusedSong(s) == song.song);
     CHECK(!Scene_TakeUnusedSong(s));
     ToriMem_Free(ToriMem_Audio(), song.song);
-    other = Scene_Lock(s, SCENE_JINGLE, 3);
+    other = Scene_LockAsset(s, SCENE_JINGLE, 3);
     (void)expect_request(s, other);
     fill_asset(s, other, last);
     Scene_FreeAssets(s);
@@ -385,7 +385,9 @@ test_uploads(void)
 {
     static struct VertexMaker const makers[2] = {
         { 0 },
-        { .face_bytes = 32, .bytes = measure_test_vertices, .make = write_test_vertices }
+        { .face_bytes = 32,
+         .measure_bytes = measure_test_vertices,
+         .make_vertices = write_test_vertices }
     };
     struct Scene* s;
     SceneId id;
@@ -394,24 +396,24 @@ test_uploads(void)
     struct ToriDraw_Position const corner = { 0 };
     SceneId group;
 
-    VertexMakers_Set(makers, 2);
+    VertexMakers_SetTable(makers, 2);
     s = open_scene(true);
-    id = Scene_Lock(s, SCENE_SPRITE, 9);
+    id = Scene_LockAsset(s, SCENE_SPRITE, 9);
     (void)expect_request(s, id);
-    CHECK(!Scene_FillAsset(s, id, &data));
+    CHECK(!Scene_SetAssetData(s, id, &data));
     upload = CreateTask_SceneUpload(s, id);
     while( !step_task(upload) )
     {
-        CHECK(!Scene_Get(s, id));
+        CHECK(!Scene_GetAsset(s, id));
         CHECK(complete_uploads() > 0);
     }
-    CHECK(Scene_Get(s, id));
+    CHECK(Scene_GetAsset(s, id));
     Scene_EndRequest(s, id);
     /* The upload of a zone waits for the textures of its models. */
-    group = Scene_GroupBegin(s, SCENE_STILL, &corner);
+    group = Scene_BeginGroup(s, SCENE_GROUP_STATIC, &corner);
     data = create_model_data(100);
-    (void)Scene_GroupAdd(s, group, data.model, &corner);
-    Scene_GroupEnd(s, group);
+    (void)Scene_AddToGroup(s, group, data.model, &corner);
+    Scene_EndGroup(s, group);
     upload = CreateTask_SceneUpload(s, group);
     CHECK(!step_task(upload));
     CHECK(complete_uploads() == 0);
@@ -421,16 +423,16 @@ test_uploads(void)
 
         CHECK(Scene_NextRequest(s, &texture));
         data = create_texture_data();
-        CHECK(!Scene_FillAsset(s, texture.id, &data));
+        CHECK(!Scene_SetAssetData(s, texture.id, &data));
         first = CreateTask_SceneUpload(s, texture.id);
         while( !step_task(first) )
             CHECK(complete_uploads() > 0);
         Scene_EndRequest(s, texture.id);
     }
     CHECK(!step_task(upload));
-    CHECK(complete_uploads() == 1); /* UPLOAD_OPEN of the zone */
+    CHECK(complete_uploads() == 1); /* UPLOAD_PREPARE_CHUNKS of the zone */
     /* The zone is dropped during its upload. */
-    Scene_GroupDrop(s, group);
+    Scene_RemoveGroup(s, group);
     while( !step_task(upload) )
         (void)complete_uploads();
     free_released_assets(s);

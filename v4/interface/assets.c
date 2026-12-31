@@ -1,41 +1,41 @@
 /* The sprites, fonts, models and animations of what is shown: which of them it has a lock on, which
  * no node shows any more, and which are not filled yet. */
 #include "interface/interface.h"
-#include "interface/interface_own.h"
+#include "interface/interface_internal.h"
 #include "mem/torirs_mem.h"
 
 #include <assert.h>
 #include <string.h>
 
-enum HeldAs
+enum LockState
 {
-    HELD_NOT,
-    HELD,
-    HELD_SEEN, /* by the look that is under way */
-    HELD_LENT  /* by its owner, until he takes it back */
+    LOCK_NONE,
+    LOCK_OWNED,
+    LOCK_IN_USE,  /* by the look that is under way */
+    LOCK_BORROWED /* by its owner, until he takes it back */
 };
 
 enum
 {
     /* So many new ones, and a look over the tree is worth it even if nothing was closed: a bank is
      * scrolled. */
-    LOOK_AFTER = 1024
+    SCAN_AFTER_NEW_LOCKS = 1024
 };
 
 void
 ShownAssets_Free(struct ShownAssets* assets)
 {
-    ToriMem_Free(ToriMem_Ui(), assets->by_number);
+    ToriMem_Free(ToriMem_Ui(), assets->by_asset_id);
     ToriMem_Free(ToriMem_Ui(), assets->named);
-    ToriMem_Free(ToriMem_Ui(), assets->on_nodes);
-    ToriMem_Free(ToriMem_Ui(), assets->late);
+    ToriMem_Free(ToriMem_Ui(), assets->node_sprites);
+    ToriMem_Free(ToriMem_Ui(), assets->pending_sprites);
 }
 
 /* ---- taken ---- */
 
 /* Its row, `filled` or not. */
 static struct ShownAsset*
-note_asset(
+set_asset_loaded(
     struct ShownAssets* assets,
     int asset,
     bool filled)
@@ -43,28 +43,28 @@ note_asset(
     struct ShownAsset* row;
 
     assert(asset > 0);
-    if( asset >= assets->by_number_cap )
+    if( asset >= assets->asset_id_capacity )
     {
         int const cap = asset * 2 > 4096 ? asset * 2 : 4096;
 
-        assets->by_number = ToriMem_Realloc(
-            ToriMem_Ui(), assets->by_number, (size_t)cap * sizeof(*assets->by_number));
-        assert(assets->by_number);
+        assets->by_asset_id = ToriMem_Realloc(
+            ToriMem_Ui(), assets->by_asset_id, (size_t)cap * sizeof(*assets->by_asset_id));
+        assert(assets->by_asset_id);
         memset(
-            assets->by_number + assets->by_number_cap,
+            assets->by_asset_id + assets->asset_id_capacity,
             0,
-            (size_t)(cap - assets->by_number_cap) * sizeof(*assets->by_number));
-        assets->by_number_cap = cap;
+            (size_t)(cap - assets->asset_id_capacity) * sizeof(*assets->by_asset_id));
+        assets->asset_id_capacity = cap;
     }
-    assets->by_number_end = asset < assets->by_number_end ? assets->by_number_end : asset + 1;
-    row = &assets->by_number[asset];
-    assets->some_filled |= filled && !row->filled;
+    assets->asset_id_end = asset < assets->asset_id_end ? assets->asset_id_end : asset + 1;
+    row = &assets->by_asset_id[asset];
+    assets->has_new_loaded |= filled && !row->filled;
     row->filled = filled;
     return row;
 }
 
 bool
-Interface_TakeSprite(
+Interface_AddSpriteLock(
     struct Interface* ui,
     int asset,
     bool filled)
@@ -72,16 +72,16 @@ Interface_TakeSprite(
     struct ShownAsset* row;
 
     assert(ui);
-    row = note_asset(&ui->assets, asset, filled);
+    row = set_asset_loaded(&ui->assets, asset, filled);
     if( row->held )
         return false;
-    row->held = HELD;
-    ui->assets.held_count++;
+    row->held = LOCK_OWNED;
+    ui->assets.locked_count++;
     return true;
 }
 
 void
-Interface_LendSprite(
+Interface_BorrowSprite(
     struct Interface* ui,
     int asset,
     bool filled)
@@ -89,26 +89,26 @@ Interface_LendSprite(
     struct ShownAsset* row;
 
     assert(ui);
-    row = note_asset(&ui->assets, asset, filled);
-    ui->assets.held_count += !row->held;
-    row->held = HELD_LENT;
+    row = set_asset_loaded(&ui->assets, asset, filled);
+    ui->assets.locked_count += !row->held;
+    row->held = LOCK_BORROWED;
 }
 
 void
-Interface_TakeBackSprite(
+Interface_ReturnSprite(
     struct Interface* ui,
     int asset)
 {
     assert(ui);
     assert(asset > 0);
-    if( asset >= ui->assets.by_number_end || ui->assets.by_number[asset].held != HELD_LENT )
+    if( asset >= ui->assets.asset_id_end || ui->assets.by_asset_id[asset].held != LOCK_BORROWED )
         return; /* it was on no node */
-    ui->assets.by_number[asset].held = HELD_NOT;
-    ui->assets.held_count--;
+    ui->assets.by_asset_id[asset].held = LOCK_NONE;
+    ui->assets.locked_count--;
 }
 
 static struct ShownByName*
-by_name(
+find_named_asset(
     struct ShownAssets* assets,
     enum InterfaceAssetKind what,
     int name)
@@ -120,16 +120,16 @@ by_name(
 }
 
 bool
-Interface_TakeNamed(
+Interface_SetNamedAsset(
     struct Interface* ui,
     enum InterfaceAssetKind what,
     int name,
     int asset,
     bool filled)
 {
-    bool const is_first = Interface_TakeSprite(ui, asset, filled);
+    bool const is_first = Interface_AddSpriteLock(ui, asset, filled);
     struct ShownAssets* const assets = &ui->assets;
-    struct ShownByName* named = by_name(assets, what, name);
+    struct ShownByName* named = find_named_asset(assets, what, name);
 
     assert(what != INTERFACE_SPRITE);
     if( !named )
@@ -145,20 +145,20 @@ Interface_TakeNamed(
         *named = (struct ShownByName){ .what = what, .name = name };
     }
     named->asset = asset;
-    assets->some_filled |= what == INTERFACE_MODEL && filled && named->there != asset;
+    assets->has_new_loaded |= what == INTERFACE_MODEL && filled && named->there != asset;
     return is_first;
 }
 
 void
-Interface_SetFilled(
+Interface_SetAssetLoaded(
     struct Interface* ui,
     int asset,
     bool filled)
 {
     assert(ui);
     assert(asset > 0);
-    if( asset < ui->assets.by_number_end && ui->assets.by_number[asset].held )
-        (void)note_asset(&ui->assets, asset, filled);
+    if( asset < ui->assets.asset_id_end && ui->assets.by_asset_id[asset].held )
+        (void)set_asset_loaded(&ui->assets, asset, filled);
 }
 
 int
@@ -168,8 +168,8 @@ Interface_NextAsset(
 {
     assert(ui);
     assert(asset >= 0);
-    while( ++asset < ui->assets.by_number_end )
-        if( ui->assets.by_number[asset].held )
+    while( ++asset < ui->assets.asset_id_end )
+        if( ui->assets.by_asset_id[asset].held )
             return asset;
     return 0;
 }
@@ -177,59 +177,60 @@ Interface_NextAsset(
 /* ---- let go ---- */
 
 static void
-seen(
+mark_used(
     struct ShownAssets* assets,
     int asset)
 {
-    if( asset > 0 && asset < assets->by_number_end && assets->by_number[asset].held == HELD )
-        assets->by_number[asset].held = HELD_SEEN;
+    if( asset > 0 && asset < assets->asset_id_end && assets->by_asset_id[asset].held == LOCK_OWNED )
+        assets->by_asset_id[asset].held = LOCK_IN_USE;
 }
 
 static void
-seen_by_name(
+mark_named_used(
     struct ShownAssets* assets,
     enum InterfaceAssetKind what,
     int name)
 {
-    struct ShownByName const* const named = name < 0 ? NULL : by_name(assets, what, name);
+    struct ShownByName const* const named = name < 0 ? NULL : find_named_asset(assets, what, name);
 
     if( !named )
         return;
-    seen(assets, named->asset);
-    seen(assets, named->there);
+    mark_used(assets, named->asset);
+    mark_used(assets, named->there);
 }
 
 /* All of a node that can be an asset: what v3's bake (ui/uitree_build.c) and the scripts' ops
  * write. */
 static void
-look_at(
+mark_node_assets(
     struct ShownAssets* assets,
     struct UITree const* tree,
     int32_t node)
 {
-    seen(assets, UITree_CompItemSceneId(tree, node));
+    mark_used(assets, UITree_CompItemSceneId(tree, node));
     switch( UITree_CompType(tree, node) )
     {
     case UIELEM_RS_GRAPHIC:
-        seen(assets, UITree_CompRsGraphic(tree, node)->scene_id);
-        seen(assets, UITree_CompRsGraphic(tree, node)->scene_id_active);
+        mark_used(assets, UITree_CompRsGraphic(tree, node)->scene_id);
+        mark_used(assets, UITree_CompRsGraphic(tree, node)->scene_id_active);
         break;
     case UIELEM_RS_MODEL:
-        seen_by_name(assets, INTERFACE_MODEL, UITree_CompRsModel(tree, node)->gamecache_model_id);
-        seen_by_name(assets, INTERFACE_MODEL, UITree_CompRsModel(tree, node)->active_model_id);
-        seen_by_name(assets, INTERFACE_ANIMATION, UITree_CompRsModel(tree, node)->anim_seq_id);
-        seen_by_name(
+        mark_named_used(
+            assets, INTERFACE_MODEL, UITree_CompRsModel(tree, node)->gamecache_model_id);
+        mark_named_used(assets, INTERFACE_MODEL, UITree_CompRsModel(tree, node)->active_model_id);
+        mark_named_used(assets, INTERFACE_ANIMATION, UITree_CompRsModel(tree, node)->anim_seq_id);
+        mark_named_used(
             assets, INTERFACE_ANIMATION, UITree_CompRsModel(tree, node)->active_anim_seq_id);
         break;
     case UIELEM_RS_INV:
         for( int i = 0; i < UI_INV_SLOT_OFFSET_MAX; i++ )
-            seen(assets, UITree_InvSlots(tree, node)->bg_scene_id[i]);
+            mark_used(assets, UITree_InvSlots(tree, node)->bg_scene_id[i]);
         break;
     case UIELEM_BUILTIN_MINIMAP:
-        seen(assets, UITree_CompMinimap(tree, node)->mask_scene_id);
+        mark_used(assets, UITree_CompMinimap(tree, node)->mask_scene_id);
         break;
     case UIELEM_BUILTIN_COMPASS:
-        seen(assets, UITree_CompSprite(tree, node)->mask_scene_id);
+        mark_used(assets, UITree_CompSprite(tree, node)->mask_scene_id);
         break;
     default:
         break;
@@ -239,97 +240,98 @@ look_at(
 /* Those that no node has, nor hides under a plugin's. The fonts stay: there are few. The last list,
  * which may be drawn again, has icons that the tree asked `host` for as it was made. */
 static void
-let_go_unseen(struct Interface* ui)
+release_unused_assets(struct Interface* ui)
 {
     struct ShownAssets* const assets = &ui->assets;
     struct UITree const* const tree = ui->tree;
     int named = 0;
 
-    if( !assets->closed && assets->held_count < assets->looked_at + LOOK_AFTER )
+    if( !assets->scan_is_due &&
+        assets->locked_count < assets->locked_after_scan + SCAN_AFTER_NEW_LOCKS )
         return;
     if( ui->unpacking.group )
         return; /* no node has those yet */
     UITREE_SCAN_METER(tree);
     for( int32_t node = UITree_LiveFirst(tree); node >= 0; node = UITree_LiveNext(tree, node) )
-        look_at(assets, tree, node);
-    ItemCovers_DropGone(ui);
-    for( int i = 0; i < ui->covers.count; i++ )
-        if( ui->covers.rows[i].node.incarnation )
+        mark_node_assets(assets, tree, node);
+    ItemCovers_RemoveStale(ui);
+    for( int i = 0; i < ui->item_covers.count; i++ )
+        if( ui->item_covers.rows[i].node.incarnation )
         {
-            seen(assets, ui->covers.rows[i].icon);
-            seen(assets, ui->covers.rows[i].game_icon);
+            mark_used(assets, ui->item_covers.rows[i].icon);
+            mark_used(assets, ui->item_covers.rows[i].game_icon);
         }
     for( int i = 0; assets->listed && i < ui->list.count; i++ )
-        seen(assets, ui->list.cmds[i].scene_id);
-    for( int i = 0; assets->listed && i < assets->late_count; i++ )
-        seen(assets, assets->late[i].asset);
+        mark_used(assets, ui->list.cmds[i].scene_id);
+    for( int i = 0; assets->listed && i < assets->pending_count; i++ )
+        mark_used(assets, assets->pending_sprites[i].asset);
     for( int i = 0; i < assets->named_count; i++ )
     {
         if( assets->named[i].what == INTERFACE_FONT )
-            seen(assets, assets->named[i].asset);
-        if( assets->by_number[assets->named[i].asset].held == HELD_SEEN )
+            mark_used(assets, assets->named[i].asset);
+        if( assets->by_asset_id[assets->named[i].asset].held == LOCK_IN_USE )
             assets->named[named++] = assets->named[i];
         else if( assets->named[i].there )
-            Interface_Ask(
+            Interface_AddRequest(
                 ui,
                 (struct InterfaceRequest){ .kind = INTERFACE_HIDE_MODEL,
                                            .name = assets->named[i].name });
     }
     assets->named_count = named;
-    for( int asset = 1; asset < assets->by_number_end; asset++ )
-        if( assets->by_number[asset].held == HELD_SEEN )
-            assets->by_number[asset].held = HELD;
-        else if( assets->by_number[asset].held == HELD )
+    for( int asset = 1; asset < assets->asset_id_end; asset++ )
+        if( assets->by_asset_id[asset].held == LOCK_IN_USE )
+            assets->by_asset_id[asset].held = LOCK_OWNED;
+        else if( assets->by_asset_id[asset].held == LOCK_OWNED )
         {
-            assets->by_number[asset].held = HELD_NOT;
-            assets->held_count--;
-            Interface_Ask(
-                ui, (struct InterfaceRequest){ .kind = INTERFACE_UNLOCK, .asset = asset });
+            assets->by_asset_id[asset].held = LOCK_NONE;
+            assets->locked_count--;
+            Interface_AddRequest(
+                ui, (struct InterfaceRequest){ .kind = INTERFACE_UNLOCK_ASSET, .asset = asset });
         }
-    assets->looked_at = assets->held_count;
-    assets->closed = false;
+    assets->locked_after_scan = assets->locked_count;
+    assets->scan_is_due = false;
 }
 
 void
-Interface_LetGoOfAll(struct Interface* ui)
+Interface_ReleaseAllAssets(struct Interface* ui)
 {
     struct ShownAssets* const assets = &ui->assets;
 
     assert(ui);
     for( int i = 0; i < assets->named_count; i++ )
         if( assets->named[i].there )
-            Interface_Ask(
+            Interface_AddRequest(
                 ui,
                 (struct InterfaceRequest){ .kind = INTERFACE_HIDE_MODEL,
                                            .name = assets->named[i].name });
-    for( int asset = 1; asset < assets->by_number_end; asset++ )
+    for( int asset = 1; asset < assets->asset_id_end; asset++ )
     {
-        if( assets->by_number[asset].held == HELD )
-            Interface_Ask(
-                ui, (struct InterfaceRequest){ .kind = INTERFACE_UNLOCK, .asset = asset });
-        assets->by_number[asset].held = HELD_NOT;
+        if( assets->by_asset_id[asset].held == LOCK_OWNED )
+            Interface_AddRequest(
+                ui, (struct InterfaceRequest){ .kind = INTERFACE_UNLOCK_ASSET, .asset = asset });
+        assets->by_asset_id[asset].held = LOCK_NONE;
     }
     assets->named_count = 0;
-    assets->late_count = 0;
-    assets->held_count = 0;
+    assets->pending_count = 0;
+    assets->locked_count = 0;
 }
 
 void
-Interface_BeginList(struct Interface* ui)
+Interface_PrepareList(struct Interface* ui)
 {
     struct ShownAssets* const assets = &ui->assets;
 
     assert(ui);
-    let_go_unseen(ui);
-    for( int i = 0; assets->some_filled && i < assets->named_count; i++ )
+    release_unused_assets(ui);
+    for( int i = 0; assets->has_new_loaded && i < assets->named_count; i++ )
     {
         struct ShownByName* const named = &assets->named[i];
 
         if( named->what != INTERFACE_MODEL || named->there == named->asset ||
-            !assets->by_number[named->asset].filled )
+            !assets->by_asset_id[named->asset].filled )
             continue;
         named->there = named->asset;
-        Interface_Ask(
+        Interface_AddRequest(
             ui,
             (struct InterfaceRequest){
                 .kind = INTERFACE_SHOW_MODEL, .name = named->name, .asset = named->asset });
@@ -339,24 +341,26 @@ Interface_BeginList(struct Interface* ui)
 /* ---- a picture that is not there yet ---- */
 
 static void
-wait_for_picture(
+add_pending_sprite(
     struct ShownAssets* assets,
     struct ShownLate late)
 {
-    if( assets->late_count == assets->late_cap )
+    if( assets->pending_count == assets->late_cap )
     {
         assets->late_cap = assets->late_cap ? assets->late_cap * 2 : 32;
-        assets->late = ToriMem_Realloc(
-            ToriMem_Ui(), assets->late, (size_t)assets->late_cap * sizeof(*assets->late));
-        assert(assets->late);
+        assets->pending_sprites = ToriMem_Realloc(
+            ToriMem_Ui(),
+            assets->pending_sprites,
+            (size_t)assets->late_cap * sizeof(*assets->pending_sprites));
+        assert(assets->pending_sprites);
     }
-    assets->late[assets->late_count++] = late;
+    assets->pending_sprites[assets->pending_count++] = late;
 }
 
 /* NULL: it is one of many on its node, as in the inventories of old caches: that has nothing until
  * it is filled. */
 static struct ShownOnNode*
-on_node(
+find_node_sprite(
     struct ShownAssets* assets,
     struct UITree const* tree,
     int32_t node)
@@ -367,43 +371,45 @@ on_node(
     {
         int const cap = (int)tree->component_capacity;
 
-        assets->on_nodes = ToriMem_Realloc(
-            ToriMem_Ui(), assets->on_nodes, (size_t)cap * sizeof(*assets->on_nodes));
-        assert(assets->on_nodes);
+        assets->node_sprites = ToriMem_Realloc(
+            ToriMem_Ui(), assets->node_sprites, (size_t)cap * sizeof(*assets->node_sprites));
+        assert(assets->node_sprites);
         memset(
-            assets->on_nodes + assets->on_nodes_cap,
+            assets->node_sprites + assets->on_nodes_cap,
             0,
-            (size_t)(cap - assets->on_nodes_cap) * sizeof(*assets->on_nodes));
+            (size_t)(cap - assets->on_nodes_cap) * sizeof(*assets->node_sprites));
         assets->on_nodes_cap = cap;
     }
-    return assets->on_nodes[node].list == assets->lists ? NULL : &assets->on_nodes[node];
+    return assets->node_sprites[node].list == assets->list_count ? NULL
+                                                                 : &assets->node_sprites[node];
 }
 
 /* What its node wants if that is filled, else what it had in the list before. That one is locked
- * still, for let_go_unseen() has looked at that list. */
+ * still, for release_unused_assets() has looked at that list. */
 static void
-fill_sprite(
+resolve_entry_sprite(
     struct Interface* ui,
     int at)
 {
     struct ShownAssets* const assets = &ui->assets;
     struct UITreeEmitDesc* const entry = &ui->list.cmds[at];
-    struct ShownOnNode* const had = on_node(assets, ui->tree, entry->node_index);
+    struct ShownOnNode* const had = find_node_sprite(assets, ui->tree, entry->node_index);
 
-    /* One that was let go is another picture by now: look_at() does not know this kind of node. */
-    assert(entry->scene_id < assets->by_number_end);
-    assert(assets->by_number[entry->scene_id].held);
-    if( !assets->by_number[entry->scene_id].filled )
+    /* One that was let go is another picture by now: mark_node_assets() does not know this kind of
+     * node. */
+    assert(entry->scene_id < assets->asset_id_end);
+    assert(assets->by_asset_id[entry->scene_id].held);
+    if( !assets->by_asset_id[entry->scene_id].filled )
     {
-        wait_for_picture(
+        add_pending_sprite(
             assets, (struct ShownLate){ at, had ? entry->node_index : -1, entry->scene_id });
-        if( had && had->list == assets->lists - 1 &&
+        if( had && had->list == assets->list_count - 1 &&
             had->incarnation == UITree_CompIncarnation(ui->tree, entry->node_index) )
             entry->scene_id = had->asset;
     }
     if( had )
         *had = (struct ShownOnNode){ UITree_CompIncarnation(ui->tree, entry->node_index),
-                                     assets->lists,
+                                     assets->list_count,
                                      entry->scene_id };
 }
 
@@ -419,15 +425,15 @@ is_click_mark(
 }
 
 void
-ShownAssets_FillList(struct Interface* ui)
+ShownAssets_ResolveList(struct Interface* ui)
 {
     struct ShownAssets* const assets = &ui->assets;
     struct ShownByName const* font = NULL;
 
-    assets->lists++;
+    assets->list_count++;
     assets->listed = true;
-    assets->late_count = 0;
-    assets->some_filled = false;
+    assets->pending_count = 0;
+    assets->has_new_loaded = false;
     ui->world_entry = -1;
     for( int i = 0; i < ui->list.count; i++ )
     {
@@ -438,50 +444,50 @@ ShownAssets_FillList(struct Interface* ui)
         else if( entry->kind == UITREE_EMIT_TEXT )
         {
             if( !font || font->name != entry->font_id )
-                font = by_name(assets, INTERFACE_FONT, entry->font_id);
+                font = find_named_asset(assets, INTERFACE_FONT, entry->font_id);
             entry->font_id = font ? font->asset : -1;
         }
         else if(
             entry->kind == UITREE_EMIT_SPRITE && entry->scene_id > 0 &&
             !is_click_mark(ui->tree, entry->node_index) )
-            fill_sprite(ui, i);
+            resolve_entry_sprite(ui, i);
     }
 }
 
 bool
-ShownAssets_FillLate(struct Interface* ui)
+ShownAssets_ResolvePending(struct Interface* ui)
 {
     struct ShownAssets* const assets = &ui->assets;
     int left = 0;
 
     assets->listed = true;
-    if( !assets->some_filled )
+    if( !assets->has_new_loaded )
         return false;
-    assets->some_filled = false;
-    for( int i = 0; i < assets->late_count; i++ )
+    assets->has_new_loaded = false;
+    for( int i = 0; i < assets->pending_count; i++ )
     {
-        struct ShownLate const late = assets->late[i];
+        struct ShownLate const late = assets->pending_sprites[i];
 
-        if( !assets->by_number[late.asset].filled )
+        if( !assets->by_asset_id[late.asset].filled )
         {
-            assets->late[left++] = late;
+            assets->pending_sprites[left++] = late;
             continue;
         }
         ui->list.cmds[late.at].scene_id = late.asset;
         if( late.node >= 0 )
-            assets->on_nodes[late.node].asset = late.asset;
+            assets->node_sprites[late.node].asset = late.asset;
     }
-    if( left == assets->late_count )
+    if( left == assets->pending_count )
         return false;
-    assets->late_count = left;
+    assets->pending_count = left;
     return true;
 }
 
 void
-Interface_ListNothing(struct Interface* ui)
+Interface_SkipList(struct Interface* ui)
 {
     assert(ui);
-    ui->assets.lists += 2; /* what was in the last one may be let go */
+    ui->assets.list_count += 2; /* what was in the last one may be let go */
     ui->assets.listed = false;
-    ui->assets.late_count = 0;
+    ui->assets.pending_count = 0;
 }

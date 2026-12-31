@@ -35,8 +35,8 @@ NetReplay_SetCycle(
     uint64_t cycle);
 /* Recorded packets handed over so far, without what the player did himself. */
 int
-NetReplay_PacketsSent(struct NetTransport* transport);
+NetReplay_CountPacketsSent(struct NetTransport* transport);
 bool
-NetReplay_Ended(struct NetTransport* transport);
+NetReplay_HasEnded(struct NetTransport* transport);
 
 #endif

@@ -151,7 +151,7 @@ tiles_of(struct WorldMapSquare const* square)
         CreateTask_WorldMapGeographyLoad(provider, key, sources, count);
 
     if( load )
-        GameCoreScheduler_Start(g_core->scheduler, load);
+        GameCoreScheduler_StartTask(g_core->scheduler, load);
     for( int i = 0; load && i < 100 && !CacheProvider_WorldMapGeographyHas(provider, key); i++ )
         frame();
     return count ? CacheProvider_WorldMapGeographyGet(provider, key) : NULL;
@@ -172,24 +172,24 @@ draw_alone(
     bool more = true;
     int id;
 
-    Square_Begin(&d, tiles, square->scale, map()->view.background);
+    SquareDrawing_Begin(&d, tiles, square->scale, map()->view.background);
     /* The map has asked for the colours: it was drawn. */
-    while( Square_NextFloor(&d, &overlay, &id) )
+    while( SquareDrawing_NextMissingFloor(&d, &overlay, &id) )
     {
         struct FloorColours const* const known =
             overlay ? &map()->drawing.overlays : &map()->drawing.underlays;
 
         CHECK(id < known->count);
-        Square_SetFloor(&d, overlay, id, known->rgb[id]);
+        SquareDrawing_SetFloorColour(&d, overlay, id, known->rgb[id]);
     }
     while( more )
     {
         double from = now_ms();
 
-        while( (id = Square_NextLoc(&d)) >= 0 )
+        while( (id = SquareDrawing_NextMissingLoc(&d)) >= 0 )
         {
             loc = Configs_Loc(configs, id);
-            Square_AddLoc(
+            SquareDrawing_AddLocType(
                 &d,
                 &(struct WorldMapLoc){ loc->map_function_id,
                                        loc->map_scene_id,
@@ -197,7 +197,8 @@ draw_alone(
                                        loc->size_z,
                                        loc->is_interactive });
         }
-        more = Square_DrawPiece(&d, g_core->minimap.drawings, g_core->minimap.drawing_count);
+        more = SquareDrawing_DrawColumns(
+            &d, g_core->minimap.loc_sprites, g_core->minimap.loc_sprite_count);
         from = now_ms() - from;
         g_longest_ms = from > g_longest_ms ? from : g_longest_ms;
         g_pieces++;
@@ -205,7 +206,7 @@ draw_alone(
     }
     pixels = d.pixels;
     d.pixels = NULL;
-    Square_Free(&d);
+    SquareDrawing_Free(&d);
     return pixels;
 }
 
@@ -223,8 +224,8 @@ is_as_v3(struct WorldMapSquare const* square)
     CHECK(!tiles == !square->sprite);
     if( !tiles )
         return;
-    CHECK(Scene_Get(g_core->scene, square->sprite));
-    ours = Scene_Get(g_core->scene, square->sprite)->sprite.frames[0];
+    CHECK(Scene_GetAsset(g_core->scene, square->sprite));
+    ours = Scene_GetAsset(g_core->scene, square->sprite)->sprite.frames[0];
     CHECK(ours->width == side);
     CHECK(ours->height == side);
     v3.icon_count = 0;
@@ -235,8 +236,8 @@ is_as_v3(struct WorldMapSquare const* square)
         square->scale,
         v3_pixels,
         &v3,
-        g_core->minimap.drawings,
-        g_core->minimap.drawing_count);
+        g_core->minimap.loc_sprites,
+        g_core->minimap.loc_sprite_count);
     if( memcmp(v3_pixels, ours->pixels_argb, (size_t)side * (size_t)side * 4) != 0 )
     {
         printf(
@@ -266,12 +267,12 @@ is_as_v3(struct WorldMapSquare const* square)
 static void
 compare_seen(void)
 {
-    for( int i = 0; i < map()->visits->count; i++ )
+    for( int i = 0; i < map()->visible_places->count; i++ )
     {
-        CHECK(map()->shown[i] >= 0);
+        CHECK(map()->visible_squares[i] >= 0);
         CHECK(
-            map()->squares[map()->shown[i]].scale == map()->view.scale ||
-            !map()->squares[map()->shown[i]].sprite);
+            map()->squares[map()->visible_squares[i]].scale == map()->view.scale ||
+            !map()->squares[map()->visible_squares[i]].sprite);
     }
     for( int i = 0; i < map()->square_count; i++ )
         if( map()->squares[i].scale == map()->view.scale &&
@@ -289,7 +290,7 @@ entry(void)
 static void
 show_overview(void)
 {
-    struct UITree* const tree = Interface_Tree(g_core->interface);
+    struct UITree* const tree = Interface_GetTree(g_core->interface);
     int32_t node = UITree_LiveFirst(tree);
 
     while( node >= 0 && UITree_CompType(tree, node) != UIELEM_BUILTIN_WORLDMAP_OVERVIEW )
@@ -319,7 +320,7 @@ test_open(void)
     for( int i = 0; i < entry()->worldmap_tile_count; i++ )
     {
         CHECK(entry()->worldmap_tiles[i].scene_id > 0);
-        CHECK(Scene_Get(g_core->scene, entry()->worldmap_tiles[i].scene_id));
+        CHECK(Scene_GetAsset(g_core->scene, entry()->worldmap_tiles[i].scene_id));
         sprites += entry()->worldmap_tiles[i].scaled;
     }
     CHECK(sprites > 0);
@@ -329,7 +330,7 @@ test_open(void)
     frame();
     CHECK(g_core->entries.world_map_overview);
     CHECK(g_core->entries.world_map_overview->worldmap_tile_count == 1);
-    CHECK(Scene_Get(g_core->scene, map()->overview));
+    CHECK(Scene_GetAsset(g_core->scene, map()->overview_sprite));
     OK("and the small picture of all of it");
 }
 
@@ -380,12 +381,12 @@ test_old_ones(void)
     RS_WorldMap_SetZoomInstant(said(), 100);
     half_frame();
     CHECK(!is_whole());
-    for( int i = 0; i < map()->visits->count; i++ )
-        CHECK(map()->shown[i] >= 0);
+    for( int i = 0; i < map()->visible_places->count; i++ )
+        CHECK(map()->visible_squares[i] >= 0);
     for( int i = 0; i < entry()->worldmap_tile_count; i++ )
         if( entry()->worldmap_tiles[i].scaled )
         {
-            CHECK(entry()->worldmap_tiles[i].w == map()->square_px);
+            CHECK(entry()->worldmap_tiles[i].w == map()->square_size);
             squares++;
         }
     CHECK(squares > 0);
@@ -399,8 +400,8 @@ test_old_ones(void)
         frames_until_whole();
     }
     frame();
-    CHECK(map()->bytes <= 24u << 20);
-    OK("after a long way %.1f MB of squares are held", (double)map()->bytes / 1048576.0);
+    CHECK(map()->squares_bytes <= 24u << 20);
+    OK("after a long way %.1f MB of squares are held", (double)map()->squares_bytes / 1048576.0);
 }
 
 static void
@@ -416,12 +417,12 @@ test_close(void)
         frame();
     CHECK(!g_core->world_map_task);
     CHECK(map()->square_count == 0);
-    CHECK(map()->bytes == 0);
+    CHECK(map()->squares_bytes == 0);
     CHECK(!map()->squares);
-    CHECK(!map()->visits);
+    CHECK(!map()->visible_places);
     CHECK(!map()->elements);
-    CHECK(!map()->unused);
-    CHECK(!map()->overview);
+    CHECK(!map()->sprites_to_free);
+    CHECK(!map()->overview_sprite);
     OK("closed while it is being made, it holds nothing");
     GameCore_OpenInterface(g_core, -1, WORLD_MAP, 0);
     frames_until_whole();
@@ -457,7 +458,7 @@ main(void)
     CHECK(RSCache_ProfileByName("osrs243", &profile));
     RSCache_Dat2DiskSetProfile(disk, &profile);
     g_px = PlatformX_IO_New();
-    g_host.store = g_px;
+    g_host.v3_io = g_px;
     PlatformX_IO_InitDat2Disk(g_px, disk);
     before = (long long)ToriMem_LiveTotal();
     revision = load_revision("manifests/manifest_osrs243_replay.ini");

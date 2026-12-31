@@ -44,7 +44,7 @@ CacheDat1_New(void)
 }
 
 static void
-forget_version_list(struct CacheDat1* c)
+free_version_list(struct CacheDat1* c)
 {
     RSCache_MapSquaresFree(c->maps);
     c->maps = NULL;
@@ -62,12 +62,12 @@ CacheDat1_Free(struct CacheDat1* c)
 {
     if( !c )
         return;
-    forget_version_list(c);
+    free_version_list(c);
     ToriMem_Free(ToriMem_Net(), c);
 }
 
 static void
-ask(
+request_archive(
     int number,
     int file,
     uint32_t sum)
@@ -78,13 +78,13 @@ ask(
 /* ---- the sums ---- */
 
 static uint32_t
-read_number(uint8_t const* at)
+read_u32(uint8_t const* at)
 {
     return (uint32_t)at[0] << 24 | (uint32_t)at[1] << 16 | (uint32_t)at[2] << 8 | at[3];
 }
 
 static void
-take_sums(
+store_checksums(
     struct CacheDat1* c,
     uint8_t const* bytes,
     int size)
@@ -95,20 +95,20 @@ take_sums(
         return;
     }
     for( int i = 0; i < SUMS; i++ )
-        c->sum[i] = read_number(bytes + 4 * i);
+        c->sum[i] = read_u32(bytes + 4 * i);
     c->sums_known = true;
     /* It has packed its content anew. */
     if( c->list_known && c->list_sum != c->sum[RSCACHE_DAT1_CONFIG_VERSION_LIST] )
-        forget_version_list(c);
+        free_version_list(c);
 }
 
 static bool
-know_sums(struct CacheDat1* c)
+request_checksums(struct CacheDat1* c)
 {
     if( !c->sums_known && !c->sums_asked )
     {
         c->sums_asked = true;
-        ask(CACHE_DAT1_SUMS, 0, 0);
+        request_archive(CACHE_DAT1_SUMS, 0, 0);
     }
     return c->sums_known;
 }
@@ -136,12 +136,12 @@ read_file_sums(
         assert(c->file_sum[table]);
         c->file_sum_count[table] = count;
         for( int i = 0; i < count; i++ )
-            c->file_sum[table][i] = read_number((uint8_t const*)files->files[at] + 4 * i);
+            c->file_sum[table][i] = read_u32((uint8_t const*)files->files[at] + 4 * i);
     }
 }
 
 static void
-take_version_list(
+store_version_list(
     struct CacheDat1* c,
     void const* bytes,
     int size)
@@ -150,7 +150,7 @@ take_version_list(
         bytes && size > 0 ? RSCache_FileListDatNewFromDecode((char*)bytes, size) : NULL;
     int const at = files ? RSCache_FileListDatFindFileByName(files, "map_index") : -1;
 
-    forget_version_list(c);
+    free_version_list(c);
     c->list_known = true;
     if( at >= 0 )
         c->maps = RSCache_MapSquaresNewDecode(files->files[at], files->file_sizes[at]);
@@ -162,19 +162,19 @@ take_version_list(
 }
 
 static bool
-know_version_list(struct CacheDat1* c)
+request_version_list(struct CacheDat1* c)
 {
-    if( !c->list_known && !c->list_asked && know_sums(c) )
+    if( !c->list_known && !c->list_asked && request_checksums(c) )
     {
         c->list_asked = true;
         c->list_sum = c->sum[RSCACHE_DAT1_CONFIG_VERSION_LIST];
-        ask(CACHE_DAT1_VERSION_LIST, RSCACHE_DAT1_CONFIG_VERSION_LIST, c->list_sum);
+        request_archive(CACHE_DAT1_VERSION_LIST, RSCACHE_DAT1_CONFIG_VERSION_LIST, c->list_sum);
     }
     return c->list_known;
 }
 
 void
-CacheDat1_TakeOwnAnswer(
+CacheDat1_HandleListAnswer(
     struct CacheDat1* c,
     int number,
     void const* bytes,
@@ -184,19 +184,19 @@ CacheDat1_TakeOwnAnswer(
     if( number == CACHE_DAT1_SUMS )
     {
         c->sums_asked = false;
-        take_sums(c, bytes, size);
+        store_checksums(c, bytes, size);
         return;
     }
     assert(number == CACHE_DAT1_VERSION_LIST);
     c->list_asked = false;
-    take_version_list(c, bytes, size);
+    store_version_list(c, bytes, size);
 }
 
 /* ---- reads ---- */
 
 /* -1: the server has none. */
 static int
-file_of_map(
+find_map_file(
     struct CacheDat1 const* c,
     int square,
     bool locs)
@@ -209,7 +209,7 @@ file_of_map(
 }
 
 enum CacheDat1Finding
-CacheDat1_Find(
+CacheDat1_FindFile(
     struct CacheDat1* c,
     struct ToriRS_IOItem const* item,
     int* table,
@@ -229,29 +229,29 @@ CacheDat1_Find(
     if( *table == CONFIGS )
     {
         if( *file < 0 || *file >= SUMS )
-            return CACHE_DAT1_NOWHERE;
+            return CACHE_DAT1_MISSING;
         if( *file == 0 ) /* always the server's: with an old one it lets nobody in */
             return CACHE_DAT1_FILE;
-        if( !know_sums(c) )
+        if( !request_checksums(c) )
             return CACHE_DAT1_NOT_YET;
         *sum = c->sum[*file];
         return CACHE_DAT1_FILE;
     }
     if( *table < 0 || *table >= TABLES )
-        return CACHE_DAT1_NOWHERE;
-    if( !know_version_list(c) )
+        return CACHE_DAT1_MISSING;
+    if( !request_version_list(c) )
         return CACHE_DAT1_NOT_YET;
     if( how == TORIRS_IO_CACHE_DAT1_MAP_TERRAIN || how == TORIRS_IO_CACHE_DAT1_MAP_SCENERY )
-        *file = file_of_map(c, *file, how == TORIRS_IO_CACHE_DAT1_MAP_SCENERY);
+        *file = find_map_file(c, *file, how == TORIRS_IO_CACHE_DAT1_MAP_SCENERY);
     if( *file < 0 || *file >= FILES_MOST )
-        return CACHE_DAT1_NOWHERE;
+        return CACHE_DAT1_MISSING;
     if( *file < c->file_sum_count[*table] )
         *sum = c->file_sum[*table][*file];
     return CACHE_DAT1_FILE;
 }
 
 void
-CacheDat1_Answer(
+CacheDat1_AnswerRead(
     struct CacheDat1* c,
     struct ToriRS_IOItem* item,
     void const* bytes,
@@ -267,9 +267,9 @@ CacheDat1_Answer(
     assert(c);
     assert(bytes);
     assert(size > 0);
-    (void)CacheDat1_Find(c, item, &table, &file, &sum);
+    (void)CacheDat1_FindFile(c, item, &table, &file, &sum);
     if( is_archive && file == 0 )
-        take_sums(c, bytes, size);
+        store_checksums(c, bytes, size);
     raw.data = ToriMem_MemdupIntoRSCache(bytes, (size_t)size);
     if( !is_archive && !RSCache_ArchiveDecompressDat(&raw, RSCACHE_ARCHIVE_FORMAT_DAT) )
     {

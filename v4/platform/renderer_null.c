@@ -35,5 +35,5 @@ struct Renderer const Renderer_Null = {
     .start = null_start,
     .stop = null_stop,
     .draw = null_draw,
-    .read = null_read,
+    .read_pixels = null_read,
 };

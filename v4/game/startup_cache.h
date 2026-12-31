@@ -7,11 +7,11 @@
 struct GameCore;
 struct ToriRS_Task;
 
-/* Of the rest: GameCore.startup_rest. */
+/* Of the rest: GameCore.final_startup_percent. */
 enum
 {
-    STARTUP_FONTS_HERE = 50,
-    STARTUP_MAP_HERE = 80
+    STARTUP_FONTS_LOADED = 50,
+    STARTUP_MAP_LOADED = 80
 };
 
 /* The types of the variables, and all that is not waited for afterwards: interfaces, scripts,
@@ -21,9 +21,9 @@ CreateTask_ReadDat1(struct GameCore* core);
 struct ToriRS_Task*
 CreateTask_ReadDat2(struct GameCore* core);
 int
-GameCore_Dat1InterfacesPercent(struct GameCore const* core);
+GameCore_GetDat1InterfacesPercent(struct GameCore const* core);
 int
-GameCore_Dat2InterfacesPercent(struct GameCore const* core);
+GameCore_GetDat2InterfacesPercent(struct GameCore const* core);
 
 /* What the bar says meanwhile: the archives' names in the revision's [preload:] rows. */
 struct StartupWords

@@ -7,7 +7,7 @@
  *
  * A SCRIPT IS A PLAIN CALL that runs to its end. It never waits: what it computes with is in
  * memory, and what it shows is an id that is filled later. All that a script asks of the world
- * outside the VM goes to one function, HostExec, and that is GameCore (game/host_exec.c).
+ * outside the VM goes to one function, HostExec, and that is GameCore (game/script_host.c).
  *
  * The old one, CS1, has a module of its own: conditions/.
  */
@@ -24,8 +24,8 @@ struct Scripts
 {
     struct CS2VM2_Runtime* vms; /* its random numbers are theirs who carry the ops out, too */
     CS2VM2_HostExec_Fn exec;
-    void* user;    /* exec's CS2VM_USER(thread) */
-    uint64_t runs; /* so far */
+    void* user;         /* exec's CS2VM_USER(thread) */
+    uint64_t run_count; /* so far */
 };
 
 /* What ran it: what event_op, event_mousex ... are in its arguments. */
@@ -55,25 +55,24 @@ struct ScriptsWindow
     int default_mode;
 };
 
-/* `call`, which is one of `script`, up to before its first op: its arguments are in their places.
- * Never from inside a script. */
+/* A VM with the script and its arguments, ready for the first instruction. Not from inside a
+ * script. */
 struct CS2VM2*
-Scripts_Begin(
+Scripts_BeginRun(
     struct Scripts* s,
     struct CS2VM2_Script* script,
     struct RS_CS2Call const* call,
     struct ScriptsEvent const* event,
     struct ScriptsWindow const* window);
-/* And now, to its end. */
+/* Runs a prepared script to its end and gives the VM back. */
 void
-Scripts_Run(
+Scripts_RunPrepared(
     struct Scripts* s,
     struct CS2VM2* vm,
     struct RS_CS2Call const* call);
-/* One that only computes: `value` in, a number out. It asks nothing but for scripts that it
- * calls. */
+/* Runs a script that takes `value` and returns a number. It may use nothing of the client. */
 int
-Scripts_Compute(
+Scripts_CallWithInt(
     struct Scripts const* s,
     struct CS2VM2_Script* script,
     int value);

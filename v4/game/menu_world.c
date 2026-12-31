@@ -22,7 +22,7 @@
 
 #include <assert.h>
 
-#define OUT net->rev, net->random_out, buf, sizeof(buf)
+#define OUT net->rev, net->opcode_cipher, buf, sizeof(buf)
 
 static void
 show_click_mark(
@@ -34,7 +34,7 @@ show_click_mark(
 {
     Phone_StartTapMark(&core->phone, words, x, y);
     UICross_Show(&core->pointer.click_mark, mode, x, y);
-    UITree_HostInputsChanged(&core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
+    UITree_HostInputsChanged(&core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
 }
 
 /* ---- the way there ---- */
@@ -47,7 +47,7 @@ is_run_key_held(struct GameCore const* core)
 
 /* A server of 2004 is told each corner of the way. */
 static bool
-finds_the_way(struct GameCore const* core)
+has_client_pathing(struct GameCore const* core)
 {
     return core->rules.features.pathing_mode == TORIRS_PATHING_CLIENT_BFS;
 }
@@ -78,13 +78,13 @@ send_walk_to_target(
 }
 
 void
-GameCore_WalkToPlayer(
+GameCore_WalkToPlayer2004(
     struct GameCore* core,
     struct WorldEntity_Player const* player)
 {
-    struct WorldGoal const goal = GameWorld_PlayerGoal(player);
+    struct WorldGoal const goal = GameWorld_MakePlayerGoal(player);
 
-    if( finds_the_way(core) )
+    if( has_client_pathing(core) )
         (void)send_walk_to_target(core, &goal);
 }
 
@@ -108,7 +108,7 @@ walk_to_clicked_ground(
     struct WorldClick const* click)
 {
     bool const is_ashore = Wevs_AboardView(&core->world->boats) == WORLDVIEW_ROOT;
-    struct WorldGoal const goal = GameWorld_GroundGoal(click->x, click->z);
+    struct WorldGoal const goal = GameWorld_MakeGroundGoal(click->x, click->z);
     int x = click->x;
     int z = click->z;
     struct WorldRoute way = { .x = &x, .z = &z, .count = 1 };
@@ -119,9 +119,9 @@ walk_to_clicked_ground(
         return true;
     }
     if( !WorldClick_CanWalkTo(core->world, x, z) ||
-        (finds_the_way(core) && !GameWorld_FindRoute(core->world, &goal, &way)) )
+        (has_client_pathing(core) && !GameWorld_FindRoute(core->world, &goal, &way)) )
         return false;
-    if( !finds_the_way(core) )
+    if( !has_client_pathing(core) )
         WorldClick_ClampWalkDistance(
             core->world, core->rules.features.ground_click_clamp_tiles, &x, &z);
     send_walk_to_ground(core, click, &way);
@@ -143,9 +143,9 @@ GameCore_ClickMiniMap(
     if( !WorldClick_ReadMiniMapClick(core->world, &core->minimap.view, x, y, &click) ||
         !WorldClick_CanWalkTo(core->world, click.x, click.z) )
         return;
-    goal = GameWorld_GroundGoal(click.x, click.z);
+    goal = GameWorld_MakeGroundGoal(click.x, click.z);
     way = (struct WorldRoute){ .x = &click.x, .z = &click.z, .count = 1 };
-    if( finds_the_way(core) && !GameWorld_FindRoute(core->world, &goal, &way) )
+    if( has_client_pathing(core) && !GameWorld_FindRoute(core->world, &goal, &way) )
         return;
     SESSION_SEND(
         core->session,
@@ -164,7 +164,7 @@ GameCore_ClickMiniMap(
             0,
             click.from_x,
             click.from_z,
-            way.is_near));
+            way.ends_beside));
     GameCore_SetMapFlag(core, WORLDVIEW_ROOT, way.x[0], way.z[0]);
 }
 
@@ -179,7 +179,7 @@ walk_to_target(
 
     if( click->is_on_deck && !is_somebody )
         return;
-    if( !finds_the_way(core) )
+    if( !has_client_pathing(core) )
         GameCore_SetMapFlag(
             core,
             WORLDVIEW_ROOT,
@@ -197,12 +197,12 @@ send_npc_operation(
     struct WorldClick const* c,
     int op)
 {
-    struct InterfaceCell const* const with = &c->with;
+    struct InterfaceCell const* const with = &c->selection;
 
-    if( c->armed && with->obj >= 0 )
+    if( c->uses_selection && with->obj >= 0 )
         SESSION_SEND(
             core->session, net_out_opnpcu(OUT, c->what, with->obj, with->sub, with->component));
-    else if( c->armed )
+    else if( c->uses_selection )
         SESSION_SEND(core->session, net_out_opnpct(OUT, c->what, with->component));
     else
         SESSION_SEND(core->session, net_out_opnpc(OUT, op, c->what));
@@ -214,12 +214,12 @@ send_player_operation(
     struct WorldClick const* c,
     int op)
 {
-    struct InterfaceCell const* const with = &c->with;
+    struct InterfaceCell const* const with = &c->selection;
 
-    if( c->armed && with->obj >= 0 )
+    if( c->uses_selection && with->obj >= 0 )
         SESSION_SEND(
             core->session, net_out_opplayeru(OUT, c->what, with->obj, with->sub, with->component));
-    else if( c->armed )
+    else if( c->uses_selection )
         SESSION_SEND(core->session, net_out_opplayert(OUT, c->what, with->component));
     else
         SESSION_SEND(core->session, net_out_opplayer(OUT, op, c->what));
@@ -231,13 +231,13 @@ send_loc_operation(
     struct WorldClick const* c,
     int op)
 {
-    struct InterfaceCell const* const with = &c->with;
+    struct InterfaceCell const* const with = &c->selection;
 
-    if( c->armed && with->obj >= 0 )
+    if( c->uses_selection && with->obj >= 0 )
         SESSION_SEND(
             core->session,
             net_out_oplocu(OUT, c->x, c->z, c->what, with->obj, with->sub, with->component));
-    else if( c->armed )
+    else if( c->uses_selection )
         SESSION_SEND(core->session, net_out_oploct(OUT, c->x, c->z, c->what, with->component));
     else
         SESSION_SEND(core->session, net_out_oploc(OUT, op, c->x, c->z, c->what));
@@ -249,13 +249,13 @@ send_item_operation(
     struct WorldClick const* c,
     int op)
 {
-    struct InterfaceCell const* const with = &c->with;
+    struct InterfaceCell const* const with = &c->selection;
 
-    if( c->armed && with->obj >= 0 )
+    if( c->uses_selection && with->obj >= 0 )
         SESSION_SEND(
             core->session,
             net_out_opobju(OUT, c->x, c->z, c->what, with->obj, with->sub, with->component));
-    else if( c->armed )
+    else if( c->uses_selection )
         SESSION_SEND(core->session, net_out_opobjt(OUT, c->x, c->z, c->what, with->component));
     else
         SESSION_SEND(core->session, net_out_opobj(OUT, op, c->x, c->z, c->what));
@@ -279,7 +279,7 @@ queue_click_script(
     if( script < 0 || !GameCore_FindScriptSubject(core, kind, pick->id, &about) )
         return;
     about.script_id = script;
-    GameCore_QueueScriptAbout(core, script, &about);
+    GameCore_QueueSubjectScript(core, script, &about);
 }
 
 /* The cache of 2004 has the words for a loc and an npc, too. */
@@ -291,10 +291,10 @@ show_examine_text(
     int const type = row->pick.secondary_id;
 
     if( row->action == REVCONFIG_MINIMENU_OPLOC6 )
-        GameCore_SayExamined(
+        GameCore_AddExamineText(
             core, Configs_Loc(core->configs, type)->desc, Configs_Loc(core->configs, type)->name);
     else if( row->action == REVCONFIG_MINIMENU_OPNPC6 )
-        GameCore_SayExamined(
+        GameCore_AddExamineText(
             core, Configs_Npc(core->configs, type)->desc, Configs_Npc(core->configs, type)->name);
     else
         return false;
@@ -319,7 +319,7 @@ send_or_show_examine(
 }
 
 void
-GameCore_RunWorldMenuRow(
+GameCore_RunWorldMenuOption(
     struct GameCore* core,
     struct UIMinimenuOption const* row,
     int x,

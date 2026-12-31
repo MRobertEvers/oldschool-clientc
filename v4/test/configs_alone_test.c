@@ -98,7 +98,7 @@ check_tables(struct Configs* c)
     CHECK(Configs_Hitsplats(c) == &g_hitsplats);
     CHECK(Configs_Healthbars(c) == &g_healthbars);
     CHECK(Configs_Soundscapes(c) == &g_soundscapes);
-    CHECK(Configs_Boats(c) == &g_boats);
+    CHECK(Configs_BoatTypes(c) == &g_boats);
 }
 
 /* What it says of an id that no cache has. */
@@ -107,12 +107,12 @@ check_unknown(struct Configs* c)
 {
     struct ToriRS_Npctype const* const npc = Configs_Npc(c, NO_SUCH_ID);
 
-    CHECK(!Configs_Has(c, RSCACHE_DAT2_CONFIG_KIND_NPC, NO_SUCH_ID));
-    CHECK(!Configs_Has(c, RSCACHE_DAT2_CONFIG_KIND_OBJECT, NO_SUCH_ID));
-    CHECK(!Configs_Has(c, RSCACHE_DAT2_CONFIG_KIND_LOCS, NO_SUCH_ID));
-    CHECK(!Configs_Has(c, RSCACHE_DAT2_CONFIG_KIND_SEQUENCE, NO_SUCH_ID));
-    CHECK(!Configs_Has(c, RSCACHE_DAT2_CONFIG_KIND_SPOTANIM, NO_SUCH_ID));
-    CHECK(!Configs_Has(c, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT, NO_SUCH_ID));
+    CHECK(!Configs_HasRecord(c, RSCACHE_DAT2_CONFIG_KIND_NPC, NO_SUCH_ID));
+    CHECK(!Configs_HasRecord(c, RSCACHE_DAT2_CONFIG_KIND_OBJECT, NO_SUCH_ID));
+    CHECK(!Configs_HasRecord(c, RSCACHE_DAT2_CONFIG_KIND_LOCS, NO_SUCH_ID));
+    CHECK(!Configs_HasRecord(c, RSCACHE_DAT2_CONFIG_KIND_SEQUENCE, NO_SUCH_ID));
+    CHECK(!Configs_HasRecord(c, RSCACHE_DAT2_CONFIG_KIND_SPOTANIM, NO_SUCH_ID));
+    CHECK(!Configs_HasRecord(c, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT, NO_SUCH_ID));
     CHECK(npc->id == NO_SUCH_ID);
     CHECK(npc->size == 1);
     CHECK(npc->models_count == 0);
@@ -178,7 +178,7 @@ test_dat2(void)
     Configs_SetGroupCache(c, groups);
     check_tables(c);
     CHECK(strcmp(Configs_Npc(c, 3105)->name, "Hans") == 0);
-    CHECK(Configs_Has(c, RSCACHE_DAT2_CONFIG_KIND_NPC, 3105));
+    CHECK(Configs_HasRecord(c, RSCACHE_DAT2_CONFIG_KIND_NPC, 3105));
     CHECK(strcmp(Configs_Obj(c, COINS)->name, "Coins") == 0);
     CHECK(strcmp(Configs_Obj(c, LOGS_NOTE)->name, "Logs") == 0); /* of what it is a note of */
     CHECK(Configs_Obj(c, LOGS_NOTE)->stackable);
@@ -189,15 +189,15 @@ test_dat2(void)
     check_unknown(c);
     OK("Old School: an npc, an obj, a note and a sequence out of six groups");
 
-    CHECK(!Configs_Components(c, 149));
+    CHECK(!Configs_FindComponentPack(c, 149));
     CHECK(Configs_LacksComponents(c, 149));
     pack = make_components(1);
     pack->components[0].id = 149 << 16;
     Configs_SetComponents(c, 149, pack);
     CHECK(!Configs_LacksComponents(c, 149));
-    CHECK(Configs_Components(c, 149) == pack);
+    CHECK(Configs_FindComponentPack(c, 149) == pack);
     CHECK(pack->components[0].id == 149 << 16);
-    CHECK(Configs_ComponentNumber(c, 149 << 16 | 3) == (149 << 16 | 3));
+    CHECK(Configs_TranslateComponentId(c, 149 << 16 | 3) == (149 << 16 | 3));
     OK("Old School: it says which interface it lacks, and has the one that it is given");
 
     close_configs(c);
@@ -244,7 +244,7 @@ find_interface(
 
     for( int place = 1; place < 65535; place++ )
     {
-        int const number = Configs_ComponentNumber(c, place);
+        int const number = Configs_TranslateComponentId(c, place);
 
         if( number < 0 )
             continue;
@@ -272,7 +272,7 @@ check_old_components(struct Configs* c)
     CHECK(place > 0);
     CHECK(Configs_LacksComponents(c, place));
     CHECK(!Configs_LacksComponents(c, inside)); /* it is in one, and is none */
-    CHECK(!Configs_Components(c, inside));
+    CHECK(!Configs_FindComponentPack(c, inside));
     pack = make_components(2);
     pack->components[0].id = place;
     pack->components[0].parent_id = -1;
@@ -295,7 +295,7 @@ check_old_components(struct Configs* c)
     it->scripts[0][2] = COINS;
     it->scripts[0][3] = CS1_OP_RETURN;
     Configs_SetComponents(c, place, pack);
-    CHECK(Configs_Components(c, place) == pack);
+    CHECK(Configs_FindComponentPack(c, place) == pack);
     CHECK(!Configs_LacksComponents(c, place));
     CHECK(pack->components[0].id == (place << 16 | place));
     CHECK(pack->components[0].parent_id == -1);
@@ -371,9 +371,9 @@ test_dat1(void)
     CHECK(strcmp(Configs_Obj(c, COINS)->name, "Coins") == 0);
     CHECK(strcmp(Configs_Obj(c, LOGS)->name, "Logs") == 0);
     CHECK(strcmp(Configs_Npc(c, 0)->name, "Hans") == 0);
-    CHECK(Configs_Has(c, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT, 0));
+    CHECK(Configs_HasRecord(c, RSCACHE_DAT2_CONFIG_KIND_IDENTKIT, 0));
     CHECK(Configs_Idk(c, 0)->body_part_id == 0);
-    CHECK(Configs_Has(c, RSCACHE_DAT2_CONFIG_KIND_LOCS, 1));
+    CHECK(Configs_HasRecord(c, RSCACHE_DAT2_CONFIG_KIND_LOCS, 1));
     if( frame >= 0 )
         CHECK(Configs_Seq(c, sequence)->info.frame_delays[0] == 7);
     check_unknown(c);

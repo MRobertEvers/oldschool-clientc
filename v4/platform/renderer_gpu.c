@@ -26,13 +26,13 @@
 
 enum
 {
-    BUFFERS_FREED_A_PICTURE = 4, /* a map has some 300: they are gone after two seconds */
-    FOUND_MOST = 512             /* a few maps' edges: v3's FOUND_MAX */
+    BUFFERS_FREED_PER_FRAME = 4, /* a map has some 300: they are gone after two seconds */
+    MAX_RELEASED_ZONES = 512     /* a few maps' edges: v3's FOUND_MAX */
 };
 
 /* A zone that was let go, and may be held. v3's store knows it by its place and tag, and whether it
  * is there still. */
-struct Found
+struct ReleasedZone
 {
     int zone_x;
     int zone_z;
@@ -41,14 +41,14 @@ struct Found
 };
 
 /* An asset that the GPU has, or a part of it: a texture, a font or a sprite. By id. */
-struct Asset
+struct UploadedAsset
 {
-    bool is; /* there is one by this id */
+    bool is_set; /* there is one by this id */
     enum SceneKind kind;
     union SceneData data;
 };
 
-struct BakeCheck
+struct VertexCheck
 {
     struct TRSPK_VBO* vertices;
     struct TRSPK_Triangles triangles;
@@ -57,7 +57,7 @@ struct BakeCheck
 };
 
 static void
-say_check(struct BakeCheck const* check)
+print_vertex_check(struct VertexCheck const* check)
 {
     TORI_TELEM_LINE(
         PACER, "bake check: %u records, %u of them different\n", check->records, check->different);
@@ -67,25 +67,25 @@ void
 RendererGpu_Free(struct RendererGpu* gpu)
 {
     assert(gpu);
-    RendererThings_Free(&gpu->things);
-    if( gpu->check )
+    RendererModelInstances_Free(&gpu->instances);
+    if( gpu->vertex_check )
     {
-        say_check(gpu->check);
-        trspk_vbo_free(gpu->check->vertices);
-        trspk_triangles_free(&gpu->check->triangles);
-        ToriMem_Free(ToriMem_Renderer(), gpu->check);
+        print_vertex_check(gpu->vertex_check);
+        trspk_vbo_free(gpu->vertex_check->vertices);
+        trspk_triangles_free(&gpu->vertex_check->triangles);
+        ToriMem_Free(ToriMem_Renderer(), gpu->vertex_check);
     }
     ToriMem_Free(ToriMem_Renderer(), gpu->assets);
-    ToriMem_Free(ToriMem_Renderer(), gpu->found);
+    ToriMem_Free(ToriMem_Renderer(), gpu->released_zones);
 }
 
 /* ---- zones ---- */
 
 static void
-zone_command(
+execute_zone_command(
     struct RendererGpu* gpu,
     enum ToriRS_RenderCommandKind kind,
-    struct Told const* group)
+    struct RendererModelInstance const* group)
 {
     struct ToriRS_RenderCommand const command = {
         .kind = kind,
@@ -99,13 +99,14 @@ zone_command(
  * part's vertices in its scratch, and here it is known before how many they are. One that is free
  * costs no call. False: there is none and `makes` is false, or the GPU has refused. */
 static bool
-give_buffer(
+reserve_chunk_buffer(
     struct RendererGpu* gpu,
     SceneId id,
     int part,
     bool makes)
 {
-    struct Told const* const group = RendererThings_Get(&gpu->things, id);
+    struct RendererModelInstance const* const group =
+        RendererModelInstances_GetInstance(&gpu->instances, id);
     struct TRSPK_Bake* const bake = trspk_bake_host_active();
     uint32_t const at = trspk_zone_named(bake->zones, group->zone_x, group->zone_z, group->tag);
     struct TRSPK_Zone* const zone = &bake->zones->zones[at];
@@ -126,31 +127,32 @@ give_buffer(
 
 /* The three that follow are v3's stream_note_found, stream_found and td_zone_emit_held. */
 static void
-note_found(
+remember_released_zone(
     struct RendererGpu* gpu,
-    struct Told const* zone)
+    struct RendererModelInstance const* zone)
 {
-    if( !gpu->found )
+    if( !gpu->released_zones )
     {
-        gpu->found = ToriMem_Calloc(ToriMem_Renderer(), FOUND_MOST, sizeof(*gpu->found));
-        assert(gpu->found);
+        gpu->released_zones =
+            ToriMem_Calloc(ToriMem_Renderer(), MAX_RELEASED_ZONES, sizeof(*gpu->released_zones));
+        assert(gpu->released_zones);
     }
-    gpu->found[gpu->found_next++ % FOUND_MOST] =
-        (struct Found){ zone->zone_x, zone->zone_z, zone->tag, zone->content };
+    gpu->released_zones[gpu->released_next++ % MAX_RELEASED_ZONES] =
+        (struct ReleasedZone){ zone->zone_x, zone->zone_z, zone->tag, zone->content_hash };
 }
 
 /* The tag of the zone that is held and is what this one is, and stays now; or 0. */
 static uint32_t
-claim_zone(
+reclaim_released_zone(
     struct RendererGpu* gpu,
-    struct Told const* zone)
+    struct RendererModelInstance const* zone)
 {
-    for( int i = 0; gpu->found && zone->content && i < FOUND_MOST; i++ )
+    for( int i = 0; gpu->released_zones && zone->content_hash && i < MAX_RELEASED_ZONES; i++ )
     {
-        struct Found* const found = &gpu->found[i];
+        struct ReleasedZone* const found = &gpu->released_zones[i];
         uint32_t const tag = found->tag;
 
-        if( !tag || found->content != zone->content || found->zone_x != zone->zone_x ||
+        if( !tag || found->content != zone->content_hash || found->zone_x != zone->zone_x ||
             found->zone_z != zone->zone_z )
             continue;
         found->tag = 0;
@@ -163,25 +165,25 @@ claim_zone(
 /* Its records are drawn for these things from here on. They were sent for others, that were the
  * same in the same order. */
 static void
-keep_zone(
+reuse_zone(
     struct RendererGpu* gpu,
     struct SceneUpload const* upload,
-    struct Told const* group)
+    struct RendererModelInstance const* group)
 {
     struct ToriRS_RenderCommand command = {
         .kind = TORIRSRC_ZONE_KEEP,
         .u.zone = { .zone_x = group->zone_x,
                    .zone_z = group->zone_z,
                    .tag = group->tag,
-                   .keep_count = upload->thing_count },
+                   .keep_count = upload->instance_count },
     };
     struct ToriDraw_ZoneKeepEntry* const keep =
-        ToriMem_Calloc(ToriMem_Renderer(), (size_t)upload->thing_count + 1, sizeof(*keep));
+        ToriMem_Calloc(ToriMem_Renderer(), (size_t)upload->instance_count + 1, sizeof(*keep));
 
     assert(keep);
-    for( int i = 0; i < upload->thing_count; i++ )
+    for( int i = 0; i < upload->instance_count; i++ )
     {
-        struct SceneThing const* const thing = &upload->things[i];
+        struct ModelInstance const* const thing = &upload->instances[i];
 
         /* Else it had no content. */
         assert(thing->id);
@@ -190,8 +192,9 @@ keep_zone(
             .face_count = trspk_toridraw_face_count(thing->model),
             .model = thing->model,
         };
-        RendererThings_Add(&gpu->things, upload->id, thing->id, thing->model, &thing->place)
-            ->loose = !trspk_zone_record_fits(keep[i].face_count);
+        RendererModelInstances_AddInstance(
+            &gpu->instances, upload->id, thing->id, thing->model, &thing->place)
+            ->is_dynamic = !trspk_zone_record_fits(keep[i].face_count);
     }
     command.u.zone.keep = keep;
     gpu->execute(gpu->driver, &command);
@@ -200,41 +203,42 @@ keep_zone(
 
 /* For v3 a zone is there from here on, and drawn when its last part is up. */
 static void
-open_zone(
+prepare_zone(
     struct RendererGpu* gpu,
     struct SceneUpload* upload)
 {
-    struct Told* const told_group =
-        RendererThings_Group(&gpu->things, upload->id, SCENE_STILL, &upload->corner);
+    struct RendererModelInstance* const told_group = RendererModelInstances_AddGroup(
+        &gpu->instances, upload->id, SCENE_GROUP_STATIC, &upload->corner);
     uint32_t held;
-    struct Told group; /* a copy: the table grows with the things */
+    struct RendererModelInstance group; /* a copy: the table grows with the things */
     struct TRSPK_ZonePart const* parts;
     int count;
 
-    told_group->content = upload->content;
-    held = claim_zone(gpu, told_group);
+    told_group->content_hash = upload->content_hash;
+    held = reclaim_released_zone(gpu, told_group);
     told_group->tag = held ? held : told_group->tag;
     group = *told_group;
-    upload->part_count = 0;
-    upload->held = held != 0;
+    upload->chunk_count = 0;
+    upload->was_cached = held != 0;
     if( held )
     {
-        keep_zone(gpu, upload, &group);
+        reuse_zone(gpu, upload, &group);
         return;
     }
-    zone_command(gpu, TORIRSRC_ZONE_BEGIN, &group);
-    for( int i = 0; i < upload->thing_count; i++ )
+    execute_zone_command(gpu, TORIRSRC_ZONE_BEGIN, &group);
+    for( int i = 0; i < upload->instance_count; i++ )
     {
-        struct SceneThing const* const thing = &upload->things[i];
+        struct ModelInstance const* const thing = &upload->instances[i];
         struct ToriRS_RenderCommand add = { .kind = TORIRSRC_BATCH3D_MODEL_ADD };
-        struct Told* told;
+        struct RendererModelInstance* told;
 
         if( !thing->id )
             continue;
-        told = RendererThings_Add(&gpu->things, upload->id, thing->id, thing->model, &thing->place);
+        told = RendererModelInstances_AddInstance(
+            &gpu->instances, upload->id, thing->id, thing->model, &thing->place);
         /* One too large for v3's buffers, or without a face, is none of the zone's. */
-        told->loose = !trspk_zone_record_fits(trspk_toridraw_face_count(thing->model));
-        if( told->loose )
+        told->is_dynamic = !trspk_zone_record_fits(trspk_toridraw_face_count(thing->model));
+        if( told->is_dynamic )
             continue;
         add.u.batch = (struct ToriRS_RenderCommand_Batch){
             .element_id = thing->id,
@@ -247,58 +251,62 @@ open_zone(
         add.u.batch.world_position.z -= group.zone_z * TRSPK_ZONE_UNITS;
         gpu->execute(gpu->driver, &add);
     }
-    zone_command(gpu, TORIRSRC_ZONE_END, &group);
+    execute_zone_command(gpu, TORIRSRC_ZONE_END, &group);
     count = trspk_host_zone_parts(group.zone_x, group.zone_z, group.tag, &parts);
     assert(count >= 0);
-    assert(count <= upload->thing_count);
-    upload->part_count = count;
+    assert(count <= upload->instance_count);
+    upload->chunk_count = count;
     for( int i = 0; i < count; i++ )
-        upload->parts[i] = (struct SceneUploadSize){
+        upload->chunks[i] = (struct SceneUploadChunk){
             .kb = (int)(parts[i].bytes / 1024),
-            .has_buffer = give_buffer(gpu, upload->id, i, false),
+            .has_buffer = reserve_chunk_buffer(gpu, upload->id, i, false),
         };
 }
 
 /* `whole`: it may be held. */
 static void
-drop_zone(
+remove_zone(
     struct RendererGpu* gpu,
     SceneId id,
     bool whole)
 {
-    struct Told const* const group = RendererThings_Get(&gpu->things, id);
+    struct RendererModelInstance const* const group =
+        RendererModelInstances_GetInstance(&gpu->instances, id);
 
-    zone_command(gpu, whole ? TORIRSRC_ZONE_UNBIND : TORIRSRC_ZONE_DROP, group);
+    execute_zone_command(gpu, whole ? TORIRSRC_ZONE_UNBIND : TORIRSRC_ZONE_DROP, group);
     if( whole )
-        note_found(gpu, group);
-    RendererThings_Remove(&gpu->things, id);
+        remember_released_zone(gpu, group);
+    RendererModelInstances_RemoveInstance(&gpu->instances, id);
 }
 
 /* They are made by now. */
 static void
-take_vertices(
+store_instance_vertices(
     struct RendererGpu* gpu,
     struct SceneUpload const* upload)
 {
-    for( int i = 0; i < upload->thing_count; i++ )
+    for( int i = 0; i < upload->instance_count; i++ )
     {
-        struct SceneThing const* const thing = &upload->things[i];
+        struct ModelInstance const* const thing = &upload->instances[i];
 
         if( !thing->id )
             continue;
-        RendererThings_Get(&gpu->things, thing->id)->vertices = thing->vertices;
-        assert(RendererThings_Get(&gpu->things, thing->id)->loose == !thing->vertices);
+        RendererModelInstances_GetInstance(&gpu->instances, thing->id)->vertices = thing->vertices;
+        assert(
+            RendererModelInstances_GetInstance(&gpu->instances, thing->id)->is_dynamic ==
+            !thing->vertices);
     }
 }
 
 /* Into v3's scratch, and into its buffer. */
 static bool
-send_zone_part(
+send_zone_chunk(
     struct RendererGpu* gpu,
     SceneId id,
     int part)
 {
-    struct Told const* const group = RendererThings_Get(&gpu->things, id);
+    struct RendererModelInstance const* const group =
+        RendererModelInstances_GetInstance(&gpu->instances, id);
     struct TRSPK_ZonePart const* parts;
     int const count = trspk_host_zone_parts(group->zone_x, group->zone_z, group->tag, &parts);
 
@@ -313,20 +321,20 @@ send_zone_part(
 static bool
 upload_zone(
     struct RendererGpu* gpu,
-    struct SceneUploadPart const* part)
+    struct SceneUploadRequest const* part)
 {
-    SceneId const id = part->of->id;
+    SceneId const id = part->upload->id;
 
     if( part->step == UPLOAD_MAKE_BUFFER )
-        return give_buffer(gpu, id, part->part, true);
-    if( part->step == UPLOAD_SEND && part->part == 0 )
-        take_vertices(gpu, part->of);
-    if( part->step == UPLOAD_SEND )
-        return send_zone_part(gpu, id, part->part);
+        return reserve_chunk_buffer(gpu, id, part->chunk, true);
+    if( part->step == UPLOAD_SEND_CHUNK && part->chunk == 0 )
+        store_instance_vertices(gpu, part->upload);
+    if( part->step == UPLOAD_SEND_CHUNK )
+        return send_zone_chunk(gpu, id, part->chunk);
     /* A Task that has ended may have left it half done. */
-    if( RendererThings_IsKnown(&gpu->things, id) )
-        drop_zone(gpu, id, false);
-    open_zone(gpu, part->of);
+    if( RendererModelInstances_HasId(&gpu->instances, id) )
+        remove_zone(gpu, id, false);
+    prepare_zone(gpu, part->upload);
     return true;
 }
 
@@ -335,7 +343,8 @@ RendererGpu_FindVertices(
     struct RendererGpu const* gpu,
     SceneId thing)
 {
-    void const* const vertices = RendererThings_Get(&gpu->things, thing)->vertices;
+    void const* const vertices =
+        RendererModelInstances_GetInstance(&gpu->instances, thing)->vertices;
 
     assert(vertices && "Scene has made them");
     return vertices;
@@ -344,16 +353,16 @@ RendererGpu_FindVertices(
 /* ---- checked ---- */
 
 void
-RendererGpu_StartCheck(struct RendererGpu* gpu)
+RendererGpu_StartVertexCheck(struct RendererGpu* gpu)
 {
     if( !ToriTelemetry_DebugEnv("TORIRS_BAKE_TRACE") )
         return;
-    gpu->check = ToriMem_Calloc(ToriMem_Renderer(), 1, sizeof(*gpu->check));
-    assert(gpu->check);
+    gpu->vertex_check = ToriMem_Calloc(ToriMem_Renderer(), 1, sizeof(*gpu->vertex_check));
+    assert(gpu->vertex_check);
 }
 
 void
-RendererGpu_CheckRecord(
+RendererGpu_CheckVertices(
     struct RendererGpu* gpu,
     int format,
     void (*bake)(
@@ -367,7 +376,7 @@ RendererGpu_CheckRecord(
     void const* made,
     uint32_t count)
 {
-    struct BakeCheck* const check = gpu->check;
+    struct VertexCheck* const check = gpu->vertex_check;
 
     assert(check);
     if( !check->vertices )
@@ -382,19 +391,19 @@ RendererGpu_CheckRecord(
                             made,
                             (size_t)count * check->vertices->stride) != 0;
     if( check->records % 5000 == 0 )
-        say_check(check);
+        print_vertex_check(check);
 }
 
 bool
-RendererGpu_ReadCheck(
+RendererGpu_GetVertexCheck(
     struct RendererGpu const* gpu,
     uint32_t* records,
     uint32_t* different)
 {
-    if( !gpu->check )
+    if( !gpu->vertex_check )
         return false;
-    *records = gpu->check->records;
-    *different = gpu->check->different;
+    *records = gpu->vertex_check->records;
+    *different = gpu->vertex_check->different;
     return true;
 }
 
@@ -402,7 +411,7 @@ RendererGpu_ReadCheck(
 
 /* The GPU has nothing of it any more. */
 static void
-unload(
+unload_instance(
     struct RendererGpu* gpu,
     SceneId thing)
 {
@@ -415,11 +424,11 @@ unload(
 /* ---- assets ---- */
 
 static bool
-is_asset(
+is_asset_uploaded(
     struct RendererGpu const* gpu,
     SceneId id)
 {
-    return id < gpu->asset_count && gpu->assets[id].is;
+    return id < gpu->asset_count && gpu->assets[id].is_set;
 }
 
 static void
@@ -440,10 +449,10 @@ add_asset(
             ToriMem_Realloc(ToriMem_Renderer(), gpu->assets, (size_t)count * sizeof(*gpu->assets));
         assert(gpu->assets);
         for( int i = gpu->asset_count; i < count; i++ )
-            gpu->assets[i] = (struct Asset){ 0 };
+            gpu->assets[i] = (struct UploadedAsset){ 0 };
         gpu->asset_count = count;
     }
-    gpu->assets[id] = (struct Asset){ .is = true, .kind = kind, .data = *data };
+    gpu->assets[id] = (struct UploadedAsset){ .is_set = true, .kind = kind, .data = *data };
 }
 
 /* v3 sends a sprite when it is first drawn, and has no other way in. So it is drawn, one pixel of
@@ -476,12 +485,12 @@ send_sprite(
 }
 
 static void
-asset_command(
+execute_asset_command(
     struct RendererGpu* gpu,
     SceneId id,
     bool load)
 {
-    struct Asset const* const asset = &gpu->assets[id];
+    struct UploadedAsset const* const asset = &gpu->assets[id];
     struct ToriRS_RenderCommand command = { .kind = TORIRSRC_NONE };
 
     if( asset->kind == SCENE_TEXTURE )
@@ -506,7 +515,7 @@ asset_command(
 }
 
 void
-RendererGpu_LoadBarFont(struct RendererGpu* gpu)
+RendererGpu_LoadLoadingFont(struct RendererGpu* gpu)
 {
     struct ToriRS_RenderCommand command = { .kind = TORIRSRC_FONT_LOAD };
 
@@ -520,50 +529,50 @@ remove_asset(
     struct RendererGpu* gpu,
     SceneId id)
 {
-    asset_command(gpu, id, false);
-    gpu->assets[id] = (struct Asset){ 0 };
+    execute_asset_command(gpu, id, false);
+    gpu->assets[id] = (struct UploadedAsset){ 0 };
 }
 
 static void
 upload_asset(
     struct RendererGpu* gpu,
-    struct SceneUploadPart const* part)
+    struct SceneUploadRequest const* part)
 {
-    struct SceneUpload const* const asset = part->of;
+    struct SceneUpload const* const asset = part->upload;
 
-    if( part->part == 0 && is_asset(gpu, asset->id) )
+    if( part->chunk == 0 && is_asset_uploaded(gpu, asset->id) )
         remove_asset(gpu, asset->id);
-    if( part->part == 0 )
+    if( part->chunk == 0 )
         add_asset(gpu, asset->id, asset->kind, &asset->data);
     if( asset->kind == SCENE_SPRITE )
-        send_sprite(gpu, asset->id, part->part);
+        send_sprite(gpu, asset->id, part->chunk);
     else
-        asset_command(gpu, asset->id, true);
+        execute_asset_command(gpu, asset->id, true);
 }
 
 /* ---- Scene's ---- */
 
 bool
-RendererGpu_Upload(
+RendererGpu_UploadData(
     void* user,
-    struct SceneUploadPart const* part)
+    struct SceneUploadRequest const* part)
 {
     struct RendererGpu* const gpu = user;
 
     assert(part);
-    if( gpu->away )
+    if( gpu->has_no_window )
         return false;
-    if( !part->of->is_group )
+    if( !part->upload->is_group )
         upload_asset(gpu, part);
     else if( !upload_zone(gpu, part) )
         return false;
-    gpu->parts++;
+    gpu->chunks_sent++;
     return true;
 }
 
 /* Nothing of the scene is known any more, and its zones and assets are gone from the GPU. */
 static void
-begin_again(
+reset_renderer(
     struct RendererGpu* gpu,
     struct ToriDraw_Scene* scene)
 {
@@ -574,46 +583,46 @@ begin_again(
     if( gpu->scene )
     {
         for( SceneId id = 1; id < gpu->asset_count; id++ )
-            if( gpu->assets[id].is )
+            if( gpu->assets[id].is_set )
                 remove_asset(gpu, id);
         gpu->execute(gpu->driver, &zones);
     }
-    if( gpu->found )
-        memset(gpu->found, 0, FOUND_MOST * sizeof(*gpu->found));
+    if( gpu->released_zones )
+        memset(gpu->released_zones, 0, MAX_RELEASED_ZONES * sizeof(*gpu->released_zones));
     if( gpu->scene == scene )
         return;
     gpu->scene = scene;
-    gpu->element = ToriDraw_SceneElementAdd(scene); /* it goes with the scene */
+    gpu->shared_element = ToriDraw_SceneElementAdd(scene); /* it goes with the scene */
 }
 
 void
-RendererGpu_Handle(
+RendererGpu_HandleCommand(
     void* user,
     struct SceneCommand const* command)
 {
     struct RendererGpu* const gpu = user;
     SceneId const id = command->id;
 
-    if( command->kind == SCENE_BEGIN )
-        begin_again(gpu, command->u.begin.drawn);
-    else if( command->kind == SCENE_ADD )
+    if( command->kind == SCENE_RESET )
+        reset_renderer(gpu, command->u.reset.toridraw_scene);
+    else if( command->kind == SCENE_ADD_SPRITE )
         add_asset(gpu, id, command->u.add.kind, &command->u.add.data);
-    else if( command->kind == SCENE_REMOVE && is_asset(gpu, id) )
+    else if( command->kind == SCENE_REMOVE && is_asset_uploaded(gpu, id) )
         remove_asset(gpu, id);
-    else if( command->kind == SCENE_REMOVE && RendererThings_IsKnown(&gpu->things, id) )
-        unload(gpu, id);
+    else if( command->kind == SCENE_REMOVE && RendererModelInstances_HasId(&gpu->instances, id) )
+        unload_instance(gpu, id);
     else if(
-        (command->kind == SCENE_DROP || command->kind == SCENE_LET_GO) &&
-        RendererThings_IsKnown(&gpu->things, id) &&
-        RendererThings_Get(&gpu->things, id)->kind == SCENE_STILL )
-        drop_zone(gpu, id, command->kind == SCENE_LET_GO);
-    RendererThings_Handle(&gpu->things, command);
+        (command->kind == SCENE_REMOVE_GROUP || command->kind == SCENE_RELEASE_GROUP) &&
+        RendererModelInstances_HasId(&gpu->instances, id) &&
+        RendererModelInstances_GetInstance(&gpu->instances, id)->kind == SCENE_GROUP_STATIC )
+        remove_zone(gpu, id, command->kind == SCENE_RELEASE_GROUP);
+    RendererModelInstances_HandleCommand(&gpu->instances, command);
 }
 
 /* ---- draws ---- */
 
 static uint64_t
-no_clock(void* user)
+return_zero_time(void* user)
 {
     (void)user;
     return 0;
@@ -626,14 +635,14 @@ RendererGpu_FreeUnusedZones(void)
      * in use still, and none is free again. */
     struct Ledger ledger;
 
-    Ledger_Init(&ledger, no_clock, NULL);
+    Ledger_Init(&ledger, return_zero_time, NULL);
     Ledger_SetCounted(&ledger, true);
-    ledger.kind[LEDGER_BUFFER].counted_amount = BUFFERS_FREED_A_PICTURE;
+    ledger.kind[LEDGER_BUFFER].counted_amount = BUFFERS_FREED_PER_FRAME;
     trspk_bake_host_step(&ledger, true);
 }
 
 void
-RendererGpu_SetMap(
+RendererGpu_SetVisibleZones(
     struct RendererGpu* gpu,
     struct Picture const* picture)
 {
@@ -641,16 +650,16 @@ RendererGpu_SetMap(
         .kind = TORIRSRC_WORLD_PRESENT,
         .u.zone = { .zone_x = picture->zone_x,
                    .zone_z = picture->zone_z,
-                   .size_zones = picture->zones },
+                   .size_zones = picture->zone_count_per_side },
     };
 
     trspk_host_player(picture->player_zone_x, picture->player_zone_z);
     if( gpu->zone_x == picture->zone_x && gpu->zone_z == picture->zone_z &&
-        gpu->zones == picture->zones )
+        gpu->zones == picture->zone_count_per_side )
         return;
     gpu->zone_x = picture->zone_x;
     gpu->zone_z = picture->zone_z;
-    gpu->zones = picture->zones;
+    gpu->zones = picture->zone_count_per_side;
     gpu->execute(gpu->driver, &present);
 }
 
@@ -659,19 +668,19 @@ RendererGpu_SetMap(
  * his animation for some pictures. It knows a pose by an element of its scene. So there is one,
  * which has a thing's model while that is drawn, and whose revision is the number of the pose. */
 static void
-draw_moving(
+draw_dynamic_model(
     struct RendererGpu* gpu,
     struct ToriRS_RenderCommand* draw,
     uint32_t pose)
 {
     struct ToriDraw_SceneElement* const element =
-        ToriDraw_SceneElementGet(gpu->scene, gpu->element);
+        ToriDraw_SceneElementGet(gpu->scene, gpu->shared_element);
 
-    draw->u.model.element_id = gpu->element;
+    draw->u.model.element_id = gpu->shared_element;
     element->model = draw->u.model.model;
     element->model_revision = pose;
     element->posed_primary = 0;
-    gpu->forget(gpu->driver, gpu->element); /* the faces of the one before */
+    gpu->forget_instance(gpu->driver, gpu->shared_element); /* the faces of the one before */
     gpu->execute(gpu->driver, draw);
     element->model = (struct ToriDraw_ModelHandle){ 0 }; /* the scene would free it */
 }
@@ -689,14 +698,17 @@ RendererGpu_DrawPicture(
     while( ToriRS_FrameNextCommand(frame, &command) )
     {
         if( command.kind == TORIRSRC_END_3D )
-            for( int i = 0; picture->world && i < picture->world->command_count; i++ )
-                if( RendererThings_MakeDraw(&gpu->things, picture, &deck, i, &model) )
+            for( int i = 0; picture->world_order && i < picture->world_order->command_count; i++ )
+                if( RendererModelInstances_MakeDrawCommand(
+                        &gpu->instances, picture, &deck, i, &model) )
                 {
                     if( model.u.model.dynamic )
-                        draw_moving(
+                        draw_dynamic_model(
                             gpu,
                             &model,
-                            RendererThings_Get(&gpu->things, model.u.model.element_id)->pose);
+                            RendererModelInstances_GetInstance(
+                                &gpu->instances, model.u.model.element_id)
+                                ->pose);
                     else
                         gpu->execute(gpu->driver, &model);
                 }

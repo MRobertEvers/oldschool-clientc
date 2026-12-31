@@ -1,13 +1,13 @@
 /*
- * Other players in 2004, by the packets of its server: `make -C v4 test-old_players`. How one looks
- * is said once, and where he is as a distance: so the client has to know the first when he comes
- * back, and the second when he comes with a new map. The original one: Client.java,
+ * Other players in 2004, by the packets of its server: `make -C v4 test-appearance_cache`. How one
+ * looks is said once, and where he is as a distance: so the client has to know the first when he
+ * comes back, and the second when he comes with a new map. The original one: Client.java,
  * getPlayerPosNewVis.
  *
  * The cache: test/old_cache.h.
  */
 #include "configs/configs.h"
-#include "game/frame_changes.h"
+#include "game/gameframe_changes.h"
 #include "game/world_changes.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
@@ -118,7 +118,7 @@ end_info(bool looks)
             put_bytes(2, 0);
         g_info[size_at] = (uint8_t)(g_bits / 8 - size_at - 1);
     }
-    GameCore_ApplyPlayers(g_core, g_info, g_bits / 8);
+    GameCore_ApplyPlayerInfo(g_core, g_info, g_bits / 8);
 }
 
 /* ---- */
@@ -140,11 +140,14 @@ wait_for_map(void)
 {
     uint64_t const until = PlatformWindow_Ticks64() + 60000;
 
-    while( GameWorld_RequestedMap(g_core->world, WORLDVIEW_ROOT) ||
+    while( GameWorld_GetRequestedMap(g_core->world, WORLDVIEW_ROOT) ||
            !GameWorld_HasMap(g_core->world, WORLDVIEW_ROOT) )
     {
         uint64_t const began = PlatformX_CollectInput(
-            g_px, GameCore_CommandBus(g_core), GameCore_Network(g_core), GameCore_Cycle(g_core));
+            g_px,
+            GameCore_CommandBus(g_core),
+            GameCore_GetNetwork(g_core),
+            GameCore_GetCycle(g_core));
 
         run_frame(g_core, began, began + 20000);
         CHECK(PlatformWindow_Ticks64() < until);
@@ -195,7 +198,7 @@ main(void)
     ToriMem_Init();
     ToriMem_InstallAll();
     start_game();
-    GameCore_OpenFrame(g_core); /* he has logged in */
+    GameCore_CreateGameframe(g_core); /* he has logged in */
 
     want_map(402, 402); /* Lumbridge */
     wait_for_map();
@@ -215,7 +218,7 @@ main(void)
     printf("ok   he was out of sight, and looks as before\n");
 
     want_map(420, 409); /* the duel arena */
-    CHECK(GameWorld_RequestedMap(g_core->world, WORLDVIEW_ROOT));
+    CHECK(GameWorld_GetRequestedMap(g_core->world, WORLDVIEW_ROOT));
     begin_info();
     put_bob(-4, 5, false);
     end_info(false);

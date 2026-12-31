@@ -45,10 +45,10 @@ enum ConditionInput
 struct Conditions
 {
     struct RS_CS1Host host;
-    unsigned told;  /* of enum ConditionInput, since the last time */
-    unsigned reads; /* what those that are there read */
-    int count;      /* so many were there when that was looked up */
-    uint32_t tree_changes;
+    unsigned changed_inputs; /* of enum ConditionInput, since the last time */
+    unsigned used_inputs;    /* what those that are there read */
+    int script_count;        /* so many were there when that was looked up */
+    uint32_t tree_generation;
 };
 
 void
@@ -59,16 +59,21 @@ Conditions_Init(
     struct InvManager* invs,
     struct VarPManager* varps,
     struct RS_PlayerStats* stats);
+
+/* One of the inputs (stats, inventories, ...) has changed: the conditions that read it are
+ * worked out in the next Conditions_Update. */
 void
-Conditions_Tell(
+Conditions_MarkChanged(
     struct Conditions* c,
     enum ConditionInput what);
-/* One of them reads it, of those that are there: who would have to work it out first may ask. */
+/* Whether any condition of a loaded component reads this input. Asked before computing an input
+ * that is expensive. */
 bool
-Conditions_Read(
+Conditions_DependOn(
     struct Conditions* c,
     enum ConditionInput what);
-/* Once in a step. True: one is another one now. */
+/* Once a step: evaluates the conditions whose inputs changed. True: at least one has another
+ * result. */
 bool
 Conditions_Update(struct Conditions* c);
 

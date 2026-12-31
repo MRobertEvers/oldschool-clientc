@@ -38,7 +38,7 @@ struct Machine
 static struct FrameTiming g_t;
 static uint64_t g_at; /* when the next frame begins */
 static int g_most_fps;
-static struct FrameParts g_parts;
+static struct FrameTimeBreakdown g_parts;
 static uint64_t g_tasks_until; /* of the last frame, after its picture */
 
 static void
@@ -100,9 +100,9 @@ test_ordinary_frames(void)
     }
     CHECK(g_t.work_us == 7000);
     CHECK(g_t.frames == 1001);
-    CHECK(g_t.late == 0);
-    CHECK(g_t.longest_us == 10000);
-    CHECK(FrameTiming_TierFps(&g_t) == 50);
+    CHECK(g_t.late_frames == 0);
+    CHECK(g_t.longest_frame_us == 10000);
+    CHECK(FrameTiming_GetTierFps(&g_t) == 50);
     OK("1000 frames of 20 ms: a step in each, none late, Tasks until the next");
 }
 
@@ -116,8 +116,8 @@ test_frame_of_50_ms(void)
     (void)frame(&k_quick, NULL);
     CHECK(frame(&slow, &late) == 1);
     CHECK(late);
-    CHECK(g_t.late == 1);
-    CHECK(g_t.longest_us == 50000);
+    CHECK(g_t.late_frames == 1);
+    CHECK(g_t.longest_frame_us == 50000);
     CHECK(g_parts.all_us == 50000);
     CHECK(g_parts.before_us == 1000);
     CHECK(g_parts.step_us == 14000);
@@ -132,7 +132,7 @@ test_frame_of_50_ms(void)
     CHECK(frame(&k_quick, NULL) == 1);
     g_at += 10000;
     CHECK(frame(&k_quick, NULL) == 2);
-    CHECK(g_t.late == 1);
+    CHECK(g_t.late_frames == 1);
     OK("the steps that it missed are done in the next, and what is left of a step is kept");
 }
 
@@ -145,11 +145,11 @@ test_stop(void)
     (void)frame(&k_quick, NULL);
     (void)frame(&k_quick, NULL);
     g_at += 3000000;
-    CHECK(frame(&k_quick, &late) == TIMING_STEPS_MOST);
+    CHECK(frame(&k_quick, &late) == TIMING_MAX_STEPS_PER_FRAME);
     CHECK(!late);
     CHECK(frame(&k_quick, NULL) == 1);
     CHECK(frame(&k_quick, NULL) == 1);
-    OK("after a stop of 3 s: %d steps, and then one a frame", TIMING_STEPS_MOST);
+    OK("after a stop of 3 s: %d steps, and then one a frame", TIMING_MAX_STEPS_PER_FRAME);
 }
 
 /* One second of 30 pictures: each step is done when it is due. */
@@ -180,7 +180,7 @@ test_step_between_pictures(void)
             CHECK(at % 1000 == 0);
             CHECK(FrameTiming_TakeDueSteps(&g_t, at) == 1);
             CHECK(!FrameTiming_CountLateStep(&g_t, at, at + 2000 < next ? at + 2000 : next));
-            FrameTiming_AddLongFrameStep(&g_t, 2000);
+            FrameTiming_AddStepBetweenFrames(&g_t, 2000);
             last_us = at;
             steps++;
             between++;
@@ -189,8 +189,8 @@ test_step_between_pictures(void)
     CHECK(steps >= 50);
     CHECK(steps <= 51);
     CHECK(between >= 20);
-    CHECK(g_t.long_frame_steps == (uint32_t)between);
-    CHECK(g_t.late == 0);
+    CHECK(g_t.steps_between_frames == (uint32_t)between);
+    CHECK(g_t.late_frames == 0);
     OK("31 frames of 33 ms: %d steps, %d of them between two pictures", steps, between);
 
     /* Its work is the frame's, once. */
@@ -200,16 +200,16 @@ test_step_between_pictures(void)
     CHECK(FrameTiming_NextStepUs(&g_t) == 7020000);
     CHECK(FrameTiming_TakeDueSteps(&g_t, 7020000) == 1);
     CHECK(FrameTiming_CountLateStep(&g_t, 7020000, 7034000));
-    FrameTiming_AddLongFrameStep(&g_t, 14000);
-    CHECK(g_t.late == 1);
-    CHECK(g_t.longest_us == 34000);
+    FrameTiming_AddStepBetweenFrames(&g_t, 14000);
+    CHECK(g_t.late_frames == 1);
+    CHECK(g_t.longest_frame_us == 34000);
     (void)frame(&k_quick, NULL);
     CHECK(g_t.work_us == 7000 + 14000);
     (void)frame(&k_quick, NULL);
     CHECK(g_t.work_us == 7000);
     /* It began too late: that is the frame's fault, and the frame was counted. */
     CHECK(!FrameTiming_CountLateStep(&g_t, g_at + 1, g_at + 5000));
-    CHECK(g_t.late == 1);
+    CHECK(g_t.late_frames == 1);
     OK("one that is over after the next picture was due is late; what it took is the game's work");
 }
 
@@ -228,7 +228,7 @@ test_tier_falls_and_comes_back(void)
     }
     CHECK(was == 50);
     CHECK(frames == g_t.tier_settings.drop_after);
-    CHECK(FrameTiming_TierFps(&g_t) == 30);
+    CHECK(FrameTiming_GetTierFps(&g_t) == 30);
     CHECK(FrameTiming_FrameDurationUs(&g_t, 0) == 33333);
     CHECK(FrameTiming_FrameDurationUs(&g_t, 50) == 33333);
     CHECK(FrameTiming_FrameDurationUs(&g_t, 20) == 50000);
@@ -245,7 +245,7 @@ test_tier_falls_and_comes_back(void)
     }
     CHECK(was == 30);
     CHECK(frames == g_t.tier_settings.idle_after);
-    CHECK(FrameTiming_TierFps(&g_t) == 50);
+    CHECK(FrameTiming_GetTierFps(&g_t) == 50);
     CHECK(g_t.tier_changes == 2);
     OK("with no Task busy: 50 again after %d", frames);
 }
@@ -253,13 +253,13 @@ test_tier_falls_and_comes_back(void)
 static void
 test_other_tiers(void)
 {
-    struct FrameTierSettings tiers = FrameTier_Defaults();
+    struct FrameTierSettings tiers = FrameTier_GetDefaultSettings();
 
     begin();
     tiers.fps[0] = 25;
     tiers.fps_count = 1;
     FrameTiming_SetTiers(&g_t, &tiers);
-    CHECK(FrameTiming_TierFps(&g_t) == 25);
+    CHECK(FrameTiming_GetTierFps(&g_t) == 25);
     CHECK(FrameTiming_FrameDurationUs(&g_t, 0) == 40000);
     CHECK(FrameTiming_LongStepEndUs(1000, 40000) == 21000);
     OK("other tiers; a step that takes many frames has half of each");
@@ -268,7 +268,7 @@ test_other_tiers(void)
 static void
 test_no_clock(void)
 {
-    struct FrameParts parts;
+    struct FrameTimeBreakdown parts;
 
     for( int by_clock = 0; by_clock < 2; by_clock++ )
     {
@@ -289,8 +289,8 @@ test_no_clock(void)
             CHECK(FrameTiming_ChooseTier(&g_t, 90000, true) == 0);
         }
         CHECK(g_t.frames == 50);
-        CHECK(g_t.late == 0);
-        CHECK(g_t.longest_us == 0);
+        CHECK(g_t.late_frames == 0);
+        CHECK(g_t.longest_frame_us == 0);
         CHECK(g_t.work_us == 0);
     }
     OK("frame-locked: a step a frame, or those that are due; nothing is late, no tier falls");

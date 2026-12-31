@@ -60,12 +60,12 @@ rig_new(char const* manifest)
     r->revision = load_revision(manifest);
     r->core->revision = r->revision;
     r->core->protocol = GameCore_FindProtocolTable(r->revision);
-    server = RevisionRules_Server(r->revision, r->core->protocol);
+    server = RevisionRules_MakeSessionServer(r->revision, r->core->protocol);
     r->session = Session_New(&server);
     r->core->session = r->session;
     r->core->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&host), true);
     r->core->background = Background_New(r->core->scheduler, host.worker, true);
-    GameCore_OpenLogin(r->core);
+    GameCore_InitLogin(r->core);
     server_start(&r->server, r->core);
     return r;
 }
@@ -75,10 +75,10 @@ static IoServer g_serves = service_io;
 static void
 rig_free(struct Rig* r)
 {
-    GameCoreScheduler_Clear(r->core->scheduler);
+    GameCoreScheduler_FreeTasks(r->core->scheduler);
     Background_Free(r->core->background);
     r->core->background = NULL;
-    GameCore_CloseLogin(r->core);
+    GameCore_DestroyLogin(r->core);
     GameCoreScheduler_Free(r->core->scheduler);
     free_queue();
     Session_Free(r->session);
@@ -138,16 +138,16 @@ take(struct Rig* r)
     for( enum SessionEvent e; (e = Session_TakeEvent(r->session)) != SESSION_NOTHING; )
         if( e == SESSION_LOGGED_IN )
             r->logins++;
-        else if( e == SESSION_DIAL_AGAIN )
-            GameCore_LogInAgain(r->core);
+        else if( e == SESSION_RECONNECT_NOW )
+            GameCore_RetryLogin(r->core);
         else
         {
-            if( e != SESSION_LOST_REFUSED )
+            if( e != SESSION_LOGIN_FAILED )
                 GameCore_CancelLogin(r->core);
             CHECK(r->lost_count < 8);
             r->lost[r->lost_count++] = e;
         }
-    while( Session_NextPacket(r->session, &packet) )
+    while( Session_TakePacket(r->session, &packet) )
     {
         bool const logout = packet.packet_type == PKT_NAME_LOGOUT ||
                             packet.packet_type == PKT_NAME_LOGOUT_WITHREASON ||
@@ -160,7 +160,7 @@ take(struct Rig* r)
             continue;
         }
         if( logout )
-            Session_ServerLogout(r->session, &packet);
+            Session_HandleLogoutPacket(r->session, &packet);
         gameproto_free(&packet);
     }
     if( r->open )
@@ -178,7 +178,7 @@ frame(
 {
     serve(&r->server);
     server_give(&r->server, bytes);
-    Session_StepCycles(r->session, r->cycle++);
+    Session_AdvanceToCycle(r->session, r->cycle++);
     take(r);
 }
 
@@ -237,7 +237,7 @@ test_login(void)
     frames(r, 5);
     CHECK(r->server.connects == 0);
     CHECK(r->count == 0);
-    CHECK(Session_Records(r->session)->pid == -1);
+    CHECK(Session_GetServerInfo(r->session)->pid == -1);
     log_in(r);
     for( int i = 0; i < 9 + 36; i++ ) /* the answers: a session id, and OK */
     {
@@ -279,13 +279,13 @@ test_refused(void)
     server_give(&r->server, 1);
     take(r);
     CHECK(r->lost_count == 1);
-    CHECK(r->lost[0] == SESSION_LOST_REFUSED);
+    CHECK(r->lost[0] == SESSION_LOGIN_FAILED);
     CHECK(Session_LoginReply(r->session) == 3);
     log_in(r);
     link_status(&r->server, TORIRS_NET_STATUS_FAILED);
     frames(r, 1000);
     CHECK(r->lost_count == 2);
-    CHECK(r->lost[1] == SESSION_LOST_REFUSED);
+    CHECK(r->lost[1] == SESSION_LOGIN_FAILED);
     CHECK(Session_LoginReply(r->session) == SESSION_REPLY_NO_CONNECTION);
     CHECK(r->logins == 0);
     rig_free(r);
@@ -571,8 +571,8 @@ test_server_logout(void)
     int const tick = a_tick(1, 5);
     int taken;
 
-    Session_Records(r->session)->pid = 7;
-    RS_SessionInfo_SetRebootTimer(&Session_Records(r->session)->info, 100, 30);
+    Session_GetServerInfo(r->session)->pid = 7;
+    RS_SessionInfo_SetRebootTimer(&Session_GetServerInfo(r->session)->info, 100, 30);
     /* Inside a tick, with a tick behind it and the close, all in one read. */
     send_named(&r->server, PKT_NAME_VARP_SMALL, 0, 0);
     send_named(&r->server, PKT_NAME_LOGOUT, 0, 0);
@@ -587,24 +587,24 @@ test_server_logout(void)
     CHECK(last_taken(r) == PKT_NAME_LOGOUT);
     CHECK(r->cut == 0);
     CHECK(r->lost_count == 0);
-    CHECK(Session_Records(r->session)->info.reboot_timer == 3000 - 1000);
-    Session_ServerLogout(r->session, &r->logout);
+    CHECK(Session_GetServerInfo(r->session)->info.reboot_timer == 3000 - 1000);
+    Session_HandleLogoutPacket(r->session, &r->logout);
     frames(r, 1000);
     CHECK(r->lost_count == 1);
-    CHECK(r->lost[0] == SESSION_LOST_LOGGED_OUT);
+    CHECK(r->lost[0] == SESSION_LOGGED_OUT);
     CHECK(r->count == 2);
     CHECK(r->server.connects == 1);
-    CHECK(Session_Records(r->session)->pid == -1);
-    CHECK(Session_Records(r->session)->info.reboot_timer == 0);
+    CHECK(Session_GetServerInfo(r->session)->pid == -1);
+    CHECK(Session_GetServerInfo(r->session)->info.reboot_timer == 0);
     OK("LOGOUT inside a tick, a tick and the close behind it: nothing behind it comes, no redial, "
        "all forgotten");
 
     r->logout_later = false;
     for( int reason = 0; reason < 3; reason++ )
     {
-        static enum SessionEvent const want[3] = { SESSION_LOST_LOGGED_OUT,
-                                                   SESSION_LOST_KICKED,
-                                                   SESSION_LOST_UPDATING };
+        static enum SessionEvent const want[3] = { SESSION_LOGGED_OUT,
+                                                   SESSION_KICKED,
+                                                   SESSION_SERVER_UPDATING };
 
         log_in(r);
         frames(r, 3);
@@ -638,7 +638,7 @@ test_hop(void)
     send_packet(&r->server, opcode, world, (int)sizeof(world));
     frames(r, 6);
     CHECK(r->lost_count == 1);
-    CHECK(r->lost[0] == SESSION_LOST_HOP);
+    CHECK(r->lost[0] == SESSION_WORLD_HOP);
     CHECK(r->server.connects == 2);
     CHECK(r->server.logged_in_as == 16);
     CHECK(r->logins == 2);
@@ -658,7 +658,7 @@ test_player_logout(void)
     link_status(&r->server, TORIRS_NET_STATUS_DISCONNECTED);
     frames(r, 200);
     CHECK(r->lost_count == 1);
-    CHECK(r->lost[0] == SESSION_LOST_LOGGED_OUT);
+    CHECK(r->lost[0] == SESSION_LOGGED_OUT);
     CHECK(r->server.connects == 1);
 
     log_in(r);
@@ -668,14 +668,14 @@ test_player_logout(void)
     link_status(&r->server, TORIRS_NET_STATUS_DISCONNECTED);
     frames(r, 1);
     CHECK(r->lost_count == 2);
-    CHECK(r->lost[1] == SESSION_LOST_LINK);
+    CHECK(r->lost[1] == SESSION_CONNECTION_LOST);
 
     /* While it dials: there is nobody to ask. */
     Session_Logout(r->session);
     frames(r, 1000);
     CHECK(r->lost_count == 3);
-    CHECK(r->lost[2] == SESSION_LOST_LOGGED_OUT);
-    CHECK(!Session_Reconnecting(r->session));
+    CHECK(r->lost[2] == SESSION_LOGGED_OUT);
+    CHECK(!Session_IsReconnecting(r->session));
     CHECK(r->server.connects == 2);
     rig_free(r);
     OK("the player's logout: a close within 5 s is the answer, a later one is a lost link");
@@ -689,7 +689,7 @@ test_closed_in_tick(void)
     struct Rig* r = rig_logged_in();
     int const tick = a_tick(1, 5);
 
-    Session_Records(r->session)->pid = 7;
+    Session_GetServerInfo(r->session)->pid = 7;
     send_named(&r->server, PKT_NAME_VARP_SMALL, 0, 0);
     send_named(&r->server, PKT_NAME_VARP_SMALL, 0, 0);
     send_named(&r->server, PKT_NAME_VARP_SMALL, 0, 0);
@@ -701,14 +701,14 @@ test_closed_in_tick(void)
     CHECK(r->lost_count == 0);
     frame(r, 0);
     CHECK(r->lost_count == 1);
-    CHECK(r->lost[0] == SESSION_LOST_LINK);
-    CHECK(Session_Reconnecting(r->session));
-    CHECK(Session_Records(r->session)->pid == 7);
+    CHECK(r->lost[0] == SESSION_CONNECTION_LOST);
+    CHECK(Session_IsReconnecting(r->session));
+    CHECK(Session_GetServerInfo(r->session)->pid == 7);
     frames(r, 5);
     CHECK(r->server.connects == 2);
     CHECK(r->server.logged_in_as == 18);
     CHECK(r->logins == 2);
-    CHECK(!Session_Reconnecting(r->session));
+    CHECK(!Session_IsReconnecting(r->session));
     r->count = r->ends = r->cut = 0;
     send_tick(&r->server, tick);
     frames(r, 1);
@@ -736,7 +736,7 @@ test_silence(void)
     CHECK(r->server.sent_in_game <= 15);
     frames(r, 1);
     CHECK(r->lost_count == 1);
-    CHECK(r->lost[0] == SESSION_LOST_LINK);
+    CHECK(r->lost[0] == SESSION_CONNECTION_LOST);
     keepalives = r->server.sent_in_game;
     frames(r, 5);
     CHECK(r->server.logged_in_as == 18);
@@ -751,7 +751,7 @@ test_silence(void)
         struct ToriRS_CmdHeader header;
         static uint8_t payload[TORIRS_CMD_MAX_PAYLOAD];
 
-        Session_StepCycles(r->session, r->cycle++);
+        Session_AdvanceToCycle(r->session, r->cycle++);
         take(r);
         while( ToriRS_Network_PopOut(Session_Network(r->session), &header, payload) )
             if( header.type == TORIRS_NET_OUT_CONNECT )
@@ -761,10 +761,10 @@ test_silence(void)
             }
     }
     CHECK(r->lost_count == 3);
-    CHECK(r->lost[1] == SESSION_LOST_LINK);
-    CHECK(r->lost[2] == SESSION_LOST_GAVE_UP);
+    CHECK(r->lost[1] == SESSION_CONNECTION_LOST);
+    CHECK(r->lost[2] == SESSION_RECONNECT_FAILED);
     CHECK(r->server.connects == NET_LINK_RECONNECT_MAX_ATTEMPTS);
-    CHECK(!Session_Reconnecting(r->session));
+    CHECK(!Session_IsReconnecting(r->session));
     rig_free(r);
     OK("no server: %d attempts, then it gives up", NET_LINK_RECONNECT_MAX_ATTEMPTS);
 }
@@ -778,7 +778,7 @@ test_slept(void)
     send_tick(&r->server, 0);
     frames(r, 5);
     r->server.sent_in_game = 0;
-    Session_CheckAfterSleep(r->session, 60000);
+    Session_AddSleepTime(r->session, 60000);
     frames(r, 2);
     CHECK(r->server.sent_in_game == 1);
     frames(r, NET_LINK_WAKE_ANSWER_MS / 20 - 2);

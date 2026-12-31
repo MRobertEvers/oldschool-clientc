@@ -5,13 +5,13 @@
  * The server: the link, the ciphers, and packets out of bytes. It calls nobody; GameCore asks it.
  *
  *     Session_HandleNetCommand       for each record of the bus
- *     Session_StepCycles            every 20 ms
+ *     Session_AdvanceToCycle            every 20 ms
  *     Session_TakeEvent        until SESSION_NOTHING
- *     Session_NextPacket       until false
+ *     Session_TakePacket       until false
  *
  * THE LOGIN is not done here: it takes long, so it is a Task of GameCore's (game/login.h). Between
- * Session_Dial and Session_EnterGame what the server sends is not read, but kept for that Task. The
- * seeds and the keys stay here, and from Session_Dial on the account too.
+ * Session_Connect and Session_EnterGame what the server sends is not read, but kept for that Task.
+ * The seeds and the keys stay here, and from Session_Connect on the account too.
  *
  * WHOLE TICKS. The bytes of one server tick can come over several frames. A tick opens with the
  * first packet that a script or the interface can see (LATCH in v3's table, net/rev/revpacket.c).
@@ -40,23 +40,23 @@ enum SessionEvent
     SESSION_NOTHING,
     /* A game stream is up: a login's, or that of a lost session taken up again. */
     SESSION_LOGGED_IN,
-    /* The lost link, or the other world of a hop, is to be dialled now (Session_DialAgain). */
-    SESSION_DIAL_AGAIN,
-    SESSION_LOST_REFUSED, /* the login failed: Session_LoginReply says why. The title screen */
-    SESSION_LOST_LINK,    /* SESSION_DIAL_AGAIN follows. All stays as it is, with "Connection lost"
-                           * over it (Session_Reconnecting), until SESSION_LOGGED_IN: then the world
-                           * and the actors go, for they are sent anew */
-    SESSION_LOST_HOP,     /* moves to another world: as LINK, and the varps go too */
-    SESSION_LOST_LOGGED_OUT, /* the player left or the server ended it. All goes; the title screen
-                              */
-    SESSION_LOST_KICKED,     /* the same, with the title screen's words for it */
-    SESSION_LOST_UPDATING,   /* the same: the servers are being updated */
-    SESSION_LOST_GAVE_UP,    /* it dialled in vain. All goes; the title screen, saying so */
+    /* The lost link, or the other world of a hop, is to be dialled now (Session_Reconnect). */
+    SESSION_RECONNECT_NOW,
+    SESSION_LOGIN_FAILED,     /* the login failed: Session_LoginReply says why. The title screen */
+    SESSION_CONNECTION_LOST,  /* SESSION_RECONNECT_NOW follows. All stays as it is, with "Connection
+                               * lost"  over it (Session_IsReconnecting), until SESSION_LOGGED_IN:
+                               * then the world  and the actors go, for they are sent anew */
+    SESSION_WORLD_HOP,        /* moves to another world: as LINK, and the varps go too */
+    SESSION_LOGGED_OUT,       /* the player left or the server ended it. All goes; the title screen
+                               */
+    SESSION_KICKED,           /* the same, with the title screen's words for it */
+    SESSION_SERVER_UPDATING,  /* the same: the servers are being updated */
+    SESSION_RECONNECT_FAILED, /* it dialled in vain. All goes; the title screen, saying so */
 };
 
 /* What the server said about the session and the account. GameCore writes it from the packets. All
  * but a lost link clears it. */
-struct SessionRecords
+struct SessionServerInfo
 {
     struct RS_SessionInfo info; /* its reboot timer is counted down here */
     int pid;                    /* UPDATE_PID; -1: not said */
@@ -66,7 +66,7 @@ struct SessionRecords
  * nothing of it, and an end of the session leaves it. */
 struct SessionPlayer
 {
-    int slot; /* -1: nobody has logged in; in 2004 a packet says it (SessionRecords.pid) */
+    int slot; /* -1: nobody has logged in; in 2004 a packet says it (SessionServerInfo.pid) */
     int staff_mod_level; /* 2: a moderator */
     bool member;
 };
@@ -111,17 +111,19 @@ Session_HandleNetCommand(
     int type,
     void const* payload,
     int bytes);
-/* All times are such cycles: no clock is read. */
+/* Once a step: keepalive, timeouts and the reboot timer. All times are counted in cycles of 20
+ * ms; no clock is read. */
 void
-Session_StepCycles(
+Session_AdvanceToCycle(
     struct Session* s,
     uint64_t cycle);
-/* Ask before Session_NextPacket, in every frame. */
+/* Ask before Session_TakePacket, in every frame. */
 enum SessionEvent
 Session_TakeEvent(struct Session* s);
-/* false: none may be taken now. The caller frees it with gameproto_free. */
+/* The next packet of a server tick that has arrived completely; the caller frees it with
+ * gameproto_free. False: none now. */
 bool
-Session_NextPacket(
+Session_TakePacket(
     struct Session* s,
     struct RevPacket* out);
 
@@ -136,20 +138,21 @@ struct SessionAccount
     char secret[64];
     bool with_token; /* the secret is a one-time login token, no password */
 };
-/* From here on, until the game is entered or the login has failed, it is Session_IsLoggingIn. */
+/* Connects to the server and starts a login. Session_IsLoggingIn from now on, until the game is
+ * entered or the login has failed. */
 void
-Session_Dial(
+Session_Connect(
     struct Session* s,
     struct SessionAccount const* account);
-/* The same account. While a link is lost (Session_Reconnecting) that session is asked for again:
+/* The same account. While a link is lost (Session_IsReconnecting) that session is asked for again:
  * see the requests below. Else it is a new login, and so is a hop. */
 void
-Session_DialAgain(struct Session* s);
-/* False again as soon as the link is closed. */
+Session_Reconnect(struct Session* s);
+/* False as soon as the connection is closed. */
 bool
 Session_IsLoggingIn(struct Session const* s);
-/* What has come and was not dropped yet. The bytes stay where they are until the next record of the
- * bus. */
+/* The bytes of the login that have come and were not dropped yet. Valid until the next command
+ * of the bus. */
 uint8_t const*
 Session_LoginBytes(
     struct Session const* s,
@@ -187,54 +190,60 @@ Session_SendLostCityLoginRequest(
 /* The answer of a server that lets the player in. */
 struct SessionAccepted
 {
-    int bytes;           /* how long it is */
-    bool taken_up_again; /* the lost session goes on. Nothing is said of the player */
+    int bytes;    /* how long it is */
+    bool resumed; /* the lost session goes on. Nothing is said of the player */
     struct SessionPlayer player;
     /* osrs222 and later, of a session that goes on: the player table, among the login's bytes. */
     uint8_t const* player_info;
     int player_info_bytes;
 };
-/* The answer is the first of the bytes that were not dropped. What is behind it is the beginning of
- * the game stream. SESSION_LOGGED_IN follows. */
+/* The server has accepted the login. Its reply is the first of the bytes that were not dropped,
+ * and the game stream begins behind it. The event SESSION_LOGGED_IN follows. */
 void
 Session_EnterGame(
     struct Session* s,
     struct SessionAccepted const* accepted);
 /* There was no connection, or it was closed: no code of a server's. */
 #define SESSION_REPLY_NO_CONNECTION (-100)
-/* `reply`: the server's code, or SESSION_REPLY_NO_CONNECTION. SESSION_LOST_REFUSED follows; but if
- * it was a lost link that was dialled, that is dialled again after a while. */
+/* The login has failed. `reply`: the server's code, or SESSION_REPLY_NO_CONNECTION. The event
+ * SESSION_LOGIN_FAILED follows; but while a lost connection is being made again, the next attempt
+ * follows instead. If the server has seen the old session's key, that asks for a new session. */
 void
 Session_FailLogin(
     struct Session* s,
     int reply);
-/* Nobody wants it any more. Nothing follows. */
+/* Closes the connection of a login that nobody wants any more. No event follows. */
 void
-Session_GiveUpLogin(struct Session* s);
+Session_AbortLogin(struct Session* s);
 
 /* ---- */
 
-/* The player asks to leave; the button's own packet is sent already. The server's answer ends the
- * session, or a link lost within 5 seconds. */
+/* The player leaves; the button's own packet is sent already. The server's reply ends the
+ * session, or a lost connection within 5 seconds. */
 void
 Session_Logout(struct Session* s);
-/* LOGOUT, LOGOUT_WITHREASON or LOGOUT_TRANSFER has its turn: the session ends here. Nothing behind
- * such a packet is ever handed over. */
+/* LOGOUT, LOGOUT_WITHREASON or LOGOUT_TRANSFER: ends the session. No packet behind it is handed
+ * over. */
 void
-Session_ServerLogout(
+Session_HandleLogoutPacket(
     struct Session* s,
     struct RevPacket const* packet);
 bool
 Session_IsInGame(struct Session const* s);
-/* The game stream is a new session's: also after a lost link, if the server had forgotten the old
- * one. It says everything anew. While a login is on its way: it asks for no lost session. */
+/* Whether this game stream belongs to a new session, and not to a lost one that was resumed:
+ * then the server sends everything again. During a login: whether the login asks for a new
+ * session. */
 bool
 Session_IsNewLogin(struct Session const* s);
+
+/* The connection was lost and is being made again; the world stays on the screen with
+ * "Connection lost". */
 bool
-Session_Reconnecting(struct Session const* s);
-/* The machine slept, or the page was hidden: the server is asked whether it is still there. */
+Session_IsReconnecting(struct Session const* s);
+/* The computer slept, or the page was hidden, for so long: the server is asked whether the
+ * connection still stands. */
 void
-Session_CheckAfterSleep(
+Session_AddSleepTime(
     struct Session* s,
     uint64_t ms);
 
@@ -243,11 +252,13 @@ int
 Session_LoginReply(struct Session const* s);
 struct SessionPlayer
 Session_Player(struct Session const* s);
-struct SessionRecords*
-Session_Records(struct Session* s);
 
-/* v3's network, for its other end alone: v3's sockets, which take it as it is, and what stands in
- * for a server (GameCore_Network). Nobody in game/ reads it. */
+/* What the server's packets said of the session: reboot timer, pid. GameCore writes it. */
+struct SessionServerInfo*
+Session_GetServerInfo(struct Session* s);
+
+/* v3's network. Only for the other end of it: the platform's sockets and the replay
+ * (GameCore_GetNetwork). Nobody in game/ reads it. */
 struct ToriRS_Network*
 Session_Network(struct Session* s);
 
@@ -257,14 +268,14 @@ Session_Network(struct Session* s);
 struct SessionWriter
 {
     struct GameProtoRevTable const* rev;
-    struct Isaac* random_out; /* each opcode takes a step of it */
+    struct Isaac* opcode_cipher; /* each opcode takes a step of it */
 };
 struct SessionWriter const*
 Session_Writer(struct Session const* s);
-/* A map that came with the packets of 225: whole ones, once each. False: there is none. The bytes
- * are the caller's then, ToriMem_Net's. */
+/* A map file that a 225 server sent with the game's packets, once each and only complete ones.
+ * The caller frees its bytes (ToriMem_Net). False: none. */
 bool
-Session_NextMapFile(
+Session_TakeMapFile(
     struct Session* s,
     struct MapFile* file);
 /* In the game. */

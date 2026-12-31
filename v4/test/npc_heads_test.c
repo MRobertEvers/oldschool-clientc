@@ -6,13 +6,13 @@
 #include "engine/torirs_types.h"
 #include "engine/uitree_scene_bridge.h"
 #include "game/core.h"
-#include "game/entity_looks.h"
+#include "game/entity_model_changes.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
 #include "game/interface_changes.h"
 #include "game/world_changes.h"
+#include "interface/component_values.h"
 #include "interface/interface.h"
-#include "interface/values.h"
 #include "mem/torirs_mem_libs.h"
 #include "platform/platform_x_io.h"
 #include "scene/scene.h"
@@ -79,9 +79,9 @@ shows(
 {
     for( int i = 0; i < 20; i++ )
         frame();
-    return Interface_ShownModel(g_core->interface, node) == name &&
-           (name < 0 ||
-            ToriDraw_SceneModelGet(Scene_ToriDraw(g_core->scene), name).kind != TORIDRAWMK_NONE);
+    return Interface_GetModel(g_core->interface, node) == name &&
+           (name < 0 || ToriDraw_SceneModelGet(Scene_GetToriDrawScene(g_core->scene), name).kind !=
+                            TORIDRAWMK_NONE);
 }
 
 static int
@@ -152,7 +152,7 @@ test_active_head(void)
     CHECK(shows(node, custom_name(slot)));
     OK("one who had it already when the packet came");
 
-    GameCore_ShowModelOnComponent(g_core, node, COMPONENT_SHOWS_MODEL, other[0]);
+    GameCore_ShowModelOnComponent(g_core, node, COMPONENT_MODEL_CACHE, other[0]);
     change_head(slot, NULL);
     CHECK(shows(node, other[0]));
     OK("something else is put there: it stays, whatever he looks like");
@@ -184,7 +184,7 @@ main(void)
     RSCache_Dat2DiskSetProfile(disk, &profile);
     g_px = PlatformX_IO_New();
     PlatformX_IO_InitDat2Disk(g_px, disk);
-    host.store = g_px;
+    host.v3_io = g_px;
     revision = load_revision(MANIFEST);
     config.revision = revision;
     g_core = GameCore_New(&config, &host);
@@ -198,7 +198,7 @@ main(void)
         for( int i = 0; i < 30; i++ )
             frame();
     }
-    CHECK(g_core->picture.world);
+    CHECK(g_core->picture.world_order);
     CHECK(GameWorld_LocalPlayer(g_core->world));
     test_active_head();
     free_game(g_core);

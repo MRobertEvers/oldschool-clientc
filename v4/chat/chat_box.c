@@ -11,7 +11,7 @@
 #include <strings.h>
 
 void
-ChatBox_Clear(struct ChatBox* box)
+ChatBox_Reset(struct ChatBox* box)
 {
     assert(box);
     memset(box, 0, sizeof(*box));
@@ -19,20 +19,20 @@ ChatBox_Clear(struct ChatBox* box)
 }
 
 void
-ChatBox_Changed(struct ChatBox* box)
+ChatBox_MarkChanged(struct ChatBox* box)
 {
     assert(box);
     box->changed = true;
 }
 
 static bool
-is_asking(struct RS_Chat const* chat)
+is_prompt_open(struct RS_Chat const* chat)
 {
     return chat->social_input_open || chat->dialog_input_open;
 }
 
 void
-ChatBox_AskAmount(
+ChatBox_OpenAmountPrompt(
     struct ChatBox* box,
     struct RS_Chat* chat)
 {
@@ -45,7 +45,7 @@ ChatBox_AskAmount(
 }
 
 void
-ChatBox_AskName(
+ChatBox_OpenNamePrompt(
     struct ChatBox* box,
     struct RS_Chat* chat,
     enum RS_ChatSocialInput name_for,
@@ -56,7 +56,7 @@ ChatBox_AskName(
     assert(words);
     chat->dialog_input_open = 0;
     chat->social_input_open = 1;
-    box->writes_letter = false;
+    box->writes_message = false;
     chat->social_input_type = name_for;
     chat->social_input[0] = '\0';
     snprintf(chat->social_header, sizeof(chat->social_header), "%s", words);
@@ -64,7 +64,7 @@ ChatBox_AskName(
 }
 
 void
-ChatBox_WriteLetter(
+ChatBox_OpenMessagePrompt(
     struct ChatBox* box,
     struct RS_Chat* chat,
     char const* to)
@@ -73,14 +73,14 @@ ChatBox_WriteLetter(
 
     assert(to);
     snprintf(words, sizeof(words), "Enter message to send to %s", to);
-    ChatBox_AskName(box, chat, RS_CHAT_SOCIAL_NONE, words);
-    box->writes_letter = true;
-    box->letter[0] = '\0';
-    snprintf(box->letter_to, sizeof(box->letter_to), "%s", to);
+    ChatBox_OpenNamePrompt(box, chat, RS_CHAT_SOCIAL_NONE, words);
+    box->writes_message = true;
+    box->message[0] = '\0';
+    snprintf(box->message_to, sizeof(box->message_to), "%s", to);
 }
 
 void
-ChatBox_StopAsking(
+ChatBox_CloseAmountPrompt(
     struct ChatBox* box,
     struct RS_Chat* chat)
 {
@@ -95,7 +95,7 @@ ChatBox_StopAsking(
 /* `line` begins with one of the words: it is taken away, and its number is the answer. -1: with
  * none. */
 static int
-take_word(
+strip_prefix(
     char** line,
     char const* const* words,
     int count)
@@ -110,43 +110,44 @@ take_word(
 }
 
 static void
-say(
+make_public_chat(
     struct ChatRequest* to,
-    struct ChatPlace const* place,
+    struct ChatBoxLayout const* place,
     char* line)
 {
     static char const* const k_colours[] = { "yellow:", "red:",   "green:",  "cyan:",
                                              "purple:", "white:", "flash1:", "flash2:",
                                              "flash3:", "glow1:", "glow2:",  "glow3:" };
-    int const colour = take_word(&line, k_colours, (int)(sizeof(k_colours) / sizeof(k_colours[0])));
+    int const colour =
+        strip_prefix(&line, k_colours, (int)(sizeof(k_colours) / sizeof(k_colours[0])));
 
-    to->kind = CHAT_SAYS;
+    to->kind = CHAT_PUBLIC;
     to->colour = colour < 0 ? 0 : colour;
-    to->effect = 1 + take_word(&line, place->effects, place->effect_count);
+    to->effect = 1 + strip_prefix(&line, place->effects, place->effect_count);
     snprintf(to->text, sizeof(to->text), "%s", line);
 }
 
 /* Enter. An empty line closes what was asked for, and says nothing. */
 static void
-finish_line(
+submit_line(
     struct ChatBox* box,
     struct RS_Chat* chat,
-    struct ChatPlace const* place)
+    struct ChatBoxLayout const* place)
 {
     struct ChatRequest* const to = &box->request;
     char* line = chat->input;
 
-    if( chat->social_input_open && box->writes_letter )
+    if( chat->social_input_open && box->writes_message )
     {
-        line = box->letter;
-        to->kind = CHAT_LETTER;
-        snprintf(to->to, sizeof(to->to), "%s", box->letter_to);
+        line = box->message;
+        to->kind = CHAT_PRIVATE_MESSAGE;
+        snprintf(to->to, sizeof(to->to), "%s", box->message_to);
         chat->social_input_open = 0;
     }
     else if( chat->social_input_open )
     {
         line = chat->social_input;
-        to->kind = CHAT_NAMES;
+        to->kind = CHAT_NAME;
         to->name_for = chat->social_input_type;
         chat->social_input_open = 0;
     }
@@ -158,29 +159,29 @@ finish_line(
     }
     else
     {
-        box->has_keys = false;
+        box->has_focus = false;
         to->kind = CHAT_COMMAND;
     }
-    box->asks = line[0] != '\0';
+    box->has_request = line[0] != '\0';
     if( to->kind != CHAT_COMMAND )
         snprintf(to->text, sizeof(to->text), "%s", line);
     else if( strncmp(line, "::", 2) == 0 )
         snprintf(to->text, sizeof(to->text), "%s", line + 2);
     else
-        say(to, place, line);
+        make_public_chat(to, place, line);
     line[0] = '\0';
 }
 
 bool
-ChatBox_NextRequest(
+ChatBox_TakeRequest(
     struct ChatBox* box,
     struct ChatRequest* request)
 {
     assert(box);
     assert(request);
-    if( !box->asks )
+    if( !box->has_request )
         return false;
-    box->asks = false;
+    box->has_request = false;
     *request = box->request;
     return true;
 }
@@ -188,8 +189,8 @@ ChatBox_NextRequest(
 /* ---- input ---- */
 
 static bool
-is_in(
-    struct ChatPlace const* place,
+is_inside_chat(
+    struct ChatBoxLayout const* place,
     int x,
     int y)
 {
@@ -202,7 +203,7 @@ handle_pointer(
     struct ChatBox* box,
     struct RS_Chat* chat,
     struct RS_ChatFilters const* filters,
-    struct ChatPlace const* place,
+    struct ChatBoxLayout const* place,
     struct LibToriRS_Input* input,
     bool pressed)
 {
@@ -210,17 +211,17 @@ handle_pointer(
     int const y = input->curr.mouse_y;
 
     if( pressed && LibToriRS_Input_IsMouseDown(input, TORIRSM_LEFT) &&
-        box->has_keys != (is_in(place, x, y) && !place->covered) )
+        box->has_focus != (is_inside_chat(place, x, y) && !place->is_covered) )
     {
-        box->has_keys = !box->has_keys;
+        box->has_focus = !box->has_focus;
         box->changed = true;
     }
-    if( pressed && !place->covered && LibToriRS_Input_IsMouseHeld(input, TORIRSM_LEFT) )
+    if( pressed && !place->is_covered && LibToriRS_Input_IsMouseHeld(input, TORIRSM_LEFT) )
         box->changed |=
             RS_Chat_ScrollbarHeld(chat, filters, place->height, x - place->x, y - place->y) != 0;
     else
         RS_Chat_ScrollbarRelease(chat);
-    if( input->curr.mouse_wheel_y != 0 && !place->covered && is_in(place, x, y) )
+    if( input->curr.mouse_wheel_y != 0 && !place->is_covered && is_inside_chat(place, x, y) )
     {
         RS_Chat_Scroll(chat, filters, place->height, input->curr.mouse_wheel_y);
         box->changed = true;
@@ -229,23 +230,23 @@ handle_pointer(
 
 /* False: it is no key for it. */
 static bool
-type(
+handle_key(
     struct ChatBox* box,
     struct RS_Chat* chat,
     struct LibToriRS_KeyEvent const* key)
 {
-    size_t const length = strlen(box->letter);
+    size_t const length = strlen(box->message);
 
-    if( !chat->social_input_open || !box->writes_letter )
+    if( !chat->social_input_open || !box->writes_message )
         return RS_Chat_HandleKey(chat, NULL, key->key_typed, key->key_pressed) != 0;
     if( key->key_typed == TORIRS_OSRSKEY_BACKSPACE && length > 0 )
-        box->letter[length - 1] = '\0';
+        box->message[length - 1] = '\0';
     else if(
         key->key_typed == -1 && key->key_pressed >= ' ' && key->key_pressed <= 'z' &&
-        length + 1 < sizeof(box->letter) )
+        length + 1 < sizeof(box->message) )
     {
-        box->letter[length] = (char)key->key_pressed;
-        box->letter[length + 1] = '\0';
+        box->message[length] = (char)key->key_pressed;
+        box->message[length + 1] = '\0';
     }
     else
         return false;
@@ -257,7 +258,7 @@ ChatBox_HandleInput(
     struct ChatBox* box,
     struct RS_Chat* chat,
     struct RS_ChatFilters const* filters,
-    struct ChatPlace const* place,
+    struct ChatBoxLayout const* place,
     struct LibToriRS_Input* input,
     bool pressed)
 {
@@ -269,22 +270,22 @@ ChatBox_HandleInput(
     assert(place);
     assert(input);
     handle_pointer(box, chat, filters, place, input, pressed);
-    if( place->takes_no_line && !is_asking(chat) )
+    if( place->input_blocked && !is_prompt_open(chat) )
         return false;
-    own = box->has_keys || is_asking(chat);
+    own = box->has_focus || is_prompt_open(chat);
     for( int i = 0; i < input->key_event_count; i++ )
     {
         int const key = input->key_events[i].key_typed;
 
         if( key == TORIRS_OSRSKEY_ESCAPE )
-            box->has_keys = false;
-        else if( key == TORIRS_OSRSKEY_ENTER && !box->has_keys && !is_asking(chat) )
-            box->has_keys = own = true;
+            box->has_focus = false;
+        else if( key == TORIRS_OSRSKEY_ENTER && !box->has_focus && !is_prompt_open(chat) )
+            box->has_focus = own = true;
         else if( key == TORIRS_OSRSKEY_ENTER )
-            finish_line(box, chat, place);
-        else if( !box->has_keys && !is_asking(chat) )
+            submit_line(box, chat, place);
+        else if( !box->has_focus && !is_prompt_open(chat) )
             continue;
-        else if( !type(box, chat, &input->key_events[i]) )
+        else if( !handle_key(box, chat, &input->key_events[i]) )
             continue;
         box->changed = true;
     }
@@ -294,7 +295,7 @@ ChatBox_HandleInput(
 /* ---- what is drawn ---- */
 
 void
-Chat_WriteSentence(
+Chat_FormatSentenceCase(
     char const* said,
     char const* ends,
     char* shown,
@@ -319,7 +320,7 @@ Chat_WriteSentence(
 
 /* What is typed is the last piece of its line. */
 static void
-write_typed_plain(struct UIChatViewLine* line)
+escape_typed_text(struct UIChatViewLine* line)
 {
     char plain[UI_CHATVIEW_TEXT_LEN];
     struct UIChatViewSpan* const typed = &line->spans[line->span_count - 1];
@@ -333,7 +334,7 @@ bool
 ChatBox_FindSpeaker(
     struct RS_Chat const* chat,
     struct RS_ChatFilters const* filters,
-    struct ChatPlace const* place,
+    struct ChatBoxLayout const* place,
     int x,
     int y,
     char name[RS_CHAT_SENDER_LEN],
@@ -344,7 +345,7 @@ ChatBox_FindSpeaker(
     assert(place);
     assert(name);
     assert(type);
-    return is_in(place, x, y) && !place->covered && !is_asking(chat) &&
+    return is_inside_chat(place, x, y) && !place->is_covered && !is_prompt_open(chat) &&
            RS_Chat_LineAt(
                chat,
                filters,
@@ -357,11 +358,11 @@ ChatBox_FindSpeaker(
 }
 
 struct UIChatView const*
-ChatBox_MakeView(
+ChatBox_BuildView(
     struct ChatBox* box,
     struct RS_Chat const* chat,
     struct RS_ChatFilters const* filters,
-    struct ChatPlace const* place,
+    struct ChatBoxLayout const* place,
     struct UITreeHost const* measure)
 {
     assert(box);
@@ -377,19 +378,19 @@ ChatBox_MakeView(
         measure,
         place->font,
         place->height,
-        place->covered,
-        box->has_keys || is_asking(chat),
+        place->is_covered,
+        box->has_focus || is_prompt_open(chat),
         place->prompt,
         &box->view);
-    if( chat->social_input_open && box->writes_letter )
+    if( chat->social_input_open && box->writes_message )
         snprintf(
             box->view.center_lines[1].spans[0].text,
             sizeof(box->view.center_lines[1].spans[0].text),
             "%s*",
-            box->letter);
+            box->message);
     if( box->view.has_input_line )
-        write_typed_plain(&box->view.input_line);
-    if( box->view.centered && is_asking(chat) )
-        write_typed_plain(&box->view.center_lines[1]);
+        escape_typed_text(&box->view.input_line);
+    if( box->view.centered && is_prompt_open(chat) )
+        escape_typed_text(&box->view.center_lines[1]);
     return &box->view;
 }

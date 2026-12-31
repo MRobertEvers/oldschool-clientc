@@ -15,7 +15,7 @@
 #define SECTOR_DATA 510 /* 512, but for a group whose number needs four bytes */
 #define LOOK_PAGES 256  /* at a time */
 
-struct Mapped
+struct FileMapping
 {
     uint8_t const* data; /* NULL: there is none */
     size_t size;
@@ -23,17 +23,17 @@ struct Mapped
 
 struct PageCache
 {
-    struct Mapped data;
-    struct Mapped tables[TABLES]; /* where each group is: main_file_cache.idx* */
+    struct FileMapping data;
+    struct FileMapping tables[TABLES]; /* where each group is: main_file_cache.idx* */
     size_t page;
 };
 
-static struct Mapped
+static struct FileMapping
 map_file(
     char const* dir,
     char const* name)
 {
-    struct Mapped mapped = { 0 };
+    struct FileMapping mapped = { 0 };
     char path[1024];
     struct stat facts;
     void* data;
@@ -47,30 +47,31 @@ map_file(
     {
         data = mmap(NULL, (size_t)facts.st_size, PROT_READ, MAP_SHARED, file, 0);
         if( data != MAP_FAILED )
-            mapped = (struct Mapped){ data, (size_t)facts.st_size };
+            mapped = (struct FileMapping){ data, (size_t)facts.st_size };
     }
     close(file);
     return mapped;
 }
 
 /* The whole pages that hold the bytes [at, at + size). */
-static struct Mapped
-pages_of(
+static struct FileMapping
+find_pages(
     struct PageCache const* m,
-    struct Mapped const* in,
+    struct FileMapping const* in,
     size_t at,
     size_t size)
 {
     size_t const from = at / m->page * m->page;
     size_t const end = at + size < in->size ? at + size : in->size;
 
-    return from < end ? (struct Mapped){ in->data + from, end - from } : (struct Mapped){ 0 };
+    return from < end ? (struct FileMapping){ in->data + from, end - from }
+                      : (struct FileMapping){ 0 };
 }
 
 static bool
-in_memory(
+are_pages_resident(
     struct PageCache const* m,
-    struct Mapped pages)
+    struct FileMapping pages)
 {
     unsigned char is[LOOK_PAGES];
 
@@ -93,25 +94,25 @@ in_memory(
 
 /* A group's sectors follow one another, but for a cache that was written to in place: of
  * such a one this may say what is not so, and then it is only read at once. */
-static struct Mapped
-group_pages(
+static struct FileMapping
+find_group_pages(
     struct PageCache const* m,
     int table,
     int group)
 {
-    struct Mapped const* const index = &m->tables[table];
+    struct FileMapping const* const index = &m->tables[table];
     size_t const at = (size_t)group * 6;
     uint8_t const* const entry = index->data + at;
     size_t size;
     size_t sector;
 
     if( at + 6 > index->size )
-        return (struct Mapped){ 0 };
+        return (struct FileMapping){ 0 };
     size = (size_t)entry[0] << 16 | (size_t)entry[1] << 8 | entry[2];
     sector = (size_t)entry[3] << 16 | (size_t)entry[4] << 8 | entry[5];
     if( size == 0 || sector == 0 )
-        return (struct Mapped){ 0 };
-    return pages_of(m, &m->data, sector * SECTOR, (size / SECTOR_DATA + 1) * SECTOR);
+        return (struct FileMapping){ 0 };
+    return find_pages(m, &m->data, sector * SECTOR, (size / SECTOR_DATA + 1) * SECTOR);
 }
 
 struct PageCache*
@@ -150,7 +151,7 @@ PageCache_Free(struct PageCache* m)
 }
 
 bool
-PageCache_Contains(
+PageCache_HasGroups(
     struct PageCache const* m,
     int table,
     int first,
@@ -163,8 +164,9 @@ PageCache_Contains(
     assert(table < TABLES);
     assert(first >= 0);
     assert(count > 0);
-    has = in_memory(m, pages_of(m, &m->tables[table], (size_t)first * 6, (size_t)count * 6));
+    has = are_pages_resident(
+        m, find_pages(m, &m->tables[table], (size_t)first * 6, (size_t)count * 6));
     for( int i = 0; has && i < count; i++ )
-        has = in_memory(m, group_pages(m, table, first + i));
+        has = are_pages_resident(m, find_group_pages(m, table, first + i));
     return has;
 }

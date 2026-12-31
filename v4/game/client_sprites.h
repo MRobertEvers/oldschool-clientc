@@ -14,19 +14,19 @@ struct UIBuilderSpriteReq;
 
 struct ClientSprites
 {
-    int graphics[STATIC_SPRITE_COUNT]; /* the client's own, as the cache numbers them; -1: it has it
-                                          not */
+    int cache_ids[STATIC_SPRITE_COUNT]; /* the client's own, as the cache numbers them; -1: it has
+                                          it not */
     /* Locked once, for good: there are few. */
     struct KeptAsset
     {
         enum SceneKind kind;
         int cache_id;
         SceneId id;
-    }* kept;
-    int kept_count;
-    int kept_cap;
+    }* locked_assets;
+    int locked_asset_count;
+    int locked_asset_capacity;
     bool has_font_icons;
-    uint32_t* solid_icons; /* of a cache of 2004: its pictures with an alpha. NULL: none */
+    uint32_t* icons_with_alpha; /* of a cache of 2004: its pictures with an alpha. NULL: none */
 };
 
 /* In startup: which they are. */
@@ -40,12 +40,12 @@ CreateTask_NamedSprite(
     struct UIBuilderSpriteReq const* wanted);
 /* 0: the cache has it not. */
 SceneId
-GameCore_ClientSprite(
+GameCore_GetClientSprite(
     struct GameCore* core,
     enum StaticSpriteSlot slot);
-/* Any sprite of the cache: locked at the first ask, and kept. -1: none, 0. */
+/* Any sprite of the cache: loaded at the first call, and kept. -1: none, returns 0. */
 SceneId
-GameCore_LoadGraphic(
+GameCore_LoadSprite(
     struct GameCore* core,
     int graphic);
 /* A font, the same. >= 0. */
@@ -55,7 +55,7 @@ GameCore_LoadFont(
     int font);
 /* `<img=N>` in any text is a picture: once they are loaded, the fonts are told. */
 void
-GameCore_SetFontIcons(struct GameCore* core);
+GameCore_InstallFontIcons(struct GameCore* core);
 void
 GameCore_FreeClientSprites(struct GameCore* core); /* Scene lets go of all its assets itself */
 

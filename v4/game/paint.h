@@ -8,21 +8,22 @@
 struct GameCore;
 struct ToriDraw_Model;
 struct WorldEntityFacet_Animation;
-struct WorldLook;
+struct EntityModel;
 
 /* What the renderer that runs wants of Scene. */
-struct SceneNeeds
-GameCore_SceneNeeds(struct GameCore const* core);
+struct SceneRendererNeeds
+GameCore_GetSceneNeeds(struct GameCore const* core);
 /* Once Revision and Configs have started. */
 void
-GameCore_OpenScene(struct GameCore* core);
-/* Before every slice: the assets that are wanted. What nothing shows any more is let go. */
+GameCore_CreateScene(struct GameCore* core);
+/* Before the Tasks run: unlocks assets that no entity shows any more, and starts the loads that
+ * Scene wants. Returns how many. */
 int
-GameCore_StartLoads(struct GameCore* core); /* how many */
+GameCore_StartSceneTasks(struct GameCore* core); /* how many */
 /* `entity` is to look like `asset`, of which it takes the lock (0: like nothing). It does as soon
  * as that is filled. */
 void
-GameCore_SetLook(
+GameCore_SetEntityModel(
     struct GameCore* core,
     int entity,
     int asset);
@@ -31,23 +32,22 @@ void
 GameCore_SetSky(
     struct GameCore* core,
     int model);
-/* One that moves, where it was met last (WorldLook::at), as it stands and what it does now. NULL:
- * there is nothing to be drawn of it yet. */
+/* One that moves, where it was met last (EntityModel::pool_index), as it stands and what it does
+ * now. NULL: there is nothing to be drawn of it yet. */
 struct ToriDraw_Model const*
 GameCore_PoseEntity(
     struct GameCore* core,
-    struct WorldLook* look);
-/* How high its sequence lifts an actor. */
+    struct EntityModel* look);
+/* How high the current animation lifts an actor. */
 int
-GameCore_SequenceHeight(
+GameCore_GetSequenceHeight(
     struct GameCore* core,
     struct WorldEntityFacet_Animation const* anim);
-/* The picture, if anything that is seen has changed. */
+/* Makes the picture, if anything visible has changed. */
 void
-GameCore_Paint(struct GameCore* core);
-/* The old map goes, nothing of the new one will be there at first, and no picture has been kept of
- * it: one is to be painted before the new one is put in. */
+GameCore_PaintPicture(struct GameCore* core);
+/* One more picture of the old map has to be painted and kept before the new map is installed. */
 bool
-GameCore_IsLastPictureOwed(struct GameCore const* core);
+GameCore_NeedsPictureBeforeMap(struct GameCore const* core);
 
 #endif

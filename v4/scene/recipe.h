@@ -3,7 +3,7 @@
 
 /*
  * How a body is built, as a list of numbers. GameCore writes it from the types of the cache and
- * from what the server said (game/recipes.h) and gives it to Scene_LockBody; Scene hands it back
+ * from what the server said (game/recipes.h) and gives it to Scene_LockRecipe; Scene hands it back
  * when the body has to be built (struct SceneRequest). Scene only compares the numbers: equal
  * recipes are the same body, so twenty goblins of one kind share one.
  */

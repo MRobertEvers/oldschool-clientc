@@ -45,9 +45,9 @@ static bool g_sprite_is_here; /* of the icons */
 static bool g_flashes;
 static int g_sprites; /* made and not freed */
 static int g_next_sprite = 100;
-static int g_asked[WORLDMAP_DRAW_PIECE + 1];
+static int g_asked[WORLDMAP_DRAW_COLUMNS + 1];
 static bool g_tiles_lent;
-static struct HeatPoint g_people[16];
+static struct HeatmapPoint g_people[16];
 static int g_people_count;
 static uint32_t* g_heat; /* a copy of what is made a sprite of */
 static int g_heat_width;
@@ -75,7 +75,7 @@ answer(struct WorldMapRequest const* asked)
         CHECK(asked->width > 0);
         CHECK(asked->height > 0);
         g_sprites++;
-        if( asked->pixels == g_map.heat.pixels )
+        if( asked->pixels == g_map.heatmap.pixels )
         {
             size_t const size = (size_t)(asked->width * asked->height) * sizeof(*g_heat);
 
@@ -89,9 +89,9 @@ answer(struct WorldMapRequest const* asked)
     case WORLDMAP_LIST_ICONS:
         WorldMap_SetIcons(&g_map, k_icons, 1);
         break;
-    case WORLDMAP_LIST_PEOPLE:
+    case WORLDMAP_LIST_PLAYERS:
         CHECK(asked->area == AREA);
-        WorldMap_SetPeople(&g_map, g_people, g_people_count);
+        WorldMap_SetPlayers(&g_map, g_people, g_people_count);
         break;
     case WORLDMAP_UPDATE_ELEMENT:
         CHECK(asked->sprite == asked->id);
@@ -114,35 +114,35 @@ answer(struct WorldMapRequest const* asked)
         break;
     case WORLDMAP_FIND_UNDERLAY:
         CHECK(asked->id == GRASS);
-        WorldMap_SetFloor(&g_map, asked, 0x30600a);
+        WorldMap_SetFloorColour(&g_map, asked, 0x30600a);
         break;
     case WORLDMAP_FIND_OVERLAY:
         CHECK(asked->id == PATH);
-        WorldMap_SetFloor(&g_map, asked, 0x7a6a50);
+        WorldMap_SetFloorColour(&g_map, asked, 0x7a6a50);
         break;
     case WORLDMAP_FIND_LOC:
-        WorldMap_AddLoc(
+        WorldMap_AddLocType(
             &g_map,
             &(struct WorldMapLoc){ .element = asked->id == BOOTH ? BANK : -1,
-                                   .drawing = -1,
+                                   .sprite_index = -1,
                                    .size_x = 1,
                                    .size_z = 1,
-                                   .door = asked->id == DOOR });
+                                   .is_door = asked->id == DOOR });
         break;
-    case WORLDMAP_DRAW_PIECE:
-        WorldMap_DrawPiece(&g_map, NULL, 0);
+    case WORLDMAP_DRAW_COLUMNS:
+        WorldMap_DrawColumns(&g_map, NULL, 0);
         break;
     }
 }
 
 static struct WorldMapView const k_view = { .area = AREA,
                                             .background = 0x0a0a14,
-                                            .low_x = 50,
-                                            .low_y = 50,
-                                            .high_x = 51,
-                                            .high_y = 50,
-                                            .middle_x = 3222,
-                                            .middle_y = 3218,
+                                            .min_square_x = 50,
+                                            .min_square_y = 50,
+                                            .max_square_x = 51,
+                                            .max_square_y = 50,
+                                            .center_x = 3222,
+                                            .center_y = 3218,
                                             .scale = 4,
                                             .scale_256 = 4 * 256 };
 
@@ -151,10 +151,10 @@ picture(struct WorldMapView const* view)
 {
     struct WorldMapRequest asked;
 
-    WorldMap_BeginPicture(&g_map, view);
+    WorldMap_BeginFrame(&g_map, view);
     while( WorldMap_NextRequest(&g_map, &asked) && asked.kind < WORLDMAP_FIND_ELEMENT )
         answer(&asked);
-    WorldMap_EndPicture(&g_map);
+    WorldMap_EndFrame(&g_map);
 }
 
 /* What GameCore's Task does. */
@@ -257,12 +257,12 @@ test_icons(void)
     CHECK(g_map.tiles[2].x == 10 + 250 - 7);
     CHECK(g_map.tiles[2].y == 20 + 150 - 7);
     OK("the icons come when their sprites are here, each with its middle on its tile");
-    CHECK(!g_map.disc);
+    CHECK(!g_map.disc_sprite);
     g_flashes = true;
     picture(&k_view);
-    CHECK(g_map.disc);
+    CHECK(g_map.disc_sprite);
     CHECK(g_map.tile_count == 5);
-    CHECK(count_tiles(g_map.disc) == 2);
+    CHECK(count_tiles(g_map.disc_sprite) == 2);
     g_flashes = false;
     OK("one that flashes has the disc behind it, in the same picture");
 }
@@ -284,9 +284,9 @@ test_hint_and_overview(void)
     view.hint_x = 3230;
     view.hint_y = 3220;
     picture(&view);
-    CHECK(count_tiles(g_map.disc) == 1);
-    CHECK(g_map.overview);
-    CHECK(g_map.overview_tile.scene_id == g_map.overview);
+    CHECK(count_tiles(g_map.disc_sprite) == 1);
+    CHECK(g_map.overview_sprite);
+    CHECK(g_map.overview_tile.scene_id == g_map.overview_sprite);
     CHECK(g_map.overview_tile.w == 90);
     OK("the hint arrow's disc, and the small picture");
 }
@@ -311,16 +311,16 @@ test_heat(void)
     int const middle_y = height / 2;
     int before;
 
-    g_asked[WORLDMAP_LIST_PEOPLE] = 0;
-    g_people[0] = (struct HeatPoint){ 3222, 3218 };
+    g_asked[WORLDMAP_LIST_PLAYERS] = 0;
+    g_people[0] = (struct HeatmapPoint){ 3222, 3218 };
     g_people_count = 1;
     view.step = 1000;
     picture(&view);
-    CHECK(g_asked[WORLDMAP_LIST_PEOPLE] == 0);
-    WorldMap_SetHeat(&g_map, true);
+    CHECK(g_asked[WORLDMAP_LIST_PLAYERS] == 0);
+    WorldMap_SetHeatmapOn(&g_map, true);
     picture(&view);
-    CHECK(g_asked[WORLDMAP_LIST_PEOPLE] == 1);
-    before = g_map.heat.sprite;
+    CHECK(g_asked[WORLDMAP_LIST_PLAYERS] == 1);
+    before = g_map.heatmap.sprite;
     CHECK(count_tiles(before) == 1);
     for( int i = 1; i < g_map.tile_count; i++ ) /* over the ground, under the icons */
         CHECK((g_map.tiles[i].scene_id == before) == (i == 1));
@@ -329,21 +329,21 @@ test_heat(void)
     CHECK(heat_at(middle_x, middle_y) == 0xFF000026u);
     view.step += 49;
     picture(&view);
-    CHECK(g_asked[WORLDMAP_LIST_PEOPLE] == 1);
+    CHECK(g_asked[WORLDMAP_LIST_PLAYERS] == 1);
     for( g_people_count = 0; g_people_count < 16; g_people_count++ )
-        g_people[g_people_count] = (struct HeatPoint){ 3222 + 10, 3218 + 5 };
+        g_people[g_people_count] = (struct HeatmapPoint){ 3222 + 10, 3218 + 5 };
     view.step++;
     picture(&view);
-    CHECK(g_asked[WORLDMAP_LIST_PEOPLE] == 2);
+    CHECK(g_asked[WORLDMAP_LIST_PLAYERS] == 2);
     CHECK(count_tiles(before) == 0);
     CHECK(heat_at(middle_x, middle_y) != heat_at(middle_x + 40, middle_y - 20));
     CHECK((heat_at(middle_x + 40, middle_y - 20) & 0xFFF0F0F0u) == 0xFFF0F000u);
-    view.middle_x++;
+    view.center_x++;
     picture(&view);
-    CHECK(g_asked[WORLDMAP_LIST_PEOPLE] == 3);
-    WorldMap_SetHeat(&g_map, false);
+    CHECK(g_asked[WORLDMAP_LIST_PLAYERS] == 3);
+    WorldMap_SetHeatmapOn(&g_map, false);
     picture(&view);
-    CHECK(count_tiles(g_map.heat.sprite) == 0);
+    CHECK(count_tiles(g_map.heatmap.sprite) == 0);
     ToriMem_Free(ToriMem_Ui(), g_heat);
     g_heat = NULL;
     OK("where the players are: once a second, and when the map moves; black where nobody is");
@@ -376,10 +376,10 @@ test_mouse(void)
     int x;
     int y;
 
-    mouse.taken = true;
+    mouse.is_blocked = true;
     CHECK(WorldMap_HandleMouse(&g_map, &view, &mouse, &x, &y) == WORLDMAP_MOUSE_NOTHING);
     CHECK(!g_map.drag.active);
-    mouse.taken = false;
+    mouse.is_blocked = false;
     CHECK(WorldMap_HandleMouse(&g_map, &view, &mouse, &x, &y) == WORLDMAP_MOUSE_NOTHING);
     mouse.pressed = false;
     mouse.x += 41;
@@ -387,8 +387,8 @@ test_mouse(void)
     CHECK(WorldMap_HandleMouse(&g_map, &view, &mouse, &x, &y) == WORLDMAP_MOUSE_DRAGGED);
     CHECK(x == 3222 - 10);
     CHECK(y == 3218 + 2);
-    view.middle_x = x;
-    view.middle_y = y;
+    view.center_x = x;
+    view.center_y = y;
     mouse.held = false;
     mouse.released = true;
     CHECK(WorldMap_HandleMouse(&g_map, &view, &mouse, &x, &y) == WORLDMAP_MOUSE_NOTHING);
@@ -410,7 +410,7 @@ test_close(void)
     /* In the middle of a square: the cache has another file now, say. */
     view.scale = 2;
     picture(&view);
-    while( WorldMap_NextRequest(&g_map, &asked) && asked.kind != WORLDMAP_DRAW_PIECE )
+    while( WorldMap_NextRequest(&g_map, &asked) && asked.kind != WORLDMAP_DRAW_COLUMNS )
         answer(&asked);
     WorldMap_Close(&g_map);
     answer(&asked); /* the Task had it in its hands */
@@ -418,7 +418,7 @@ test_close(void)
     answer_all();
     CHECK(g_sprites == 0);
     CHECK(!g_map.squares);
-    CHECK(!g_map.unused);
+    CHECK(!g_map.sprites_to_free);
     picture(&view);
     answer_all();
     picture(&view);

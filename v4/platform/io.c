@@ -6,8 +6,8 @@
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "platform/account_server.h"
-#include "platform/fetch.h"
-#include "platform/fetch_dat1.h"
+#include "platform/cache_download.h"
+#include "platform/cache_download_dat1.h"
 #include "platform/page_cache.h"
 #include "platform/platform_io.h"
 #include "platform/platform_window.h"
@@ -21,17 +21,18 @@ struct PlatformIo
 {
     Platform_IO* px;
     struct CacheMounts mounts;
-    struct PageCache* page_cache; /* NULL: nobody can say */
-    struct Fetch* fetch;          /* NULL: what the disk has not is nowhere */
-    struct FetchDat1* fetch_dat1; /* a server of 2004, and what is kept of it. NULL: it is none */
-    bool waits;                   /* for it */
-    bool tries_again;             /* what is IO_NOT_YET: something may have come since */
+    struct PageCache* page_cache;   /* NULL: nobody can say */
+    struct CacheDownload* download; /* NULL: what the disk has not is nowhere */
+    struct CacheDownloadDat1*
+        download_dat1;      /* a server of 2004, and what is kept of it. NULL: it is none */
+    bool waits_for_network; /* for it */
+    bool retry_in_progress; /* what is IO_IN_PROGRESS: something may have come since */
     struct AccountServer* accounts;
 };
 
 /* An empty one, if there is none: all of it is to come. */
 static bool
-make_cache(char const* dir)
+create_cache(char const* dir)
 {
     struct RSCache_Dat2Disk* disk;
 
@@ -43,8 +44,8 @@ make_cache(char const* dir)
 }
 
 /* As v3 has it (executor_config.c): what [js5:boot] does not say is the game server's. */
-static struct Fetch*
-open_fetch(
+static struct CacheDownload*
+open_download(
     struct RSCache_Dat2Disk* disk,
     struct BootManifest const* manifest)
 {
@@ -53,7 +54,7 @@ open_fetch(
         USUAL_PORT = 43594,
         USUAL_FALLBACK = 443
     };
-    struct FetchFrom from = {
+    struct CacheDownloadSource from = {
         .host = manifest->js5_host[0] ? manifest->js5_host : manifest->host,
         .port = manifest->js5_port > 0 ? manifest->js5_port
                 : manifest->port > 0   ? manifest->port
@@ -69,22 +70,22 @@ open_fetch(
         TORIRS_ERR("torirs4: [js5:boot] is enabled, and neither it nor [net:boot] names a host\n");
         return NULL;
     }
-    return Fetch_New(disk, &from);
+    return CacheDownload_New(disk, &from);
 }
 
 /* Waiting for the network, in a run that does. */
 static void
-sleep_briefly(struct PlatformIo* io)
+sleep_and_download(struct PlatformIo* io)
 {
     enum
     {
         ALL_US = 8000
     };
 
-    if( io->fetch )
-        Fetch_PumpDownload(io->fetch, ALL_US);
+    if( io->download )
+        CacheDownload_PumpNetwork(io->download, ALL_US);
     else
-        FetchDat1_PumpDownload(io->fetch_dat1);
+        CacheDownloadDat1_PumpNetwork(io->download_dat1);
     PlatformWindow_SleepUntil(PlatformWindow_Ticks64() + 1);
 }
 
@@ -97,7 +98,7 @@ open_dat2(
     bool const fetches = manifest->js5_enabled > 0;
     struct RSCache profile;
 
-    if( (fetches && !make_cache(manifest->cache_dir)) ||
+    if( (fetches && !create_cache(manifest->cache_dir)) ||
         !CacheMounts_OpenDat2Disk(&io->mounts, manifest->cache_dir) )
     {
         TORIRS_ERR("torirs4: no dat2 cache at %s\n", manifest->cache_dir);
@@ -113,8 +114,8 @@ open_dat2(
     Platform_IO_InitDat2Disk(io->px, CacheMounts_Dat2Disk(&io->mounts));
     io->page_cache = PageCache_New(manifest->cache_dir);
     if( fetches )
-        io->fetch = open_fetch(CacheMounts_Dat2Disk(&io->mounts), manifest);
-    return !fetches || io->fetch;
+        io->download = open_download(CacheMounts_Dat2Disk(&io->mounts), manifest);
+    return !fetches || io->download;
 }
 
 /* Of 2004: a copy on this machine, or the server's own. */
@@ -128,7 +129,7 @@ open_dat1(
         Platform_IO_InitWorldServer(io->px, manifest->host, manifest->ws_port);
     if( manifest->cache_on_demand )
     {
-        io->fetch_dat1 = FetchDat1_New(&(struct FetchDat1From){
+        io->download_dat1 = CacheDownloadDat1_New(&(struct CacheDownloadDat1Source){
             .host = manifest->host,
             .game_port = manifest->port,
             .web_port = manifest->ws_port,
@@ -172,9 +173,9 @@ PlatformIo_New(
         manifest->cache_quirks,
         manifest->cache_dir);
     io->accounts = AccountServer_New(NULL, NULL);
-    io->waits = waits && (io->fetch || io->fetch_dat1);
-    while( io->waits && PlatformIo_CheckedPercent(io) < 100 )
-        sleep_briefly(io);
+    io->waits_for_network = waits && (io->download || io->download_dat1);
+    while( io->waits_for_network && PlatformIo_GetCheckedPercent(io) < 100 )
+        sleep_and_download(io);
     return io;
 }
 
@@ -195,8 +196,8 @@ PlatformIo_Free(struct PlatformIo* io)
     if( !io )
         return;
     AccountServer_Free(io->accounts);
-    Fetch_Free(io->fetch);
-    FetchDat1_Free(io->fetch_dat1);
+    CacheDownload_Free(io->download);
+    CacheDownloadDat1_Free(io->download_dat1);
     PageCache_Free(io->page_cache);
     Platform_IO_Free(io->px);
     CacheMounts_CloseDisks(&io->mounts);
@@ -205,17 +206,17 @@ PlatformIo_Free(struct PlatformIo* io)
 
 /* False: what it reads has to come over the network first, and is on its way. */
 static bool
-is_ready(
+try_answer_read(
     struct PlatformIo* io,
     struct ToriRS_IOItem* item)
 {
     bool ready = true;
 
-    if( io->fetch )
-        ready = Fetch_Has(io->fetch, item);
-    else if( io->fetch_dat1 && item->kind == TORIRS_IOK_CACHE )
-        ready = FetchDat1_AnswerItem(io->fetch_dat1, item);
-    item->pending = ready ? IO_DONE : IO_NOT_YET;
+    if( io->download )
+        ready = CacheDownload_IsReady(io->download, item);
+    else if( io->download_dat1 && item->kind == TORIRS_IOK_CACHE )
+        ready = CacheDownloadDat1_AnswerRead(io->download_dat1, item);
+    item->pending = ready ? IO_DONE : IO_IN_PROGRESS;
     return ready;
 }
 
@@ -225,18 +226,18 @@ serve_ready_reads(
     struct ToriRS_IODoor* requests)
 {
     for( int i = 0; i < requests->active_count; i++ )
-        (void)is_ready(io, requests->active[i]);
+        (void)try_answer_read(io, requests->active[i]);
     for( int i = 0; i < requests->active_count; i++ )
     {
         struct ToriRS_IOItem* const item = requests->active[i];
 
-        while( io->waits && item->pending == IO_NOT_YET )
+        while( io->waits_for_network && item->pending == IO_IN_PROGRESS )
         {
-            sleep_briefly(io);
-            (void)is_ready(io, item);
+            sleep_and_download(io);
+            (void)try_answer_read(io, item);
         }
         /* A server of 2004 has answered it already. */
-        if( item->pending == IO_DONE && !(io->fetch_dat1 && item->kind == TORIRS_IOK_CACHE) )
+        if( item->pending == IO_DONE && !(io->download_dat1 && item->kind == TORIRS_IOK_CACHE) )
             Platform_IO_Process(
                 io->px,
                 &(struct ToriRS_IODoor){ .active = &requests->active[i], .active_count = 1 });
@@ -244,7 +245,7 @@ serve_ready_reads(
 }
 
 static void
-serve(
+serve_reads(
     struct PlatformIo* io,
     struct ToriRS_IOItem** items,
     int count)
@@ -256,12 +257,12 @@ serve(
     {
         struct ToriRS_IOItem* const item = items[i];
 
-        if( AccountServer_HandleItem(io->accounts, item) )
+        if( AccountServer_HandleRequest(io->accounts, item) )
             continue;
         items[i] = items[rest.active_count];
         items[rest.active_count++] = item;
     }
-    if( io->fetch || io->fetch_dat1 )
+    if( io->download || io->download_dat1 )
         serve_ready_reads(io, &rest);
     else if( rest.active_count > 0 )
         Platform_IO_Process(io->px, &rest);
@@ -277,20 +278,20 @@ would_block(
 
     assert(io);
     /* What is not on the disk comes over the network, and is in memory then. */
-    if( !io->page_cache || PlatformIo_CheckedPercent(io) < 100 ||
+    if( !io->page_cache || PlatformIo_GetCheckedPercent(io) < 100 ||
         (item->kind != TORIRS_IOK_CACHE && !range) || item->u.cache.table_id < 0 ||
         item->u.cache.table_id >= RSCACHE_DAT2_TABLE_COUNT )
         return false;
     table = RSCache_Dat2DiskTableId(
         CacheMounts_Dat2Disk(&io->mounts), (enum RSCache_Dat2Table)item->u.cache.table_id);
     return table != RSCACHE_DAT2_DISK_TABLE_ABSENT &&
-           !PageCache_Contains(
+           !PageCache_HasGroups(
                io->page_cache, table, item->u.cache.archive_id, range ? item->u.cache.count : 1);
 }
 
 /* v4's own kinds. One that is not known here is somebody else's to do. */
 static void
-do_own(
+do_v4_request(
     struct PlatformIo* io,
     struct ToriRS_IOItem* item)
 {
@@ -298,12 +299,12 @@ do_own(
     {
         struct IoCacheCheck* const check = item->data;
 
-        if( item->pending != IO_NOT_YET && check->changed_table >= 0 && io->fetch )
-            Fetch_TableChanged(io->fetch, check->changed_table);
-        check->percent = PlatformIo_CheckedPercent(io);
-        item->pending = check->percent < 100 ? IO_NOT_YET : IO_DONE;
+        if( item->pending != IO_IN_PROGRESS && check->changed_table >= 0 && io->download )
+            CacheDownload_HandleTableChanged(io->download, check->changed_table);
+        check->percent = PlatformIo_GetCheckedPercent(io);
+        item->pending = check->percent < 100 ? IO_IN_PROGRESS : IO_DONE;
     }
-    else if( (int)item->kind == IO_KEEP_MAP_KEYS )
+    else if( (int)item->kind == IO_STORE_MAP_KEYS )
     {
         struct IoMapKeys* const keys = item->data;
 
@@ -312,12 +313,13 @@ do_own(
                 io->px, keys->squares[i].map_x, keys->squares[i].map_z, keys->squares[i].key);
         item->pending = IO_DONE;
     }
-    else if( (int)item->kind == IO_GIVE_MAP )
+    else if( (int)item->kind == IO_STORE_SERVER_MAP )
     {
-        struct IoGivenMap const* const map = item->data;
+        struct IoServerMap const* const map = item->data;
 
-        if( io->fetch_dat1 ) /* a cache on the disk has its maps */
-            FetchDat1_GiveMap(io->fetch_dat1, map->square, map->locs, map->bytes, map->size);
+        if( io->download_dat1 ) /* a cache on the disk has its maps */
+            CacheDownloadDat1_StoreServerMap(
+                io->download_dat1, map->square, map->locs, map->bytes, map->size);
         item->pending = IO_DONE;
     }
 }
@@ -337,31 +339,31 @@ PlatformIo_PumpIO(
 
     assert(io);
     assert(queue);
-    while( (item = IoQueue_Next(queue, item)) )
+    while( (item = IoQueue_NextRequest(queue, item)) )
     {
-        if( item->pending == IO_NOT_YET && !io->tries_again )
+        if( item->pending == IO_IN_PROGRESS && !io->retry_in_progress )
             continue;
-        if( IoQueue_IsOwn(item) )
+        if( IoQueue_IsV4Kind(item) )
         {
-            do_own(io, item);
+            do_v4_request(io, item);
             continue;
         }
-        if( item->pending == IO_DO_IF_FAST && would_block(io, item) )
+        if( item->pending == IO_REQUESTED_IF_FAST && would_block(io, item) )
         {
             item->pending = IO_WOULD_BLOCK;
             continue;
         }
-        if( item->pending != IO_NOT_YET )
+        if( item->pending != IO_IN_PROGRESS )
             item->pending = IO_DONE; /* unless it is said otherwise */
         now[count++] = item;
         if( count == TOGETHER )
         {
-            serve(io, now, count);
+            serve_reads(io, now, count);
             count = 0;
         }
     }
-    serve(io, now, count);
-    io->tries_again = false;
+    serve_reads(io, now, count);
+    io->retry_in_progress = false;
 }
 
 void
@@ -370,30 +372,30 @@ PlatformIo_PumpCacheDownload(
     uint32_t us)
 {
     assert(io);
-    if( io->fetch )
-        Fetch_PumpDownload(io->fetch, us);
-    if( io->fetch_dat1 )
-        FetchDat1_PumpDownload(io->fetch_dat1);
+    if( io->download )
+        CacheDownload_PumpNetwork(io->download, us);
+    if( io->download_dat1 )
+        CacheDownloadDat1_PumpNetwork(io->download_dat1);
     Platform_IO_Pump(io->px);
-    io->tries_again = true;
+    io->retry_in_progress = true;
 }
 
 int
-PlatformIo_CheckedPercent(struct PlatformIo const* io)
+PlatformIo_GetCheckedPercent(struct PlatformIo const* io)
 {
     assert(io);
-    return io->fetch ? Fetch_CheckedPercent(io->fetch) : 100;
+    return io->download ? CacheDownload_GetCheckedPercent(io->download) : 100;
 }
 
 Platform_IO*
-PlatformIo_Store(struct PlatformIo* io)
+PlatformIo_GetV3Io(struct PlatformIo* io)
 {
     assert(io);
     return io->px;
 }
 
 int
-PlatformIo_ArchiveSums(
+PlatformIo_ListChecksums(
     struct PlatformIo* io,
     uint32_t* out,
     int capacity)

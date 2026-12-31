@@ -12,7 +12,7 @@
  * `kind` RSCACHE_DAT2_CONFIG_KIND_NPC and the like, whatever the format. An old sequence is made
  * into a new one, which can say all that it says. */
 bool
-Dat1Records_Has(
+Dat1Records_HasRecord(
     struct Configs* c,
     int kind,
     int id);
@@ -41,7 +41,7 @@ Dat1Records_Sequence(
     struct Configs* c,
     int id);
 bool
-Dat2Records_Has(
+Dat2Records_HasRecord(
     struct Configs* c,
     int kind,
     int id);
@@ -111,20 +111,22 @@ int
 Dat2Records_CountSequences(struct Configs const* c);
 void
 Dat1Records_Free(struct Dat1Records* records);
-/* Once the archive of interfaces is read. */
+/* Finds the interface of each component. Called once the archive of interfaces is read. */
 void
-Dat1Components_Read(struct Configs* c);
+Dat1Components_ReadInterfaces(struct Configs* c);
 /* One under which others are: a component has no interface of its own. */
 bool
 Dat1Components_IsInterface(
     struct Configs const* c,
     int place);
 void
-Dat1Components_Renumber(
+Dat1Components_AssignIds(
     struct Configs* c,
     struct ToriRS_ComponentPack* read);
+
+/* The component's id (interface << 16; index) for its index in the cache of 2004. -1: none. */
 int
-Dat1Components_NumberOf(
+Dat1Components_FindId(
     struct Configs* c,
     int place);
 void

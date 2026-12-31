@@ -7,16 +7,15 @@ struct GameCore;
 struct UITreeEmitBuffer;
 struct UITreeHostRequest;
 
-/* The node under which scripts hang theirs, in a new tree. */
+/* In a new component tree: the box for layers that follow entities. */
 void
-GameCore_OpenOverlays(struct GameCore* core);
-/* The layers of scripts go where their npc or tile is on the canvas. Before the list of a
- * picture. */
+GameCore_AddWorldLayer(struct GameCore* core);
+/* Before the draw list: moves the layers of scripts to their npc or tile. */
 void
 GameCore_PlaceScriptLayers(struct GameCore* core);
 /* What v3's tree asks for its entry. */
 int
-GameCore_AnswerTreeOverlays(
+GameCore_AnswerTreeOverlaysRequest(
     struct GameCore* core,
     struct UITreeHostRequest* request);
 /* A new list. */

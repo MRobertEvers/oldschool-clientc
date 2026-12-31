@@ -9,7 +9,7 @@
 #include "mem/torirs_mem.h"
 #include "platform/es3/es3_context.h"
 #include "platform/renderer_gpu.h"
-#include "platform/vertices.h"
+#include "platform/vertex_makers.h"
 #include "render/torirs_renderer_kind.h"
 #include "render/trspk_toridraw.h"
 #include "toridraw_scene.h"
@@ -42,7 +42,7 @@ struct RendererES3
 static struct RendererES3* g_running;
 
 static void
-v3_bake(
+make_v3_vertices(
     void* driver,
     uint32_t part,
     int record,
@@ -55,7 +55,7 @@ v3_bake(
 /* But for where its texture is on the atlas, which only this renderer knows: v3's
  * es3_bake_face_atlas keeps a place for one that is still on its way. */
 static void
-put_vertices(
+write_vertices(
     struct TRSPK_Renderer_ES3* es3,
     struct TRSPK_VBO* vbo,
     struct TRSPK_Triangles* triangles,
@@ -90,7 +90,7 @@ put_vertices(
 }
 
 static void
-put_record(
+write_zone_record(
     struct TRSPK_Renderer_ES3* es3,
     uint32_t part,
     int record,
@@ -102,13 +102,13 @@ put_record(
     struct TRSPK_ZoneRecord const* const at = trspk_zone_record(es3->bake.zones, record);
     uint32_t const count = at->vertex_count;
 
-    put_vertices(es3, vbo, triangles, base, RendererGpu_FindVertices(gpu, at->element_id), count);
+    write_vertices(es3, vbo, triangles, base, RendererGpu_FindVertices(gpu, at->element_id), count);
     es3_zbuffer_zone_pose_baked(es3, record, at->model);
-    if( gpu->check )
-        RendererGpu_CheckRecord(
+    if( gpu->vertex_check )
+        RendererGpu_CheckVertices(
             gpu,
             TRSPK_VERTEX_FORMAT_GLES2_V16,
-            v3_bake,
+            make_v3_vertices,
             part,
             record,
             trspk_vbo_span(vbo, base, count),
@@ -136,7 +136,7 @@ renderer_es3_execute(
 }
 
 static void
-renderer_es3_forget(
+renderer_es3_forget_instance(
     void* driver,
     SceneId thing)
 {
@@ -155,7 +155,7 @@ renderer_es3_scale_interface(
  * at 2,000 units, a phone's usual distance, is 1.2 units, and a banner hangs 1 unit before its
  * wall. */
 static bool
-init(
+init_gl(
     struct RendererES3* self,
     int depth_bits)
 {
@@ -185,20 +185,20 @@ renderer_es3_start(
     self->es3 = TRSPK_Renderer_ES3_New(width, height, RENDERER_ES3_NAME);
     self->gpu.driver = self->es3;
     self->gpu.execute = renderer_es3_execute;
-    self->gpu.forget = renderer_es3_forget;
+    self->gpu.forget_instance = renderer_es3_forget_instance;
     self->gpu.scale_interface = renderer_es3_scale_interface;
-    if( !init(self, 24) && !init(self, 16) )
+    if( !init_gl(self, 24) && !init_gl(self, 16) )
     {
         renderer_es3_stop(self);
         return NULL;
     }
     g_running = self;
-    RendererGpu_StartCheck(&self->gpu);
-    es3_zone_set_bake(self->es3, put_record, es3_zbuffer_zone_dropped);
+    RendererGpu_StartVertexCheck(&self->gpu);
+    es3_zone_set_bake(self->es3, write_zone_record, es3_zbuffer_zone_dropped);
     /* v3 makes the buffers for what is drawn in a frame when it draws the first one. But sprites
      * are uploaded by a draw, and after a lost GPU they come before that. */
     es3_stream_sets_begin_frame(self->es3);
-    RendererGpu_LoadBarFont(&self->gpu);
+    RendererGpu_LoadLoadingFont(&self->gpu);
     /* The zones are this one's. */
     TRSPK_Renderer_ES3_Ready(self->es3);
     self->context = Es3Context_New(self->es3);
@@ -206,23 +206,23 @@ renderer_es3_start(
 }
 
 static void
-renderer_es3_handle(
+renderer_es3_handle_command(
     void* user,
     struct SceneCommand const* command)
 {
     struct RendererES3* const self = user;
 
-    if( command->kind == SCENE_BEGIN )
-        self->es3->scene = command->u.begin.drawn;
-    RendererGpu_Handle(&self->gpu, command);
+    if( command->kind == SCENE_RESET )
+        self->es3->scene = command->u.reset.toridraw_scene;
+    RendererGpu_HandleCommand(&self->gpu, command);
 }
 
 static void
-draw_list(
+draw_picture(
     struct RendererES3* self,
     struct Picture const* picture)
 {
-    struct ToriRS_Frame frame = picture->frame; /* a walk moves its cursors */
+    struct ToriRS_Frame frame = picture->v3_frame; /* a walk moves its cursors */
     uint64_t const began_us = PlatformWindow_TicksUs();
 
     ToriRS_FrameSetScene(&frame, self->es3->scene);
@@ -247,53 +247,53 @@ renderer_es3_draw(
     RendererGpu_FreeUnusedZones();
     TRSPK_Renderer_ES3_SetViewport(self->es3, picture->width, picture->height);
     TRSPK_Renderer_ES3_SetClientScaling(self->es3, &picture->scaling); /* a phone's has none */
-    if( picture->loading_percent >= 0 || picture->loading_words )
+    if( picture->loading_percent >= 0 || picture->loading_text )
         TRSPK_Renderer_ES3_ZBufferDrawBootBar(
-            self->es3, picture->loading_percent, RENDERER_BAR_FONT, picture->loading_words);
+            self->es3, picture->loading_percent, RENDERER_BAR_FONT, picture->loading_text);
     else
     {
-        if( picture->world )
-            RendererGpu_SetMap(&self->gpu, picture);
-        draw_list(self, picture);
+        if( picture->world_order )
+            RendererGpu_SetVisibleZones(&self->gpu, picture);
+        draw_picture(self, picture);
     }
     PlatformWindow_PresentGL(self->window);
     self->lost |= Es3Context_IsLost(self->context);
 }
 
 static void
-renderer_es3_rest(void* user)
+renderer_es3_skip_frame(void* user)
 {
     struct RendererES3 const* const self = user;
 
-    if( !self->lost && !self->gpu.away )
+    if( !self->lost && !self->gpu.has_no_window )
         RendererGpu_FreeUnusedZones();
 }
 
 static bool
-renderer_es3_lost(void* user)
+renderer_es3_is_lost(void* user)
 {
     return ((struct RendererES3*)user)->lost;
 }
 
 static bool
-renderer_es3_show(
+renderer_es3_set_window_available(
     void* user,
     bool can)
 {
     struct RendererES3* const self = user;
-    bool const missed = self->gpu.away;
+    bool const missed = self->gpu.has_no_window;
 
-    self->gpu.away = !can && !Es3Context_Leave(self->context);
+    self->gpu.has_no_window = !can && !Es3Context_DetachWindow(self->context);
     if( !can )
         return true;
     /* It is told of things before it draws. */
-    Es3Context_Return(self->context);
+    Es3Context_AttachWindow(self->context);
     self->lost |= Es3Context_IsLost(self->context);
     return !missed;
 }
 
 static bool
-renderer_es3_read(
+renderer_es3_read_pixels(
     void* user,
     int* pixels,
     int width,
@@ -305,19 +305,19 @@ renderer_es3_read(
 struct Renderer const Renderer_ES3 = {
     .name = RENDERER_ES3_NAME,
     .kind = RENDERER_ES3_KIND,
-    .gl = true,
-    .features = { .tests_depth = true,
-                 .keeps_zones = true,
+    .uses_opengl = true,
+    .features = { .has_depth_test = true,
+                 .keeps_static_vertices = true,
                  .scrolls_textures = true,
-                 .uploads = true,
+                 .needs_uploads = true,
                  .vertex_maker = VERTICES_ES3 },
     .start = renderer_es3_start,
     .stop = renderer_es3_stop,
-    .handle = renderer_es3_handle,
-    .upload = RendererGpu_Upload,
+    .handle_command = renderer_es3_handle_command,
+    .upload = RendererGpu_UploadData,
     .draw = renderer_es3_draw,
-    .show = renderer_es3_show,
-    .lost = renderer_es3_lost,
-    .read = renderer_es3_read,
-    .rest = renderer_es3_rest,
+    .set_window_available = renderer_es3_set_window_available,
+    .is_lost = renderer_es3_is_lost,
+    .read_pixels = renderer_es3_read_pixels,
+    .skip_frame = renderer_es3_skip_frame,
 };

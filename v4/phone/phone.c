@@ -33,9 +33,9 @@ enum
 /* ---- who it is ---- */
 
 void
-Phone_ChooseClient(
+Phone_ChooseClientType(
     struct Phone* p,
-    struct ClientFacts const* facts)
+    struct ClientTypeSources const* facts)
 {
     int type;
 
@@ -56,7 +56,7 @@ Phone_ChooseClient(
     if( facts->recorded_mobile )
         p->mobile = facts->recorded_mobile > 0;
     p->client_type = type;
-    p->fingers = DeviceCaps_TouchUiRule(type, p->mobile, facts->fingers, NULL) != 0;
+    p->has_touch = DeviceCaps_TouchUiRule(type, p->mobile, facts->has_touch, NULL) != 0;
     TextInputGate_Reset(&p->keyboard);
 }
 
@@ -179,7 +179,7 @@ Phone_StartTapMark(
 {
     assert(p);
     assert(words);
-    UIInk_Show(&p->ink, words[0] ? TORIRS_INKWELL_RED : TORIRS_INKWELL_YELLOW, p->fingers, x, y);
+    UIInk_Show(&p->ink, words[0] ? TORIRS_INKWELL_RED : TORIRS_INKWELL_YELLOW, p->has_touch, x, y);
     UIInk_SetText(&p->ink, words);
 }
 

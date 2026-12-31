@@ -7,7 +7,7 @@
  * (game/menu_world.c). It reads the world as it is now: what the row was about may be gone since
  * the menu was opened.
  */
-#include "interface/cells.h"
+#include "interface/item_cells.h"
 #include "world/routes.h"
 
 #include <stdbool.h>
@@ -45,8 +45,8 @@ struct WorldClick
     struct WorldGoal goal;
     struct WorldGoal beside; /* an item that lies on a table: if the first cannot be reached */
     /* What is used on it; `with.obj` -1: a spell. Not `armed`: it is done with bare hands. */
-    bool armed;
-    struct InterfaceCell with;
+    bool uses_selection;
+    struct InterfaceCell selection;
 };
 struct WorldClick
 Pointer_ResolveWorldRow(

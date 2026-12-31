@@ -1,13 +1,13 @@
 /* The startup Task: on its own strand, for it waits. */
 #include "game/accounts.h"
-#include "game/background.h"
 #include "game/cache_reader.h"
 #include "game/core.h"
-#include "game/old_music.h"
+#include "game/music_2004.h"
 #include "game/paint.h"
 #include "game/settings_changes.h"
 #include "game/sound_changes.h"
 #include "game/startup_cache.h"
+#include "game/worker_and_library.h"
 #include "mem/torirs_mem.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
@@ -21,10 +21,10 @@
 /* Of the bar. */
 enum
 {
-    CACHE_PART = 5,
-    CONFIGS_PART = 60,
-    INTERFACES_PART = 20,
-    REST_PART = 15
+    CACHE_WEIGHT = 5,
+    CONFIGS_WEIGHT = 60,
+    INTERFACES_WEIGHT = 20,
+    REST_WEIGHT = 15
 };
 
 struct Task_Startup
@@ -36,25 +36,26 @@ struct Task_Startup
 };
 
 static bool
-has_old_cache(struct GameCore const* core)
+is_dat1_cache(struct GameCore const* core)
 {
     return core->revision->cache.epoch != RSCACHE_EPOCH_DAT2;
 }
 
 static int
-interfaces_percent(struct GameCore const* core)
+get_interfaces_percent(struct GameCore const* core)
 {
-    return has_old_cache(core) ? GameCore_Dat1InterfacesPercent(core)
-                               : GameCore_Dat2InterfacesPercent(core);
+    return is_dat1_cache(core) ? GameCore_GetDat1InterfacesPercent(core)
+                               : GameCore_GetDat2InterfacesPercent(core);
 }
 
 int
-GameCore_StartupPercent(struct GameCore const* core)
+GameCore_GetStartupPercent(struct GameCore const* core)
 {
     assert(core);
-    return (core->cache_check.percent * CACHE_PART +
-            core->cache_reader->configs_percent * CONFIGS_PART +
-            interfaces_percent(core) * INTERFACES_PART + core->startup_rest * REST_PART) /
+    return (core->cache_check.percent * CACHE_WEIGHT +
+            core->cache_reader->configs_percent * CONFIGS_WEIGHT +
+            get_interfaces_percent(core) * INTERFACES_WEIGHT +
+            core->final_startup_percent * REST_WEIGHT) /
            100;
 }
 
@@ -62,11 +63,11 @@ GameCore_StartupPercent(struct GameCore const* core)
  * there. Which files, and when, v4 decides itself: a type or a picture is loaded when it is first
  * shown. */
 static char const*
-stage(
+get_startup_stage(
     struct GameCore const* core,
     int* percent)
 {
-    struct StartupWords const* const words = has_old_cache(core) ? &k_words_dat1 : &k_words_dat2;
+    struct StartupWords const* const words = is_dat1_cache(core) ? &k_words_dat1 : &k_words_dat2;
 
     *percent = core->cache_check.percent;
     if( *percent < 100 )
@@ -74,20 +75,20 @@ stage(
     *percent = core->cache_reader->configs_percent;
     if( *percent < 100 )
         return words->configs;
-    *percent = interfaces_percent(core);
+    *percent = get_interfaces_percent(core);
     if( *percent < 100 )
         return words->interfaces;
-    *percent = core->startup_rest;
-    return core->startup_rest < STARTUP_FONTS_HERE ? words->fonts
-           : core->startup_rest < STARTUP_MAP_HERE ? words->map
-                                                   : words->sprites;
+    *percent = core->final_startup_percent;
+    return core->final_startup_percent < STARTUP_FONTS_LOADED ? words->fonts
+           : core->final_startup_percent < STARTUP_MAP_LOADED ? words->map
+                                                              : words->sprites;
 }
 
 void
-GameCore_ShowStartup(struct GameCore* core)
+GameCore_ShowStartupProgress(struct GameCore* core)
 {
     int percent;
-    char const* const archive = stage(core, &percent);
+    char const* const archive = get_startup_stage(core, &percent);
     struct RS_PreloadStep const* step = NULL;
     char const* words = NULL;
 
@@ -100,29 +101,29 @@ GameCore_ShowStartup(struct GameCore* core)
     }
     if( step )
         words = RS_LoginReplies_String(
-            &core->revision->words, archive[0] && step->fill_say[0] ? step->fill_say : step->say);
-    core->loading_words[0] = '\0';
+            &core->revision->texts, archive[0] && step->fill_say[0] ? step->fill_say : step->say);
+    core->loading_text[0] = '\0';
     if( words && words[0] )
-        snprintf(core->loading_words, sizeof(core->loading_words), "%s - %d%%", words, percent);
-    GameCore_SetLoading(core, GameCore_StartupPercent(core));
+        snprintf(core->loading_text, sizeof(core->loading_text), "%s - %d%%", words, percent);
+    GameCore_SetLoadingPercent(core, GameCore_GetStartupPercent(core));
 }
 
 static void
-finish(struct GameCore* core)
+finish_startup(struct GameCore* core)
 {
     core->starting = false;
     TORI_TELEM_LINE(PACER, "startup: it took %u frames\n", core->timing.frames);
-    GameCore_OpenLibrary(core);
+    GameCore_CreateMapLibrary(core);
     GameCore_ChooseClientType(core);
-    GameCore_OpenScene(core);
-    GameCore_OpenSound(core);
+    GameCore_CreateScene(core);
+    GameCore_CreateSound(core);
     SailingHelm_Reset(&core->sailing_helm, &core->revision->refs);
-    GameCore_StartInterface(core);
-    GameCore_OpenOverlays(core);
-    GameCore_InitPointerInput(core);
-    GameCore_OpenScripts(core);
-    GameCore_OpenPlugins(core);
-    GameCore_SetLoading(core, -1);
+    GameCore_CreateInterface(core);
+    GameCore_AddWorldLayer(core);
+    GameCore_AddPointerNodes(core);
+    GameCore_InitScripts(core);
+    GameCore_InitPlugins(core);
+    GameCore_SetLoadingPercent(core, -1);
     GameCore_OpenAccounts(core);
     if( core->config.user && core->config.user[0] && !core->accounts )
         GameCore_LogIn(core, core->config.user, core->config.password);
@@ -142,17 +143,17 @@ startup_step(
     PT_BEGIN(&self->pt);
     /* Nothing is read of a cache that is out of date. */
     core->cache_check.changed_table = -1;
-    IoQueue_PutOwn(pass->door, &self->ask, IO_CHECK_CACHE, &core->cache_check);
+    IoQueue_PutV4Request(pass->door, &self->ask, IO_CHECK_CACHE, &core->cache_check);
     TASK_AWAIT_READ(self, &self->ask);
     ToriRS_IO_ClearItem(&self->ask.item);
     GameCore_ShareCacheWithWorker(core);
     TASK_AWAIT_TASK(self, CreateTask_ReadConfigs(core->cache_reader, core->configs));
     TASK_AWAIT_TASK(
-        self, has_old_cache(core) ? CreateTask_ReadDat1(core) : CreateTask_ReadDat2(core));
-    TASK_AWAIT_TASK_IF(self, GameCore_ReadSettings(core));
-    core->startup_rest = STARTUP_MAP_HERE;
+        self, is_dat1_cache(core) ? CreateTask_ReadDat1(core) : CreateTask_ReadDat2(core));
+    TASK_AWAIT_TASK_IF(self, GameCore_CreateSettingsLoadTask(core));
+    core->final_startup_percent = STARTUP_MAP_LOADED;
     TASK_AWAIT_TASK(self, CreateTask_ClientSprites(core));
-    finish(core);
+    finish_startup(core);
     PT_END(&self->pt);
 }
 

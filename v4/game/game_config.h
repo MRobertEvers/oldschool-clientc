@@ -7,8 +7,8 @@ struct Revision;
 
 enum GamePlugins
 {
-    GAME_PLUGINS_NONE, /* nothing of them is there */
-    GAME_PLUGINS_OWN,  /* those that the client's own settings switch */
+    GAME_PLUGINS_NONE,        /* nothing of them is there */
+    GAME_PLUGINS_CLIENT_ONLY, /* those that the client's own settings switch */
     GAME_PLUGINS_ALL
 };
 
@@ -30,15 +30,15 @@ struct GameConfig
     /* Of such a run, one that has a clock all the same: a frame has the steps that are due when it
      * began. */
     bool steps_by_clock;
-    bool turns_camera;        /* a key is held that turns it: for a measurement */
+    bool camera_turns_always; /* a key is held that turns it: for a measurement */
     enum GamePlugins plugins; /* which there may be */
     bool plugins_are_on;      /* one of the player's is on: only then are they made at the start */
     char const* settings; /* of this machine: the file (settings_changes.h); NULL: none are kept */
     char const* accounts; /* of the players here: the file (accounts.h); NULL: likewise */
     char const* plugin_settings; /* the file; NULL: nothing is kept */
-    int most_fps;                /* a second, whatever the settings say; 0: as they say */
+    int max_fps;                 /* a second, whatever the settings say; 0: as they say */
     bool strict_lookups;         /* TORIRS_SCAN_METER_STRICT=1 (scan_meter.c) */
-    int zoom;                    /* and how far back it sits; 0: as the game has it */
+    int camera_distance;         /* and how far back it sits; 0: as the game has it */
 };
 
 #endif

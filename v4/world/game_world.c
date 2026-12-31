@@ -1,7 +1,7 @@
 #include "world/game_world.h"
 
 #include "mem/torirs_mem.h"
-#include "world/world_own.h"
+#include "world/world_internal.h"
 
 #include <assert.h>
 #include <string.h>
@@ -11,15 +11,15 @@
 #define LOCAL_PID_UNSAID 2047
 
 int
-GameWorld_NewId(struct GameWorld* w)
+GameWorld_NewEntityId(struct GameWorld* w)
 {
     assert(w);
-    assert(w->last_id < INT32_MAX);
-    return ++w->last_id;
+    assert(w->last_entity_id < INT32_MAX);
+    return ++w->last_entity_id;
 }
 
 void
-GameWorld_EventsRead(
+GameWorld_ClearEvents(
     struct GameWorld* w,
     struct World* world)
 {
@@ -29,7 +29,7 @@ GameWorld_EventsRead(
         struct World_Event const* const event = World_EventsPeek(world, i);
 
         if( event->kind == WorldEventKind_EntityRemoved )
-            Looks_Remove(&w->looks, event->element_id);
+            EntityModels_RemoveModel(&w->entity_models, event->element_id);
     }
     World_EventsClear(world);
 }
@@ -55,7 +55,7 @@ GameWorld_NextEvent(
             *out = (struct GameWorldEvent){ .kind = WORLD_SEQUENCE_SOUND_DUE,
                                             .id = event->seq_id,
                                             .frame = event->frame,
-                                            .view = GameWorld_DeckOfActor(w, event->x, event->z),
+                                            .view = GameWorld_FindActorDeck(w, event->x, event->z),
                                             .x = event->x,
                                             .z = event->z };
         else
@@ -64,7 +64,7 @@ GameWorld_NextEvent(
     }
     if( w->graphics_left < 0 )
     {
-        GameWorld_EventsRead(w, root);
+        GameWorld_ClearEvents(w, root);
         w->events_read = 0;
         w->graphics_left = World_SeqTableSpotanimPending(root, &graphics);
     }
@@ -106,7 +106,7 @@ GameWorld_EnableSoundEvents(struct GameWorld* w)
 }
 
 void
-GameWorld_EndLocLooks(
+GameWorld_DropLocModels(
     struct GameWorld* w,
     struct World const* world)
 {
@@ -114,14 +114,14 @@ GameWorld_EndLocLooks(
 
     for( int i = World_EntityPoolHead(locs); i != WORLD_ENTITY_NIL;
          i = World_EntityPoolNext(locs, i) )
-        Looks_Remove(
-            &w->looks,
+        EntityModels_RemoveModel(
+            &w->entity_models,
             ((struct WorldEntity_Scenery const*)World_EntityPoolAt(locs, i))->element_id);
 }
 
 /* Of a session: its World, and what is known by it. */
 static void
-begin(struct GameWorld* w)
+init_session_state(struct GameWorld* w)
 {
     /* v3's registry wants the view's builder too. There is none here: the WorldWindow Task has its
      * own. */
@@ -145,7 +145,7 @@ begin(struct GameWorld* w)
 }
 
 void
-GameWorld_EndView(
+GameWorld_FreeView(
     struct GameWorld* w,
     int view)
 {
@@ -154,30 +154,30 @@ GameWorld_EndView(
     w->view[view] = NULL;
     if( !v )
         return;
-    WorldAsk_Clear(&v->in_use);
-    WorldAsk_Clear(&v->wanted);
+    WorldAsk_Clear(&v->current_map);
+    WorldAsk_Clear(&v->requested_map);
     ToriMem_Free(ToriMem_Scene(), v->multilocs);
-    ToriMem_Free(ToriMem_Scene(), v->standing);
+    ToriMem_Free(ToriMem_Scene(), v->carried_changes);
     ToriMem_Free(ToriMem_Scene(), v);
 }
 
 static void
-end(struct GameWorld* w)
+free_session_state(struct GameWorld* w)
 {
     for( int view = WORLDVIEW_MAX - 1; view > WORLDVIEW_ROOT; view-- )
         if( WorldviewRegistry_IsLive(&w->views, view) )
             GameWorld_RemoveBoat(w, view);
     for( int view = 0; view < WORLDVIEW_MAX; view++ )
-        GameWorld_EndView(w, view);
+        GameWorld_FreeView(w, view);
     RS_EntitySync_Clear(&w->sync, w->root);
     WorldviewRegistry_Free(&w->views);
     World_Free(w->root);
     w->root = NULL;
-    w->merge_count = 0;
+    w->hidden_loc_count = 0;
     /* One at a time: what they had of Scene's is handed back. */
-    for( int i = 0; i < w->looks.row_count; i++ )
-        while( w->looks.rows[i].entity )
-            Looks_Remove(&w->looks, w->looks.rows[i].entity);
+    for( int i = 0; i < w->entity_models.row_count; i++ )
+        while( w->entity_models.rows[i].entity )
+            EntityModels_RemoveModel(&w->entity_models, w->entity_models.rows[i].entity);
 }
 
 struct GameWorld*
@@ -187,7 +187,7 @@ GameWorld_New(void)
 
     assert(w);
     RS_EntitySync_Init(&w->sync);
-    begin(w);
+    init_session_state(w);
     return w;
 }
 
@@ -208,21 +208,21 @@ GameWorld_Free(struct GameWorld* w)
 {
     if( !w )
         return;
-    end(w);
+    free_session_state(w);
     RS_EntitySync_Free(&w->sync);
-    Looks_Free(&w->looks);
-    ToriMem_Free(ToriMem_Scene(), w->merges);
+    EntityModels_Free(&w->entity_models);
+    ToriMem_Free(ToriMem_Scene(), w->hidden_locs);
     ToriMem_Free(ToriMem_Scene(), w->route);
     ToriMem_Free(ToriMem_Scene(), w);
 }
 
 void
-GameWorld_Clear(struct GameWorld* w)
+GameWorld_Reset(struct GameWorld* w)
 {
     assert(w);
-    end(w);
+    free_session_state(w);
     w->sync.local_pid = -1;
-    begin(w);
+    init_session_state(w);
 }
 
 /* ---- who the player is ---- */
@@ -246,7 +246,7 @@ GameWorld_LocalPlayer(struct GameWorld* w)
 }
 
 int
-GameWorld_PlayerFloor(struct GameWorld* w)
+GameWorld_GetPlayerLevel(struct GameWorld* w)
 {
     struct WorldEntity_Player const* const player = GameWorld_LocalPlayer(w);
 
@@ -260,7 +260,7 @@ GameWorld_PlayerFloor(struct GameWorld* w)
 /* Where he stands on the deck he is on: World reads it when one turns to another across two
  * views. */
 static void
-stand_on_deck(
+place_on_deck(
     struct WorldEntityFacet_ViewPlacement* at,
     struct WorldEntityFacet_DrawPosition const* drawn)
 {
@@ -290,7 +290,7 @@ GameWorld_Step(struct GameWorld* w)
     {
         struct WorldEntity_Player* const p = World_EntityPoolGet(players, i);
 
-        stand_on_deck(&p->view_placement, &p->draw_position);
+        place_on_deck(&p->view_placement, &p->draw_position);
         if( p->loc_merge_id >= 0 &&
             (w->root->cycle < p->loc_start_cycle || w->root->cycle >= p->loc_stop_cycle) )
             p->loc_merge_id = -1;
@@ -300,7 +300,7 @@ GameWorld_Step(struct GameWorld* w)
     {
         struct WorldEntity_NPC* const n = World_EntityPoolGet(npcs, i);
 
-        stand_on_deck(&n->view_placement, &n->draw_position);
+        place_on_deck(&n->view_placement, &n->draw_position);
     }
     me = GameWorld_LocalPlayer(w);
     Wevs_SetAboardView(&w->boats, me ? me->view_placement.view_id : WORLDVIEW_ROOT);
@@ -309,6 +309,6 @@ GameWorld_Step(struct GameWorld* w)
         if( WorldviewRegistry_IsLive(&w->views, view) )
         {
             World_CycleDeckGraphics(w->views.views[view].world, w->views.views[view].level, 1);
-            GameWorld_EventsRead(w, w->views.views[view].world);
+            GameWorld_ClearEvents(w, w->views.views[view].world);
         }
 }

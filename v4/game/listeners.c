@@ -12,9 +12,9 @@
 #include "game/rs_cs2_host.h"
 #include "game/rs_worldmap.h"
 #include "game/scripts_changes.h"
-#include "interface/cells.h"
 #include "interface/hooks.h"
 #include "interface/interface.h"
+#include "interface/item_cells.h"
 #include "interface/nodes.h"
 #include "mem/torirs_mem.h"
 
@@ -23,7 +23,7 @@
 
 /* The listeners of one channel, looked at one by one: the script of one can register and clear
  * others. */
-struct Pass
+struct ListenerPass
 {
     struct UITreeNodeRef* listeners;
     int cap;
@@ -35,9 +35,9 @@ struct Pass
 
 struct Listeners
 {
-    struct RS_CS2Records picked;            /* struct PickedOp */
-    struct RS_CS2Records due;               /* struct Due, in the order in which they run */
-    struct Pass pass;                       /* the one that is under way */
+    struct RS_CS2Records queued_operations; /* struct QueuedOperation */
+    struct RS_CS2Records due_calls;         /* struct DueCall, in the order in which they run */
+    struct ListenerPass pass;               /* the one that is under way */
     int stats[RS_CS2_HOST_VAR_CHANGED_MAX]; /* that changed, for the pass; none: any */
     int stat_count;
 
@@ -48,17 +48,17 @@ struct Listeners
 };
 
 void
-GameCore_OpenListeners(struct GameCore* core)
+GameCore_CreateListeners(struct GameCore* core)
 {
     core->listeners = ToriMem_Calloc(ToriMem_Script(), 1, sizeof(*core->listeners));
     assert(core->listeners);
 }
 
 void
-GameCore_CloseListeners(struct GameCore* core)
+GameCore_FreeListeners(struct GameCore* core)
 {
-    RS_CS2Records_Free(&core->listeners->picked);
-    RS_CS2Records_Free(&core->listeners->due);
+    RS_CS2Records_Free(&core->listeners->queued_operations);
+    RS_CS2Records_Free(&core->listeners->due_calls);
     ToriMem_Free(ToriMem_Script(), core->listeners->pass.listeners);
     ToriMem_Free(ToriMem_Script(), core->listeners);
     core->listeners = NULL;
@@ -67,7 +67,7 @@ GameCore_CloseListeners(struct GameCore* core)
 void
 GameCore_ClearDueListeners(struct GameCore* core)
 {
-    RS_CS2Records_Clear(&core->listeners->due);
+    RS_CS2Records_Clear(&core->listeners->due_calls);
     core->listeners->pass.at = core->listeners->pass.count = 0;
 }
 
@@ -92,40 +92,40 @@ GameCore_FindHook(
     return true;
 }
 
-enum DueKind
+enum DueCallKind
 {
-    DUE_HOOK,  /* of a node, with the arguments that it has now: a script can set it anew before its
-                  turn */
-    DUE_PASS,  /* the listeners of a channel */
-    DUE_ABOUT, /* a script about somebody or some place */
+    DUE_HOOK, /* of a node, with the arguments that it has now: a script can set it anew before its
+                 turn */
+    DUE_PASS, /* the listeners of a channel */
+    DUE_SUBJECT_SCRIPT, /* a script about somebody or some place */
 };
 
-struct Due
+struct DueCall
 {
     int kind;
-    int what; /* the channel; the script */
+    int script_or_channel; /* the channel; the script */
     bool unhidden;
     struct UITreeNodeRef node;
     struct RS_CS2Call call; /* DUE_HOOK's: its ints and then its strings are behind the record */
-    struct RS_ClientOpContext subject; /* DUE_ABOUT's */
+    struct RS_ClientOpContext subject; /* DUE_SUBJECT_SCRIPT's */
 };
 
-static struct Due*
-due(
+static struct DueCall*
+add_due_call(
     struct GameCore* core,
-    enum DueKind kind,
+    enum DueCallKind kind,
     int what,
     size_t behind)
 {
-    struct Due* const d = RS_CS2Records_Push(&core->listeners->due, sizeof(*d) + behind);
+    struct DueCall* const d = RS_CS2Records_Push(&core->listeners->due_calls, sizeof(*d) + behind);
 
     d->kind = kind;
-    d->what = what;
+    d->script_or_channel = what;
     return d;
 }
 
 static void
-due_hook(
+add_due_hook(
     struct GameCore* core,
     int32_t node,
     enum UITreeHookKind kind)
@@ -133,7 +133,7 @@ due_hook(
     struct RS_CS2Call call;
     size_t ints;
     size_t strings = 0;
-    struct Due* d;
+    struct DueCall* d;
     char* at;
 
     if( !GameCore_FindHook(core, node, kind, &call) )
@@ -141,7 +141,7 @@ due_hook(
     ints = (size_t)call.count * sizeof(int);
     for( int i = 0; i < call.str_count; i++ )
         strings += strlen(call.strs[i]) + 1;
-    d = due(core, DUE_HOOK, 0, ints + strings);
+    d = add_due_call(core, DUE_HOOK, 0, ints + strings);
     d->node = Interface_NodeRef(core->interface, node);
     d->call = call;
     at = (char*)(d + 1);
@@ -159,9 +159,9 @@ due_hook(
 /* The record goes, but what it points to stays until the next one is noted: the script has read it
  * by then. */
 static bool
-take_hook(
+take_due_hook(
     struct GameCore* core,
-    struct Due const* d,
+    struct DueCall const* d,
     struct RS_CS2Call* out)
 {
     char const* at = (char const*)(d + 1);
@@ -183,7 +183,7 @@ take_hook(
 /* ---- who is due ---- */
 
 void
-GameCore_QueueScriptAbout(
+GameCore_QueueSubjectScript(
     struct GameCore* core,
     int script,
     struct RS_ClientOpContext const* subject)
@@ -192,22 +192,23 @@ GameCore_QueueScriptAbout(
     assert(subject);
     assert(script > 0);
     /* Of a tile once, however often it is told. */
-    for( struct Due const* d = subject->kind == RS_CLIENTOP_TILE && core->listeners->due.count
-                                   ? RS_CS2Records_Head(&core->listeners->due)
-                                   : NULL;
+    for( struct DueCall const* d =
+             subject->kind == RS_CLIENTOP_TILE && core->listeners->due_calls.count
+                 ? RS_CS2Records_Head(&core->listeners->due_calls)
+                 : NULL;
          d;
-         d = RS_CS2Records_Next(&core->listeners->due, d) )
-        if( d->kind == DUE_ABOUT && d->what == script && d->subject.kind == RS_CLIENTOP_TILE &&
-            d->subject.coord == subject->coord )
+         d = RS_CS2Records_Next(&core->listeners->due_calls, d) )
+        if( d->kind == DUE_SUBJECT_SCRIPT && d->script_or_channel == script &&
+            d->subject.kind == RS_CLIENTOP_TILE && d->subject.coord == subject->coord )
             return;
-    due(core, DUE_ABOUT, script, 0)->subject = *subject;
+    add_due_call(core, DUE_SUBJECT_SCRIPT, script, 0)->subject = *subject;
 }
 
 /* ---- the marks become calls ---- */
 
 /* The channels without a list of ids: every component that is shown and has the hook. */
 static void
-due_hooks(
+add_due_hooks(
     struct GameCore* core,
     int* mark,
     enum UITreeHookKind kind)
@@ -218,28 +219,28 @@ due_hooks(
         return;
     *mark = 0;
     while( (node = Interface_NextListener(core->interface, kind, node)) >= 0 )
-        due_hook(core, node, kind);
+        add_due_hook(core, node, kind);
 }
 
 /* `mark`: something changed. `unhidden`: components are shown again, and those that slept through a
  * change are due. */
 static void
-due_pass(
+add_due_pass(
     struct GameCore* core,
     int* mark,
     bool unhidden,
     enum RS_CS2TransmitChannel channel)
 {
     if( *mark )
-        due(core, DUE_PASS, channel, 0);
+        add_due_call(core, DUE_PASS, channel, 0);
     *mark = 0;
     if( unhidden )
-        due(core, DUE_PASS, channel, 0)->unhidden = true;
+        add_due_call(core, DUE_PASS, channel, 0)->unhidden = true;
 }
 
 /* if_callonresize: once the layout is made, as the reference queues them behind its scripts. */
 static void
-due_resizes(struct GameCore* core)
+add_due_resize_hooks(struct GameCore* core)
 {
     struct RS_CS2Host* const h = core->cs2;
 
@@ -249,20 +250,20 @@ due_resizes(struct GameCore* core)
             core->interface, *(struct UITreeNodeRef*)RS_CS2Records_Head(&h->resizes));
 
         if( node >= 0 )
-            due_hook(core, node, UITREE_HOOK_ON_RESIZE);
+            add_due_hook(core, node, UITREE_HOOK_ON_RESIZE);
         RS_CS2Records_Drop(&h->resizes);
     }
 }
 
 bool
-GameCore_AddListener(struct GameCore* core)
+GameCore_CollectDueListeners(struct GameCore* core)
 {
     struct RS_CS2Host* const h = core->cs2;
     bool unhidden;
 
     assert(core);
     assert(!h->script_running);
-    due_resizes(core);
+    add_due_resize_hooks(core);
 
     unhidden = h->widgets_loaded_dirty;
     h->widgets_loaded_dirty = 0;
@@ -275,18 +276,18 @@ GameCore_AddListener(struct GameCore* core)
     h->var_changed_count = h->var_changed_all =
         0; /* the rings say it, to each listener by itself */
     h->inv_changed_count = h->inv_changed_all = 0;
-    due_pass(core, &h->inv_transmit_dirty, unhidden, RS_CS2_TRANSMIT_INV);
-    due_pass(core, &h->var_transmit_dirty, unhidden, RS_CS2_TRANSMIT_VAR);
-    due_pass(core, &h->stat_transmit_dirty, unhidden, RS_CS2_TRANSMIT_STAT);
-    due_hooks(core, &h->misc_transmit_dirty, UITREE_HOOK_ON_MISC_TRANSMIT);
-    due_hooks(core, &h->friend_transmit_dirty, UITREE_HOOK_ON_FRIEND_TRANSMIT);
-    due_hooks(core, &h->chat_transmit_dirty, UITREE_HOOK_ON_CHAT_TRANSMIT);
-    due_hooks(core, &h->clan_transmit_dirty, UITREE_HOOK_ON_CLAN_TRANSMIT);
-    due_hooks(core, &h->stock_transmit_dirty, UITREE_HOOK_ON_STOCK_TRANSMIT);
-    due_hooks(core, &h->active_offers_transmit_dirty, UITREE_HOOK_ON_ACTIVE_OFFERS_TRANSMIT);
-    due_hooks(core, &h->clan_settings_transmit_dirty, UITREE_HOOK_ON_CLAN_SETTINGS_TRANSMIT);
-    due_hooks(core, &h->clan_channel_transmit_dirty, UITREE_HOOK_ON_CLAN_CHANNEL_TRANSMIT);
-    return core->listeners->due.count > 0;
+    add_due_pass(core, &h->inv_transmit_dirty, unhidden, RS_CS2_TRANSMIT_INV);
+    add_due_pass(core, &h->var_transmit_dirty, unhidden, RS_CS2_TRANSMIT_VAR);
+    add_due_pass(core, &h->stat_transmit_dirty, unhidden, RS_CS2_TRANSMIT_STAT);
+    add_due_hooks(core, &h->misc_transmit_dirty, UITREE_HOOK_ON_MISC_TRANSMIT);
+    add_due_hooks(core, &h->friend_transmit_dirty, UITREE_HOOK_ON_FRIEND_TRANSMIT);
+    add_due_hooks(core, &h->chat_transmit_dirty, UITREE_HOOK_ON_CHAT_TRANSMIT);
+    add_due_hooks(core, &h->clan_transmit_dirty, UITREE_HOOK_ON_CLAN_TRANSMIT);
+    add_due_hooks(core, &h->stock_transmit_dirty, UITREE_HOOK_ON_STOCK_TRANSMIT);
+    add_due_hooks(core, &h->active_offers_transmit_dirty, UITREE_HOOK_ON_ACTIVE_OFFERS_TRANSMIT);
+    add_due_hooks(core, &h->clan_settings_transmit_dirty, UITREE_HOOK_ON_CLAN_SETTINGS_TRANSMIT);
+    add_due_hooks(core, &h->clan_channel_transmit_dirty, UITREE_HOOK_ON_CLAN_CHANNEL_TRANSMIT);
+    return core->listeners->due_calls.count > 0;
 }
 
 /* In the order of the reference's walk through the interface: a timer reads what those before it
@@ -301,12 +302,12 @@ GameCore_BeginListenerCycle(struct GameCore* core)
     RS_CS2Host_Tick(core->cs2);
     (void)RS_WorldMap_Cycle(core->cs2->worldmap); /* it glides, and what is searched for flashes */
     while( (node = Interface_NextTimer(core->interface, &at)) >= 0 )
-        due_hook(core, node, UITREE_HOOK_ON_TIMER);
+        add_due_hook(core, node, UITREE_HOOK_ON_TIMER);
 }
 
 /* ---- one pass over a channel ---- */
 
-struct Table
+struct ListenerTable
 {
     struct RS_CS2TransmitHook* hooks;
     int count;
@@ -315,23 +316,23 @@ struct Table
         ring; /* what the last changes were; NULL for stats, which are told by Listeners.stats */
 };
 
-static struct Table
-table_of(
+static struct ListenerTable
+get_listener_table(
     struct RS_CS2Host* h,
     int channel)
 {
     if( channel == RS_CS2_TRANSMIT_INV )
-        return (struct Table){ h->inv_transmit_hooks,
-                               h->inv_transmit_hook_count,
-                               h->inv_change_serial,
-                               h->inv_changed_ring };
+        return (struct ListenerTable){ h->inv_transmit_hooks,
+                                       h->inv_transmit_hook_count,
+                                       h->inv_change_serial,
+                                       h->inv_changed_ring };
     if( channel == RS_CS2_TRANSMIT_VAR )
-        return (struct Table){ h->var_transmit_hooks,
-                               h->var_transmit_hook_count,
-                               h->var_change_serial,
-                               h->var_changed_ring };
+        return (struct ListenerTable){ h->var_transmit_hooks,
+                                       h->var_transmit_hook_count,
+                                       h->var_change_serial,
+                                       h->var_changed_ring };
     assert(channel == RS_CS2_TRANSMIT_STAT);
-    return (struct Table){
+    return (struct ListenerTable){
         h->stat_transmit_hooks, h->stat_transmit_hook_count, h->stat_change_serial, NULL
     };
 }
@@ -339,10 +340,10 @@ table_of(
 static void
 begin_pass(
     struct GameCore* core,
-    struct Due const* d)
+    struct DueCall const* d)
 {
-    struct Table const table = table_of(core->cs2, d->what);
-    struct Pass* const p = &core->listeners->pass;
+    struct ListenerTable const table = get_listener_table(core->cs2, d->script_or_channel);
+    struct ListenerPass* const p = &core->listeners->pass;
 
     if( table.count > p->cap )
     {
@@ -355,12 +356,12 @@ begin_pass(
         p->listeners[i] = table.hooks[i].ref;
     p->count = table.count;
     p->at = 0;
-    p->channel = d->what;
+    p->channel = d->script_or_channel;
     p->unhidden = d->unhidden;
 }
 
 static bool
-same_node(
+is_same_node(
     struct UITreeNodeRef a,
     struct UITreeNodeRef b)
 {
@@ -370,26 +371,26 @@ same_node(
 
 /* It stood at `at` when the pass began; others may have gone since. NULL: it has gone itself. */
 static struct RS_CS2TransmitHook*
-listener(
-    struct Table const* table,
+find_listener(
+    struct ListenerTable const* table,
     struct UITreeNodeRef node,
     int at)
 {
     if( !node.incarnation )
         return NULL;
-    if( at < table->count && same_node(node, table->hooks[at].ref) )
+    if( at < table->count && is_same_node(node, table->hooks[at].ref) )
         return &table->hooks[at];
     for( int i = 0; i < table->count; i++ )
-        if( same_node(node, table->hooks[i].ref) )
+        if( is_same_node(node, table->hooks[i].ref) )
             return &table->hooks[i];
     return NULL;
 }
 
 /* Has something in its list changed since it last looked? */
 static bool
-has_news(
+has_new_changes(
     struct GameCore const* core,
-    struct Table const* table,
+    struct ListenerTable const* table,
     struct RS_CS2TransmitHook const* hook)
 {
     if( table->ring )
@@ -411,12 +412,13 @@ has_news(
 }
 
 static bool
-listener_is_due(
+is_listener_due(
     struct GameCore const* core,
-    struct Table const* table,
+    struct ListenerTable const* table,
     struct RS_CS2TransmitHook* hook)
 {
-    if( core->listeners->pass.unhidden ? !hook->pending_unhide : !has_news(core, table, hook) )
+    if( core->listeners->pass.unhidden ? !hook->pending_unhide
+                                       : !has_new_changes(core, table, hook) )
     {
         /* One that looked and found nothing has looked. The stats have no ring to look in later. */
         if( !core->listeners->pass.unhidden && table->ring )
@@ -438,21 +440,21 @@ listener_is_due(
 }
 
 static bool
-next_of_pass(
+next_pass_call(
     struct GameCore* core,
     struct RS_CS2Call* out)
 {
-    struct Pass* const p = &core->listeners->pass;
+    struct ListenerPass* const p = &core->listeners->pass;
 
     while( p->at < p->count )
     {
-        struct Table const table = table_of(core->cs2, p->channel);
+        struct ListenerTable const table = get_listener_table(core->cs2, p->channel);
         struct UITreeNodeRef const node = p->listeners[p->at];
-        struct RS_CS2TransmitHook* const hook = listener(&table, node, p->at);
+        struct RS_CS2TransmitHook* const hook = find_listener(&table, node, p->at);
 
         p->at++;
         if( !hook || Interface_ResolveNode(core->interface, node) < 0 ||
-            !listener_is_due(core, &table, hook) )
+            !is_listener_due(core, &table, hook) )
             continue;
         /* Copied: its script may write to the table. */
         *out = RS_CS2_CallMake(hook->script_id, hook->component_id);
@@ -476,28 +478,28 @@ GameCore_NextDueListener(
 {
     assert(core);
     assert(out);
-    while( !next_of_pass(core, out) )
+    while( !next_pass_call(core, out) )
     {
-        struct Due const* d;
+        struct DueCall const* d;
         bool found = true;
 
-        if( core->listeners->due.count == 0 )
+        if( core->listeners->due_calls.count == 0 )
             return false;
-        d = RS_CS2Records_Head(&core->listeners->due);
+        d = RS_CS2Records_Head(&core->listeners->due_calls);
         if( d->kind == DUE_PASS )
         {
             begin_pass(core, d);
             found = false;
         }
         else if( d->kind == DUE_HOOK )
-            found = take_hook(core, d, out);
+            found = take_due_hook(core, d, out);
         else
         {
             core->listeners->subject = d->subject;
-            *out = RS_CS2_CallMake(d->what, -1);
+            *out = RS_CS2_CallMake(d->script_or_channel, -1);
             out->subject = &core->listeners->subject;
         }
-        RS_CS2Records_Drop(&core->listeners->due);
+        RS_CS2Records_Drop(&core->listeners->due_calls);
         if( found )
             return true;
     }
@@ -506,7 +508,7 @@ GameCore_NextDueListener(
 
 /* ---- what a script picked, for its end ---- */
 
-struct PickedOp
+struct QueuedOperation
 {
     struct UITreeNodeRef node;
     int obj;
@@ -519,7 +521,8 @@ GameCore_QueueOperation(
     int32_t node,
     int op)
 {
-    struct PickedOp* const p = RS_CS2Records_Push(&core->listeners->picked, sizeof(*p));
+    struct QueuedOperation* const p =
+        RS_CS2Records_Push(&core->listeners->queued_operations, sizeof(*p));
 
     assert(node >= 0);
     p->node = Interface_NodeRef(core->interface, node);
@@ -531,23 +534,23 @@ GameCore_QueueOperation(
 bool
 GameCore_TakeQueuedOperations(
     struct GameCore* core,
-    struct ScriptsPicked* out)
+    struct TriggeredOperation* out)
 {
     assert(out);
-    while( core->listeners->picked.count > 0 )
+    while( core->listeners->queued_operations.count > 0 )
     {
-        struct PickedOp const p =
-            *(struct PickedOp const*)RS_CS2Records_Head(&core->listeners->picked);
+        struct QueuedOperation const p =
+            *(struct QueuedOperation const*)RS_CS2Records_Head(&core->listeners->queued_operations);
         int32_t const node = Interface_ResolveNode(core->interface, p.node);
         struct InterfaceCell on;
 
-        RS_CS2Records_Drop(&core->listeners->picked);
+        RS_CS2Records_Drop(&core->listeners->queued_operations);
         if( node < 0 )
             continue;
         memset(out, 0, sizeof(*out));
         out->component = Interface_DescribeNode(core->interface, node).component;
         on = Interface_FindItemCell(core->interface, out->component);
-        out->target = on.component;
+        out->reported_component = on.component;
         out->sub = on.sub;
         out->obj = p.obj;
         out->op = p.op;

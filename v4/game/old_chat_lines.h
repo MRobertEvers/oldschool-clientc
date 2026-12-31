@@ -17,14 +17,14 @@ struct ToriRS_Task;
 struct ToriRS_Task*
 CreateTask_LoadWordFilter(struct GameCore* core);
 
-/* Shows what the players said in the PLAYER_INFO that was applied last (world/old_players.h): over
- * their heads and in the chat. */
+/* Shows what the players said in the PLAYER_INFO that was applied last (world/appearance_cache.h):
+ * over their heads and in the chat. */
 void
 GameCore_ShowPublicChat(struct GameCore* core);
 /* Adds the line for MESSAGE_GAME (a trade or duel request, too) or MESSAGE_PRIVATE. False: this is
  * no client of 2004, or another packet, and nothing is done. */
 bool
-GameCore_AddOldChatLine(
+GameCore_AddChatLine2004(
     struct GameCore* core,
     struct RevPacket const* packet);
 

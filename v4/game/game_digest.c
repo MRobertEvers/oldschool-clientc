@@ -12,15 +12,15 @@ int
 GameCore_ServerTickCount(struct GameCore const* core)
 {
     assert(core);
-    return core->server_ticks;
+    return core->server_tick_count;
 }
 
 struct Digest
-GameCore_TakeDigest(
+GameCore_CalculateDigest(
     struct GameCore const* core,
     FILE* dump)
 {
-    struct Digest digest = { .logic_cycle = core->steps };
+    struct Digest digest = { .logic_cycle = core->step_count };
     uint64_t places = 0;
 
     assert(core);
@@ -33,7 +33,8 @@ GameCore_TakeDigest(
     digest.client_clock = core->cs2->client_clock;
     if( core->interface )
     {
-        Digest_Set(&digest, DIGEST_UI, Digest_Ui(Interface_Tree(core->interface), &places, dump));
+        Digest_Set(
+            &digest, DIGEST_UI, Digest_Ui(Interface_GetTree(core->interface), &places, dump));
         Digest_Set(&digest, DIGEST_UI_PLACE, places);
     }
     return digest;
@@ -44,7 +45,7 @@ GameCore_PrintDigest(
     struct GameCore const* core,
     FILE* dump)
 {
-    struct Digest const digest = GameCore_TakeDigest(core, dump);
+    struct Digest const digest = GameCore_CalculateDigest(core, dump);
 
-    Digest_Print(&digest, core->server_ticks);
+    Digest_Print(&digest, core->server_tick_count);
 }

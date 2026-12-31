@@ -35,7 +35,7 @@ static void
 init_process(void)
 {
     signal(SIGPIPE, SIG_IGN); /* a peer that is gone fails the write instead */
-    CrashReport_CaptureStderr();
+    CrashReport_BufferStderr();
     ToriTelemetry_Init();
     ToriTelemetry_SetClock(PlatformWindow_TicksUs);
     ToriMem_Init();
@@ -79,15 +79,15 @@ run_tasks_until(
 {
     do
         FrameLoop_RunTasks(loop, deadline);
-    while( GameCore_WhyTasksStopped(loop->core) == TASKS_WAIT_OUTSIDE &&
-           PlatformX_SleepBriefly(loop->px, loop->io, deadline) );
+    while( GameCore_GetTasksStopReason(loop->core) == TASKS_WAIT_FOR_IO &&
+           PlatformX_SleepAndPump(loop->px, loop->io, deadline) );
 }
 
 /* A frame that is longer than 20 ms (30 or 12 pictures a second, or a cap): the game still steps
  * every 20 ms, with the packets that have come by then, and nothing is drawn. In a frame of 20 ms
  * no step is due before the next picture. */
 static void
-run_steps_long_frame(struct FrameLoop* loop)
+run_steps_between_frames(struct FrameLoop* loop)
 {
     struct GameCore* const core = loop->core;
 
@@ -95,18 +95,18 @@ run_steps_long_frame(struct FrameLoop* loop)
     {
         uint64_t const next_step = GameCore_NextStepUs(core);
 
-        if( next_step >= loop->next_us )
+        if( next_step >= loop->next_frame_us )
             return;
         run_tasks_until(loop, next_step);
         if( !PlatformX_WaitForStep(
                 loop->px,
                 GameCore_CommandBus(core),
-                GameCore_Network(core),
-                GameCore_Cycle(core),
+                GameCore_GetNetwork(core),
+                GameCore_GetCycle(core),
                 next_step,
-                loop->next_us) )
+                loop->next_frame_us) )
             return;
-        GameCore_StepLongFrame(core, next_step);
+        GameCore_RunStepsBetweenFrames(core, next_step);
         PlatformX_ReadCommands(loop->px);
     }
 }
@@ -133,11 +133,11 @@ finish_frame(
     struct FrameLoop* loop,
     struct CrashReport* report)
 {
-    FrameLoop_Draw(loop, true);
-    run_steps_long_frame(loop);
-    run_tasks_until(loop, loop->next_us);
-    update_crash_report(report, loop->core, loop->number);
-    PlatformX_WaitUntil(loop->px, loop->next_us);
+    FrameLoop_DrawFrame(loop, true);
+    run_steps_between_frames(loop);
+    run_tasks_until(loop, loop->next_frame_us);
+    update_crash_report(report, loop->core, loop->frame_number);
+    PlatformX_WaitUntil(loop->px, loop->next_frame_us);
 }
 
 /* With a server that is there. */
@@ -149,8 +149,8 @@ run_game(
     PlatformX_SetFastForward(loop->px, false); /* --seconds counts from here */
     while( PlatformX_IsRunning(loop->px) )
     {
-        FrameLoop_Begin(loop);
-        FrameLoop_Step(loop);
+        FrameLoop_BeginFrame(loop);
+        FrameLoop_RunStep(loop);
         finish_frame(loop, report);
     }
 }
@@ -168,10 +168,10 @@ run_replay(
 
     while( goes_on && PlatformX_IsRunning(loop->px) )
     {
-        FrameLoop_Begin(loop);
+        FrameLoop_BeginFrame(loop);
         PlatformX_SetFastForward(
             loop->px, GameCore_ServerTickCount(loop->core) < config->replay_from);
-        FrameLoop_Step(loop);
+        FrameLoop_RunStep(loop);
         if( config->digest )
             goes_on = print_digest(config, loop->core, &printed_tick);
         if( !goes_on )
@@ -195,7 +195,8 @@ save_last_changes(struct FrameLoop* loop)
     GameCore_SaveLastChanges(loop->core);
     do
         run_tasks_until(loop, PlatformX_NowUs(loop->px) + ROUND_US);
-    while( !GameCore_HasSaved(loop->core) && PlatformX_SleepBriefly(loop->px, loop->io, end) );
+    while( !GameCore_IsEverythingSaved(loop->core) &&
+           PlatformX_SleepAndPump(loop->px, loop->io, end) );
 }
 
 int
@@ -208,7 +209,7 @@ main(
     struct CrashReport* report = NULL;
 
     init_process();
-    if( PlatformConfig_Read(&config, argc, argv) )
+    if( PlatformConfig_ReadCommandLine(&config, argc, argv) )
     {
         report = CrashReport_Begin(config.runs_dir, config.report_to);
         px = PlatformX_Open(&config);

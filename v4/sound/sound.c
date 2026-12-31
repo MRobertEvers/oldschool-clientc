@@ -20,7 +20,7 @@ Sound_New(struct RS_Soundscapes const* soundscapes)
     assert(soundscapes);
     s->soundscapes = soundscapes;
     s->last_effect = -1;
-    Sound_Clear(s);
+    Sound_Reset(s);
     return s;
 }
 
@@ -30,55 +30,56 @@ Sound_Free(struct Sound* s)
     if( !s )
         return;
     ToriMem_Free(ToriMem_Audio(), s->clips);
-    ToriMem_Free(ToriMem_Audio(), s->orders);
+    ToriMem_Free(ToriMem_Audio(), s->commands);
     ToriMem_Free(ToriMem_Audio(), s);
 }
 
 /* ---- orders ---- */
 
-struct SoundOrder*
-Sound_QueueCommand(struct Sound* s)
+/* One more command for the mixer; the caller fills it in. */
+struct SoundCommand*
+Sound_AddCommand(struct Sound* s)
 {
-    struct SoundOrder* order;
+    struct SoundCommand* order;
 
-    if( s->orders_taken )
-        s->order_count = 0;
-    s->orders_taken = false;
-    if( s->order_count == s->order_cap )
+    if( s->commands_taken )
+        s->command_count = 0;
+    s->commands_taken = false;
+    if( s->command_count == s->command_capacity )
     {
-        s->order_cap = s->order_cap ? s->order_cap * 2 : 64;
-        s->orders =
-            ToriMem_Realloc(ToriMem_Audio(), s->orders, (size_t)s->order_cap * sizeof(*s->orders));
-        assert(s->orders);
+        s->command_capacity = s->command_capacity ? s->command_capacity * 2 : 64;
+        s->commands = ToriMem_Realloc(
+            ToriMem_Audio(), s->commands, (size_t)s->command_capacity * sizeof(*s->commands));
+        assert(s->commands);
     }
-    order = &s->orders[s->order_count++];
+    order = &s->commands[s->command_count++];
     memset(order, 0, sizeof(*order));
     return order;
 }
 
 static void
-stop(
+stop_voice(
     struct Sound* s,
     int voice)
 {
-    *Sound_QueueCommand(s) = (struct SoundOrder){ .what = SOUND_STOP, .voice = voice };
+    *Sound_AddCommand(s) = (struct SoundCommand){ .kind = SOUND_STOP, .voice = voice };
 }
 
 /* It is locked until its last play is over: what Scene lets go of falls silent. */
 void
-Sound_KeepClip(
+Sound_KeepClipLocked(
     struct Sound const* s,
     struct SoundClip* clip,
     int cycles)
 {
-    int64_t const until = s->cycle + cycles + BLOCK_CYCLES;
+    int64_t const until = s->cycle + cycles + MIXER_BLOCK_CYCLES;
 
     if( clip->plays_until < until )
         clip->plays_until = until;
 }
 
 int
-Sound_Start(
+Sound_StartVoice(
     struct Sound* s,
     struct SoundClip* clip,
     enum ToriRS_AudioBus bus,
@@ -87,9 +88,9 @@ Sound_Start(
     int loops,
     int fade_ms)
 {
-    *Sound_QueueCommand(s) = (struct SoundOrder){
-        .what = SOUND_PLAY,
-        .voice = ++s->voices,
+    *Sound_AddCommand(s) = (struct SoundCommand){
+        .kind = SOUND_PLAY,
+        .voice = ++s->last_voice,
         .asset = clip->asset,
         .bus = bus,
         .volume = volume,
@@ -97,14 +98,14 @@ Sound_Start(
         .loops = loops,
         .fade_ms = fade_ms,
     };
-    clip->voice = s->voices;
+    clip->last_voice = s->last_voice;
     if( loops >= 0 )
-        Sound_KeepClip(s, clip, clip->length * (loops + 1));
-    return s->voices;
+        Sound_KeepClipLocked(s, clip, clip->length_cycles * (loops + 1));
+    return s->last_voice;
 }
 
 void
-Sound_FadeOut(
+Sound_FadeOutVoice(
     struct Sound* s,
     enum SoundKind kind,
     int id,
@@ -115,16 +116,16 @@ Sound_FadeOut(
 
     if( *voice == 0 )
         return;
-    clip = SoundClip_Find(s, kind, id);
+    clip = SoundClip_FindLoaded(s, kind, id);
     assert(clip); /* needed as long as it plays */
     if( fade_ms > 0 )
-        *Sound_QueueCommand(s) = (struct SoundOrder){ .what = SOUND_CHANGE,
+        *Sound_AddCommand(s) = (struct SoundCommand){ .kind = SOUND_CHANGE,
                                                       .voice = *voice,
                                                       .pan = TORIRS_AUDIO_PAN_CENTRE,
                                                       .fade_ms = fade_ms };
     else
-        stop(s, *voice);
-    Sound_KeepClip(s, clip, (fade_ms + 19) / 20);
+        stop_voice(s, *voice);
+    Sound_KeepClipLocked(s, clip, (fade_ms + 19) / 20);
     *voice = 0;
 }
 
@@ -138,38 +139,39 @@ Sound_SetVolume(
     assert(volume >= 0);
     assert(volume <= TORIRS_AUDIO_VOLUME_MAX);
     s->volume[bus] = volume;
-    *Sound_QueueCommand(s) =
-        (struct SoundOrder){ .what = SOUND_VOLUME, .bus = bus, .volume = volume };
+    *Sound_AddCommand(s) =
+        (struct SoundCommand){ .kind = SOUND_BUS_VOLUME, .bus = bus, .volume = volume };
 }
 
 void
-Sound_Clear(struct Sound* s)
+Sound_Reset(struct Sound* s)
 {
     assert(s);
     for( int i = 0; i < s->clip_count; i++ )
     {
-        if( s->clips[i].voice )
-            stop(s, s->clips[i].voice);
-        s->clips[i].voice = 0;
+        if( s->clips[i].last_voice )
+            stop_voice(s, s->clips[i].last_voice);
+        s->clips[i].last_voice = 0;
         s->clips[i].plays_until = 0;
     }
     /* Two that hum may have one clip. */
-    for( int i = 0; i < PLACES_MOST; i++ )
+    for( int i = 0; i < MAX_SOURCES; i++ )
     {
-        if( s->sites[i].voice )
-            stop(s, s->sites[i].voice);
-        s->sites[i] = (struct SoundSite){ .of.loc = -1 };
+        if( s->sources[i].voice )
+            stop_voice(s, s->sources[i].voice);
+        s->sources[i] = (struct SoundSourceState){ .source.loc = -1 };
     }
     s->effect_count = 0;
     s->ambience = (struct SoundAmbience){ .id = -1 };
-    Sound_ForgetOldSongs(s);
-    s->music = (struct SoundMusic){ .now.id = -1, .next.id = -1, .resume = -1, .second = -1 };
+    Sound_ResetSongs2004(s);
+    s->music =
+        (struct SoundMusic){ .now.id = -1, .next.id = -1, .resume_song = -1, .swap_song = -1 };
 }
 
 /* ---- clips ---- */
 
 static struct SoundClip*
-find(
+find_clip(
     struct Sound* s,
     enum SoundKind kind,
     int id)
@@ -181,12 +183,12 @@ find(
 }
 
 void
-SoundClip_Request(
+SoundClip_RequestAsset(
     struct Sound* s,
     enum SoundKind kind,
     int id)
 {
-    struct SoundClip* clip = find(s, kind, id);
+    struct SoundClip* clip = find_clip(s, kind, id);
 
     if( !clip )
     {
@@ -204,18 +206,19 @@ SoundClip_Request(
 }
 
 struct SoundClip*
-SoundClip_Find(
+SoundClip_FindLoaded(
     struct Sound* s,
     enum SoundKind kind,
     int id)
 {
-    struct SoundClip* const clip = find(s, kind, id);
+    struct SoundClip* const clip = find_clip(s, kind, id);
 
-    return clip && clip->here ? clip : NULL;
+    return clip && clip->is_loaded ? clip : NULL;
 }
 
+/* Every clip that Sound uses, for GameCore to load or unlock (SoundClip::needed). */
 struct SoundClip*
-Sound_Clips(
+Sound_ListClips(
     struct Sound* s,
     int* out_count)
 {
@@ -224,16 +227,16 @@ Sound_Clips(
     for( int i = 0; i < s->clip_count; i++ )
         s->clips[i].needed = s->clips[i].plays_until > s->cycle;
     for( int i = 0; i < s->effect_count; i++ )
-        SoundClip_Request(s, SOUND_EFFECT, s->effects[i].id);
-    Sound_RequestNearby(s);
-    Sound_RequestSong(s);
+        SoundClip_RequestAsset(s, SOUND_EFFECT, s->effects[i].id);
+    Sound_RequestAreaClips(s);
+    Sound_RequestSongClips(s);
     *out_count = s->clip_count;
     return s->clips;
 }
 
 /* GameCore has unlocked them. */
 static void
-forget_clips(struct Sound* s)
+remove_unused_clips(struct Sound* s)
 {
     int count = 0;
 
@@ -248,16 +251,16 @@ forget_clips(struct Sound* s)
 /* The real client's: past the nearest edge of its tiles, along x and along z together, less half a
  * tile. And it sounds from the side where it stands on the map, however the camera is turned. */
 bool
-Sound_HeardAt(
+Sound_CalculateVolumeAndPan(
     struct Sound const* s,
-    struct SoundPlace const* at,
+    struct SoundPosition const* at,
     int size_x,
     int size_z,
     int* volume,
     int* pan)
 {
     int const radius = (at->radius > 0 ? at->radius : RADIUS) * TILE;
-    int const inner = at->inner * TILE;
+    int const inner = at->full_volume_radius * TILE;
     int const west = (at->x - s->x) * TILE - TILE / 2;
     int const south = (at->z - s->z) * TILE - TILE / 2;
     int const east = west + size_x * TILE;
@@ -287,40 +290,40 @@ Sound_HeardAt(
 /* ---- effects ---- */
 
 void
-Sound_Play(
+Sound_PlayEffect(
     struct Sound* s,
     int effect,
     int loops,
     int delay,
-    struct SoundPlace const* at)
+    struct SoundPosition const* at)
 {
     assert(s);
     /* A script and a sequence say -1 for none; no loops is nothing, not once (the real client's
      * rule). */
     if( effect < 0 || loops == 0 || s->volume[TORIRS_AUDIO_BUS_EFFECTS] == 0 ||
-        s->effect_count == EFFECTS_MOST )
+        s->effect_count == MAX_EFFECTS )
         return;
     s->effects[s->effect_count++] = (struct SoundEffect){
         .id = effect,
         .loops = loops > 0 ? loops - 1 : 0,
         .delay = delay,
-        .placed = at != NULL,
-        .at = at ? *at : (struct SoundPlace){ 0 },
+        .has_position = at != NULL,
+        .position = at ? *at : (struct SoundPosition){ 0 },
     };
 }
 
 void
-Sound_SetOneEffect(
+Sound_SetSingleEffectRule(
     struct Sound* s,
     bool one)
 {
     assert(s);
-    s->one_effect = one;
+    s->single_effect_rule = one;
 }
 
 /* False: it waits. */
 static bool
-step_effect(
+try_start_effect(
     struct Sound* s,
     struct SoundEffect* e)
 {
@@ -330,25 +333,25 @@ step_effect(
     int64_t until;
     bool is_again;
 
-    if( --e->delay < -LATE_MOST )
+    if( --e->delay < -MAX_CYCLES_LATE )
         return true;
-    clip = SoundClip_Find(s, SOUND_EFFECT, e->id);
+    clip = SoundClip_FindLoaded(s, SOUND_EFFECT, e->id);
     if( !clip )
         return false;
-    if( !e->led )
-        e->delay += clip->lead;
-    e->led = true;
+    if( !e->lead_added )
+        e->delay += clip->lead_cycles;
+    e->lead_added = true;
     if( e->delay >= 0 )
         return false;
-    until = s->cycle + (int64_t)clip->length * (e->loops + 1);
+    until = s->cycle + (int64_t)clip->length_cycles * (e->loops + 1);
     is_again = e->id == s->last_effect && e->loops == s->last_loops;
-    if( s->one_effect && !is_again && until <= s->effect_until )
+    if( s->single_effect_rule && !is_again && until <= s->effect_end_cycle )
         return true;
-    if( e->placed && !Sound_HeardAt(s, &e->at, 1, 1, &volume, &pan) )
+    if( e->has_position && !Sound_CalculateVolumeAndPan(s, &e->position, 1, 1, &volume, &pan) )
         return true;
-    (void)Sound_Start(s, clip, TORIRS_AUDIO_BUS_EFFECTS, volume, pan, e->loops, 0);
+    (void)Sound_StartVoice(s, clip, TORIRS_AUDIO_BUS_EFFECTS, volume, pan, e->loops, 0);
     if( !is_again )
-        s->effect_until = until;
+        s->effect_end_cycle = until;
     s->last_effect = e->id;
     s->last_loops = e->loops;
     return true;
@@ -360,7 +363,7 @@ step_effects(struct Sound* s)
     int count = 0;
 
     for( int i = 0; i < s->effect_count; i++ )
-        if( !step_effect(s, &s->effects[i]) )
+        if( !try_start_effect(s, &s->effects[i]) )
             s->effects[count++] = s->effects[i];
     s->effect_count = count;
 }
@@ -368,7 +371,7 @@ step_effects(struct Sound* s)
 /* ---- every 20 ms ---- */
 
 void
-Sound_Begin(
+Sound_BeginStep(
     struct Sound* s,
     int x,
     int z,
@@ -380,32 +383,32 @@ Sound_Begin(
     s->x = x;
     s->z = z;
     s->level = level;
-    s->anew = anew;
-    for( int i = 0; i < PLACES_MOST; i++ )
+    s->sources_listed = anew;
+    for( int i = 0; i < MAX_SOURCES; i++ )
     {
-        s->sites[i].heard = false;
-        s->sites[i].there = !anew;
+        s->sources[i].is_heard = false;
+        s->sources[i].in_world_list = !anew;
     }
 }
 
-struct SoundOrder const*
-Sound_Step(
+struct SoundCommand const*
+Sound_EndStep(
     struct Sound* s,
     int* out_count)
 {
     assert(s);
     assert(out_count);
-    if( s->orders_taken )
-        s->order_count = 0;
-    forget_clips(s);
+    if( s->commands_taken )
+        s->command_count = 0;
+    remove_unused_clips(s);
     step_effects(s);
     Sound_StepAmbience(s);
-    Sound_StepSites(s);
-    if( s->old.used )
-        Sound_StepOldSongs(s);
+    Sound_StepSources(s);
+    if( s->songs_2004.is_active )
+        Sound_StepSongs2004(s);
     else
         Sound_StepSong(s);
-    s->orders_taken = true;
-    *out_count = s->order_count;
-    return s->orders;
+    s->commands_taken = true;
+    *out_count = s->command_count;
+    return s->commands;
 }

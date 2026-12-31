@@ -126,11 +126,11 @@ teleport(
 
     open_client(&r, RECORDING, renderer);
     r.config.game.frame_locked = false;
-    r.config.slower = slower;
-    r.config.game.turns_camera = turns;
+    r.config.clock_divisor = slower;
+    r.config.game.camera_turns_always = turns;
     r.config.replay_from = TELEPORT - 3;
     begin_client(&r);
-    while( PlatformX_IsRunning(r.px) && !(asked && !r.core->world_windows[WORLDVIEW_ROOT]) )
+    while( PlatformX_IsRunning(r.px) && !(asked && !r.core->map_tasks[WORLDVIEW_ROOT]) )
     {
         bool is;
 
@@ -138,20 +138,20 @@ teleport(
         (void)frame(&r);
         if( GameCore_ServerTickCount(r.core) < r.config.replay_from )
         {
-            maps = r.core->maps.maps;
+            maps = r.core->map_loading.map_count;
             continue;
         }
-        asked |= r.core->world_windows[WORLDVIEW_ROOT] != NULL;
-        if( GameCore_IsWorldAwaited(r.core) )
+        asked |= r.core->map_tasks[WORLDVIEW_ROOT] != NULL;
+        if( GameCore_IsWorldHidden(r.core) )
         {
-            CHECK(!r.core->picture.world, "nothing of the new map is drawn");
+            CHECK(!r.core->picture.world_order, "nothing of the new map is drawn");
             /* The first one. Later a script may darken the world meanwhile. */
             if( held == 0 )
-                held_map = r.core->maps.views[WORLDVIEW_ROOT].in_use;
-            if( held_map == r.core->maps.views[WORLDVIEW_ROOT].in_use )
+                held_map = r.core->map_loading.views[WORLDVIEW_ROOT].current_number;
+            if( held_map == r.core->map_loading.views[WORLDVIEW_ROOT].current_number )
                 check_held(&r, renderer, last, held++);
         }
-        else if( GameWorld_RequestedMap(r.core->world, WORLDVIEW_ROOT) )
+        else if( GameWorld_GetRequestedMap(r.core->world, WORLDVIEW_ROOT) )
         {
             ToriMem_Free(ToriMem_Process(), last);
             last = photograph(&r, renderer);
@@ -163,13 +163,13 @@ teleport(
 
             boxes++;
             keep(renderer->name, pixels);
-            CHECK(r.core->picture.world || held > 0, "the map before is seen");
+            CHECK(r.core->picture.world_order || held > 0, "the map before is seen");
             CHECK(is_there(&r, pixels), "%s: and the box over it", renderer->name);
             ToriMem_Free(ToriMem_Process(), pixels);
         }
         was = is;
     }
-    maps = r.core->maps.maps - maps;
+    maps = r.core->map_loading.map_count - maps;
     CHECK(asked && maps > 0, "%d maps were wanted", (int)maps);
     CHECK(boxes <= (int)maps, "%d boxes", boxes);
     CHECK(!was, "and at its end there is no box");

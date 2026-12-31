@@ -13,25 +13,25 @@ enum SceneIconBorder
     SCENE_ICON_BLACK
 };
 
-/* A step works on the model that was added last; only STEP_JOIN works on all. */
+/* A step works on the model that was added last; only STEP_MERGE works on all. */
 enum BodyStep
 {
     STEP_ADD_MODEL, /* its cache id */
-    STEP_JOIN,      /* merges all models. 1: even a single one, whose vertices are welded by that */
-    STEP_COLOUR,    /* from, to */
-    STEP_TEXTURE,   /* from, to */
-    STEP_ONE_COLOUR,
+    STEP_MERGE,     /* merges all models. 1: even a single one, whose vertices are welded by that */
+    STEP_REPLACE_COLOUR,  /* from, to */
+    STEP_REPLACE_TEXTURE, /* from, to */
+    STEP_SET_COLOUR,
     STEP_MIRROR,
-    STEP_TURN, /* quarters */
-    STEP_SIZE, /* x, z, height; 128 is as it is */
-    STEP_MOVE, /* x, y, z */
+    STEP_ROTATE, /* quarters */
+    STEP_SCALE,  /* x, z, height; 128 is as it is */
+    STEP_MOVE,   /* x, y, z */
     /* After each pose, as the reference does it. */
-    STEP_POSED_TURN,
-    STEP_POSED_SIZE,
-    STEP_REST,       /* it can be posed, and this is how it stands when it is not */
-    STEP_LIGHT,      /* 1: as an actor, 0: as scenery; contrast, ambient */
-    STEP_LIGHT_HEAD, /* ambient: as an actor, but that */
-    STEP_FLAGS,      /* ToriDraw_Model::flags */
+    STEP_ROTATE_AFTER_POSE,
+    STEP_SCALE_AFTER_POSE,
+    STEP_SET_REST_POSE, /* it can be posed, and this is how it stands when it is not */
+    STEP_LIGHT,         /* 1: as an actor, 0: as scenery; contrast, ambient */
+    STEP_LIGHT_HEAD,    /* ambient: as an actor, but that */
+    STEP_FLAGS,         /* ToriDraw_Model::flags */
     STEP_ICON, /* zoom, x, y and z angle, x and y offset, border. An icon that was made before is
                   laid on it */
     STEPS

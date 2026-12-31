@@ -12,7 +12,7 @@
 #include "engine/world_builder/world_ask.h"
 #include "game/world_changes.h"
 #include "maploading/map_loading.h"
-#include "painter/drawn_map.h"
+#include "painter/painter_map.h"
 #include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
 
@@ -78,16 +78,16 @@ fragile_handle(
 {
     struct SceneCommand mine = *command;
 
-    if( mine.kind == SCENE_BEGIN )
+    if( mine.kind == SCENE_RESET )
         g_let_go_count = 0;
-    if( mine.kind == SCENE_LET_GO )
+    if( mine.kind == SCENE_RELEASE_GROUP )
     {
         CHECK_QUIET(g_let_go_count < 8192);
         g_let_go[g_let_go_count++] = g_opened[mine.id];
     }
-    if( !g_holds && mine.kind == SCENE_LET_GO )
-        mine.kind = SCENE_DROP;
-    Renderer_GL3.handle(self, &mine);
+    if( !g_holds && mine.kind == SCENE_RELEASE_GROUP )
+        mine.kind = SCENE_REMOVE_GROUP;
+    Renderer_GL3.handle_command(self, &mine);
 }
 
 /* One that was let go and is the same: it is taken. If there is none, what was let go of this place
@@ -110,26 +110,26 @@ take_let_go(struct Zone const* zone)
 static bool
 fragile_upload(
     void* self,
-    struct SceneUploadPart const* part)
+    struct SceneUploadRequest const* part)
 {
-    struct SceneUpload const* const what = part->of;
+    struct SceneUpload const* const what = part->upload;
     bool const done = Renderer_GL3.upload(self, part);
     struct Zone zone = { 0 };
     bool must;
 
-    if( !done || part->step != UPLOAD_OPEN )
+    if( !done || part->step != UPLOAD_PREPARE_CHUNKS )
         return done;
     zone.x = what->corner.x >> 10;
     zone.z = what->corner.z >> 10;
-    zone.content = what->content;
+    zone.content = what->content_hash;
     CHECK_QUIET(what->id < 1 << 18);
     g_opened[what->id] = zone;
     must = take_let_go(&zone) && g_holds;
     for( int i = 0; i < 9; i++ )
-        g_changed_came += !what->held && g_changed[i].x == zone.x && g_changed[i].z == zone.z;
+        g_changed_came += !what->was_cached && g_changed[i].x == zone.x && g_changed[i].z == zone.z;
     g_must_have += must;
     if( g_has_room || !g_holds )
-        CHECK_QUIET(what->held == must);
+        CHECK_QUIET(what->was_cached == must);
     return done;
 }
 
@@ -153,7 +153,7 @@ work_since(struct Run const* r)
     struct SceneCounts const counts = Scene_GetCounts(r->core->scene);
     struct TRSPK_ZoneTable const* const zones = trspk_bake_host_active()->zones;
     struct Work const now = {
-        counts.held, counts.bakes, zones->bytes_uploaded, zones->buffers_made
+        counts.cached_groups, counts.vertex_steps, zones->bytes_uploaded, zones->buffers_made
     };
     struct Work const work = { now.held - before.held,
                                now.bakes - before.bakes,
@@ -170,7 +170,7 @@ settle(struct Run* r)
 {
     for( int i = 0; i < 150; i++ )
         (void)frame(r);
-    CHECK_QUIET(GameCoreScheduler_Count(r->core->scheduler) == 0);
+    CHECK_QUIET(GameCoreScheduler_CountTasks(r->core->scheduler) == 0);
 }
 
 /* The pictures of the run that holds, then against those of the other. */
@@ -188,7 +188,7 @@ compare_picture(struct Run const* r)
     for( int i = 0; i < WIDTH * HEIGHT; i++ )
         lit += (now[i] & 0xffffff) != 0;
     CHECK_QUIET(lit > WIDTH * HEIGHT / 2);
-    CHECK_QUIET(GameCore_Picture(r->core)->world);
+    CHECK_QUIET(GameCore_GetPicture(r->core)->world_order);
     if( g_holds )
     {
         g_pictures[at] = now;
@@ -222,7 +222,7 @@ go_to(
         }
     WorldAsk_Centre(&ask, place.zone_x, place.zone_z, SIDE, squares, count / 2, NULL);
     ask.view = WORLDVIEW_ROOT;
-    GameCore_WantWorldWindow(r->core, &ask);
+    GameCore_RequestMap(r->core, &ask);
     settle(r);
     compare_picture(r);
     work = work_since(r);
@@ -357,25 +357,25 @@ walks_out_and_back(
 static int
 take_locs(struct Run* r)
 {
-    struct DrawnMap* const drawn = r->core->drawn[WORLDVIEW_ROOT];
+    struct PainterMap* const drawn = r->core->painter_maps[WORLDVIEW_ROOT];
     int count = 0;
 
     for( int i = 0; i < drawn->side * drawn->side; i++ )
     {
-        struct DrawnZone* const zone = &drawn->zones[i];
+        struct PainterMapZone* const zone = &drawn->zones[i];
         int k = 0;
 
         if( abs(i % drawn->side - drawn->side / 2) > 1 ||
             abs(i / drawn->side - drawn->side / 2) > 1 )
             continue;
-        while( k < zone->loc_count && !zone->locs[k].id )
+        while( k < zone->loc_count && !zone->locs[k].instance )
             k++;
         if( k == zone->loc_count )
             continue;
-        Scene_Remove(r->core->scene, zone->locs[k].id);
+        Scene_RemoveInstance(r->core->scene, zone->locs[k].instance);
         g_changed[count] = (struct Zone){ .x = drawn->base_x + i % drawn->side,
                                           .z = drawn->base_z + i / drawn->side };
-        zone->locs[k].id = 0;
+        zone->locs[k].instance = 0;
         count++;
     }
     return count;
@@ -474,7 +474,7 @@ run_all(bool holds)
     begin_client(&r);
     to_tick(&r, TICK);
     settle(&r);
-    map = &r.core->maps.views[WORLDVIEW_ROOT].window;
+    map = &r.core->map_loading.views[WORLDVIEW_ROOT].window;
     home = (struct Place){ map->base_x + map->side / 2, map->base_z + map->side / 2 };
     printf("     the recording is in zone %d, %d\n", home.zone_x, home.zone_z);
     (void)work_since(&r);
@@ -491,8 +491,8 @@ main(void)
     begin_client_test();
     g_fragile = Renderer_GL3;
     g_fragile.start = fragile_start;
-    g_fragile.lost = fragile_lost;
-    g_fragile.handle = fragile_handle;
+    g_fragile.is_lost = fragile_lost;
+    g_fragile.handle_command = fragile_handle;
     g_fragile.upload = fragile_upload;
     run_all(true);
     run_all(false);

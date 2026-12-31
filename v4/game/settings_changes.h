@@ -22,18 +22,18 @@ struct UITreeHostRequest;
 
 /* NULL: none are kept. */
 struct ToriRS_Task*
-GameCore_ReadSettings(struct GameCore* core);
-/* Into the host: before GameCore_TellScriptsClientType, which knows better for a phone. */
+GameCore_CreateSettingsLoadTask(struct GameCore* core);
+/* Into the host: before GameCore_InitScriptsClientType, which knows better for a phone. */
 void
 GameCore_ApplySettings(struct GameCore* core);
 /* The volumes as the scripts read them; and from now on a change is one. */
 void
-GameCore_BeginSettings(struct GameCore* core);
+GameCore_StartTrackingSettings(struct GameCore* core);
 void
 GameCore_StepSettings(struct GameCore* core);
 /* What was not written yet. */
 void
-GameCore_SaveLastSettings(struct GameCore* core);
+GameCore_SavePendingSettings(struct GameCore* core);
 
 /* ---- settings_pickers.c: a colour or a number is chosen in a window of the client's own ---- */
 

@@ -16,13 +16,14 @@ Es3Context_New(struct TRSPK_Renderer_ES3* es3);
 void
 Es3Context_Free(struct Es3Context* context); /* NULL is fine */
 
-/* There is nothing to draw on from now on. True: it can still be sent something. */
+/* The window has gone: the context is bound to one pixel of its own, so that commands still
+ * reach the GPU. False: it cannot be. */
 bool
-Es3Context_Leave(struct Es3Context* context);
-/* There is again. */
+Es3Context_DetachWindow(struct Es3Context* context);
+/* There is a window again. */
 void
-Es3Context_Return(struct Es3Context* context);
-/* After a picture. True, from then on: all that it had is gone. */
+Es3Context_AttachWindow(struct Es3Context* context);
+/* After a picture. True from then on: everything on the GPU is gone. */
 bool
 Es3Context_IsLost(struct Es3Context* context);
 

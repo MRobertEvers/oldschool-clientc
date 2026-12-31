@@ -18,7 +18,7 @@
 #include <stdint.h>
 
 /* One that is drawn on the page. `argb` NULL: it is not here, and nothing is drawn there. */
-struct PluginWindowPicture
+struct PluginWindowSprite
 {
     int id; /* as the page's list names it (ToriRSChromePrim::sprite_scene_id) */
     uint32_t const* argb;
@@ -44,8 +44,8 @@ struct PluginWindowContent
     int page_count;
     int page_width; /* for which it was laid out */
     int page_height;
-    int page_scale;                             /* TORIRS_CHROME_SCALEQ_ONE and up */
-    struct PluginWindowPicture const* pictures; /* filled when the page is another */
+    int page_scale;                            /* TORIRS_CHROME_SCALEQ_ONE and up */
+    struct PluginWindowSprite const* pictures; /* filled when the page is another */
     int picture_count;
 
     /* Once, now. */

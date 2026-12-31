@@ -20,7 +20,7 @@ Configs_New(struct CacheProvider* provider)
 }
 
 static void
-free_seq(struct ConfigsSeq* seq)
+free_sequence(struct ConfigsSeq* seq)
 {
     if( !seq )
         return;
@@ -34,7 +34,7 @@ Configs_Free(struct Configs* c)
     if( !c )
         return;
     for( int i = 0; c->seqs && i <= c->seq_count; i++ )
-        free_seq(c->seqs[i]);
+        free_sequence(c->seqs[i]);
     ToriMem_Free(ToriMem_Assets(), c->seqs);
     Dat1Records_Free(&c->dat1);
     ToriMem_Free(ToriMem_Assets(), c);
@@ -81,7 +81,7 @@ Configs_SetDat1Files(
     assert(c->is_dat1);
     c->dat1.files = *files;
     make_sequence_table(c, Dat1Records_CountSequences(c));
-    Dat1Components_Read(c);
+    Dat1Components_ReadInterfaces(c);
 }
 
 void
@@ -102,7 +102,7 @@ Configs_SetTables(
  * Read when it is asked for the first time, and kept by v3's provider. */
 
 bool
-Configs_Has(
+Configs_HasRecord(
     struct Configs* c,
     int kind,
     int id)
@@ -110,7 +110,7 @@ Configs_Has(
     assert(c);
     assert(c->seqs && "asked before the startup's end");
     assert(id >= 0);
-    return c->is_dat1 ? Dat1Records_Has(c, kind, id) : Dat2Records_Has(c, kind, id);
+    return c->is_dat1 ? Dat1Records_HasRecord(c, kind, id) : Dat2Records_HasRecord(c, kind, id);
 }
 
 struct ToriRS_Npctype const*
@@ -146,7 +146,7 @@ Configs_Obj(
     /* It does not know whose name a bought form has (a bond that was traded for); the store
      * does. */
     if( obj->bought_template >= 0 )
-        snprintf(obj->name, sizeof(obj->name), "%s", CfgStore_ObjName(Configs_Store(c), id));
+        snprintf(obj->name, sizeof(obj->name), "%s", CfgStore_ObjName(Configs_RecordStore(c), id));
     return CacheProvider_ObjtypeGet(c->provider, id);
 }
 
@@ -195,7 +195,7 @@ Configs_Idk(
 /* As v3 has it of an animation whose frames are here (task_sequence_decode.c finish and
  * make_skeletal, world_seq_source_toridraw.c). */
 static struct ConfigsSeq*
-make_seq(struct RSCache_Dat2ConfigSequence* s)
+new_sequence(struct RSCache_Dat2ConfigSequence* s)
 {
     struct ConfigsSeq* const seq = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*seq));
     struct World_SeqInfo* info;
@@ -250,12 +250,12 @@ Configs_Seq(
     /* The last is the defaults, for every id past the cache's. */
     at = &c->seqs[id < c->seq_count ? id : c->seq_count];
     if( !*at )
-        *at = make_seq(c->is_dat1 ? Dat1Records_Sequence(c, id) : Dat2Records_Sequence(c, id));
+        *at = new_sequence(c->is_dat1 ? Dat1Records_Sequence(c, id) : Dat2Records_Sequence(c, id));
     return *at;
 }
 
 struct ToriRS_ComponentPack const*
-Configs_Components(
+Configs_FindComponentPack(
     struct Configs* c,
     int group)
 {
@@ -283,17 +283,17 @@ Configs_SetComponents(
     assert(read);
     assert(Configs_LacksComponents(c, group) && "it is given once");
     if( c->is_dat1 )
-        Dat1Components_Renumber(c, read);
+        Dat1Components_AssignIds(c, read);
     CacheProvider_ComponentPackAdd(c->provider, group, read);
 }
 
 int
-Configs_ComponentNumber(
+Configs_TranslateComponentId(
     struct Configs* c,
     int number)
 {
     assert(c);
-    return c->is_dat1 ? Dat1Components_NumberOf(c, number) : number;
+    return c->is_dat1 ? Dat1Components_FindId(c, number) : number;
 }
 
 /* ---- whole tables ---- */
@@ -305,7 +305,7 @@ Configs_Provider(struct Configs* c)
     return c->provider;
 }
 struct CfgStore const*
-Configs_Store(struct Configs const* c)
+Configs_RecordStore(struct Configs const* c)
 {
     assert(c);
     return CacheProvider_CfgStore(c->provider);
@@ -332,20 +332,20 @@ Configs_Soundscapes(struct Configs const* c)
     return c->tables.soundscapes;
 }
 struct WevConfigTable const*
-Configs_Boats(struct Configs const* c)
+Configs_BoatTypes(struct Configs const* c)
 {
     assert(c);
     assert(c->tables.boats && "asked before the startup's end");
     return c->tables.boats;
 }
 struct ToriRS_VarClanTypes const*
-Configs_VarClans(struct Configs const* c)
+Configs_VarClanTypes(struct Configs const* c)
 {
     assert(c);
     return &c->provider->varclan_types;
 }
 struct ToriRS_GroupTypes const*
-Configs_Groups(struct Configs const* c)
+Configs_GroupTypes(struct Configs const* c)
 {
     assert(c);
     return &c->provider->group_types;

@@ -15,14 +15,13 @@ void
 GameCore_ChooseClientType(struct GameCore* core);
 /* The scripts' host is new: it is told. */
 void
-GameCore_TellScriptsClientType(struct GameCore* core);
+GameCore_InitScriptsClientType(struct GameCore* core);
 /* On any machine: what the settings show of the renderer (GameCore_SetFeatures). */
 void
-GameCore_TellScriptsRendererChoice(struct GameCore* core);
-/* Pictures a second, at most: the player's choice, and until there is one the revision's. 0: as
- * many as there are. */
+GameCore_NotifyScriptsRendererChoice(struct GameCore* core);
+/* The player's limit of the frame rate, or the revision's. 0: none. */
 int
-GameCore_MaxFps(struct GameCore const* core);
+GameCore_GetMaxFps(struct GameCore const* core);
 
 /* ---- what the platform tells (step.c) ---- */
 
@@ -40,9 +39,9 @@ GameCore_UpdateSafeArea(struct GameCore* core);
 
 /* ---- the on-screen keyboard ---- */
 
-/* The interface goes up by as much as what is typed into needs to be seen above it. */
+/* Moves the interface up while a phone's keyboard would cover the focused text field. */
 void
-GameCore_KeepFieldInSight(struct GameCore* core);
+GameCore_ScrollAboveKeyboard(struct GameCore* core);
 
 /* ---- the mark of a tap ---- */
 
@@ -50,7 +49,7 @@ GameCore_KeepFieldInSight(struct GameCore* core);
 void
 GameCore_StepPhone(struct GameCore* core);
 int
-GameCore_AnswerTreeTap(
+GameCore_AnswerTreeTapRequest(
     struct GameCore* core,
     struct UITreeHostRequest* request);
 /* Over the world, behind all else that is there. */

@@ -26,21 +26,21 @@ Device_Free(struct Device* d)
 }
 
 void
-Device_Begin(
+Device_BeginFrame(
     struct Device* d,
     uint64_t now_ms)
 {
     assert(d);
     d->now_ms = now_ms;
-    if( d->hidden_pointer.is )
+    if( d->blocked_pointer.active )
     {
-        d->input->curr.mouse_x = d->hidden_pointer.x;
-        d->input->curr.mouse_y = d->hidden_pointer.y;
+        d->input->curr.mouse_x = d->blocked_pointer.x;
+        d->input->curr.mouse_y = d->blocked_pointer.y;
     }
-    d->hidden_pointer.is = false;
-    if( d->ignored && (LibToriRS_Input_IsMouseHeld(d->input, TORIRSM_LEFT) ||
-                       LibToriRS_Input_IsMouseHeld(d->input, TORIRSM_MIDDLE) ||
-                       LibToriRS_Input_IsMouseHeld(d->input, TORIRSM_RIGHT)) )
+    d->blocked_pointer.active = false;
+    if( d->ignore_held_buttons && (LibToriRS_Input_IsMouseHeld(d->input, TORIRSM_LEFT) ||
+                                   LibToriRS_Input_IsMouseHeld(d->input, TORIRSM_MIDDLE) ||
+                                   LibToriRS_Input_IsMouseHeld(d->input, TORIRSM_RIGHT)) )
         LibToriRS_Input_Continue(d->input, now_ms);
     else
         LibToriRS_Input_Begin(d->input, now_ms);
@@ -57,7 +57,7 @@ Device_HandleCommand(
 }
 
 void
-Device_End(struct Device* d)
+Device_EndFrame(struct Device* d)
 {
     struct LibToriRS_Input const* const in = d->input;
 
@@ -65,7 +65,7 @@ Device_End(struct Device* d)
     if( in->key_event_count > 0 || in->curr.mouse_button_down[TORIRSM_LEFT] ||
         in->curr.mouse_button_down[TORIRSM_RIGHT] || in->curr.mouse_x != in->prev.mouse_x ||
         in->curr.mouse_y != in->prev.mouse_y )
-        (void)FrameClockIdle_Note(&d->idle, 1, d->now_ms, 0);
+        (void)FrameClockIdle_Note(&d->idle_clock, 1, d->now_ms, 0);
 }
 
 bool
@@ -86,16 +86,16 @@ Device_HasPointer(struct Device const* d)
 }
 
 void
-Device_HidePointer(struct Device* d)
+Device_BlockPointer(struct Device* d)
 {
     struct LibToriRS_Input* const in = d->input;
     struct LibToriRS_Input_State const now = in->curr;
 
     assert(d);
-    assert(!d->hidden_pointer.is);
-    d->hidden_pointer.is = true;
-    d->hidden_pointer.x = now.mouse_x;
-    d->hidden_pointer.y = now.mouse_y;
+    assert(!d->blocked_pointer.active);
+    d->blocked_pointer.active = true;
+    d->blocked_pointer.x = now.mouse_x;
+    d->blocked_pointer.y = now.mouse_y;
     in->curr = (struct LibToriRS_Input_State){ .time = now.time, .mouse_x = -1, .mouse_y = -1 };
     memcpy(in->curr.key_down, now.key_down, sizeof(now.key_down));
     memcpy(in->curr.key_up, now.key_up, sizeof(now.key_up));
@@ -111,7 +111,7 @@ Device_HidePointer(struct Device* d)
 }
 
 void
-Device_HideKeys(struct Device* d)
+Device_BlockKeys(struct Device* d)
 {
     assert(d);
     LibToriRS_Input_ClearKeys(d->input);

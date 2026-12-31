@@ -12,7 +12,7 @@
  * there is one. The client of 2013 ([features] inv_component_mirror) draws by the second, so there
  * it is kept under both. `at`: where to write it. */
 static int
-inventories(
+resolve_inventory_ids(
     struct GameCore const* core,
     int inv,
     int component,
@@ -33,7 +33,7 @@ inventories(
 }
 
 static void
-inventory_packet(
+handle_inventory_packet(
     struct GameCore* core,
     struct RevPacket const* packet)
 {
@@ -43,10 +43,13 @@ inventory_packet(
     int at[2];
 
     if( packet->packet_type == PKT_NAME_UPDATE_INV_FULL )
-        for( int i = inventories(core, full->inv_id, full->component_id, at) - 1; i >= 0; i-- )
+        for( int i = resolve_inventory_ids(core, full->inv_id, full->component_id, at) - 1; i >= 0;
+             i-- )
             GameCore_SetInventory(core, at[i], full->obj_ids, full->obj_counts, full->size);
     else if( packet->packet_type == PKT_NAME_UPDATE_INV_PARTIAL )
-        for( int i = inventories(core, slots->inv_id, slots->component_id, at) - 1; i >= 0; i-- )
+        for( int i = resolve_inventory_ids(core, slots->inv_id, slots->component_id, at) - 1;
+             i >= 0;
+             i-- )
             GameCore_SetInventorySlots(core, at[i], slots->entries, slots->count);
     else
         GameCore_EmptyInventory(
@@ -98,7 +101,7 @@ GameCore_HandleDataPacket(
     case PKT_NAME_UPDATE_INV_FULL:
     case PKT_NAME_UPDATE_INV_PARTIAL:
     case PKT_NAME_UPDATE_INV_STOP_TRANSMIT:
-        inventory_packet(core, packet);
+        handle_inventory_packet(core, packet);
         return true;
 
     /* The clan's lines, the friends chat, groups and the exchange: GameCore_HandleScriptPacket. */
@@ -116,7 +119,7 @@ GameCore_HandleDataPacket(
         return true;
 
     case PKT_NAME_UPDATE_PID:
-        Session_Records(core->session)->pid = packet->_update_pid.local_player_index;
+        Session_GetServerInfo(core->session)->pid = packet->_update_pid.local_player_index;
         return true;
     case PKT_NAME_UPDATE_REBOOT_TIMER:
     case PKT_NAME_SET_MULTIWAY:

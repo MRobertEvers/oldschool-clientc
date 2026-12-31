@@ -155,20 +155,20 @@ rig_open(struct Rig* r)
     r->cache_reader = CacheReader_New(
         &r->revision->cache,
         RevisionRules_CacheLimits(&r->revision->profile),
-        GameCoreScheduler_Queue(r->scheduler),
+        GameCoreScheduler_GetTaskQueue(r->scheduler),
         Background_Workers(r->background));
     r->configs = Configs_New(r->cache_reader->provider);
     task->task.vtable = &k_startup;
     strcpy(task->task.name, "Startup");
     task->rig = r;
     PT_INIT(&task->pt);
-    Strand_Post(r->strand, &task->task);
+    Strand_PostTask(r->strand, &task->task);
 }
 
 static void
 rig_close(struct Rig* r)
 {
-    GameCoreScheduler_Clear(r->scheduler);
+    GameCoreScheduler_FreeTasks(r->scheduler);
     Background_Free(r->background);
     r->background = NULL;
     Strand_Free(r->strand);
@@ -192,7 +192,7 @@ frame(
 static void
 settle(struct Rig* r)
 {
-    while( GameCoreScheduler_Count(r->scheduler) > 0 )
+    while( GameCoreScheduler_CountTasks(r->scheduler) > 0 )
         frame(r, 1000000);
 }
 
@@ -212,7 +212,7 @@ test_startup(struct Rig* r)
     int moves = 0;
     int frames = 0;
 
-    while( Strand_Count(r->strand) > 0 )
+    while( Strand_CountTasks(r->strand) > 0 )
     {
         uint64_t const at = now_us(NULL);
         uint64_t took;
@@ -491,7 +491,7 @@ open_v3(
     struct CacheProvider* const v3 = CacheMounts_OpenDat2BuildCache(mounts);
 
     CacheProvider_SetProfile(v3, &r->revision->cache);
-    CacheProvider_SetAssetQueue(v3, GameCoreScheduler_Queue(r->scheduler));
+    CacheProvider_SetAssetQueue(v3, GameCoreScheduler_GetTaskQueue(r->scheduler));
     CacheProvider_SetTaskWorkers(v3, Background_Workers(r->background));
     return v3;
 }
@@ -538,7 +538,7 @@ test_every_record(
     for( int from = 0; from < ids; from += LOADS_AT_ONCE )
     {
         for( int id = from; id < ids && id < from + LOADS_AT_ONCE; id++ )
-            GameCoreScheduler_Start(r->scheduler, v3_load(v3, kind, id));
+            GameCoreScheduler_StartTask(r->scheduler, v3_load(v3, kind, id));
         settle(r);
     }
     for( int id = 0; id < ids; id++ )
@@ -624,7 +624,7 @@ test_every_seq(
             ToriDraw_SceneNew(TORIDRAW_SCENE_SMALL, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
 
         for( int id = from; id < from + AT_ONCE; id++ )
-            GameCoreScheduler_Start(r->scheduler, CreateTask_Dat2SequenceLoad(v3, scene, id));
+            GameCoreScheduler_StartTask(r->scheduler, CreateTask_Dat2SequenceLoad(v3, scene, id));
         settle(r);
         for( int id = from; id < from + AT_ONCE; id++ )
         {
@@ -662,7 +662,7 @@ test_every_seq(
 static void
 test_store(struct Rig* r)
 {
-    struct CfgStore const* const store = Configs_Store(r->configs);
+    struct CfgStore const* const store = Configs_RecordStore(r->configs);
 
     for( int id = 0; id < (int)store->npc_count; id++ )
     {
@@ -740,9 +740,9 @@ test_tables(struct Rig* r)
     CHECK(Configs_Hitsplats(r->configs)->count == 83);
     CHECK(Configs_Healthbars(r->configs)->count == 90);
     CHECK(Configs_Soundscapes(r->configs)->count == 27);
-    CHECK(WevConfigTable_Has(Configs_Boats(r->configs), 1));
-    CHECK(Configs_VarClans(r->configs)->count > 100);
-    CHECK(Configs_Groups(r->configs)->count >= 0);
+    CHECK(WevConfigTable_Has(Configs_BoatTypes(r->configs), 1));
+    CHECK(Configs_VarClanTypes(r->configs)->count > 100);
+    CHECK(Configs_GroupTypes(r->configs)->count >= 0);
     CHECK(r->varps.varp_type_count > 6000);
     CHECK(r->varps.varbit_count > 20000);
     /* The first five are single bits of varp 318. */

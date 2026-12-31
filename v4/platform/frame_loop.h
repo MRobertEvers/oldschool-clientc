@@ -4,9 +4,9 @@
 /*
  * THE FRAME, for every platform:
  *
- *     FrameLoop_Begin          input, packets, and what of the platform has changed
- *     FrameLoop_Step           while( GameCore_Step(io) ) PumpIO(io);
- *     FrameLoop_Draw           DrawFrame();
+ *     FrameLoop_BeginFrame          input, packets, and what of the platform has changed
+ *     FrameLoop_RunStep           while( GameCore_Step(io) ) PumpIO(io);
+ *     FrameLoop_DrawFrame           DrawFrame();
  *     FrameLoop_RunTasks       post-frame work, until then at most: the same with the game's Tasks
  *
  * Nothing here waits. When that is done again, and what is done with the time until the next frame,
@@ -27,30 +27,32 @@ struct FrameLoop
     struct PlatformX* px;
     struct GameCore* core;
     struct IoQueue* io;
-    uint64_t number;                        /* of the frame, from 0 */
-    uint64_t began_us;                      /* it, */
-    uint64_t next_us;                       /* and when the one after it is to begin */
-    struct PlatformFeatures const* changed; /* since the frame before. NULL: nothing has */
+    uint64_t frame_number;                           /* of the frame, from 0 */
+    uint64_t began_us;                               /* it, */
+    uint64_t next_frame_us;                          /* and when the one after it is to begin */
+    struct PlatformFeatures const* changed_features; /* since the frame before. NULL: nothing has */
 };
 
-/* `px` has been opened and is not taken. */
+/* `px` is open and stays the caller's. */
 void
 FrameLoop_Open(
     struct FrameLoop* loop,
     struct PlatformX* px,
     struct PlatformConfig const* config);
-/* The renderer and the mixer end, for they read what is the game's; then the game goes, and its
- * queue. */
+/* Stops renderer and sound, then frees the game, then the queue. */
 void
 FrameLoop_Close(struct FrameLoop* loop);
 
 void
-FrameLoop_Begin(struct FrameLoop* loop);
+FrameLoop_BeginFrame(struct FrameLoop* loop);
+
+/* Runs GameCore_Step until this frame's picture is made, and pumps IO whenever the game asks for
+ * it. */
 void
-FrameLoop_Step(struct FrameLoop* loop);
-/* `is_seen`: false for a page that is hidden. The last picture stands. */
+FrameLoop_RunStep(struct FrameLoop* loop);
+/* Draws the picture. `is_seen` false: the page is hidden, and nothing is drawn. */
 void
-FrameLoop_Draw(
+FrameLoop_DrawFrame(
     struct FrameLoop* loop,
     bool is_seen);
 void

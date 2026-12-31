@@ -7,27 +7,27 @@
 #include <assert.h>
 #include <string.h>
 
-static struct ComingFile*
-find(
+static struct IncomingMapFile*
+find_incomplete_file(
     struct MapFiles* m,
     int square,
     bool locs)
 {
     for( int i = 0; i < m->count; i++ )
         if( m->files[i].file.square == square && m->files[i].file.locs == locs &&
-            !m->files[i].whole )
+            !m->files[i].complete )
             return &m->files[i];
     return NULL;
 }
 
-static struct ComingFile*
-begin_file(
+static struct IncomingMapFile*
+add_file(
     struct MapFiles* m,
     int square,
     bool locs,
     int total)
 {
-    struct ComingFile* coming;
+    struct IncomingMapFile* coming;
 
     if( m->count == m->capacity )
     {
@@ -37,7 +37,7 @@ begin_file(
         assert(m->files);
     }
     coming = &m->files[m->count++];
-    *coming = (struct ComingFile){
+    *coming = (struct IncomingMapFile){
         .file = { .square = square, .locs = locs, .size = total }
     };
     coming->file.bytes = ToriMem_Calloc(ToriMem_Net(), 1, (size_t)total);
@@ -55,7 +55,7 @@ MapFiles_AddPiece(
     uint8_t const* bytes,
     int size)
 {
-    struct ComingFile* coming;
+    struct IncomingMapFile* coming;
 
     assert(m);
     assert(bytes || size == 0);
@@ -70,9 +70,9 @@ MapFiles_AddPiece(
             total);
         return;
     }
-    coming = find(m, square, locs);
+    coming = find_incomplete_file(m, square, locs);
     if( !coming )
-        coming = begin_file(m, square, locs, total);
+        coming = add_file(m, square, locs, total);
     if( coming->file.size != total )
         TORIRS_ERR("map %d,%d: it has two sizes\n", square >> 8, square & 0xff);
     else if( size > 0 )
@@ -80,21 +80,21 @@ MapFiles_AddPiece(
 }
 
 void
-MapFiles_EndFile(
+MapFiles_MarkComplete(
     struct MapFiles* m,
     int square,
     bool locs)
 {
-    struct ComingFile* coming;
+    struct IncomingMapFile* coming;
 
     assert(m);
-    coming = find(m, square, locs);
+    coming = find_incomplete_file(m, square, locs);
     if( coming )
-        coming->whole = true;
+        coming->complete = true;
 }
 
 static void
-take_out(
+remove_file(
     struct MapFiles* m,
     int at)
 {
@@ -102,17 +102,17 @@ take_out(
 }
 
 bool
-MapFiles_Next(
+MapFiles_TakeComplete(
     struct MapFiles* m,
     struct MapFile* file)
 {
     assert(m);
     assert(file);
     for( int i = 0; i < m->count; i++ )
-        if( m->files[i].whole )
+        if( m->files[i].complete )
         {
             *file = m->files[i].file;
-            take_out(m, i);
+            remove_file(m, i);
             return true;
         }
     return false;

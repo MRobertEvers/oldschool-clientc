@@ -18,7 +18,7 @@
 
 /* As v3's interface has it (UITreeSceneBridge_EnsureModel). */
 static bool
-make_model(
+create_model(
     struct CacheProvider* p,
     int cache_id,
     union SceneData* out)
@@ -37,7 +37,7 @@ make_model(
 }
 
 static bool
-make_sprite(
+create_sprite(
     struct CacheProvider* p,
     int cache_id,
     union SceneData* out)
@@ -53,7 +53,7 @@ make_sprite(
 }
 
 static bool
-make_font(
+create_font(
     struct CacheProvider* p,
     int cache_id,
     union SceneData* out)
@@ -67,7 +67,7 @@ make_font(
 
 /* The pixels stay the provider's, which keeps them for good. */
 static bool
-make_texture(
+create_texture(
     struct CacheProvider* p,
     int cache_id,
     union SceneData* out)
@@ -95,7 +95,7 @@ make_texture(
 
 /* v3's loader puts an empty one for what the cache has not. */
 static bool
-make_animation(
+find_animation(
     struct ToriDraw_Scene* drawn,
     int cache_id,
     union SceneData* out)
@@ -110,7 +110,7 @@ make_animation(
 }
 
 static bool
-make_sound(
+create_sound(
     struct CacheProvider* p,
     int cache_id,
     union SceneData* out)
@@ -151,10 +151,10 @@ SceneLoads_ConvertAsset(
     assert(kind < SCENE_SONG);
     assert(out);
     memset(out, 0, sizeof(*out));
-    return kind == SCENE_MODEL       ? make_model(records, cache_id, out)
-           : kind == SCENE_SPRITE    ? make_sprite(records, cache_id, out)
-           : kind == SCENE_FONT      ? make_font(records, cache_id, out)
-           : kind == SCENE_TEXTURE   ? make_texture(records, cache_id, out)
-           : kind == SCENE_ANIMATION ? make_animation(drawn, cache_id, out)
-                                     : make_sound(records, cache_id, out);
+    return kind == SCENE_MODEL       ? create_model(records, cache_id, out)
+           : kind == SCENE_SPRITE    ? create_sprite(records, cache_id, out)
+           : kind == SCENE_FONT      ? create_font(records, cache_id, out)
+           : kind == SCENE_TEXTURE   ? create_texture(records, cache_id, out)
+           : kind == SCENE_ANIMATION ? find_animation(drawn, cache_id, out)
+                                     : create_sound(records, cache_id, out);
 }

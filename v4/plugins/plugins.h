@@ -33,36 +33,37 @@ struct PluginDrawing
     struct UITreeEntityOverlay* items;
     int count;
     int cap;
-    struct PanelOverlayStage* wells; /* not NULL: all goes there. A page's has a box, and a scale */
+    struct PanelOverlayStage*
+        panel_stage; /* not NULL: all goes there. A page's has a box, and a scale */
 };
 
 /* The latest animations that the server gave locs, the oldest first: a plugin
  * may ask for them when it likes. */
 enum
 {
-    PLUGIN_LOC_ANIMS = 64,
-    PLUGIN_SHOTS = 4,        /* in one picture, as in v3 */
-    PLUGIN_LOCS_KNOWN = 1024 /* a power of two */
+    PLUGIN_MAX_LOC_ANIMS = 64,
+    PLUGIN_MAX_SCREENSHOTS = 4,   /* in one picture, as in v3 */
+    PLUGIN_LOC_LOOKUP_SIZE = 1024 /* a power of two */
 };
 
 /* A tile that is marked as part of the ground: what stands on it is drawn over
  * it. */
-struct PluginMark
+struct PluginGroundMark
 {
     int x; /* of the map in use, and its level */
     int z;
     int level;
-    int y;         /* the height of its south-west corner */
-    uint32_t fill; /* 0xAARRGGBB */
-    uint32_t line;
+    int y;                /* the height of its south-west corner */
+    uint32_t fill_colour; /* 0xAARRGGBB */
+    uint32_t line_colour;
     int line_width; /* pixels; 0: none */
-    int first;      /* on the canvas: Plugins::on_ground's, so many */
-    int count;
+    int first_item; /* on the canvas: Plugins::drawn_on_ground's, so many */
+    int item_count;
 };
 
 /* What scripts have marked in the world, as it is to look
- * (game/plugin_exec_marked.c). */
-struct PluginMarked
+ * (game/plugin_exec_highlights.c). */
+struct PluginHighlights
 {
     struct ToriRS_HighlightItem* items;
     int count;
@@ -76,40 +77,42 @@ struct Plugins
     struct RS_SaveDebounce save;
 
     /* For the next picture (struct Picture has them). */
-    struct PluginShot* shots; /* NULL: none was ever wanted */
-    int shot_count;
+    struct PluginShot* screenshots; /* NULL: none was ever wanted */
+    int screenshot_count;
     char open_url[512]; /* "": none */
 
     /* The pictures of plugins, by the host's number for them: Scene's ids. 0:
      * none. */
     int images[TORIRS_PLUGIN_IMAGES_MAX];
 
-    struct ToriRS_LocAnimSnapshot loc_anims[PLUGIN_LOC_ANIMS];
+    struct ToriRS_LocAnimSnapshot loc_anims[PLUGIN_MAX_LOC_ANIMS];
     int loc_anim_count;
-    struct ToriRS_GroundItemSnapshot* items; /* GameCore_SnapshotItemsForPlugins. NULL: none */
-    int item_count;
+    struct ToriRS_GroundItemSnapshot*
+        ground_items; /* GameCore_SnapshotItemsForPlugins. NULL: none */
+    int ground_item_count;
     struct ToriTelemetrySnapshot* telemetry; /* when one asked last. NULL: none has */
     uint64_t telemetry_at_us;
-    uint64_t telemetry_asked; /* so often */
+    uint64_t telemetry_requests; /* so often */
 
-    struct PluginMarked marked;
-    struct PluginMarked marked_locs;
-    int marked_locs_of; /* the count of changes to the marks that these are of.
+    struct PluginHighlights highlights;
+    struct PluginHighlights highlighted_locs;
+    int highlighted_locs_version; /* the count of changes to the marks that these are of.
                            -1: another loc is there now */
 
-    struct PluginDrawing over_world; /* behind the interface */
-    struct PluginDrawing over_all;   /* behind the menu alone */
-    struct PluginDrawing on_panel;   /* a page of a plugin; its own pixels */
-    struct PluginDrawing* drawing;   /* the one that is drawn into now; NULL: none */
-    struct PluginDrawing on_ground;  /* the marks as they are on the canvas, for a painter */
-    struct PluginMark* marks;
-    int mark_count;
-    int mark_cap;
-    struct PictureMark* placed;   /* those that are seen, for the picture */
-    struct UITreeEmitDesc* entry; /* over_all's in the interface's list. NULL: it has none */
+    struct PluginDrawing drawn_over_world; /* behind the interface */
+    struct PluginDrawing drawn_over_all;   /* behind the menu alone */
+    struct PluginDrawing drawn_on_panel;   /* a page of a plugin; its own pixels */
+    struct PluginDrawing* active_drawing;  /* the one that is drawn into now; NULL: none */
+    struct PluginDrawing drawn_on_ground;  /* the marks as they are on the canvas, for a painter */
+    struct PluginGroundMark* ground_marks;
+    int ground_mark_count;
+    int ground_mark_capacity;
+    struct PictureGroundMark* visible_marks; /* those that are seen, for the picture */
+    struct UITreeEmitDesc*
+        over_all_entry; /* drawn_over_all's in the interface's list. NULL: it has none */
     /* The marks, for a renderer that tests depth: their insides, then their
      * lines. NULL: none. */
-    struct ToriRS_WorldOverlayVertex* triangles;
+    struct ToriRS_WorldOverlayVertex* mark_triangles;
 
     /* Where a loc is in World's pool, by its EntityId: plugins ask for the same
      * few in every picture, and the pool has thousands. An id that is not there
@@ -117,17 +120,18 @@ struct Plugins
     struct
     {
         int entity;
-        int at; /* -1: nowhere */
-    } locs[PLUGIN_LOCS_KNOWN];
+        int pool_index; /* -1: nowhere */
+    } loc_lookup[PLUGIN_LOC_LOOKUP_SIZE];
 };
 
-/* Do these settings, as the file has them, switch one of the player's plugins on, or set how the
- * client is to behave (v3's feature-flags, which is one of them)? */
+/* Whether these settings switch on one of the player's plugins, or change how the client behaves
+ * (v3's plugin feature-flags). */
 bool
 Plugins_HasSavedSettings(char const* text);
 
-/* A host without plugins: GameCore registers those that there are
- * (PluginRegistry_RegisterAll). `settings` NULL: nothing is kept. */
+/* `all`: the player's plugins too; else only those that the client's own settings switch on
+ * (nxt_highlight and the like). None starts before CreateTask_PluginBoot has ended. `settings`
+ * NULL: nothing is saved. */
 struct Plugins*
 Plugins_New(
     struct ToriRS_PluginEngine const* answers,
@@ -135,14 +139,12 @@ Plugins_New(
 void
 Plugins_Free(struct Plugins* p); /* NULL is fine */
 
-/* Is there anything new to be written, and has it been so for a while? `now`:
- * cycles. */
+/* The settings were changed some time ago and have to be saved now. */
 bool
-Plugins_SaveDue(
+Plugins_TakeSaveDue(
     struct Plugins* p,
     uint64_t now);
-/* The file that a plugin keeps under this name, beside the settings. False:
- * nothing is kept. */
+/* The path of a plugin's own file with this name, beside the settings. False: nothing is saved. */
 bool
 Plugins_FilePath(
     struct Plugins const* p,
@@ -151,8 +153,9 @@ Plugins_FilePath(
     char* out,
     int size);
 
+/* A packet has animated a loc: plugins may ask for the latest ones. */
 void
-Plugins_NoteLocAnim(
+Plugins_AddLocAnim(
     struct Plugins* p,
     struct ToriRS_LocAnimSnapshot const* anim);
 
@@ -160,16 +163,16 @@ Plugins_NoteLocAnim(
  * returns how many entries it took ---- */
 
 void
-Plugins_AddMark(
+Plugins_AddGroundMark(
     struct Plugins* p,
-    struct PluginMark const* mark);
+    struct PluginGroundMark const* mark);
 
 int
-PluginDrawing_Add(
+PluginDrawing_AddItem(
     struct PluginDrawing* d,
     struct UITreeEntityOverlay const* item);
 int
-PluginDrawing_Line(
+PluginDrawing_AddLine(
     struct PluginDrawing* d,
     int x0,
     int y0,
@@ -177,9 +180,9 @@ PluginDrawing_Line(
     int y1,
     uint32_t rgb,
     int width);
-/* `alpha` 0: its border alone. */
+/* A filled rectangle; with `alpha` 0 only its border. */
 int
-PluginDrawing_Rect(
+PluginDrawing_AddRect(
     struct PluginDrawing* d,
     int x,
     int y,
@@ -187,10 +190,9 @@ PluginDrawing_Rect(
     int h,
     uint32_t rgb,
     int alpha);
-/* Any polygon, filled as by the even-odd rule, and its border: each if its own
- * number is not 0. */
+/* A polygon with a fill (even-odd rule) and a border, each if its number is not 0. */
 int
-PluginDrawing_Polygon(
+PluginDrawing_AddPolygon(
     struct PluginDrawing* d,
     int const* xs,
     int const* ys,

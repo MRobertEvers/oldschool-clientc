@@ -21,7 +21,7 @@
 #define TEXT_MARKUP_ESCAPED_SIZE(letters) ((letters) * 4 + 1)
 
 static inline void
-TextMarkup_Escape(
+TextMarkup_EscapeText(
     char const* text,
     bool keeps_at_tags,
     char* escaped,
@@ -55,7 +55,7 @@ TextMarkup_EscapeAll(
     char* escaped,
     size_t size)
 {
-    TextMarkup_Escape(text, false, escaped, size);
+    TextMarkup_EscapeText(text, false, escaped, size);
 }
 
 /* "@red@" stays markup. */
@@ -65,7 +65,7 @@ TextMarkup_EscapeAngleBrackets(
     char* escaped,
     size_t size)
 {
-    TextMarkup_Escape(text, true, escaped, size);
+    TextMarkup_EscapeText(text, true, escaped, size);
 }
 
 #endif

@@ -33,7 +33,7 @@ enum
 /* ---- the answers ---- */
 
 static SceneId
-sprite_of(
+create_sprite(
     struct GameCore* core,
     struct WorldMapRequest const* asked)
 {
@@ -42,7 +42,7 @@ sprite_of(
 
     assert(pixels);
     memcpy(pixels, asked->pixels, bytes);
-    return Scene_LockMade(
+    return Scene_AddLockedSprite(
         core->scene, ToriDraw_SpriteNewFromArgbOwned(pixels, asked->width, asked->height));
 }
 
@@ -76,14 +76,14 @@ list_icons(
 
 /* The players that this client knows, on the surface or wherever the map shows. */
 static void
-list_people(
+list_players(
     struct GameCore* core,
     int area_id)
 {
     struct ToriRS_WorldMapArea const* const area = RS_WorldMap_Area(core->cs2->worldmap, area_id);
     struct World const* const world =
         GameWorld_HasMap(core->world, WORLDVIEW_ROOT) ? GameWorld_GetRootMap(core->world) : NULL;
-    struct HeatPoint* const people = ToriMem_Alloc(
+    struct HeatmapPoint* const people = ToriMem_Alloc(
         ToriMem_Ui(), (size_t)(world ? world->entities.player.count + 1 : 1) * sizeof(*people));
     struct WorldEntity_Player const* player;
     int count = 0;
@@ -101,7 +101,7 @@ list_people(
                 &people[count].y) )
             count++;
     }
-    WorldMap_SetPeople(&core->world_map, people, count);
+    WorldMap_SetPlayers(&core->world_map, people, count);
     ToriMem_Free(ToriMem_Ui(), people);
 }
 
@@ -111,7 +111,7 @@ update_element(
     struct WorldMapRequest const* asked)
 {
     struct RS_WorldMapState const* const said = core->cs2->worldmap;
-    union SceneData const* const data = Scene_Get(core->scene, asked->sprite);
+    union SceneData const* const data = Scene_GetAsset(core->scene, asked->sprite);
     struct ToriDraw_Sprite const* const sprite = data ? data->sprite.frames[0] : NULL;
 
     WorldMap_UpdateElement(
@@ -128,7 +128,7 @@ update_element(
 }
 
 static int
-underlay_rgb(
+get_underlay_rgb(
     struct CacheProvider* provider,
     int id)
 {
@@ -139,7 +139,7 @@ underlay_rgb(
 
 /* As the ground of the world has it, from its texture if it has one; a little darker. */
 static int
-overlay_rgb(
+get_overlay_rgb(
     struct CacheProvider* provider,
     int id)
 {
@@ -164,7 +164,7 @@ overlay_rgb(
 }
 
 static void
-answer(
+handle_world_map_request(
     struct GameCore* core,
     struct WorldMapRequest const* asked)
 {
@@ -177,19 +177,19 @@ answer(
     switch( asked->kind )
     {
     case WORLDMAP_FREE_SPRITE:
-        Scene_Unlock(core->scene, asked->sprite);
+        Scene_UnlockAsset(core->scene, asked->sprite);
         break;
     case WORLDMAP_FREE_TILES:
         CacheProvider_WorldMapGeographyRelease(provider, tiles); /* a quarter of a megabyte */
         break;
     case WORLDMAP_MAKE_SPRITE:
-        WorldMap_SetSprite(map, asked, sprite_of(core, asked));
+        WorldMap_SetSprite(map, asked, create_sprite(core, asked));
         break;
     case WORLDMAP_LIST_ICONS:
         list_icons(core, asked->area);
         break;
-    case WORLDMAP_LIST_PEOPLE:
-        list_people(core, asked->area);
+    case WORLDMAP_LIST_PLAYERS:
+        list_players(core, asked->area);
         break;
     case WORLDMAP_UPDATE_ELEMENT:
         update_element(core, asked);
@@ -200,40 +200,40 @@ answer(
             map,
             asked->id,
             element ? element->category : -1,
-            element ? GameCore_LoadGraphic(core, element->sprite_id) : 0);
+            element ? GameCore_LoadSprite(core, element->sprite_id) : 0);
         break;
     case WORLDMAP_FIND_TILES:
         WorldMap_SetTiles(map, asked, CacheProvider_WorldMapGeographyGet(provider, tiles));
         break;
     case WORLDMAP_FIND_UNDERLAY:
-        WorldMap_SetFloor(map, asked, underlay_rgb(provider, asked->id));
+        WorldMap_SetFloorColour(map, asked, get_underlay_rgb(provider, asked->id));
         break;
     case WORLDMAP_FIND_OVERLAY:
-        WorldMap_SetFloor(map, asked, overlay_rgb(provider, asked->id));
+        WorldMap_SetFloorColour(map, asked, get_overlay_rgb(provider, asked->id));
         break;
     case WORLDMAP_FIND_LOC:
         loc = Configs_Loc(core->configs, asked->id);
-        WorldMap_AddLoc(
+        WorldMap_AddLocType(
             map,
             &(struct WorldMapLoc){ .element = loc->map_function_id,
-                                   .drawing = loc->map_scene_id,
+                                   .sprite_index = loc->map_scene_id,
                                    .size_x = loc->size_x,
                                    .size_z = loc->size_z,
-                                   .door = loc->is_interactive });
+                                   .is_door = loc->is_interactive });
         break;
-    case WORLDMAP_DRAW_PIECE:
-        WorldMap_DrawPiece(map, core->minimap.drawings, core->minimap.drawing_count);
+    case WORLDMAP_DRAW_COLUMNS:
+        WorldMap_DrawColumns(map, core->minimap.loc_sprites, core->minimap.loc_sprite_count);
         break;
     }
 }
 
 void
-GameCore_AnswerWorldMap(struct GameCore* core)
+GameCore_HandleWorldMapRequests(struct GameCore* core)
 {
     struct WorldMapRequest asked;
 
     while( WorldMap_NextRequest(&core->world_map, &asked) && asked.kind < WORLDMAP_FIND_ELEMENT )
-        answer(core, &asked);
+        handle_world_map_request(core, &asked);
 }
 
 /* ---- the Task ---- */
@@ -248,7 +248,7 @@ struct Task_WorldMap
 
 /* What has to be loaded before the answer. NULL: nothing, or it is here. */
 static struct ToriRS_Task*
-loader(
+create_load_task(
     struct GameCore* core,
     struct WorldMapRequest const* asked)
 {
@@ -278,7 +278,7 @@ loader(
 
 /* And after that: an overlay's texture says its colour. */
 static struct ToriRS_Task*
-texture_loader(
+create_texture_load_task(
     struct GameCore* core,
     struct WorldMapRequest const* asked)
 {
@@ -293,7 +293,7 @@ texture_loader(
 }
 
 static enum ToriRS_TaskStep
-missing_step(
+world_map_step(
     struct ToriRS_Task* task,
     struct ToriRS_Pass* pass)
 {
@@ -303,17 +303,17 @@ missing_step(
     PT_BEGIN(&self->pt);
     while( WorldMap_NextRequest(&core->world_map, &self->asked) )
     {
-        if( self->asked.kind == WORLDMAP_DRAW_PIECE )
+        if( self->asked.kind == WORLDMAP_DRAW_COLUMNS )
             TASK_YIELD_BEFORE(self, LEDGER_SCAN, 1);
-        TASK_AWAIT_TASK_IF(self, loader(core, &self->asked));
-        TASK_AWAIT_TASK_IF(self, texture_loader(core, &self->asked));
-        answer(core, &self->asked);
+        TASK_AWAIT_TASK_IF(self, create_load_task(core, &self->asked));
+        TASK_AWAIT_TASK_IF(self, create_texture_load_task(core, &self->asked));
+        handle_world_map_request(core, &self->asked);
     }
     PT_END(&self->pt);
 }
 
 static void
-missing_free(struct ToriRS_Task* task)
+world_map_free(struct ToriRS_Task* task)
 {
     struct Task_WorldMap* const self = (struct Task_WorldMap*)task;
 
@@ -321,7 +321,8 @@ missing_free(struct ToriRS_Task* task)
     ToriMem_Free(ToriMem_Ui(), self);
 }
 
-static struct ToriRS_TaskVTable const k_missing = { .step = missing_step, .free = missing_free };
+static struct ToriRS_TaskVTable const k_world_map = { .step = world_map_step,
+                                                      .free = world_map_free };
 
 void
 GameCore_StartWorldMapTask(struct GameCore* core)
@@ -333,10 +334,10 @@ GameCore_StartWorldMapTask(struct GameCore* core)
         return;
     self = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*self));
     assert(self);
-    self->task.vtable = &k_missing;
+    self->task.vtable = &k_world_map;
     strcpy(self->task.name, "WorldMap");
     self->core = core;
     PT_INIT(&self->pt);
     core->world_map_task = &self->task;
-    GameCoreScheduler_Start(core->scheduler, &self->task);
+    GameCoreScheduler_StartTask(core->scheduler, &self->task);
 }

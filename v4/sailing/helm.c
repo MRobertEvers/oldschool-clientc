@@ -17,7 +17,7 @@ enum
     ROLE_CAPTAIN = 10,
     /* What one of the crew may be set to do. */
     DUTY_HELM = 3,
-    DUTY_HELM_TOO = 4,
+    DUTY_HELM_SECOND = 4,
     ARROW_NEAREST = 512, /* four tiles from the boat */
     ARROW_OVER_WATER = 8
 };
@@ -81,7 +81,7 @@ SailingHelm_CanSteer(
     {
         int const duty = read_varbit(varps, ids->crew_duty_varbit[i]);
 
-        if( (duty == DUTY_HELM || duty == DUTY_HELM_TOO) &&
+        if( (duty == DUTY_HELM || duty == DUTY_HELM_SECOND) &&
             read_varbit(varps, ids->crew_roster_varbit[i]) > 0 )
             return true;
     }

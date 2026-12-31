@@ -2,8 +2,8 @@
  * v3's sealed tasks among the scheduler's Tasks, without a thread: reads and unpacking of
  * cache.osrs243, when that is there. `make -C v4 test-background`. With the thread: worker_test.c.
  */
-#include "game/background.h"
 #include "game/game_host.h"
+#include "game/worker_and_library.h"
 #include "platform/platform_x_io.h"
 #include "scheduler/game_core_scheduler.h"
 #include "task/kinds/task_archive_bytes.h"
@@ -102,7 +102,7 @@ start_unpacked(
     self->key = TaskArchiveBytes_Key(table, archive);
     self->size = size;
     PT_INIT(&self->pt);
-    GameCoreScheduler_Start(g_s, &self->task);
+    GameCoreScheduler_StartTask(g_s, &self->task);
 }
 
 static void
@@ -134,7 +134,7 @@ test_v3_reads(void)
         g_b = Background_New(g_s, NULL, how == 1);
         start_unpacked(RSCACHE_DAT2_TABLE_CONFIGS, RSCACHE_DAT2_CONFIG_KIND_LOCS, &sizes[how][0]);
         start_unpacked(RSCACHE_DAT2_TABLE_SPRITES, 0, &sizes[how][1]);
-        while( GameCoreScheduler_Count(g_s) > 0 && frames < (how == 2 ? 3 : 10000) )
+        while( GameCoreScheduler_CountTasks(g_s) > 0 && frames < (how == 2 ? 3 : 10000) )
         {
             uint64_t const until = real_now(NULL) + 1000;
             uint64_t now;
@@ -159,8 +159,8 @@ test_v3_reads(void)
         if( how == 1 )
             CHECK(frames == 1);
         if( how == 2 )
-            CHECK(GameCoreScheduler_Count(g_s) > 0);
-        GameCoreScheduler_Clear(g_s);
+            CHECK(GameCoreScheduler_CountTasks(g_s) > 0);
+        GameCoreScheduler_FreeTasks(g_s);
         Background_Free(g_b);
         GameCoreScheduler_Free(g_s);
         free_queue();

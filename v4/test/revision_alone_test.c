@@ -71,10 +71,10 @@ test_243(void)
     CHECK(RevConfigRefs_Get(&r->refs, "seq", "human_readyanim") == 808);
     CHECK(RevConfigRefs_Get(&r->refs, "seq", "no such name") == -1);
     CHECK(RevConfigRefs_FontCacheId(&r->refs, "b12", 0) == 496);
-    CHECK(UITree_RoleFind(&r->roles, "report_button") != 0);
-    CHECK(UITree_RoleFind(&r->roles, "no such name") == 0);
-    CHECK(strcmp(RS_LoginReplies_String(&r->words, "loading_config"), "Loading config") == 0);
-    CHECK(RS_LoginReplies_Get(&r->words, 3));
+    CHECK(UITree_RoleFind(&r->component_roles, "report_button") != 0);
+    CHECK(UITree_RoleFind(&r->component_roles, "no such name") == 0);
+    CHECK(strcmp(RS_LoginReplies_String(&r->texts, "loading_config"), "Loading config") == 0);
+    CHECK(RS_LoginReplies_Get(&r->texts, 3));
     CHECK(r->preload.count > 5);
     CHECK(r->title.sprite_count > 5);
     CHECK(r->title.font_count > 0);
@@ -148,7 +148,7 @@ test_every_manifest(void)
         CHECK(strcmp(r->protocol, k_manifests[i].protocol) == 0);
         CHECK(r->cache.revision == k_manifests[i].revision);
         CHECK((r->cache.epoch == RSCACHE_EPOCH_DAT1) == k_manifests[i].is_old);
-        CHECK((r->frame.op_count > 0) == k_manifests[i].is_old);
+        CHECK((r->gameframe.op_count > 0) == k_manifests[i].is_old);
         CHECK(r->title.op_count > 0);
         Revision_Free(r);
     }

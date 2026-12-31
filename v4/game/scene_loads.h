@@ -4,7 +4,7 @@
 /*
  * Loads the assets that Scene requests (Scene_NextRequest), with v3's loaders. scene_loads.c has
  * the Task that does one request, scene_assets.c converts a loaded record into Scene's form, and
- * scene_bodies.c loads the models of a body. Included by game/ alone.
+ * build_model_task.c loads the models of a body. Included by game/ alone.
  */
 #include "scene/commands.h"
 
@@ -37,10 +37,10 @@ SceneLoads_ConvertAsset(
     int cache_id,
     union SceneData* out);
 
-/* scene_bodies.c. At its end `*is_made` says whether `out` has the body; false: the cache does not
- * have all its models. */
+/* build_model_task.c. At its end `*is_made` says whether `out` has the body; false: the cache does
+ * not have all its models. */
 struct ToriRS_Task*
-CreateTask_BuildBody(
+CreateTask_BuildModel(
     struct Scene* scene,
     struct CacheProvider* records,
     struct SceneRequest const* request,

@@ -77,7 +77,7 @@ main(void)
 
     for( g_row = 0; g_row < ROWS; g_row++ )
     {
-        struct CanvasAsk const ask = {
+        struct CanvasConstraints const ask = {
             .window_width = k_rows[g_row].window_width,
             .window_height = k_rows[g_row].window_height,
             .density_percent = k_rows[g_row].density,
@@ -86,25 +86,27 @@ main(void)
             .strip_width = 42,
             .fixed = k_rows[g_row].fixed,
             .percent = k_rows[g_row].percent,
-            .counts_points = k_rows[g_row].points,
+            .percent_of_points = k_rows[g_row].points,
             .fit = k_rows[g_row].fit,
-            .most_height = k_rows[g_row].most_height,
+            .max_height = k_rows[g_row].most_height,
         };
-        struct Canvas const canvas = Canvas_Fit(&ask);
+        struct Canvas const canvas = Canvas_CalculateSize(&ask);
         struct ClientScalePresent const placed =
             Canvas_PlaceInWindow(&canvas, ask.window_width, ask.window_height);
 
         CHECK(canvas.width == k_rows[g_row].width);
         CHECK(canvas.height == k_rows[g_row].height);
-        CHECK(canvas.shown_percent == k_rows[g_row].shown);
+        CHECK(canvas.actual_percent == k_rows[g_row].shown);
         CHECK(canvas.window_width == k_rows[g_row].asked_width);
         CHECK(canvas.window_height == k_rows[g_row].asked_height);
         CHECK(placed.render_w == k_rows[g_row].filled_width);
         CHECK(placed.render_h == k_rows[g_row].filled_height);
         CHECK(canvas.width >= 807 && canvas.height >= 503);
-        CHECK(!canvas.lowered_to_fit == (canvas.shown_percent >= ask.percent || canvas.rounded));
-        CHECK(canvas.rounded == (ask.fit == CLIENT_SCALE_FIT_INTEGER));
-        CHECK(canvas.limited == (ask.most_height > 0));
+        CHECK(
+            !canvas.lowered_to_fit ==
+            (canvas.actual_percent >= ask.percent || canvas.rounded_to_whole));
+        CHECK(canvas.rounded_to_whole == (ask.fit == CLIENT_SCALE_FIT_INTEGER));
+        CHECK(canvas.lowered_to_max_size == (ask.max_height > 0));
     }
     printf("ok   %d windows and settings: canvas, window and buffer\n", ROWS);
     printf("canvas_alone_test: PASS\n");

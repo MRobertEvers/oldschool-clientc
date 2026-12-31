@@ -9,7 +9,7 @@
 #include "platform/platform_sdl2_renderer_gl3_internal.h"
 #include "platform/platform_sdl2_renderer_gl3zb.h"
 #include "platform/renderer_gpu.h"
-#include "platform/vertices.h"
+#include "platform/vertex_makers.h"
 #include "render/torirs_renderer_kind.h"
 #include "render/trspk_toridraw.h"
 #include "telemetry/telemetry.h"
@@ -33,7 +33,7 @@ struct RendererGL3
 static struct RendererGL3* g_running;
 
 static void
-v3_bake(
+make_v3_vertices(
     void* driver,
     uint32_t part,
     int record,
@@ -46,7 +46,7 @@ v3_bake(
 /* What v3's gl3_bake_face reads from the texture: where it is on the atlas, whether it has holes,
  * how it moves. */
 static void
-put_texture(
+write_texture_fields(
     struct ToriPlatformSDL2_Renderer_GL3* gl3,
     Gl3Vertex face[3])
 {
@@ -68,7 +68,7 @@ put_texture(
 
 /* ToriPlatformSDL2_Renderer_GL3::zone_record_bake. */
 static void
-put_record(
+write_zone_record(
     struct ToriPlatformSDL2_Renderer_GL3* gl3,
     uint32_t part,
     int record,
@@ -85,15 +85,15 @@ put_record(
     for( uint32_t v = 0; v < count; v += 3 )
     {
         if( to[v].tex_id >= 0 )
-            put_texture(gl3, &to[v]);
+            write_texture_fields(gl3, &to[v]);
         trspk_triangles_set(
             triangles, trspk_triangles_index_from_vertex(base + v), TRSPK_TRIANGLES_ATLAS);
     }
     trspk_vbo_mark_dirty_range(vbo, base, count);
     gl3_world_record_count(gl3, at->model);
-    if( gpu->check )
-        RendererGpu_CheckRecord(
-            gpu, TRSPK_VERTEX_FORMAT_OPENGL3_OS1, v3_bake, part, record, to, count);
+    if( gpu->vertex_check )
+        RendererGpu_CheckVertices(
+            gpu, TRSPK_VERTEX_FORMAT_OPENGL3_OS1, make_v3_vertices, part, record, to, count);
 }
 
 /* ---- */
@@ -118,7 +118,7 @@ gl3_execute(
 }
 
 static void
-gl3_forget(
+gl3_forget_instance(
     void* driver,
     SceneId thing)
 {
@@ -148,7 +148,7 @@ gl3_start(
     self->gl3 = ToriPlatformSDL2_Renderer_GL3_New(width, height);
     self->gpu.driver = self->gl3;
     self->gpu.execute = gl3_execute;
-    self->gpu.forget = gl3_forget;
+    self->gpu.forget_instance = gl3_forget_instance;
     self->gpu.scale_interface = gl3_scale_interface;
     if( !ToriPlatformSDL2_Renderer_GL3_Init(
             self->gl3, PlatformWindow_GLWindow(window), self->empty, true) )
@@ -157,32 +157,32 @@ gl3_start(
         return NULL;
     }
     g_running = self;
-    self->gl3->zone_record_bake = put_record;
-    RendererGpu_StartCheck(&self->gpu);
-    RendererGpu_LoadBarFont(&self->gpu);
+    self->gl3->zone_record_bake = write_zone_record;
+    RendererGpu_StartVertexCheck(&self->gpu);
+    RendererGpu_LoadLoadingFont(&self->gpu);
     /* The zones are this one's. */
     ToriPlatformSDL2_Renderer_GL3_Ready(self->gl3);
     return self;
 }
 
 static void
-gl3_handle(
+gl3_handle_command(
     void* user,
     struct SceneCommand const* command)
 {
     struct RendererGL3* const self = user;
 
-    if( command->kind == SCENE_BEGIN )
-        self->gl3->scene = command->u.begin.drawn;
-    RendererGpu_Handle(&self->gpu, command);
+    if( command->kind == SCENE_RESET )
+        self->gl3->scene = command->u.reset.toridraw_scene;
+    RendererGpu_HandleCommand(&self->gpu, command);
 }
 
 static void
-draw_list(
+draw_picture(
     struct RendererGL3* self,
     struct Picture const* picture)
 {
-    struct ToriRS_Frame frame = picture->frame; /* a walk moves its cursors */
+    struct ToriRS_Frame frame = picture->v3_frame; /* a walk moves its cursors */
     struct GL3FrameState state;
 
     ToriRS_FrameSetScene(&frame, self->gl3->scene);
@@ -207,27 +207,27 @@ gl3_draw(
     /* What of the window is not the game's: the plugins' part. */
     ToriPlatformSDL2_Renderer_GL3_SetHostRightInset(
         self->gl3, PlatformWindow_ChromeWidth(self->window));
-    if( picture->loading_percent >= 0 || picture->loading_words )
+    if( picture->loading_percent >= 0 || picture->loading_text )
         ToriPlatformSDL2_Renderer_GL3_DrawBootBar(
-            self->gl3, picture->loading_percent, RENDERER_BAR_FONT, picture->loading_words);
+            self->gl3, picture->loading_percent, RENDERER_BAR_FONT, picture->loading_text);
     else
     {
-        if( picture->world )
-            RendererGpu_SetMap(&self->gpu, picture);
-        draw_list(self, picture);
+        if( picture->world_order )
+            RendererGpu_SetVisibleZones(&self->gpu, picture);
+        draw_picture(self, picture);
     }
     PlatformWindow_PresentGL(self->window);
 }
 
 static void
-gl3_rest(void* user)
+gl3_skip_frame(void* user)
 {
     (void)user;
     RendererGpu_FreeUnusedZones();
 }
 
 static bool
-gl3_read(
+gl3_read_pixels(
     void* user,
     int* pixels,
     int width,
@@ -240,17 +240,17 @@ gl3_read(
 struct Renderer const Renderer_GL3 = {
     .name = "gl3",
     .kind = TORIRS_RENDERER_KIND_OPENGL3_DEPTH,
-    .gl = true,
-    .features = { .tests_depth = true,
-                 .keeps_zones = true,
+    .uses_opengl = true,
+    .features = { .has_depth_test = true,
+                 .keeps_static_vertices = true,
                  .scrolls_textures = true,
-                 .uploads = true,
+                 .needs_uploads = true,
                  .vertex_maker = VERTICES_GL3 },
     .start = gl3_start,
     .stop = gl3_stop,
-    .handle = gl3_handle,
-    .upload = RendererGpu_Upload,
+    .handle_command = gl3_handle_command,
+    .upload = RendererGpu_UploadData,
     .draw = gl3_draw,
-    .rest = gl3_rest,
-    .read = gl3_read,
+    .skip_frame = gl3_skip_frame,
+    .read_pixels = gl3_read_pixels,
 };

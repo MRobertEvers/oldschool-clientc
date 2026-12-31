@@ -98,7 +98,7 @@ settle(struct GameCore* core)
 
         run_step(core, began, began + 1);
         end_frame(core, now_us(NULL) + 1000000);
-    } while( GameCoreScheduler_Count(core->scheduler) > 0 );
+    } while( GameCoreScheduler_CountTasks(core->scheduler) > 0 );
 }
 
 static void
@@ -118,7 +118,7 @@ want(
             squares[count++ * 2 + 1] = sz;
         }
     WorldAsk_Centre(&ask, x >> 3, z >> 3, SIDE, squares, count, NULL);
-    GameCore_WantWorldWindow(core, &ask);
+    GameCore_RequestMap(core, &ask);
 }
 
 /* ---- the picture ---- */
@@ -126,8 +126,9 @@ want(
 static struct ToriDraw_Sprite const*
 shown(struct GameCore* core)
 {
-    return core->minimap.picture ? Scene_Get(core->scene, core->minimap.picture)->sprite.frames[0]
-                                 : NULL;
+    return core->minimap.image_sprite
+               ? Scene_GetAsset(core->scene, core->minimap.image_sprite)->sprite.frames[0]
+               : NULL;
 }
 
 /* As v3 makes it. The caller frees it. */
@@ -146,7 +147,7 @@ of_v3(
         struct World_MapSceneIcon const* const icon = &w->mapscenes[i];
         struct ToriDraw_Sprite const* drawing;
 
-        if( icon->mapscene < 0 || icon->mapscene >= core->minimap.drawing_count ||
+        if( icon->mapscene < 0 || icon->mapscene >= core->minimap.loc_sprite_count ||
             !minimap_mapscene_draws_at_level(
                 w->tile_flags,
                 w->_scene_size,
@@ -156,7 +157,7 @@ of_v3(
                 icon->x,
                 icon->z) )
             continue;
-        drawing = core->minimap.drawings[icon->mapscene];
+        drawing = core->minimap.loc_sprites[icon->mapscene];
         minimap_plot_mapscene(
             pixels,
             width,
@@ -205,10 +206,10 @@ draw_things(
     {
         struct World_MapSceneIcon const* const it = &root->mapscenes[i];
 
-        MiniMap_DrawThing(
+        MiniMap_DrawLoc(
             &core->minimap,
             ground,
-            &(struct MiniMapThing){ it->mapscene, it->x, it->z, it->level, it->width, it->length },
+            &(struct MiniMapLoc){ it->mapscene, it->x, it->z, it->level, it->width, it->length },
             true);
     }
 }
@@ -229,23 +230,26 @@ test_place(
     int old_frames = 0;
 
     want(core, k_places[which].x, k_places[which].z);
-    while( !core->world_windows[WORLDVIEW_ROOT] ||
-           GameWorld_RequestedMap(core->world, WORLDVIEW_ROOT) )
+    while( !core->map_tasks[WORLDVIEW_ROOT] ||
+           GameWorld_GetRequestedMap(core->world, WORLDVIEW_ROOT) )
         frame(core);
     /* It is in; its picture comes. */
     CHECK(core->minimap_task);
     while( core->minimap_task && shown(core) == before )
     {
-        CHECK(!before || (core->minimap.shown == before->pixels_argb && core->minimap.outdated));
         CHECK(
-            !before || (core->minimap.west == was_x - root->_base_tile_x &&
-                        core->minimap.south == was_z - root->_base_tile_z));
+            !before ||
+            (core->minimap.image_pixels == before->pixels_argb && core->minimap.image_is_old));
+        CHECK(
+            !before || (core->minimap.image_tile_x == was_x - root->_base_tile_x &&
+                        core->minimap.image_tile_z == was_z - root->_base_tile_z));
         old_frames++;
         frame(core);
     }
     settle(core);
     CHECK(
-        shown(core) && shown(core) != before && !core->minimap.outdated && core->minimap.west == 0);
+        shown(core) && shown(core) != before && !core->minimap.image_is_old &&
+        core->minimap.image_tile_x == 0);
     CHECK(is_v3s(core, shown(core)->pixels_argb, 0));
     CHECK(old_frames >= 1);
 
@@ -255,30 +259,30 @@ test_place(
     {
         struct MiniMapRequest asked;
 
-        MiniMap_BeginPicture(&core->minimap, &ground, level);
-        while( !core->minimap.finished )
+        MiniMap_BeginImage(&core->minimap, &ground, level);
+        while( !core->minimap.new_is_complete )
         {
             uint64_t const from = now_us(NULL);
 
             CHECK(MiniMap_NextRequest(&core->minimap, &asked));
-            if( asked.kind == MINIMAP_DRAW_PIECE )
-                MiniMap_DrawPiece(&core->minimap, &ground);
+            if( asked.kind == MINIMAP_DRAW_COLUMNS )
+                MiniMap_DrawColumns(&core->minimap, &ground);
             else
             {
-                CHECK(asked.kind == MINIMAP_DRAW_THINGS);
+                CHECK(asked.kind == MINIMAP_DRAW_LOCS);
                 draw_things(core, &ground);
-                MiniMap_FinishPicture(&core->minimap);
+                MiniMap_FinishImage(&core->minimap);
             }
             pieces++;
             whole += now_us(NULL) - from;
             if( now_us(NULL) - from > longest )
                 longest = now_us(NULL) - from;
         }
-        CHECK(is_v3s(core, core->minimap.coming, level));
+        CHECK(is_v3s(core, core->minimap.new_pixels, level));
     }
-    TORIDRAW_FREE(core->minimap.coming);
-    core->minimap.coming = NULL;
-    core->minimap.finished = false;
+    TORIDRAW_FREE(core->minimap.new_pixels);
+    core->minimap.new_pixels = NULL;
+    core->minimap.new_is_complete = false;
     printf(
         "ok   %-10s v3's picture on 4 floors, %d things, %d icons; the old one for %d frames; %.0f "
         "us in %d pieces, the longest %.0f us\n",
@@ -356,8 +360,8 @@ test_idle(struct GameCore* core)
     {
         frame(core);
         CHECK(
-            GameCoreScheduler_Count(core->scheduler) == 0 && !core->minimap_task &&
-            !core->minimap.coming);
+            GameCoreScheduler_CountTasks(core->scheduler) == 0 && !core->minimap_task &&
+            !core->minimap.new_pixels);
     }
     CHECK(
         shown(core) == picture &&
@@ -422,7 +426,7 @@ test_packets(struct GameCore* core)
             ._set_map_flag = { .x = x + 60, .z = z + 50, .absolute = 1 }
     });
     CHECK(core->minimap.view.flag_tile_x == 60 && core->minimap.view.flag_tile_z == 50);
-    GameCore_ShiftMiniMap(core, 8, -16);
+    GameCore_MoveMiniMapToMap(core, 8, -16);
     CHECK(core->minimap.view.flag_tile_x == 52 && core->minimap.view.flag_tile_z == 66);
     take(
         core,
@@ -436,8 +440,8 @@ test_packets(struct GameCore* core)
             core,
             (struct RevPacket){ .packet_type = PKT_NAME_MINIMAP_TOGGLE,
                                 ._minimap_toggle = { state } });
-        CHECK(MiniMap_ShowsMap(&core->minimap) == (state != 2 && state != 5));
-        CHECK(MiniMap_ShowsCompass(&core->minimap) == (state < 3));
+        CHECK(MiniMap_IsMapVisible(&core->minimap) == (state != 2 && state != 5));
+        CHECK(MiniMap_IsCompassVisible(&core->minimap) == (state < 3));
     }
     take(
         core,
@@ -476,7 +480,7 @@ steps(
 {
     struct World* const map = core->world->root;
     struct CameraFocus const focus = { 6464, 6464, World_HeightAt(map, 6464, 6464, 0) };
-    struct WorldCameraLimits const limits = GameCore_CameraLimits(core);
+    struct WorldCameraLimits const limits = GameCore_GetCameraLimits(core);
 
     for( int i = 0; i < count; i++ )
     {
@@ -508,7 +512,7 @@ test_camera(struct GameCore* core)
     GameCamera_Reset(camera, &core->revision->profile.camera);
     camera->player.yaw = 512;
     steps(core, 300);
-    CHECK(camera->eye.z == 6464 && camera->eye.x > 6464 && camera->still.yaw == 512);
+    CHECK(camera->eye.z == 6464 && camera->eye.x > 6464 && camera->steady.yaw == 512);
     CHECK(!CamScript_IsScripted(&camera->server));
     rest = camera->eye;
     steps(core, 1);
@@ -535,7 +539,7 @@ test_camera(struct GameCore* core)
             ._cam_lookat = {
                             .local_x = x + 50, .local_z = z + 60, .rate = 1, .rate2 = 100, .absolute = 1 }
     });
-    CHECK(camera->still.yaw == 0 && CamScript_IsScripted(&camera->server));
+    CHECK(camera->steady.yaw == 0 && CamScript_IsScripted(&camera->server));
 
     /* In so many cycles: half way at half time, and there at the end; and turned. */
     take(
@@ -561,14 +565,14 @@ test_camera(struct GameCore* core)
                                          .x = x + 50, .z = z + 40, .height = 100, .cycles = 30, .absolute = 1 }
     });
     steps(core, 31);
-    CHECK(camera->still.yaw == 511); /* west, as v3 rounds */
+    CHECK(camera->steady.yaw == 511); /* west, as v3 rounds */
     take(
         core,
         (struct RevPacket){
             .packet_type = PKT_NAME_CAM_ROTATEBY, ._cam_rotate = { .yaw = -100, .cycles = 10 }
     });
     steps(core, 11);
-    CHECK(camera->still.yaw == 411);
+    CHECK(camera->steady.yaw == 411);
     take(
         core,
         (struct RevPacket){
@@ -576,11 +580,11 @@ test_camera(struct GameCore* core)
             ._cam_rotate = { .yaw = 2000, .pitch = -1, .cycles = 10 }
     });
     steps(core, 11);
-    CHECK(camera->still.yaw == 2000);
+    CHECK(camera->steady.yaw == 2000);
 
     /* The map moves under it: the same place, counted from another corner. */
     moved = *camera;
-    GameCore_ShiftCamera(core, 8, -16);
+    GameCore_ShiftCameraToMap(core, 8, -16);
     CHECK(camera->eye.x == moved.eye.x - 1024 && camera->eye.z == moved.eye.z + 2048);
     *camera = moved;
 
@@ -590,12 +594,12 @@ test_camera(struct GameCore* core)
     CHECK(memcmp(&camera->eye, &rest, sizeof(rest)) != 0);
     for( int i = 0; i < 500 && CamScript_IsScripted(&camera->server); i++ )
         steps(core, 1);
-    CHECK(memcmp(&camera->eye, &rest, sizeof(rest)) == 0 && camera->still.yaw == 512);
+    CHECK(memcmp(&camera->eye, &rest, sizeof(rest)) == 0 && camera->steady.yaw == 512);
     CHECK(!CamScript_IsScripted(&camera->server));
     *camera = moved;
     take(core, (struct RevPacket){ .packet_type = PKT_NAME_CAM_RESET });
     steps(core, 1);
-    CHECK(memcmp(&camera->eye, &rest, sizeof(rest)) == 0 && camera->still.yaw == 512);
+    CHECK(memcmp(&camera->eye, &rest, sizeof(rest)) == 0 && camera->steady.yaw == 512);
 
     /* A shake moves the picture, and not the camera. */
     take(
@@ -604,7 +608,7 @@ test_camera(struct GameCore* core)
     for( int i = 0; i < 15; i++ )
     {
         steps(core, 1);
-        shakes = shakes || GameCore_PictureCamera(core).pos.x != camera->eye.x;
+        shakes = shakes || GameCore_GetPictureCamera(core).pos.x != camera->eye.x;
     }
     CHECK(shakes && memcmp(&camera->eye, &rest, sizeof(rest)) == 0);
 
@@ -621,8 +625,8 @@ test_camera(struct GameCore* core)
     {
         struct WorldAsk again = { 0 };
 
-        WorldAsk_Again(&again, GameWorld_MapInUse(core->world, WORLDVIEW_ROOT));
-        GameCore_WantWorldWindow(core, &again);
+        WorldAsk_Again(&again, GameWorld_GetCurrentMap(core->world, WORLDVIEW_ROOT));
+        GameCore_RequestMap(core, &again);
     }
     CHECK(!CamScript_IsScripted(&camera->server) && !CamScript_ShakeOn(&camera->server, 0));
     settle(core);
@@ -634,31 +638,30 @@ test_camera(struct GameCore* core)
 static void
 test_marks(void)
 {
-    static struct MiniMapMark const mark = { .sprite = 5, .width = 4, .height = 5 };
-    static struct MiniMapMark const edge = { .sprite = 6, .width = 10, .height = 10 };
+    static struct MiniMapDot const mark = { .sprite = 5, .width = 4, .height = 5 };
+    static struct MiniMapDot const edge = { .sprite = 6, .width = 10, .height = 10 };
     struct MiniMap m = { 0 };
     struct UITreeEmitDesc entry = { .kind = UITREE_EMIT_MINIMAP, .w = 150, .h = 150 };
 
-    MiniMap_Clear(&m);
-    MiniMap_BeginMarks(&m, 6464, 6464, 0);
-    MiniMap_AddMark(&m, 6464 + 10 * 128, 6464, &mark); /* east is right, 4 pixels a tile */
-    MiniMap_AddMark(&m, 6464, 6464 + 10 * 128, &mark); /* north is up */
-    MiniMap_AddMark(&m, 6464 + 21 * 128, 6464, &mark); /* beyond the rim */
-    CHECK(m.marks.count == 2);
-    CHECK(m.marks.dots[0].dx > 30 && abs(m.marks.dots[0].dy) < 6);
-    CHECK(m.marks.dots[1].dy < -30 && abs(m.marks.dots[1].dx) < 6);
+    MiniMap_Reset(&m);
+    MiniMap_BeginDots(&m, 6464, 6464, 0);
+    MiniMap_AddDot(&m, 6464 + 10 * 128, 6464, &mark); /* east is right, 4 pixels a tile */
+    MiniMap_AddDot(&m, 6464, 6464 + 10 * 128, &mark); /* north is up */
+    MiniMap_AddDot(&m, 6464 + 21 * 128, 6464, &mark); /* beyond the rim */
+    CHECK(m.dots.count == 2);
+    CHECK(m.dots.dots[0].dx > 30 && abs(m.dots.dots[0].dy) < 6);
+    CHECK(m.dots.dots[1].dy < -30 && abs(m.dots.dots[1].dx) < 6);
     MiniMap_AddHintArrow(&m, 6464 + 10 * 128, 6464, &mark, &edge, 150);
-    CHECK(m.marks.count == 3 && m.marks.dots[2].scene_id == 5);
+    CHECK(m.dots.count == 3 && m.dots.dots[2].scene_id == 5);
     MiniMap_AddHintArrow(&m, 6464 + 40 * 128, 6464, &mark, &edge, 150);
-    CHECK(m.marks.count == 4 && m.marks.dots[3].scene_id == 6 && m.marks.dots[3].rotate == 512);
+    CHECK(m.dots.count == 4 && m.dots.dots[3].scene_id == 6 && m.dots.dots[3].rotate == 512);
     MiniMap_AddHintArrow(&m, 6464 + 400 * 128, 6464, &mark, &edge, 150);
-    CHECK(m.marks.count == 4);
-    MiniMap_AddPlayerMark(&m);
+    CHECK(m.dots.count == 4);
+    MiniMap_AddPlayerDot(&m);
 
     /* Nothing is shown before there is a picture, but the entry is there. */
-    MiniMap_FillEntry(&m, &entry);
-    CHECK(
-        entry.scene_id == 0 && entry.minimap_dot_count == 5 && entry.minimap_dots == m.marks.dots);
+    MiniMap_FillDrawEntry(&m, &entry);
+    CHECK(entry.scene_id == 0 && entry.minimap_dot_count == 5 && entry.minimap_dots == m.dots.dots);
     MiniMap_Free(&m);
     printf("ok   marks: right, up, at the rim, and none beyond\n");
 }
@@ -686,7 +689,7 @@ main(void)
     CHECK(RSCache_ProfileByName("osrs243", &profile));
     RSCache_Dat2DiskSetProfile(disk, &profile);
     g_px = PlatformX_IO_New();
-    g_host.store = g_px;
+    g_host.v3_io = g_px;
     PlatformX_IO_InitDat2Disk(g_px, disk);
     revision = load_revision(MANIFEST);
     config.revision = revision;
@@ -695,10 +698,10 @@ main(void)
     {
         run_frame(core, now_us(NULL), now_us(NULL) + 1000000);
     }
-    CHECK(core->minimap.drawing_count > 50);
+    CHECK(core->minimap.loc_sprite_count > 50);
     for( int slot = 0; slot < STATIC_SPRITE_COUNT; slot++ )
         CHECK(
-            (GameCore_ClientSprite(core, slot) > 0) ==
+            (GameCore_GetClientSprite(core, slot) > 0) ==
             (slot != STATIC_SPRITE_MAPFUNCTION && slot != STATIC_SPRITE_HEADICONS &&
              slot != STATIC_SPRITE_HITMARKS)); /* of 2004's caches alone */
     for( int i = 0; i < PLACES; i++ )
@@ -707,9 +710,9 @@ main(void)
     test_doors(core);
     test_packets(core);
     test_camera(core);
-    GameCore_ForgetMiniMap(core);
-    CHECK(!core->minimap.unused && !core->minimap.icon_count);
-    CHECK(!shown(core) && !core->minimap.shown && !MinimapView_HasFlag(&core->minimap.view));
+    GameCore_ResetMiniMap(core);
+    CHECK(!core->minimap.sprite_to_free && !core->minimap.icon_count);
+    CHECK(!shown(core) && !core->minimap.image_pixels && !MinimapView_HasFlag(&core->minimap.view));
     free_game(core);
     Revision_Free(revision);
     PlatformX_IO_Free(g_px);

@@ -24,7 +24,7 @@ struct WorldNpcOverride;
  * so. */
 
 /* `custom`: what the server changed of it, or NULL; not one that is drawn as a player
- * (Recipe_NpcLook). `for_player`: a player who is drawn as this npc. */
+ * (Recipe_ResolveNpcAppearance). `for_player`: a player who is drawn as this npc. */
 void
 Recipe_Npc(
     struct SceneRecipe* out,
@@ -55,10 +55,10 @@ Recipe_PlayerHead(
     int const colours[5],
     int gender,
     struct ToriRS_FeatureTable const* features);
-/* An npc that the server gave a player's body (custom->player), as such. `kits`: what
- * custom->body_type wears when nothing is said (-1 none), by part of the body. */
+/* Equipment and colours of an npc that the server gave a player's body (custom->player). `kits`:
+ * the default kit of each body part, -1 for none. */
 void
-Recipe_NpcLook(
+Recipe_ResolveNpcAppearance(
     struct WorldNpcOverride const* custom,
     int const kits[7],
     int slots[12],
@@ -77,9 +77,9 @@ Recipe_Loc(
     bool moves,
     int* out_yaw);
 
-/* The obj that so many of it look like: itself, or a pile. */
+/* The obj whose model is shown for so many of it: itself, or a pile. */
 int
-Recipe_CountedObj(
+Recipe_GetStackedObj(
     struct ToriRS_Objtype const* type,
     int count);
 
@@ -92,9 +92,9 @@ Recipe_GroundObj(
     struct ToriRS_Objtype const* paper,
     struct WorldEntity_ObjStack const* custom);
 
-/* On a component of the kind "model": as large as in its icon. */
+/* An obj on a model component, as large as in its icon. */
 void
-Recipe_ShownObj(
+Recipe_ObjModel(
     struct SceneRecipe* out,
     struct ToriRS_Objtype const* obj);
 
@@ -114,19 +114,19 @@ Recipe_Spotanim(
 
 /* What a plugin puts into the world: a model of the cache, or what a graphic of the cache shows
  * (`type`; `model` is not read), with colours of its own and lit more or less. */
-struct RecipeOwn
+struct RecipeColours
 {
-    int const* from;
-    int const* to;
-    int colours;
+    int const* replaced_colours;
+    int const* new_colours;
+    int colour_count;
     int contrast;
     int ambient;
 };
 void
-Recipe_Object(
+Recipe_PluginObject(
     struct SceneRecipe* out,
     int model,
     struct ToriRS_Spotanimtype const* type,
-    struct RecipeOwn const* own);
+    struct RecipeColours const* own);
 
 #endif

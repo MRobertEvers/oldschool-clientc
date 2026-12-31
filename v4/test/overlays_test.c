@@ -73,12 +73,12 @@ sprite(
     struct GameCore* core,
     int graphic)
 {
-    SceneId const id = GameCore_LoadGraphic(core, graphic);
+    SceneId const id = GameCore_LoadSprite(core, graphic);
 
-    for( int i = 0; i < 100 && !Scene_Get(core->scene, id); i++ )
+    for( int i = 0; i < 100 && !Scene_GetAsset(core->scene, id); i++ )
         frame(core);
-    CHECK(Scene_Get(core->scene, id));
-    return (struct OverlaySprite){ id, 0, Scene_Get(core->scene, id)->sprite.frames[0] };
+    CHECK(Scene_GetAsset(core->scene, id));
+    return (struct OverlaySprite){ id, 0, Scene_GetAsset(core->scene, id)->sprite.frames[0] };
 }
 
 static struct OverlayFont
@@ -89,10 +89,10 @@ font(
     SceneId const id =
         GameCore_LoadFont(core, RevConfigRefs_FontCacheId(&core->revision->refs, name, false));
 
-    for( int i = 0; i < 100 && !Scene_Get(core->scene, id); i++ )
+    for( int i = 0; i < 100 && !Scene_GetAsset(core->scene, id); i++ )
         frame(core);
-    CHECK(Scene_Get(core->scene, id));
-    return (struct OverlayFont){ id, Scene_Get(core->scene, id)->font };
+    CHECK(Scene_GetAsset(core->scene, id));
+    return (struct OverlayFont){ id, Scene_GetAsset(core->scene, id)->font };
 }
 
 /* The standard bar: it has sprites, and stays for 300 cycles. */
@@ -113,17 +113,17 @@ static struct OverlayActor
 actor(void)
 {
     return (struct OverlayActor){
-        .over = { true, X, Y      },
+        .above_head = { true, X, Y      },
         .head = { true, X, Y + 5  },
         .middle = { true, X, Y + 40 },
-        .player = true
+        .is_player = true
     };
 }
 
 static void
 test_player(
     struct GameCore* core,
-    struct OverlaysLook* look)
+    struct OverlaysSettings* look)
 {
     struct Overlays* const o = &core->overlays;
     struct RS_HealthbarType const* const type = standard_bar(core);
@@ -137,27 +137,27 @@ test_player(
     a.bar = (struct OverlayBar){ .type = type,
                                  .front = sprite(core, type->front_sprite),
                                  .back = sprite(core, type->back_sprite),
-                                 .elapsed = 10,
-                                 .before = -1,
-                                 .to = 15 };
-    a.said = "a word";
-    a.said_colour = 0xffffff00u;
+                                 .cycles_since_hit = 10,
+                                 .old_fill = -1,
+                                 .end_fill = 15 };
+    a.speech = "a word";
+    a.speech_colour = 0xffffff00u;
     a.name = "somebody";
     a.icons[0] = (struct OverlaySprite){ .id = 900 };
     a.icons[1] = (struct OverlaySprite){ .id = 901, .frame = 3 };
     a.icon_count = 2;
-    a.hits[0].is = a.hits[1].is = true;
+    a.hits[0].is_set = a.hits[1].is_set = true;
     a.hits[0].damage = 7;
     a.hits[1].damage = 12;
     a.hits[0].sprite = a.hits[1].sprite =
         sprite(core, RS_Hitsplats_SpriteFor(splats, RS_HITSPLAT_OSRS239_DAMAGE));
-    a.hits[0].text_down = RS_Hitsplats_TextOffsetYFor(splats, RS_HITSPLAT_OSRS239_DAMAGE);
+    a.hits[0].text_offset_y = RS_Hitsplats_TextOffsetYFor(splats, RS_HITSPLAT_OSRS239_DAMAGE);
     height = a.bar.back.art->height;
     art = a.hits[0].sprite.art;
 
-    Overlays_Begin(o, look);
+    Overlays_BeginFrame(o, look);
     lift = Overlays_AddActor(o, &a);
-    Overlays_End(o);
+    Overlays_EndFrame(o);
     CHECK(o->count == 2 + 2 * 3 + 2 + 2 + 2);
     /* 10 for the words, the bar and 2. */
     CHECK(
@@ -169,7 +169,9 @@ test_player(
     CHECK(
         o->items[2].x + art->crop_x + art->trim_x == X - (2 + art->trim_width) / 2 + 2 &&
         o->items[2].y == Y + 40 - 12);
-    CHECK(strcmp(o->items[4].text, "7") == 0 && o->items[4].y == Y + 40 + 3 + a.hits[0].text_down);
+    CHECK(
+        strcmp(o->items[4].text, "7") == 0 &&
+        o->items[4].y == Y + 40 + 3 + a.hits[0].text_offset_y);
     CHECK(
         o->items[3].x == o->items[4].x + 1 && o->items[3].y == o->items[4].y + 1 &&
         o->items[3].color == 0xff000000u);
@@ -182,27 +184,27 @@ test_player(
         o->items[11].scene_id == 901 && o->items[11].atlas_index == 3 &&
         o->items[11].y == o->items[10].y - 25);
     CHECK(o->items[12].color == 0xff000000u && o->items[12].y == Y + 6 && o->items[13].y == Y + 5);
-    CHECK(o->items[13].color == a.said_colour && strcmp(o->items[13].text, "a word") == 0);
+    CHECK(o->items[13].color == a.speech_colour && strcmp(o->items[13].text, "a word") == 0);
     CHECK(lift == 10 + height + 2 + 22 + 50);
 
     /* Staff who hide: the bar and the words. */
-    a.hidden = true;
-    Overlays_Begin(o, look);
+    a.is_hidden_staff = true;
+    Overlays_BeginFrame(o, look);
     (void)Overlays_AddActor(o, &a);
-    Overlays_End(o);
+    Overlays_EndFrame(o);
     CHECK(o->count == 4);
 
     /* With nothing below them icons begin 5 up. */
     a = actor();
     a.icons[0].id = 900;
     a.icon_count = 1;
-    Overlays_Begin(o, look);
+    Overlays_BeginFrame(o, look);
     lift = Overlays_AddActor(o, &a);
     CHECK(lift == 30 && o->items[0].y == Y - 30);
     /* What is behind the camera is nowhere. */
-    a.over.is = a.head.is = a.middle.is = false;
+    a.above_head.is_visible = a.head.is_visible = a.middle.is_visible = false;
     (void)Overlays_AddActor(o, &a);
-    Overlays_End(o);
+    Overlays_EndFrame(o);
     CHECK(o->count == 1);
     printf("ok   a player: words, bar, damage, name and icons, where the reference has them\n");
 }
@@ -210,7 +212,7 @@ test_player(
 static void
 test_bar(
     struct GameCore* core,
-    struct OverlaysLook* look)
+    struct OverlaysSettings* look)
 {
     static struct RS_HealthbarType const plain = { -1, -1, 30, 0, 100, 40 };
     struct Overlays* const o = &core->overlays;
@@ -225,61 +227,63 @@ test_bar(
         { 90, 10 }
     };
 
-    a.bar = (struct OverlayBar){ .type = &plain, .before = -1, .from = 30, .to = 10, .cycles = 20 };
+    a.bar = (struct OverlayBar){
+        .type = &plain, .old_fill = -1, .start_fill = 30, .end_fill = 10, .cycles = 20
+    };
     for( size_t i = 0; i < sizeof(steps) / sizeof(steps[0]); i++ )
     {
-        a.bar.elapsed = steps[i][0];
-        Overlays_Begin(o, look);
+        a.bar.cycles_since_hit = steps[i][0];
+        Overlays_BeginFrame(o, look);
         (void)Overlays_AddActor(o, &a);
-        Overlays_End(o);
+        Overlays_EndFrame(o);
         CHECK(o->count == (steps[i][1] < 0 ? 0 : 2));
         CHECK(
             o->count == 0 || (o->items[0].w == steps[i][1] && o->items[1].w == 30 - steps[i][1] &&
                               o->items[0].y == Y - 3));
     }
     /* The blow is in the air: what was there stays. */
-    a.bar.elapsed = -5;
-    a.bar.before = 24;
-    Overlays_Begin(o, look);
+    a.bar.cycles_since_hit = -5;
+    a.bar.old_fill = 24;
+    Overlays_BeginFrame(o, look);
     (void)Overlays_AddActor(o, &a);
     CHECK(o->items[0].w == 24);
     /* Who lives has a pixel. */
-    a.bar.elapsed = 50;
-    a.bar.to = 0;
+    a.bar.cycles_since_hit = 50;
+    a.bar.end_fill = 0;
     (void)Overlays_AddActor(o, &a);
     CHECK(o->items[2].w == 0);
     /* It fades in its last 60 cycles: of 80 left all of it, of 30 half. */
-    a.bar.to = 10;
+    a.bar.end_fill = 10;
     fading.front_sprite = standard_bar(core)->front_sprite;
     a.bar.type = &fading;
     a.bar.front = sprite(core, standard_bar(core)->front_sprite);
     a.bar.back = sprite(core, standard_bar(core)->back_sprite);
-    a.bar.elapsed = 40;
+    a.bar.cycles_since_hit = 40;
     (void)Overlays_AddActor(o, &a);
     CHECK(o->items[4].trans == 0);
-    a.bar.elapsed = 90;
+    a.bar.cycles_since_hit = 90;
     (void)Overlays_AddActor(o, &a);
     CHECK(o->items[6].trans == 255 - 128);
-    Overlays_End(o);
+    Overlays_EndFrame(o);
     printf("ok   a bar fills from 30 to 10 in its time, waits for a blow in the air, and fades\n");
 }
 
 static void
 test_npc_and_arrow(
     struct GameCore* core,
-    struct OverlaysLook* look)
+    struct OverlaysSettings* look)
 {
     struct Overlays* const o = &core->overlays;
     struct OverlayActor a = actor();
     struct ToriDraw_Sprite const* art;
 
-    a.player = false;
-    a.icons[1] = sprite(core, core->client_sprites.graphics[STATIC_SPRITE_HEADICONS_PRAYER]);
+    a.is_player = false;
+    a.icons[1] = sprite(core, core->client_sprites.cache_ids[STATIC_SPRITE_HEADICONS_PRAYER]);
     a.icon_count = 2;
     art = a.icons[1].art;
-    Overlays_Begin(o, look);
+    Overlays_BeginFrame(o, look);
     (void)Overlays_AddActor(o, &a);
-    Overlays_AddArrow(o, &a.over, &a.icons[1], 28);
+    Overlays_AddArrow(o, &a.above_head, &a.icons[1], 28);
     CHECK(o->count == 2);
     CHECK(o->items[0].x == X - art->trim_width / 2);
     CHECK(
@@ -287,10 +291,10 @@ test_npc_and_arrow(
         Y - look->view_y + (look->view_y - art->trim_height - 2) * 2 - art->trim_height - 4);
     CHECK(o->items[1].x == X - 12 && o->items[1].y == Y - 28);
     /* More than there was room for; what is said stays last. */
-    a.said = "x";
+    a.speech = "x";
     for( int i = 0; i < 500; i++ )
         (void)Overlays_AddActor(o, &a);
-    Overlays_End(o);
+    Overlays_EndFrame(o);
     CHECK(o->count == 2 + 500 * 3 && o->items[501].kind == UITREE_ENTITY_OVERLAY_SPRITE);
     for( int i = 502; i < o->count; i++ )
         CHECK(o->items[i].kind == UITREE_ENTITY_OVERLAY_TEXT);
@@ -305,7 +309,7 @@ main(void)
     struct RSCache_Dat2Disk* disk;
     struct RSCache profile;
     struct GameCore* core;
-    struct OverlaysLook look = { .view_y = 4 };
+    struct OverlaysSettings look = { .view_y = 4 };
 
     setvbuf(stdout, NULL, _IOLBF, 0);
     ToriMem_Init();
@@ -320,7 +324,7 @@ main(void)
     CHECK(RSCache_ProfileByName("osrs243", &profile));
     RSCache_Dat2DiskSetProfile(disk, &profile);
     g_px = PlatformX_IO_New();
-    g_host.store = g_px;
+    g_host.v3_io = g_px;
     PlatformX_IO_InitDat2Disk(g_px, disk);
     revision = load_revision(MANIFEST);
     config.revision = revision;

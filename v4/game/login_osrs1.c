@@ -22,7 +22,7 @@ struct Task_LoginOsrs1
     struct SessionAccount account; /* no user: a session that was lost is dialled again */
     /* The last one. LOGIN_OS1_ANSWER_NEEDS_MORE: the link was closed before it was all here. */
     struct LoginOs1Answer answer;
-    bool dials_again;
+    bool will_retry;
     bool has_retried;
 };
 
@@ -70,8 +70,8 @@ plan_next_attempt(struct Task_LoginOsrs1* self)
     bool const retries = self->answer.kind == LOGIN_OS1_ANSWER_RETRY && !self->has_retried;
     bool const waits = self->answer.kind == LOGIN_OS1_ANSWER_HOP;
 
-    self->dials_again = (retries || waits) && GameCore_LoginMayDialAgain(self->core);
-    if( !self->dials_again )
+    self->will_retry = (retries || waits) && GameCore_CanLoginRetry(self->core);
+    if( !self->will_retry )
         return;
     self->has_retried = self->has_retried || retries;
     GameCore_PauseLogin(self->core, self->answer.wait_seconds, waits);
@@ -99,14 +99,14 @@ finish_login(struct Task_LoginOsrs1* self)
         answer->kind == LOGIN_OS1_ANSWER_RECONNECT_OK && !Session_IsNewLogin(self->core->session);
     struct SessionAccepted const accepted = {
         .bytes = answer->used,
-        .taken_up_again = taken_up_again,
+        .resumed = taken_up_again,
         .player = { .slot = answer->local_index,
                    .staff_mod_level = answer->staff_mod_level,
                    .member = answer->member != 0 },
     };
 
     if( answer->kind == LOGIN_OS1_ANSWER_OK || taken_up_again )
-        GameCore_AcceptLogin(self->core, &accepted);
+        GameCore_CompleteLogin(self->core, &accepted);
     else
         report_failure(self);
 }
@@ -121,7 +121,7 @@ login_step(
     PT_BEGIN(&self->pt);
     do
     {
-        GameCore_DialLogin(self->core, &self->account);
+        GameCore_ConnectLogin(self->core, &self->account);
         send_hello(self); /* the link keeps it until it is up */
         while( !read_hello_answer(self) )
             AWAIT_LINK_EVENT(self);
@@ -133,9 +133,9 @@ login_step(
                 AWAIT_LINK_EVENT(self);
         }
         plan_next_attempt(self);
-        while( self->dials_again && GameCore_IsLoginPaused(self->core) )
+        while( self->will_retry && GameCore_IsLoginPaused(self->core) )
             TASK_AWAIT_NEXT_FRAME(self, self->core->scheduler);
-    } while( self->dials_again );
+    } while( self->will_retry );
     finish_login(self);
     PT_END(&self->pt);
 }

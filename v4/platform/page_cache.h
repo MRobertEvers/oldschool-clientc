@@ -10,7 +10,7 @@
 
 struct PageCache;
 
-/* NULL: this cache cannot be mapped, so nobody can say. */
+/* Finds out whether reading a group would wait for the disk. NULL: this cache cannot be mapped. */
 struct PageCache*
 PageCache_New(char const* cache_dir);
 void
@@ -18,7 +18,7 @@ PageCache_Free(struct PageCache* m); /* NULL is fine */
 
 /* All of the groups [first, first + count) of a table, as the disk numbers it. */
 bool
-PageCache_Contains(
+PageCache_HasGroups(
     struct PageCache const* m,
     int table,
     int first,

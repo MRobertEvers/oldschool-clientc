@@ -1,6 +1,6 @@
 #include "interface/nodes.h"
 
-#include "interface/interface_own.h"
+#include "interface/interface_internal.h"
 
 #include <assert.h>
 
@@ -114,7 +114,7 @@ Interface_DescribeNode(
 }
 
 char const*
-Interface_NodeOption(
+Interface_GetNodeOption(
     struct Interface const* ui,
     int32_t node)
 {
@@ -122,9 +122,10 @@ Interface_NodeOption(
     return UITree_MenuOption(ui->tree, node).text;
 }
 
-struct InterfaceAge
-Interface_Age(struct Interface const* ui)
+/* Which tree this is (a new one after a logout), and how often nodes were added or removed. */
+struct InterfaceTreeVersion
+Interface_GetTreeVersion(struct Interface const* ui)
 {
     assert(ui);
-    return (struct InterfaceAge){ ui->tree->instance_id, ui->tree->generation };
+    return (struct InterfaceTreeVersion){ ui->tree->instance_id, ui->tree->generation };
 }

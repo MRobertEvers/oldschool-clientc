@@ -7,15 +7,15 @@ struct GameCore;
 struct ToriRS_Sprite;
 struct ToriRS_SpriteFrame;
 
-/* `behind`: the title's picture; `runes`: what goes up in them now and then, NULL: nothing. Both
- * are read here and now. */
+/* `behind`: the title's background; `runes`: symbols in the flames, NULL for none. Both are read
+ * at once. */
 void
-GameCore_LightTitleFire(
+GameCore_CreateTitleFire(
     struct GameCore* core,
     struct ToriRS_SpriteFrame const* behind,
     struct ToriRS_Sprite const* runes);
 void
-GameCore_PutOutTitleFire(struct GameCore* core); /* none is fine */
+GameCore_FreeTitleFire(struct GameCore* core); /* none is fine */
 /* 20 ms. */
 void
 GameCore_StepTitleFire(struct GameCore* core);

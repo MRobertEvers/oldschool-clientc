@@ -12,7 +12,7 @@
 #include <assert.h>
 
 struct ToriRS_Task*
-GameCore_ReadSettings(struct GameCore* core)
+GameCore_CreateSettingsLoadTask(struct GameCore* core)
 {
     char const* const file = core->config.settings;
 
@@ -41,7 +41,7 @@ GameCore_ApplySettings(struct GameCore* core)
 
 /* The sliders read varps, and a 0 there is "muted" (v3: app_boot_seed_volume_varp). */
 static void
-seed_volumes(struct GameCore* core)
+init_volume_varps(struct GameCore* core)
 {
     static struct
     {
@@ -56,7 +56,7 @@ seed_volumes(struct GameCore* core)
     };
     struct RS_CS2Host const* const host = core->cs2;
 
-    if( GameCore_HasOldInterfaces(core) )
+    if( GameCore_Is2004Interface(core) )
         return; /* the server has them, and these numbers are other things there */
     for( size_t i = 0; i < sizeof(volumes) / sizeof(volumes[0]); i++ )
         if( VarPManager_Slot(&core->varps, volumes[i].varp) >= 0 )
@@ -67,25 +67,26 @@ seed_volumes(struct GameCore* core)
 }
 
 void
-GameCore_BeginSettings(struct GameCore* core)
+GameCore_StartTrackingSettings(struct GameCore* core)
 {
     if( !core->settings )
         return;
-    seed_volumes(core);
+    init_volume_varps(core);
     (void)RS_Prefs_CaptureFromHost(core->settings, core->cs2);
     RS_SaveDebounce_Clear(&core->settings->save);
 }
 
 static void
-save(struct GameCore* core)
+post_settings_save(struct GameCore* core)
 {
-    Strand_Post(core->saves, CreateTask_PrefsSave(core->settings, RS_Prefs_File(core->settings)));
+    Strand_PostTask(
+        core->save_strand, CreateTask_PrefsSave(core->settings, RS_Prefs_File(core->settings)));
 }
 
 /* Two rows of "All settings" are buttons: the cache's scripts say that one was pressed, and clear
  * nothing themselves. The npcs' and the tiles' groups are two kinds with one number. */
 static void
-clear_highlights(struct GameCore* core)
+handle_clear_buttons(struct GameCore* core)
 {
     struct RevConfigRefs const* const refs = &core->revision->refs;
     int const tiles = RevConfigRefs_Get(refs, "setting", "clear_tile_markers");
@@ -107,23 +108,23 @@ GameCore_StepSettings(struct GameCore* core)
 {
     struct RS_Prefs* const settings = core->settings;
 
-    clear_highlights(core);
+    handle_clear_buttons(core);
     if( !settings || !core->cs2 || core->config.is_recording )
         return;
     if( RS_Prefs_CaptureFromHost(settings, core->cs2) )
-        RS_SaveDebounce_Mark(&settings->save, core->steps);
-    else if( RS_SaveDebounce_Due(&settings->save, core->steps, APP_PREFS_SAVE_SETTLE_TICKS) )
+        RS_SaveDebounce_Mark(&settings->save, core->step_count);
+    else if( RS_SaveDebounce_Due(&settings->save, core->step_count, APP_PREFS_SAVE_SETTLE_TICKS) )
     {
-        save(core);
+        post_settings_save(core);
         RS_SaveDebounce_Clear(&settings->save);
     }
 }
 
 void
-GameCore_SaveLastSettings(struct GameCore* core)
+GameCore_SavePendingSettings(struct GameCore* core)
 {
     if( core->settings && core->cs2 && !core->config.is_recording &&
         RS_SaveDebounce_Take(
             &core->settings->save, RS_Prefs_CaptureFromHost(core->settings, core->cs2)) )
-        save(core);
+        post_settings_save(core);
 }

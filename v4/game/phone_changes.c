@@ -4,9 +4,9 @@
 #include "cmd/cmdbus.h"
 #include "cs2vm2/cs2vm2_runtime.h"
 #include "game/core.h"
-#include "game/frame_changes.h"
 #include "game/game_core.h"
 #include "game/game_host.h"
+#include "game/gameframe_changes.h"
 #include "game/interface_changes.h"
 #include "game/rs_cs2_host.h"
 #include "interface/hooks.h"
@@ -47,13 +47,13 @@ push_device_facts_to_scripts(struct GameCore* core)
 }
 
 void
-GameCore_TellScriptsRendererChoice(struct GameCore* core)
+GameCore_NotifyScriptsRendererChoice(struct GameCore* core)
 {
     struct RendererFeatures const* const r = &core->features.renderer;
 
     if( core->cs2 && r->available )
         RS_CS2Host_SetRendererStatus(
-            core->cs2, r->kind, r->available, r->refused, r->usual, r->named);
+            core->cs2, r->kind, r->available, r->rejected_choice, r->default_kind, r->is_forced);
 }
 
 /* ---- who it is ---- */
@@ -64,9 +64,9 @@ GameCore_ChooseClientType(struct GameCore* core)
     struct GameConfig const* const c = &core->config;
     struct BootManifest const* const manifest = &core->revision->manifest;
     struct RevConfigFeaturesItem const* const features = &core->revision->profile.features;
-    struct ClientFacts const facts = {
+    struct ClientTypeSources const facts = {
         .is_phone = core->features.is_phone,
-        .fingers = core->features.fingers,
+        .has_touch = core->features.has_touch,
         .revision_type = features->clienttype,
         .revision_mobile = features->on_mobile,
         .manifest_type = manifest->clienttype,
@@ -76,7 +76,7 @@ GameCore_ChooseClientType(struct GameCore* core)
     };
     struct SessionClient client;
 
-    Phone_ChooseClient(&core->phone, &facts);
+    Phone_ChooseClientType(&core->phone, &facts);
     client = (struct SessionClient){
         .type = core->phone.client_type,
         .platform = Phone_FindLoginPlatform(&core->phone),
@@ -86,7 +86,7 @@ GameCore_ChooseClientType(struct GameCore* core)
 }
 
 void
-GameCore_TellScriptsClientType(struct GameCore* core)
+GameCore_InitScriptsClientType(struct GameCore* core)
 {
     struct BootManifest const* const manifest = &core->revision->manifest;
     struct RS_CS2Host* const host = core->cs2;
@@ -97,14 +97,14 @@ GameCore_TellScriptsClientType(struct GameCore* core)
     host->vms->client_type = core->phone.client_type;
     host->vms->on_mobile = mobile;
     push_device_facts_to_scripts(core);
-    GameCore_TellScriptsRendererChoice(core);
+    GameCore_NotifyScriptsRendererChoice(core);
     /* Its scripts have no layout for a fixed window. */
     if( mobile )
         host->window_mode = host->default_window_mode = CS2VM_WINDOW_MODE_RESIZABLE;
     if( mode )
         host->window_mode = host->default_window_mode = mode;
     /* Whatever was said: the frame of 2004 has the one size, and nothing lays it out anew. */
-    if( GameCore_HasOldInterfaces(core) )
+    if( GameCore_Is2004Interface(core) )
         host->window_mode = host->default_window_mode = CS2VM_WINDOW_MODE_FIXED;
     /* The battery's sake: the player may choose another in the settings. */
     if( mobile &&
@@ -121,13 +121,13 @@ GameCore_TellScriptsClientType(struct GameCore* core)
 }
 
 int
-GameCore_MaxFps(struct GameCore const* core)
+GameCore_GetMaxFps(struct GameCore const* core)
 {
     struct RevConfigFrameItem const* const frame = &core->revision->profile.frame;
     int chosen = 0;
 
-    if( core->config.most_fps > 0 )
-        return core->config.most_fps;
+    if( core->config.max_fps > 0 )
+        return core->config.max_fps;
     if( !core->cs2 )
         return 0;
     if( frame->cap_source == REVCONFIG_FRAME_CAP_CS2 )
@@ -162,10 +162,10 @@ request_relayout(struct GameCore* core)
 {
     if( !core->interface )
         return;
-    Interface_LayOutAnew(core->interface);
+    Interface_InvalidateLayout(core->interface);
     if( Title_IsOpen(&core->title) )
-        Title_LayOutAnew(&core->title);
-    core->seen_changed = true;
+        Title_InvalidateLayout(&core->title);
+    core->picture_dirty = true;
 }
 
 void
@@ -178,7 +178,7 @@ GameCore_UpdateSafeArea(struct GameCore* core)
     push_device_facts_to_scripts(core);
     /* No size changes; but whoever listens for one had asked where it ends. */
     Interface_ListResizeListeners(core->interface, &listeners);
-    GameCore_RunComponentsResized(core, listeners.components, listeners.count);
+    GameCore_QueueResizeHooks(core, listeners.components, listeners.count);
     request_relayout(core);
 }
 
@@ -222,7 +222,7 @@ GameCore_TakeKeyboardRequest(
     bool* shown)
 {
     assert(core);
-    return core->features.screen_keyboard &&
+    return core->features.has_screen_keyboard &&
            Phone_TakeKeyboardRequest(&core->phone, Title_HasFocusedField(&core->title), shown);
 }
 
@@ -234,12 +234,12 @@ find_focused_field_rows(
     int* bottom)
 {
     if( Title_IsOpen(&core->title) )
-        return Title_FindFocusedRows(&core->title, top, bottom);
-    return core->interface && Interface_FindCaretRows(core->interface, top, bottom);
+        return Title_FindFocusedFieldRows(&core->title, top, bottom);
+    return core->interface && Interface_FindFocusedTextRows(core->interface, top, bottom);
 }
 
 void
-GameCore_KeepFieldInSight(struct GameCore* core)
+GameCore_ScrollAboveKeyboard(struct GameCore* core)
 {
     int lift = 0;
     int top;
@@ -261,8 +261,8 @@ GameCore_StepPhone(struct GameCore* core)
 
     if( !has_tap && !has_row )
         return;
-    UITree_HostInputsChanged(&core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
-    core->seen_changed = true;
+    UITree_HostInputsChanged(&core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_POINTER));
+    core->picture_dirty = true;
 }
 
 /* Which sprite it is the cache's own script says, by the toplevel. NULL: it is not here, or there
@@ -272,12 +272,12 @@ find_tap_sprite(
     struct GameCore* core,
     SceneId* id)
 {
-    *id = GameCore_LoadGraphic(core, core->cs2->client.feedback_sprite);
-    return *id ? Scene_Get(core->scene, *id) : NULL;
+    *id = GameCore_LoadSprite(core, core->cs2->client.feedback_sprite);
+    return *id ? Scene_GetAsset(core->scene, *id) : NULL;
 }
 
 int
-GameCore_AnswerTreeTap(
+GameCore_AnswerTreeTapRequest(
     struct GameCore* core,
     struct UITreeHostRequest* request)
 {
@@ -305,7 +305,7 @@ GameCore_DrawTapText(struct GameCore* core)
     static int const edges[3] = { 0x5d5447, 0x000000, 0x5d5447 };
     struct RS_CS2ClientState const* const client = &core->cs2->client;
     SceneId const id = GameCore_LoadFont(core, Revision_FindFont(core->revision, "b12"));
-    union SceneData const* const font = Scene_Get(core->scene, id);
+    union SceneData const* const font = Scene_GetAsset(core->scene, id);
     SceneId sprite_id;
     union SceneData const* const data = find_tap_sprite(core, &sprite_id);
     struct UITreeEntityOverlay words = { .kind = UITREE_ENTITY_OVERLAY_TEXT,

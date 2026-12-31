@@ -31,7 +31,7 @@
  * and the like). None is started before the Task of the settings has ended: CreateTask_PluginBoot.
  */
 static void
-make_host(
+create_host(
     struct GameCore* core,
     bool all)
 {
@@ -42,7 +42,7 @@ make_host(
         PluginRegistry_RegisterAll(core->plugins->host);
     else
         PluginRegistry_RegisterBuiltins(core->plugins->host);
-    GameCore_NameInterfaceParts(core);
+    GameCore_InitGameframeRoles(core);
     GameCore_ConnectPluginsToScripts(core);
 }
 
@@ -55,15 +55,17 @@ attach_plugins_to_window(struct GameCore* core)
 
     if( !core->plugin_page )
         return;
-    p->on_panel.wells = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*p->on_panel.wells));
-    assert(p->on_panel.wells);
-    PluginPage_SetPlugins(core->plugin_page, p->host, p->on_panel.wells);
+    p->drawn_on_panel.panel_stage =
+        ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*p->drawn_on_panel.panel_stage));
+    assert(p->drawn_on_panel.panel_stage);
+    PluginPage_SetPlugins(core->plugin_page, p->host, p->drawn_on_panel.panel_stage);
 }
 
 void
 GameCore_UpdatePluginWindow(struct GameCore* core)
 {
-    if( core->plugin_page && PluginPage_Update(core->plugin_page, core->device.input, core->steps) )
+    if( core->plugin_page &&
+        PluginPage_Update(core->plugin_page, core->device.input, core->step_count) )
         GameCore_LoadAllPlugins(core);
 }
 
@@ -84,13 +86,13 @@ GameCore_HandlePluginWindowCommand(
 struct PluginWindowContent const*
 GameCore_GetPluginWindowContent(struct GameCore* core)
 {
-    struct PluginWindowPicture* picture;
+    struct PluginWindowSprite* picture;
 
     assert(core);
     if( !core->plugin_page )
         return NULL;
-    while( (picture = PluginPage_NextPicture(core->plugin_page)) )
-        if( !GameCore_PluginPicture(
+    while( (picture = PluginPage_NextMissingSprite(core->plugin_page)) )
+        if( !GameCore_GetPluginSpritePixels(
                 core, picture->id, &picture->argb, &picture->width, &picture->height) )
             picture->argb = NULL;
     return PluginPage_GetContent(core->plugin_page);
@@ -103,12 +105,12 @@ GameCore_LoadBuiltInPlugins(struct GameCore* core)
 {
     if( core->plugins || core->starting || core->config.plugins == GAME_PLUGINS_NONE )
         return;
-    make_host(core, false);
+    create_host(core, false);
     PluginHost_Start(core->plugins->host); /* nothing of theirs is in a file */
 }
 
 void
-GameCore_OpenPlugins(struct GameCore* core)
+GameCore_InitPlugins(struct GameCore* core)
 {
     struct GameConfig const* const config = &core->config;
 
@@ -121,9 +123,10 @@ GameCore_OpenPlugins(struct GameCore* core)
 }
 
 static void
-save(struct GameCore* core)
+post_settings_save(struct GameCore* core)
 {
-    Strand_Post(core->saves, CreateTask_PluginSave(core->plugins->host, core->plugins->settings));
+    Strand_PostTask(
+        core->save_strand, CreateTask_PluginSave(core->plugins->host, core->plugins->settings));
 }
 
 /* What was set in the last seconds and is not written. */
@@ -134,18 +137,18 @@ has_unsaved_settings(struct Plugins const* p)
 }
 
 void
-GameCore_SaveLastPluginSettings(struct GameCore* core)
+GameCore_SavePendingPluginSettings(struct GameCore* core)
 {
     if( has_unsaved_settings(core->plugins) )
-        save(core);
+        post_settings_save(core);
 }
 
 void
-GameCore_ClosePlugins(struct GameCore* core)
+GameCore_FreePlugins(struct GameCore* core)
 {
     if( !core->plugins )
         return;
-    if( core->plugins->on_panel.wells )
+    if( core->plugins->drawn_on_panel.panel_stage )
         PluginPage_SetPlugins(core->plugin_page, NULL, NULL);
     /* Each plugin stops first, and removes its objects from the world. */
     Plugins_Free(core->plugins);
@@ -158,49 +161,49 @@ GameCore_LoadAllPlugins(struct GameCore* core)
 {
     /* The client's own four are among them, and those keep no settings. */
     assert(!has_unsaved_settings(core->plugins));
-    GameCore_ClosePlugins(core);
-    make_host(core, true);
+    GameCore_FreePlugins(core);
+    create_host(core, true);
     attach_plugins_to_window(core);
     /* It ends by starting those that are on. Not on the main strand, for it waits; like the rest of
      * the startup. */
-    Strand_Post(
-        core->startup,
+    Strand_PostTask(
+        core->startup_strand,
         CreateTask_PluginBoot(
             core->plugins->host, PluginManifest_Path(), core->config.plugin_settings));
 }
 
 void
-GameCore_PluginsFrame(struct GameCore* core)
+GameCore_BeginPluginsFrame(struct GameCore* core)
 {
     if( core->plugins && PluginHost_Started(core->plugins->host) )
         PluginHost_FrameStart(
             core->plugins->host,
-            core->config.frame_locked ? core->steps * 20u : core->timing.began_us / 1000u,
+            core->config.frame_locked ? core->step_count * 20u : core->timing.began_us / 1000u,
             core->timing.frames);
 }
 
 void
-GameCore_PluginsStep(struct GameCore* core)
+GameCore_StepPlugins(struct GameCore* core)
 {
     if( !core->plugins || !PluginHost_Started(core->plugins->host) )
         return;
-    PluginHost_LogicTick(core->plugins->host, (int)core->steps);
-    if( Plugins_SaveDue(core->plugins, core->steps) )
-        save(core);
+    PluginHost_LogicTick(core->plugins->host, (int)core->step_count);
+    if( Plugins_TakeSaveDue(core->plugins, core->step_count) )
+        post_settings_save(core);
 }
 
 /* ---- the player ---- */
 
 void
-GameCore_TellPluginsTick(struct GameCore* core)
+GameCore_NotifyPluginsTick(struct GameCore* core)
 {
-    GameCore_FindHighlighted(core);
+    GameCore_LoadPluginForHighlights(core);
     if( core->plugins )
         PluginHost_ServerTick(core->plugins->host, GameWorld_GetRootMap(core->world)->cycle);
 }
 
 static void
-tell_event(
+send_game_event(
     struct GameCore* core,
     struct RS_GameEvent const* event)
 {
@@ -214,7 +217,7 @@ tell_event(
 
 /* By the level that his experience makes: a potion is no advance. */
 void
-GameCore_TellPluginsStatChanged(
+GameCore_NotifyPluginsStatChanged(
     struct GameCore* core,
     int stat)
 {
@@ -226,11 +229,11 @@ GameCore_TellPluginsStatChanged(
         return;
     stats->last_seen_level[stat] = stats->base_level[stat];
     if( RS_GameEvent_FromStat(stat, was, stats->base_level[stat], &event) )
-        tell_event(core, &event);
+        send_game_event(core, &event);
 }
 
 void
-GameCore_TellPluginsInventoryChanged(
+GameCore_NotifyPluginsInventoryChanged(
     struct GameCore* core,
     int inv)
 {
@@ -241,7 +244,7 @@ GameCore_TellPluginsInventoryChanged(
 /* ---- what is said and written ---- */
 
 void
-GameCore_TellPluginsChatLine(
+GameCore_NotifyPluginsChatLine(
     struct GameCore* core,
     int type,
     char const* sender,
@@ -254,25 +257,25 @@ GameCore_TellPluginsChatLine(
     PluginHost_ChatMessage(core->plugins->host, type, sender, text ? text : "");
     if( type == RS_CHAT_TYPE_GAME && text &&
         RS_GameEvent_FromText(RS_GAME_EVENT_SRC_CHAT, text, &event) )
-        tell_event(core, &event);
+        send_game_event(core, &event);
 }
 
 void
-GameCore_TellPluginsChatMessage(
+GameCore_NotifyPluginsChatMessage(
     struct GameCore* core,
     struct RevPacket const* packet)
 {
     switch( packet->packet_type )
     {
     case PKT_NAME_MESSAGE_GAME:
-        GameCore_TellPluginsChatLine(
+        GameCore_NotifyPluginsChatLine(
             core,
             packet->_message_game.type,
             packet->_message_game.name,
             packet->_message_game.text);
         break;
     case PKT_NAME_MESSAGE_PRIVATE:
-        GameCore_TellPluginsChatLine(
+        GameCore_NotifyPluginsChatLine(
             core,
             RS_Chat_CrownIsStaff(packet->_message_private.staff_mod) ? RS_CHAT_TYPE_PRIVATE_FROM_MOD
                                                                      : RS_CHAT_TYPE_PRIVATE_FROM,
@@ -280,7 +283,7 @@ GameCore_TellPluginsChatMessage(
             packet->_message_private.text);
         break;
     case PKT_NAME_MESSAGE_PRIVATE_ECHO:
-        GameCore_TellPluginsChatLine(
+        GameCore_NotifyPluginsChatLine(
             core,
             RS_CHAT_TYPE_PRIVATE_TO,
             packet->_message_private_echo.recipient,
@@ -288,7 +291,7 @@ GameCore_TellPluginsChatMessage(
         break;
     default:
         assert(packet->packet_type == PKT_NAME_MESSAGE_FRIENDCHANNEL);
-        GameCore_TellPluginsChatLine(
+        GameCore_NotifyPluginsChatLine(
             core,
             RS_CHAT_TYPE_FRIENDS_CHAT,
             packet->_message_friendchannel.sender,
@@ -298,18 +301,18 @@ GameCore_TellPluginsChatMessage(
 }
 
 void
-GameCore_TellPluginsTextChanged(
+GameCore_NotifyPluginsTextChanged(
     struct GameCore* core,
     char const* text)
 {
     struct RS_GameEvent event;
 
     if( core->plugins && text && RS_GameEvent_FromText(RS_GAME_EVENT_SRC_INTERFACE, text, &event) )
-        tell_event(core, &event);
+        send_game_event(core, &event);
 }
 
 void
-GameCore_TellPluginsInterfaceChanged(
+GameCore_NotifyPluginsInterfaceChanged(
     struct GameCore* core,
     int group,
     bool open)
@@ -323,7 +326,7 @@ GameCore_TellPluginsInterfaceChanged(
 /* ---- the world ---- */
 
 void
-GameCore_TellPluginsNpcSpawned(
+GameCore_NotifyPluginsNpcSpawned(
     struct GameCore* core,
     struct WorldEntity_NPC const* npc)
 {
@@ -331,12 +334,12 @@ GameCore_TellPluginsNpcSpawned(
 
     if( !core->plugins )
         return;
-    GameCore_PluginNpc(core, npc, &snapshot);
+    GameCore_FillNpcSnapshot(core, npc, &snapshot);
     PluginHost_NpcSpawn(core->plugins->host, &snapshot);
 }
 
 void
-GameCore_TellPluginsNpcAdded(
+GameCore_NotifyPluginsNpcAdded(
     struct GameCore* core,
     struct WorldEntity_NPC const* npc)
 {
@@ -344,12 +347,12 @@ GameCore_TellPluginsNpcAdded(
 
     if( !core->plugins )
         return;
-    GameCore_PluginNpc(core, npc, &snapshot);
+    GameCore_FillNpcSnapshot(core, npc, &snapshot);
     PluginHost_NpcRetype(core->plugins->host, &snapshot);
 }
 
 void
-GameCore_TellPluginsNpcRemoved(
+GameCore_NotifyPluginsNpcRemoved(
     struct GameCore* core,
     struct WorldEntity_NPC const* npc)
 {
@@ -357,24 +360,24 @@ GameCore_TellPluginsNpcRemoved(
 
     if( !core->plugins )
         return;
-    GameCore_PluginNpc(core, npc, &snapshot);
+    GameCore_FillNpcSnapshot(core, npc, &snapshot);
     PluginHost_NpcDespawn(core->plugins->host, &snapshot);
 }
 
 void
-GameCore_TellPluginsMapChanged(struct GameCore* core)
+GameCore_NotifyPluginsMapChanged(struct GameCore* core)
 {
     struct World const* const root = GameWorld_GetRootMap(core->world);
 
-    core->marks_or_locs_changed = true;
+    core->highlights_dirty = true;
     if( !core->plugins )
         return;
-    core->plugins->marked_locs_of = -1;
+    core->plugins->highlighted_locs_version = -1;
     PluginHost_WorldLoaded(core->plugins->host, root->_base_tile_x, root->_base_tile_z);
 }
 
 void
-GameCore_TellPluginsLocChanged(
+GameCore_NotifyPluginsLocChanged(
     struct GameCore* core,
     int x,
     int z,
@@ -384,10 +387,10 @@ GameCore_TellPluginsLocChanged(
 {
     struct World const* const root = GameWorld_GetRootMap(core->world);
 
-    core->marks_or_locs_changed = true;
+    core->highlights_dirty = true;
     if( !core->plugins )
         return;
-    core->plugins->marked_locs_of = -1;
+    core->plugins->highlighted_locs_version = -1;
     PluginHost_LocChanged(
         core->plugins->host,
         &(struct ToriRS_LocChangedEvent){
@@ -404,16 +407,16 @@ GameCore_TellPluginsLocChanged(
 }
 
 void
-GameCore_TellPluginsLocAnimated(
+GameCore_NotifyPluginsLocAnimated(
     struct GameCore* core,
     struct ToriRS_LocAnimSnapshot const* anim)
 {
     if( core->plugins )
-        Plugins_NoteLocAnim(core->plugins, anim);
+        Plugins_AddLocAnim(core->plugins, anim);
 }
 
 void
-GameCore_TellPluginsGraphicPlayed(
+GameCore_NotifyPluginsSpotanimPlayed(
     struct GameCore* core,
     struct ToriRS_MapAnimEvent const* graphic)
 {
@@ -423,7 +426,7 @@ GameCore_TellPluginsGraphicPlayed(
 
 /* The ten that nxt_bird_nest knows are all that have this name. */
 static bool
-is_nest(
+is_bird_nest(
     struct GameCore* core,
     int obj)
 {
@@ -433,21 +436,21 @@ is_nest(
 }
 
 void
-GameCore_TellPluginsItemAdded(
+GameCore_NotifyPluginsItemChanged(
     struct GameCore* core,
     struct WorldEntity_ObjStack const* item,
     enum PluginItemChange change)
 {
     struct ToriRS_GroundItemSnapshot snapshot;
 
-    if( !core->plugins && change == PLUGIN_ITEM_CAME && is_nest(core, item->obj_id) )
+    if( !core->plugins && change == PLUGIN_ITEM_ADDED && is_bird_nest(core, item->obj_id) )
         GameCore_LoadBuiltInPlugins(core);
     if( !core->plugins )
         return;
-    GameCore_PluginItem(core, item, &snapshot);
-    if( change == PLUGIN_ITEM_CAME )
+    GameCore_FillItemSnapshot(core, item, &snapshot);
+    if( change == PLUGIN_ITEM_ADDED )
         PluginHost_ObjSpawn(core->plugins->host, &snapshot);
-    else if( change == PLUGIN_ITEM_COUNTS )
+    else if( change == PLUGIN_ITEM_COUNT_CHANGED )
         PluginHost_ObjCount(core->plugins->host, &snapshot);
     else
         PluginHost_ObjDespawn(core->plugins->host, &snapshot);
@@ -463,37 +466,37 @@ GameCore_SnapshotItemsForPlugins(struct GameCore* core)
 
     if( !p )
         return;
-    ToriMem_Free(ToriMem_Plugins(), p->items);
-    p->items = NULL;
-    p->item_count = 0;
+    ToriMem_Free(ToriMem_Plugins(), p->ground_items);
+    p->ground_items = NULL;
+    p->ground_item_count = 0;
     for( int at = -1; GameWorld_NextItem(map, &at); )
         count++;
     if( count == 0 )
         return;
-    p->items = ToriMem_Alloc(ToriMem_Plugins(), (size_t)count * sizeof(*p->items));
-    assert(p->items);
+    p->ground_items = ToriMem_Alloc(ToriMem_Plugins(), (size_t)count * sizeof(*p->ground_items));
+    assert(p->ground_items);
     for( int at = -1; (item = GameWorld_NextItem(map, &at)); )
-        GameCore_PluginItem(core, item, &p->items[p->item_count++]);
+        GameCore_FillItemSnapshot(core, item, &p->ground_items[p->ground_item_count++]);
 }
 
 void
-GameCore_TellPluginsItemsRemoved(struct GameCore* core)
+GameCore_NotifyPluginsItemsRemoved(struct GameCore* core)
 {
     struct Plugins* const p = core->plugins;
     int view;
 
-    for( int i = 0; p && i < p->item_count; i++ )
-        if( !GameWorld_FindItemByEntityId(core->world, p->items[i].element_id, &view) )
-            PluginHost_ObjDespawn(p->host, &p->items[i]);
+    for( int i = 0; p && i < p->ground_item_count; i++ )
+        if( !GameWorld_FindItemByEntityId(core->world, p->ground_items[i].element_id, &view) )
+            PluginHost_ObjDespawn(p->host, &p->ground_items[i]);
 }
 
 /* ---- keys and commands ---- */
 
 bool
-GameCore_GivePluginsKeys(struct GameCore* core)
+GameCore_SendKeysToPlugins(struct GameCore* core)
 {
     struct LibToriRS_Input* const input = core->device.input;
-    bool taken = core->plugin_page && PluginPage_HasKeys(core->plugin_page);
+    bool taken = core->plugin_page && PluginPage_HasFocus(core->plugin_page);
 
     if( !core->plugins || taken )
         return taken;
@@ -506,7 +509,7 @@ GameCore_GivePluginsKeys(struct GameCore* core)
 }
 
 bool
-GameCore_GivePluginsCommand(
+GameCore_SendCommandToPlugins(
     struct GameCore* core,
     char const* text)
 {
@@ -612,7 +615,7 @@ set_local_string(
 }
 
 static uint64_t
-first_bits(int count)
+make_low_mask(int count)
 {
     return count >= 64 ? UINT64_MAX : (UINT64_C(1) << count) - 1;
 }
@@ -620,7 +623,7 @@ first_bits(int count)
 /* One that a plugin watches begins or ends. A script that runs by itself has its arguments in its
  * locals; one that another calls still has them on the stack. */
 static void
-script_hook(
+handle_script_hook(
     void* user,
     struct CS2VM2_Thread* thread,
     int script,
@@ -645,15 +648,15 @@ script_hook(
         .user = &view,
         .int_count = (size_t)ints,
         .string_count = (size_t)strings,
-        .writable_ints = first_bits(ints),
-        .writable_strings = first_bits(strings),
+        .writable_ints = make_low_mask(ints),
+        .writable_strings = make_low_mask(strings),
         .get_int = locals ? local_int : stack_int,
         .set_int = locals ? set_local_int : set_stack_int,
         .get_string = locals ? local_string : stack_string,
         .set_string = locals ? set_local_string : set_stack_string,
     };
     if( !called && thread->active_component_id >= 0 )
-        stack.widget = GameCore_PluginWidget(
+        stack.widget = GameCore_MakeWidgetRef(
             core, Interface_FindNode(core->interface, thread->active_component_id));
     host->script_callback_running = true;
     PluginHost_ScriptHook(
@@ -663,7 +666,7 @@ script_hook(
 
 /* Our cache has one place of its own for plugins: what a label of an item on the ground says. */
 static void
-script_callback(
+handle_script_callback(
     void* user,
     struct CS2VM2_Thread* thread,
     char const* name)
@@ -692,13 +695,13 @@ script_callback(
         TORIRS_ERR("plugins: script %d is no label of an item\n", script->script_id);
         return;
     }
-    stack.widget = GameCore_PluginWidget(
+    stack.widget = GameCore_MakeWidgetRef(
         core, Interface_FindNode(core->interface, thread->active_component_id));
     PluginHost_ScriptCallback(core->plugins->host, name, script->script_id, &stack);
 }
 
 static int
-item_search(
+search_items(
     void* core,
     char const* words,
     bool tradeable,
@@ -714,10 +717,10 @@ GameCore_ConnectPluginsToScripts(struct GameCore* core)
 {
     struct RS_CS2Host* const host = core->cs2;
 
-    host->vms->script_hook = script_hook;
+    host->vms->script_hook = handle_script_hook;
     host->vms->script_hook_user = core;
-    host->script_callback = script_callback;
+    host->script_callback = handle_script_callback;
     host->script_callback_user = core;
-    host->item_search = item_search;
+    host->item_search = search_items;
     host->item_search_user = core;
 }

@@ -224,7 +224,7 @@ filtered(
     add_row(&menu, "Talk-to Cook", REVCONFIG_MINIMENU_OPNPC1, UI_MINIMENU_PICK_NPC, 1);
     add_row(&menu, "Examine Cook", REVCONFIG_MINIMENU_OPNPC6, UI_MINIMENU_PICK_NPC, 1);
     add_row(&menu, "Tag Cook", RS_MINIMENU_ACTION_CLIENTOP, UI_MINIMENU_PICK_NPC, 1);
-    Menu_Filter(&menu, blocks, adds, shifted);
+    Menu_FilterRows(&menu, blocks, adds, shifted);
     CHECK(menu.options[0].action == REVCONFIG_MINIMENU_CANCEL);
     return menu.option_count - 1;
 }

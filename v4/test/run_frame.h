@@ -13,9 +13,9 @@
  *
  * Who does the requests, and V4_LATE_IO=1: test/made_platform.h.
  */
-#include "game/background.h"
 #include "game/core.h"
 #include "game/game_core.h"
+#include "game/worker_and_library.h"
 #include "revision/revision.h"
 #include "scene/commands.h"
 #include "scheduler/game_core_scheduler.h"
@@ -59,11 +59,11 @@ run_tasks_with_background(
     struct Background* b,
     uint64_t until_us)
 {
-    uint32_t const before = GameCoreScheduler_TurnCount(s);
+    uint32_t const before = GameCoreScheduler_GetTurnCount(s);
 
-    while( Background_RunTasks(b, the_queue(), until_us) == TASKS_ASK_FOR_IO )
+    while( Background_RunTasks(b, the_queue(), until_us) == TASKS_NEED_IO )
         pump_io();
-    return (int)(GameCoreScheduler_TurnCount(s) - before);
+    return (int)(GameCoreScheduler_GetTurnCount(s) - before);
 }
 
 /* A frame that is nothing but Tasks. */
@@ -76,7 +76,7 @@ run_frame_alone(
     pump_io();
     Background_CollectResults(b);
     GameCoreScheduler_BeginFrame(s, the_queue());
-    GameCoreScheduler_VisitAll(s);
+    GameCoreScheduler_BeginGuaranteedTurns(s);
     return run_tasks_with_background(s, b, until_us);
 }
 
@@ -128,7 +128,7 @@ save_last_changes(struct GameCore* core)
 {
     GameCore_SaveLastChanges(core);
     run_tasks_until(core, 0);
-    for( int i = 0; i < 100 && !GameCore_HasSaved(core); i++ )
+    for( int i = 0; i < 100 && !GameCore_IsEverythingSaved(core); i++ )
     {
         pump_io();
         run_tasks_until(core, UINT64_MAX / 2);

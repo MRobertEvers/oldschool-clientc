@@ -40,14 +40,14 @@ static struct RS_Social g_friends;
 static struct RS_ChatFilters g_filters = { .social = &g_friends };
 static struct LibToriRS_Input g_input;
 static char const* const k_effects[] = { "wave:", "scroll:" };
-static struct ChatPlace g_place = { .effects = k_effects,
-                                    .effect_count = 2,
-                                    .x = LEFT,
-                                    .y = TOP,
-                                    .width = 479,
-                                    .height = 96,
-                                    .font = 3,
-                                    .prompt = "" };
+static struct ChatBoxLayout g_place = { .effects = k_effects,
+                                        .effect_count = 2,
+                                        .x = LEFT,
+                                        .y = TOP,
+                                        .width = 479,
+                                        .height = 96,
+                                        .font = 3,
+                                        .prompt = "" };
 static uint64_t g_ms;
 
 static int
@@ -124,21 +124,21 @@ said(void)
 {
     struct ChatRequest is;
 
-    CHECK(ChatBox_NextRequest(&g_box, &is));
-    CHECK(!ChatBox_NextRequest(&g_box, &(struct ChatRequest){ 0 }));
+    CHECK(ChatBox_TakeRequest(&g_box, &is));
+    CHECK(!ChatBox_TakeRequest(&g_box, &(struct ChatRequest){ 0 }));
     return is;
 }
 
 static bool
 says_nothing(void)
 {
-    return !ChatBox_NextRequest(&g_box, &(struct ChatRequest){ 0 });
+    return !ChatBox_TakeRequest(&g_box, &(struct ChatRequest){ 0 });
 }
 
 static struct UIChatView const*
 view(void)
 {
-    return ChatBox_MakeView(&g_box, &g_chat, &g_filters, &g_place, &g_measure);
+    return ChatBox_BuildView(&g_box, &g_chat, &g_filters, &g_place, &g_measure);
 }
 
 /* ---- */
@@ -158,7 +158,7 @@ test_a_line(void)
     CHECK(key(TORIRS_OSRSKEY_BACKSPACE));
     CHECK(key(TORIRS_OSRSKEY_ENTER));
     is = said();
-    CHECK(is.kind == CHAT_SAYS);
+    CHECK(is.kind == CHAT_PUBLIC);
     CHECK(strcmp(is.text, "Hello THER") == 0);
     CHECK(is.colour == 0 && is.effect == 0);
     CHECK(!type("x"));
@@ -221,7 +221,7 @@ test_colours(void)
     {
         struct ChatRequest const is = line(k_lines[i].typed);
 
-        CHECK(is.kind == CHAT_SAYS);
+        CHECK(is.kind == CHAT_PUBLIC);
         CHECK(strcmp(is.text, k_lines[i].text) == 0);
         CHECK(is.colour == k_lines[i].colour);
         CHECK(is.effect == k_lines[i].effect);
@@ -235,7 +235,7 @@ test_what_is_asked(void)
 {
     struct ChatRequest is;
 
-    ChatBox_AskAmount(&g_box, &g_chat);
+    ChatBox_OpenAmountPrompt(&g_box, &g_chat);
     CHECK(view()->centered);
     CHECK(strcmp(view()->center_lines[0].spans[0].text, "Enter amount:") == 0);
     CHECK(type("1a2k"));
@@ -245,23 +245,23 @@ test_what_is_asked(void)
     CHECK(is.kind == CHAT_AMOUNT && strcmp(is.text, "12") == 0);
     CHECK(!view()->centered);
 
-    ChatBox_AskAmount(&g_box, &g_chat);
-    ChatBox_StopAsking(&g_box, &g_chat);
+    ChatBox_OpenAmountPrompt(&g_box, &g_chat);
+    ChatBox_CloseAmountPrompt(&g_box, &g_chat);
     CHECK(!view()->centered);
 
-    ChatBox_AskName(&g_box, &g_chat, RS_CHAT_SOCIAL_DEL_IGNORE, "Who?");
+    ChatBox_OpenNamePrompt(&g_box, &g_chat, RS_CHAT_SOCIAL_DEL_IGNORE, "Who?");
     CHECK(type("bob"));
     CHECK(key(TORIRS_OSRSKEY_ENTER));
     is = said();
-    CHECK(is.kind == CHAT_NAMES && is.name_for == RS_CHAT_SOCIAL_DEL_IGNORE);
+    CHECK(is.kind == CHAT_NAME && is.name_for == RS_CHAT_SOCIAL_DEL_IGNORE);
     CHECK(strcmp(is.text, "bob") == 0);
 
-    ChatBox_WriteLetter(&g_box, &g_chat, "Bob Smith");
+    ChatBox_OpenMessagePrompt(&g_box, &g_chat, "Bob Smith");
     CHECK(strcmp(view()->center_lines[0].spans[0].text, "Enter message to send to Bob Smith") == 0);
     CHECK(type("a line that is longer than a name can be, and than v3's field for names is"));
     CHECK(key(TORIRS_OSRSKEY_ENTER));
     is = said();
-    CHECK(is.kind == CHAT_LETTER);
+    CHECK(is.kind == CHAT_PRIVATE_MESSAGE);
     CHECK(strcmp(is.to, "Bob Smith") == 0);
     CHECK(
         strcmp(
@@ -273,14 +273,14 @@ test_what_is_asked(void)
 static void
 test_covered(void)
 {
-    g_place.covered = g_place.takes_no_line = true;
+    g_place.is_covered = g_place.input_blocked = true;
     CHECK(!key(TORIRS_OSRSKEY_ENTER));
     CHECK(!type("x"));
     click(LEFT + 20, TOP + 20); /* "Click here to continue" */
-    g_place.takes_no_line = false;
+    g_place.input_blocked = false;
     CHECK(!type("x"));
     CHECK(line("::home").kind == CHAT_COMMAND);
-    g_place.covered = false;
+    g_place.is_covered = false;
     /* A click into it is as good as Enter, and one beside it ends that. */
     click(LEFT + 20, TOP + 90);
     CHECK(type("a"));
@@ -301,7 +301,7 @@ test_who_said_it(void)
     RS_Chat_AddMessage(
         &g_chat, RS_CHAT_TYPE_TRADEREQ, "Bob", "Bob", "wishes to trade with you.", 2);
     RS_Chat_AddMessage(&g_chat, RS_CHAT_TYPE_PUBLIC, "Ann", "Ann", "hello", 3);
-    ChatBox_Changed(&g_box);
+    ChatBox_MarkChanged(&g_box);
     CHECK(view()->line_count == 3);
     /* The newest is the lowest: at 70, and each older one 14 over it. */
     CHECK(ChatBox_FindSpeaker(&g_chat, &g_filters, &g_place, LEFT + 9, TOP + 68, name, &type_of));
@@ -326,10 +326,10 @@ test_sentences(void)
 
     for( size_t i = 0; i < sizeof(k_lines) / sizeof(k_lines[0]); i++ )
     {
-        Chat_WriteSentence(k_lines[i][0], ".!", shown, sizeof(shown));
+        Chat_FormatSentenceCase(k_lines[i][0], ".!", shown, sizeof(shown));
         CHECK(strcmp(shown, k_lines[i][1]) == 0);
     }
-    Chat_WriteSentence("a? b", ".!?", shown, sizeof(shown)); /* 289 */
+    Chat_FormatSentenceCase("a? b", ".!?", shown, sizeof(shown)); /* 289 */
     CHECK(strcmp(shown, "A? B") == 0);
 }
 
@@ -339,7 +339,7 @@ test_typed_line_is_escaped(void)
 {
     (void)key(TORIRS_OSRSKEY_ENTER);
     (void)type("<3 @red@u");
-    ChatBox_Changed(&g_box);
+    ChatBox_MarkChanged(&g_box);
     CHECK(strcmp(view()->input_line.spans[1].text, "<lt>3 <at>red<at>u*") == 0);
     (void)key(TORIRS_OSRSKEY_ENTER);
     CHECK(strcmp(said().text, "<3 @red@u") == 0);
@@ -361,10 +361,10 @@ test_text_markup_escape(void)
 static void
 test_report(void)
 {
-    struct Report r = { .silences = true };
+    struct Report r = { .mute_selected = true };
 
-    Report_Begin(&r, "Bob");
-    CHECK(!r.silences);
+    Report_Open(&r, "Bob");
+    CHECK(!r.mute_selected);
     begin();
     LibToriRS_Input_PushKeyEvent(&g_input, TORIRS_OSRSKEY_BACKSPACE, 0, 0);
     for( char const* c = "b_ 2-345678901234"; *c; c++ )
@@ -383,7 +383,7 @@ main(void)
     setvbuf(stdout, NULL, _IOLBF, 0);
     ToriMem_Init();
     LibToriRS_Input_Init(&g_input, 0);
-    ChatBox_Clear(&g_box);
+    ChatBox_Reset(&g_box);
     snprintf(g_chat.username, sizeof(g_chat.username), "Me");
     test_a_line();
     test_colours();

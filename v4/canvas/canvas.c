@@ -3,7 +3,7 @@
 #include <assert.h>
 
 static int
-in_points(
+pixels_to_points(
     int pixels,
     int density_percent)
 {
@@ -13,8 +13,8 @@ in_points(
 /* The window is as large as the frame at that percent (v3: App_FixedWindowWidth,
  * App_SetClientScalePresent). */
 static void
-fit_fixed(
-    struct CanvasAsk const* ask,
+layout_fixed_window(
+    struct CanvasConstraints const* ask,
     struct Canvas* out)
 {
     int const percent = ClientScale_RoundPercent(&out->scaling, ask->percent);
@@ -23,16 +23,16 @@ fit_fixed(
     out->height = ask->frame_height;
     out->window_width = out->width * percent / 100;
     out->window_height = out->height * percent / 100;
-    out->shown_percent = percent;
-    out->rounded = percent != ask->percent;
+    out->actual_percent = percent;
+    out->rounded_to_whole = percent != ask->percent;
     /* Its points are counted in pixels here. */
     out->scaling.unstretched_percent = percent * ask->density_percent / 100;
 }
 
 /* v3: App_ApplyWindowLayout, App_ResizableWindowFloor. */
 static void
-fit_resizable(
-    struct CanvasAsk const* ask,
+layout_resizable_window(
+    struct CanvasConstraints const* ask,
     struct Canvas* out)
 {
     int const least_width = ask->frame_width + ask->strip_width;
@@ -46,21 +46,23 @@ fit_resizable(
         &out->scaling, least_width, least_height, ask->window_width, ask->window_height, &layout);
     out->width = layout.w;
     out->height = layout.h;
-    out->shown_percent = layout.shown_percent;
+    out->actual_percent = layout.shown_percent;
     out->lowered_to_fit = layout.lowered_to_fit != 0;
-    out->limited = layout.raised_by_limit != 0;
-    out->rounded = layout.rounded_by_integer != 0;
+    out->lowered_to_max_size = layout.raised_by_limit != 0;
+    out->rounded_to_whole = layout.rounded_by_integer != 0;
     out->scaling.unstretched_percent = layout.percent;
     least_percent =
         ClientScale_WindowFloorPercent(&out->scaling, ask->percent, least_width, least_height);
     out->window_width =
-        in_points((int)((long long)least_width * least_percent / 100), ask->density_percent);
-    out->window_height =
-        in_points((int)((long long)least_height * least_percent / 100), ask->density_percent);
+        pixels_to_points((int)((long long)least_width * least_percent / 100), ask->density_percent);
+    out->window_height = pixels_to_points(
+        (int)((long long)least_height * least_percent / 100), ask->density_percent);
 }
 
+/* The canvas size, the window size it needs, and the interface scaling, for these constraints.
+ * No state. */
 struct Canvas
-Canvas_Fit(struct CanvasAsk const* ask)
+Canvas_CalculateSize(struct CanvasConstraints const* ask)
 {
     struct Canvas out = { 0 };
 
@@ -69,17 +71,17 @@ Canvas_Fit(struct CanvasAsk const* ask)
     assert(ask->percent > 0);
     out.scaling = (struct ClientScaleSettings){
         .fit = ask->fit,
-        .max_pixel_width = ask->most_width,
-        .max_pixel_height = ask->most_height,
+        .max_pixel_width = ask->max_width,
+        .max_pixel_height = ask->max_height,
         .output_filter = ask->filter,
-        .high_dpi = ask->counts_points ? CLIENT_SCALE_HIGH_DPI_WINDOW_POINTS
-                                       : CLIENT_SCALE_HIGH_DPI_DEVICE_PIXELS,
+        .high_dpi = ask->percent_of_points ? CLIENT_SCALE_HIGH_DPI_WINDOW_POINTS
+                                           : CLIENT_SCALE_HIGH_DPI_DEVICE_PIXELS,
         .density_percent = ask->density_percent,
     };
     if( ask->fixed )
-        fit_fixed(ask, &out);
+        layout_fixed_window(ask, &out);
     else
-        fit_resizable(ask, &out);
+        layout_resizable_window(ask, &out);
     return out;
 }
 

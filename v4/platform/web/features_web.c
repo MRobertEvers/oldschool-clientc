@@ -4,24 +4,24 @@
 #include "platform/renderer.h"
 
 struct PlatformFeatures
-Features_OfThisBuild(void)
+Features_GetBuildDefaults(void)
 {
     bool const is_phone = PlatformWeb_MobileDevice() != 0;
 
     return (struct PlatformFeatures){
         .is_phone = is_phone,
-        .fingers = is_phone,
-        .screen_keyboard = is_phone,
+        .has_touch = is_phone,
+        .has_screen_keyboard = is_phone,
         .density_percent = 100,
     };
 }
 
 struct PlatformMachine
-Features_OfThisMachine(void)
+Features_GetMachineDefaults(void)
 {
     return (struct PlatformMachine){
         .renderer = &Renderer_ES3,
         .lane = TORIRS_RENDERER_LANE_WEB,
-        .late_wake_us = 20000, /* it is called when the screen is refreshed */
+        .max_wake_delay_us = 20000, /* it is called when the screen is refreshed */
     };
 }

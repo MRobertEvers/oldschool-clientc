@@ -13,9 +13,9 @@
  *
  * For every picture in which the map is seen:
  *
- *     WorldMap_BeginPicture(m, &view);
+ *     WorldMap_BeginFrame(m, &view);
  *     answer the requests that take no time
- *     WorldMap_EndPicture(m);                  m->tiles, m->tile_count: into the interface's list
+ *     WorldMap_EndFrame(m);                  m->tiles, m->tile_count: into the interface's list
  *
  * and if there are requests left then, a Task answers them: they are about squares and icons that
  * the picture missed, the nearest to the middle first. A square that was drawn for another zoom is
@@ -25,8 +25,8 @@
  * dungeon) lie elsewhere on it than in the world.
  */
 #include "ui/uitree_worldmap_tile.h"
-#include "worldmap/heat.h"
-#include "worldmap/square.h"
+#include "worldmap/player_heatmap.h"
+#include "worldmap/square_drawing.h"
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -46,15 +46,15 @@ enum WorldMapRequestKind
     WORLDMAP_FREE_TILES,     /* area, x, y: they are drawn. No answer */
     WORLDMAP_MAKE_SPRITE,    /* of a copy of these pixels: WorldMap_SetSprite */
     WORLDMAP_LIST_ICONS,     /* area: WorldMap_SetIcons */
-    WORLDMAP_LIST_PEOPLE,    /* area: WorldMap_SetPeople */
+    WORLDMAP_LIST_PLAYERS,   /* area: WorldMap_SetPlayers */
     WORLDMAP_UPDATE_ELEMENT, /* id, category, sprite; in every picture: WorldMap_UpdateElement */
     /* From here on something may have to be loaded first. */
     WORLDMAP_FIND_ELEMENT,  /* id: WorldMap_SetElement */
     WORLDMAP_FIND_TILES,    /* area, x, y: WorldMap_SetTiles */
-    WORLDMAP_FIND_UNDERLAY, /* id, a floor's number: WorldMap_SetFloor */
+    WORLDMAP_FIND_UNDERLAY, /* id, a floor's number: WorldMap_SetFloorColour */
     WORLDMAP_FIND_OVERLAY,  /* the same */
-    WORLDMAP_FIND_LOC,      /* id: WorldMap_AddLoc */
-    WORLDMAP_DRAW_PIECE,    /* some 0.1 ms: WorldMap_DrawPiece */
+    WORLDMAP_FIND_LOC,      /* id: WorldMap_AddLocType */
+    WORLDMAP_DRAW_COLUMNS,  /* some 0.1 ms: WorldMap_DrawColumns */
 };
 
 struct WorldMapRequest
@@ -75,7 +75,7 @@ struct WorldMapRequest
 
 struct WorldMap;
 
-/* False: nothing is missing. */
+/* The next thing GameCore has to do for the world map. False: nothing. */
 bool
 WorldMap_NextRequest(
     struct WorldMap* m,
@@ -98,21 +98,22 @@ WorldMap_SetIcons(
     struct WorldMap* m,
     struct WorldMapIcon const* icons,
     int count);
-/* Where the players are on the map: for the colours in place of its ground. */
+/* Where the players are, for the heatmap. */
 void
-WorldMap_SetPeople(
+WorldMap_SetPlayers(
     struct WorldMap* m,
-    struct HeatPoint const* people,
+    struct HeatmapPoint const* people,
     int count);
-/* What an icon is, by the number of its element. `category` -1: it has none. `sprite` 0: it is only
- * a word. */
+/* Category and sprite of this map element. `category` -1: it has none. `sprite` 0: it is only a
+ * text. */
 void
 WorldMap_SetElement(
     struct WorldMap* m,
     int id,
     int category,
     int sprite);
-/* What scripts have it do now, and its size. 0 x 0: its sprite is not loaded yet. */
+/* Whether scripts show the element and let it flash, and its size. 0 x 0: its sprite is not
+ * loaded yet. */
 void
 WorldMap_UpdateElement(
     struct WorldMap* m,
@@ -121,7 +122,8 @@ WorldMap_UpdateElement(
     bool flashes,
     int width,
     int height);
-/* NULL: the cache has nothing there. Else good until WORLDMAP_FREE_TILES. */
+/* The tiles of the requested square; valid until WORLDMAP_FREE_TILES. NULL: the cache has
+ * nothing there. */
 void
 WorldMap_SetTiles(
     struct WorldMap* m,
@@ -129,17 +131,17 @@ WorldMap_SetTiles(
     struct RSCache_WorldMapGeography const* tiles);
 /* `rgb`, or SQUARE_NO_COLOUR. */
 void
-WorldMap_SetFloor(
+WorldMap_SetFloorColour(
     struct WorldMap* m,
     struct WorldMapRequest const* asked,
     int rgb);
 void
-WorldMap_AddLoc(
+WorldMap_AddLocType(
     struct WorldMap* m,
     struct WorldMapLoc const* loc);
-/* `drawings`: the cache's trees and rocks (WorldMapLoc::drawing). */
+/* `drawings`: the cache's trees and rocks (WorldMapLoc::sprite_index). */
 void
-WorldMap_DrawPiece(
+WorldMap_DrawColumns(
     struct WorldMap* m,
     struct ToriDraw_Sprite* const* drawings,
     int drawing_count);
@@ -158,14 +160,14 @@ struct WorldMapBox
 /* What the scripts have it show. */
 struct WorldMapView
 {
-    int area;       /* its number */
-    int background; /* rgb */
-    int low_x;      /* its squares, from the first to the last */
-    int low_y;
-    int high_x;
-    int high_y;
-    int middle_x; /* the tile in the middle of the box. -1: none yet */
-    int middle_y;
+    int area;         /* its number */
+    int background;   /* rgb */
+    int min_square_x; /* its squares, from the first to the last */
+    int min_square_y;
+    int max_square_x;
+    int max_square_y;
+    int center_x; /* the tile in the middle of the box. -1: none yet */
+    int center_y;
     int scale;     /* pixels a tile, that its squares are drawn at */
     int scale_256; /* as it is now, in 256ths of a pixel: while it zooms it is another than that */
     uint32_t const* overview; /* the small picture of all of it. NULL: none */
@@ -177,7 +179,7 @@ struct WorldMapView
     int hint_y;
 };
 
-/* Where it is seen, and its overview: from another list of the interface. NULL: it is not. */
+/* Where the map and its overview are on the canvas. NULL: not visible. */
 void
 WorldMap_SetBoxes(
     struct WorldMap* m,
@@ -185,19 +187,22 @@ WorldMap_SetBoxes(
     struct WorldMapBox const* overview);
 bool
 WorldMap_IsShown(struct WorldMap const* m);
-/* `view` NULL: there is no area yet. Its overview is good until WorldMap_EndPicture. */
+/* Starts this frame's map. `view` NULL: no area is loaded yet. The view's overview has to stay
+ * valid until WorldMap_EndFrame. */
 void
-WorldMap_BeginPicture(
+WorldMap_BeginFrame(
     struct WorldMap* m,
     struct WorldMapView const* view);
+
+/* Lists what is drawn: the squares, the icons of locs, then the cache's own icons. */
 void
-WorldMap_EndPicture(struct WorldMap* m);
-/* The server switches the colours of the players on, or off. */
+WorldMap_EndFrame(struct WorldMap* m);
+/* The server switches the heatmap on or off. */
 void
-WorldMap_SetHeat(
+WorldMap_SetHeatmapOn(
     struct WorldMap* m,
     bool on);
-/* Nobody sees it: it lets go of all that it has, and asks for its sprites to be freed. */
+/* Frees everything, and asks for its sprites to be freed. */
 void
 WorldMap_Close(struct WorldMap* m);
 
@@ -210,7 +215,7 @@ struct WorldMapMouse
     bool pressed; /* in this frame */
     bool held;
     bool released;
-    bool taken; /* what is pressed is somebody else's: a menu's, a button's on the map */
+    bool is_blocked; /* what is pressed is somebody else's: a menu's, a button's on the map */
 };
 enum WorldMapMouseResult
 {
@@ -218,7 +223,9 @@ enum WorldMapMouseResult
     WORLDMAP_MOUSE_DRAGGED, /* this tile of the map is to be in the middle */
     WORLDMAP_MOUSE_CLICKED  /* on this one */
 };
-/* Once a frame. `view` NULL: it is not loaded. */
+/* Dragging and clicking, once a frame, as v3 (game/rs_worldmap_drag.c). While it is dragged, the
+ * centre is where it was plus the whole way of the mouse, so that no part of a tile is lost.
+ * `view` NULL: nothing is loaded. */
 enum WorldMapMouseResult
 WorldMap_HandleMouse(
     struct WorldMap* m,
@@ -234,22 +241,22 @@ struct WorldMapSquare
     int area;
     int x;
     int y;
-    int scale;     /* pixels a tile, as it was drawn */
-    int sprite;    /* 0: the cache has nothing there */
-    uint32_t seen; /* WorldMap::pictures, when it was in one */
+    int scale;           /* pixels a tile, as it was drawn */
+    int sprite;          /* 0: the cache has nothing there */
+    uint32_t last_frame; /* WorldMap::frame_count, when it was in one */
     struct SquareMark* marks;
     int mark_count;
 };
 
 struct WorldMapElement
 {
-    bool asked;
-    bool known;
+    bool is_requested;
+    bool is_known;
     int category;
     int sprite;
     /* As of the last picture. */
-    bool visible;
-    bool flashes;
+    bool is_visible;
+    bool is_flashing;
     int width; /* 0: its sprite is not loaded yet */
     int height;
 };
@@ -263,34 +270,34 @@ struct WorldMap
     struct WorldMapSquare* squares;
     int square_count;
     int square_cap;
-    size_t bytes; /* of all of them */
-    uint32_t pictures;
+    size_t squares_bytes; /* of all of them */
+    uint32_t frame_count;
 
     struct WorldMapElement* elements; /* by number */
     int element_cap;
     int* element_ids; /* those that a picture had, as they came */
     int element_count;
     int element_id_cap;
-    int found;     /* so many of them are known */
-    int updated;   /* so many are up to date in this picture, */
-    int to_update; /* of so many */
+    int elements_known;     /* so many of them are known */
+    int elements_updated;   /* so many are up to date in this picture, */
+    int elements_to_update; /* of so many */
 
-    int disc; /* behind an icon that flashes. 0: not yet */
-    bool disc_wanted;
+    int disc_sprite; /* behind an icon that flashes. 0: not yet */
+    bool disc_is_needed;
     uint32_t* disc_pixels;
-    struct Heat heat; /* where the players are */
-    bool people_wanted;
-    int overview; /* 0: none */
+    struct Heatmap heatmap; /* where the players are */
+    bool players_requested;
+    int overview_sprite; /* 0: none */
     int overview_area;
     struct UITreeWorldMapTile overview_tile; /* its entry */
 
     /* ---- the last picture ---- */
     bool has_area;
     struct WorldMapView view;
-    int square_px;                    /* how large a square is seen */
-    struct RS_WorldMapVisits* visits; /* v3's: the squares in it, the nearest first */
-    int* shown;                       /* for each of them: of `squares`, or -1 */
-    int shown_cap;
+    int square_size;                          /* how large a square is seen */
+    struct RS_WorldMapVisits* visible_places; /* v3's: the squares in it, the nearest first */
+    int* visible_squares;                     /* for each of them: of `squares`, or -1 */
+    int visible_square_capacity;
     bool has_icons;
     struct WorldMapIcon* icons;
     int icon_count;
@@ -299,14 +306,14 @@ struct WorldMap
     int tile_cap;
 
     /* ---- the square that is drawn ---- */
-    struct WorldMapSquare coming;
+    struct WorldMapSquare new_square;
     struct SquareDrawing drawing;
-    bool drawn; /* it is, and is to be made a sprite */
+    bool new_square_is_drawn; /* it is, and is to be made a sprite */
 
-    int* unused; /* sprites that are to be freed */
-    int unused_count;
-    int unused_cap;
-    bool tiles_unused; /* those of `coming` */
+    int* sprites_to_free; /* sprites that are to be freed */
+    int sprites_to_free_count;
+    int sprites_to_free_capacity;
+    bool tiles_to_free; /* those of `coming` */
 
     struct
     {

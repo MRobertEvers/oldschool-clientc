@@ -60,7 +60,7 @@ shows(
     struct GameCore* core,
     char const* text)
 {
-    struct UITreeEmitBuffer const* const list = core->picture.interface;
+    struct UITreeEmitBuffer const* const list = core->picture.interface_list;
 
     for( int i = 0; list && i < list->count; i++ )
         if( list->cmds[i].kind == UITREE_EMIT_TEXT && list->cmds[i].text &&
@@ -77,7 +77,7 @@ place_of(
     int* x,
     int* y)
 {
-    struct UITreeEmitBuffer const* const list = core->picture.interface;
+    struct UITreeEmitBuffer const* const list = core->picture.interface_list;
 
     *x = -1;
     for( int i = 0; i < list->count; i++ )

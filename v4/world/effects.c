@@ -39,7 +39,7 @@ GameWorld_AddGroundGraphic(
     assert(g);
     place = World_SpotanimSpawn(
         map,
-        GameWorld_NewId(w),
+        GameWorld_NewEntityId(w),
         at.level,
         x,
         z,
@@ -63,7 +63,7 @@ GameWorld_AddProjectile(
     int const z = tile_center(s->from_z, root->_base_tile_z);
     int const at = World_ProjectileSpawn(
         root,
-        GameWorld_NewId(w),
+        GameWorld_NewEntityId(w),
         s->from_level,
         s->to_level,
         x,

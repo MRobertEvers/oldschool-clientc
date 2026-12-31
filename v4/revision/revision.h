@@ -56,13 +56,13 @@ struct Revision
     struct RevConfigRefs refs;
     /* The interface's nodes known by name. UITreeRoleTable.fallback is not set: whoever has the
      * tree sets it in a copy of the struct. */
-    struct UITreeRoleTable roles;
+    struct UITreeRoleTable component_roles;
     /* [login_reply:] and [string:]. */
-    struct RS_LoginReplyTable words;
+    struct RS_LoginReplyTable texts;
     /* The frame round the game that the client itself makes, for a cache that has none ([ui:boot]
      * logic=cs1), with every picture and font that it names. No operations: the cache brings
      * one. */
-    struct UIBuilderManifest frame;
+    struct UIBuilderManifest gameframe;
     /* What is read before the title screen. */
     struct RS_PreloadTable preload;
     /* The title screen's components, and the pictures and fonts that they need: for v3's
@@ -70,7 +70,8 @@ struct Revision
     struct UIBuilderManifest title;
 };
 
-/* A few milliseconds: each of v3's readers parses all the files anew. */
+/* Reads the manifest and RevConfig. Takes a few milliseconds: each of v3's readers parses all
+ * the files again. Ends the client with a message if they are wrong. */
 struct Revision*
 Revision_Load(struct RevisionSource from);
 void

@@ -1,8 +1,8 @@
 #include "pointer/pointer.h"
 
 #include "input/torirs_input.h"
-#include "interface/cells.h"
 #include "interface/interface.h"
+#include "interface/item_cells.h"
 #include "interface/nodes.h"
 #include "ui/uitree.h"
 #include "ui/uitree_emit.h"
@@ -63,7 +63,7 @@ Pointer_AddMarkNode(
     }
     else
         mark.u.sprite.scene_id = -1;
-    (void)UITree_Push(Interface_Tree(ui), -1, &mark);
+    (void)UITree_Push(Interface_GetTree(ui), -1, &mark);
 }
 
 void
@@ -81,7 +81,7 @@ Pointer_AddMenuNode(
     };
 
     assert(p);
-    (void)UITree_Push(Interface_Tree(ui), -1, &menu);
+    (void)UITree_Push(Interface_GetTree(ui), -1, &menu);
 }
 
 /* v3's walk gives NULL for what it does not ask. */
@@ -164,7 +164,7 @@ Pointer_UpdateInterface(
     assert(out);
     p->interaction.touch_scroll = by_finger;
     p->interaction.client_cycle = step; /* onMouseRepeat goes with the timers of that step */
-    UITree_InteractFrame(&p->interaction, Interface_Tree(ui), asks, input, now_ms, out);
+    UITree_InteractFrame(&p->interaction, Interface_GetTree(ui), asks, input, now_ms, out);
     UIInteraction_Publish(&p->interaction, out);
 }
 
@@ -176,7 +176,7 @@ Pointer_BeginScriptDrag(
     struct LibToriRS_Input* input,
     struct UIInteractOut* out)
 {
-    struct UITree* const tree = Interface_Tree(ui);
+    struct UITree* const tree = Interface_GetTree(ui);
     int32_t node;
 
     assert(p);
@@ -265,7 +265,7 @@ Pointer_ResolveIntent(
         deed.to = find_component_cell(ui, intent->drag_target_id);
     deed.drops = intent->is_drag_complete && intent->drag_target_id >= 0 &&
                  intent->drag_target_id != intent->component_id &&
-                 (Interface_Events(ui, intent->drag_target_id) & UITREE_FLAG_DRAG_ON);
+                 (Interface_GetEvents(ui, intent->drag_target_id) & UITREE_FLAG_DRAG_ON);
     return deed;
 }
 
@@ -276,7 +276,7 @@ Pointer_FocusClickedField(
     struct UIInteractOut const* out,
     int* lost)
 {
-    struct UITree* const tree = Interface_Tree(ui);
+    struct UITree* const tree = Interface_GetTree(ui);
     int const field = out->clicked_com_id >= 0
                           ? UITree_InputHitTest(tree, asks, out->clicked_x, out->clicked_y)
                           : -1;
@@ -294,7 +294,7 @@ Pointer_FocusClickedField(
 int
 Pointer_FindFocusedField(struct Interface* ui)
 {
-    return UITree_InputFocusId(Interface_Tree(ui));
+    return UITree_InputFocusId(Interface_GetTree(ui));
 }
 
 int32_t
@@ -304,7 +304,7 @@ Pointer_FindClickHook(
 {
     int component = -1;
     struct UITreeRuntimeScriptHook const hook =
-        UITree_ResolveClickHook(Interface_Tree(ui), node, &component);
+        UITree_ResolveClickHook(Interface_GetTree(ui), node, &component);
 
     return hook.script_id > 0 ? Interface_FindNode(ui, component) : -1;
 }
@@ -320,7 +320,7 @@ hold_item_at(
     int x,
     int y)
 {
-    struct UITree* const tree = Interface_Tree(ui);
+    struct UITree* const tree = Interface_GetTree(ui);
     struct UITreeObjCell cell;
     struct UIInvDragPress press;
 
@@ -352,7 +352,7 @@ is_held_item_valid(
     int32_t node;
     bool grid;
     int const obj =
-        Interface_FindItemIn(ui, asks, held->component_id, held->from_slot, &node, &grid);
+        Interface_FindItemInSlot(ui, asks, held->component_id, held->from_slot, &node, &grid);
 
     return node >= 0 && node == held->node_index && obj == held->obj_id &&
            is_node_shown(ui, node, held->node_incarnation);
@@ -394,7 +394,7 @@ Pointer_ReleaseHeldItem(
 {
     assert(p);
     UIInvDrag_Reset(&p->held);
-    Interface_Tree(ui)->anti_drag = 0;
+    Interface_GetTree(ui)->anti_drag = 0;
 }
 
 bool
@@ -420,7 +420,7 @@ Pointer_FindItemDrop(
     if( !Interface_FindDropTarget(ui, asks, x, y, &drop->to, &node) ||
         (drop->to.component == drop->from.component && drop->to.sub == drop->from.sub) )
         return false;
-    Interface_FindPlaceIn(ui, drop->place, &drop->x, &drop->y);
+    Interface_ToComponentPosition(ui, drop->place, &drop->x, &drop->y);
     drop->target = Interface_FindItemCell(ui, Interface_DescribeNode(ui, node).component);
     return true;
 }

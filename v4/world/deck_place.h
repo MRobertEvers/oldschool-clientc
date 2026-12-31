@@ -9,18 +9,18 @@ struct ToriDraw_Position;
 struct PictureDeck
 {
     int parent;   /* the view that this one is drawn in: a deck's, or 0 */
-    int corner_x; /* the deck's map */
-    int corner_z;
+    int origin_x; /* the deck's map */
+    int origin_z;
     int x; /* where that corner is drawn */
     int y;
     int z;
-    int yaw;      /* round it */
-    float height; /* how high all on it is, of 1: less for a boat that lies flat */
+    int yaw;            /* round it */
+    float height_scale; /* how high all on it is, of 1: less for a boat that lies flat */
 };
 
 /* `place` of a thing on that deck, as it is drawn. */
 struct ToriDraw_Position
-PictureDeck_Place(
+PictureDeck_TransformPosition(
     struct PictureDeck const* deck,
     struct ToriDraw_Position const* place);
 

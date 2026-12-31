@@ -30,7 +30,7 @@
 #define LOOKS_OVER_GROUND 58
 
 static int
-tile_middle(int tile)
+tile_center(int tile)
 {
     return tile * 128 + 64;
 }
@@ -43,10 +43,10 @@ GameCamera_Reset(
     assert(c);
     assert(rules);
     memset(c, 0, sizeof(*c));
-    c->still.projection_mode = TORIDRAW_PROJECTION_MODE_SCALE;
-    c->still.projection_scale = TORIDRAW_PROJECTION_SCALE_DEFAULT;
-    c->still.fov_rpi2048 = TORIDRAW_PROJECTION_FOV_DEFAULT;
-    c->still.near_plane_z = NEAR_PLANE;
+    c->steady.projection_mode = TORIDRAW_PROJECTION_MODE_SCALE;
+    c->steady.projection_scale = TORIDRAW_PROJECTION_SCALE_DEFAULT;
+    c->steady.fov_rpi2048 = TORIDRAW_PROJECTION_FOV_DEFAULT;
+    c->steady.near_plane_z = NEAR_PLANE;
     WorldCameraOrbit_Reset(&c->player);
     CamScript_Logout(&c->server);
     c->player.pitch = rules->pitch_flattest;
@@ -54,7 +54,7 @@ GameCamera_Reset(
 }
 
 struct WorldCameraLimits
-GameCamera_Limits(
+GameCamera_CalculateLimits(
     struct GameCamera const* c,
     struct RevConfigCameraItem const* rules,
     int near,
@@ -73,7 +73,7 @@ GameCamera_Limits(
         .viewport_zoom_256 =
             rules->viewport_zoom ? (far - near) * over / TORIRS_VIEWPORT_ZOOM_BAND + near : 0,
         .distance_scale_percent = rules->distance_scale,
-        .near_plane_z = c->still.near_plane_z,
+        .near_plane_z = c->steady.near_plane_z,
     };
 }
 
@@ -89,7 +89,7 @@ fine_angle(double radians)
  * CAM_LOOKAT's jump does not fold, and looks as steeply down as it may (the reference,
  * client.java:1121). */
 static void
-angles_to(
+calculate_angles_to(
     struct GameCamera const* c,
     struct WorldCameraLimits const* limits,
     int x,
@@ -115,40 +115,40 @@ angles_to(
 }
 
 static void
-turn_to(
+set_angles(
     struct GameCamera* c,
     int pitch,
     int yaw)
 {
-    c->fine.is = true;
-    c->fine.pitch = pitch;
-    c->fine.yaw = yaw & (CAM_SCRIPT_FINE_TURN - 1);
-    c->still.pitch = c->fine.shown_pitch = (pitch + 4) >> 3;
-    c->still.yaw = c->fine.shown_yaw = ((c->fine.yaw + 4) >> 3) & 0x7ff;
+    c->fine_angles.is_valid = true;
+    c->fine_angles.pitch = pitch;
+    c->fine_angles.yaw = yaw & (CAM_SCRIPT_FINE_TURN - 1);
+    c->steady.pitch = c->fine_angles.shown_pitch = (pitch + 4) >> 3;
+    c->steady.yaw = c->fine_angles.shown_yaw = ((c->fine_angles.yaw + 4) >> 3) & 0x7ff;
 }
 
 static void
-turn_toward(
+step_angles_toward(
     struct GameCamera* c,
     int to_pitch,
     int to_yaw)
 {
-    bool const shown =
-        c->fine.is && c->fine.shown_pitch == c->still.pitch && c->fine.shown_yaw == c->still.yaw;
-    int const pitch = shown ? c->fine.pitch : c->still.pitch * 8;
-    int const yaw = shown ? c->fine.yaw : c->still.yaw * 8;
+    bool const shown = c->fine_angles.is_valid && c->fine_angles.shown_pitch == c->steady.pitch &&
+                       c->fine_angles.shown_yaw == c->steady.yaw;
+    int const pitch = shown ? c->fine_angles.pitch : c->steady.pitch * 8;
+    int const yaw = shown ? c->fine_angles.yaw : c->steady.yaw * 8;
     int rate;
     int rate2;
 
     CamScript_LookRates(&c->server, &rate, &rate2);
-    turn_to(
+    set_angles(
         c,
         CamScript_Walk(pitch, to_pitch, rate, rate2),
         CamScript_WalkYawFine(yaw, to_yaw, rate, rate2));
 }
 
 static void
-walk_toward(
+step_eye_toward(
     struct GameCamera* c,
     int x,
     int y,
@@ -176,14 +176,14 @@ GameCamera_LookAt(
 
     assert(c);
     assert(limits);
-    angles_to(c, limits, x, y, z, false, &pitch, &yaw);
-    turn_to(c, pitch, yaw);
+    calculate_angles_to(c, limits, x, y, z, false, &pitch, &yaw);
+    set_angles(c, pitch, yaw);
 }
 
 /* ---- the server has it ---- */
 
 static void
-move_by_server(
+step_scripted_eye(
     struct GameCamera* c,
     struct World const* map,
     int level)
@@ -201,13 +201,13 @@ move_by_server(
         return;
     }
     CamScript_MoveTarget(&c->server, &x, &z, &up);
-    x = tile_middle(x);
-    z = tile_middle(z);
-    walk_toward(c, x, Ground_GetHeight(map, x, z, level) - up, z);
+    x = tile_center(x);
+    z = tile_center(z);
+    step_eye_toward(c, x, Ground_GetHeight(map, x, z, level) - up, z);
 }
 
 static void
-turn_by_server(
+step_scripted_angles(
     struct GameCamera* c,
     struct WorldCameraLimits const* limits,
     struct World const* map,
@@ -222,26 +222,27 @@ turn_by_server(
     if( CamScript_Rotating(&c->server) )
     {
         if( CamScript_RotatePitchAt(&c->server, map->cycle, &pitch) )
-            c->still.pitch = WorldCameraLimits_ClampPitch(limits, pitch);
+            c->steady.pitch = WorldCameraLimits_ClampPitch(limits, pitch);
         if( CamScript_RotateYawAt(&c->server, map->cycle, &yaw) )
-            c->still.yaw = yaw;
+            c->steady.yaw = yaw;
         return;
     }
     if( !CamScript_LookCyclesStep(&c->server, map->cycle, &x, &z, &up) )
     {
         CamScript_LookTarget(&c->server, &x, &z, &up);
-        x = tile_middle(x);
-        z = tile_middle(z);
+        x = tile_center(x);
+        z = tile_center(z);
     }
-    angles_to(c, limits, x, Ground_GetHeight(map, x, z, level) - up, z, true, &pitch, &yaw);
-    turn_toward(c, pitch, yaw);
+    calculate_angles_to(
+        c, limits, x, Ground_GetHeight(map, x, z, level) - up, z, true, &pitch, &yaw);
+    step_angles_toward(c, pitch, yaw);
 }
 
 /* ---- the player has it ---- */
 
 /* CAM_MODE 1: the keys move what it looks at. */
 static void
-move_freely(
+step_free_camera(
     struct GameCamera* c,
     struct CameraFocus const* focus)
 {
@@ -256,7 +257,7 @@ move_freely(
     }
     if( CamScript_OculusStep(&c->server, &step, &angle) && angle >= 0 )
     {
-        double const radians = (double)((angle - c->still.yaw) & 0x7ff) * 2.0 * M_PI / 2048.0;
+        double const radians = (double)((angle - c->steady.yaw) & 0x7ff) * 2.0 * M_PI / 2048.0;
 
         c->player.anchor_x += (float)(step * sin(radians));
         c->player.anchor_z += (float)(step * cos(radians));
@@ -265,7 +266,7 @@ move_freely(
 
 /* Behind whom it follows; or, after CAM_SMOOTHRESET, a step on the way there. */
 static void
-follow(
+follow_focus(
     struct GameCamera* c,
     struct WorldCameraLimits const* limits,
     struct World const* map,
@@ -281,7 +282,7 @@ follow(
 
     if( CamScript_FreeCamera(&c->server) )
     {
-        move_freely(c, focus);
+        step_free_camera(c, focus);
         y = CamScript_OculusFocusY(&c->server, y);
     }
     else
@@ -302,14 +303,14 @@ follow(
     if( !CamScript_IsScripted(&c->server) )
     {
         c->eye = eye;
-        c->still.pitch = pitch;
-        c->still.yaw = yaw;
+        c->steady.pitch = pitch;
+        c->steady.yaw = yaw;
         return;
     }
-    walk_toward(c, eye.x, eye.y, eye.z);
-    turn_toward(c, pitch * 8, yaw * 8);
-    if( c->eye.x == eye.x && c->eye.y == eye.y && c->eye.z == eye.z && c->still.pitch == pitch &&
-        c->still.yaw == yaw )
+    step_eye_toward(c, eye.x, eye.y, eye.z);
+    step_angles_toward(c, pitch * 8, yaw * 8);
+    if( c->eye.x == eye.x && c->eye.y == eye.y && c->eye.z == eye.z && c->steady.pitch == pitch &&
+        c->steady.yaw == yaw )
         CamScript_GlideArrived(&c->server);
 }
 
@@ -331,11 +332,11 @@ GameCamera_Step(
     CamScript_GlideFrameBegin(&c->server);
     if( CamScript_HoldsEye(&c->server) )
     {
-        move_by_server(c, map, level);
-        turn_by_server(c, limits, map, level);
+        step_scripted_eye(c, map, level);
+        step_scripted_angles(c, limits, map, level);
     }
     else if( focus )
-        follow(c, limits, map, level, focus);
+        follow_focus(c, limits, map, level, focus);
     CamScript_GlideEnd(&c->server, 1);
 }
 
@@ -344,7 +345,7 @@ GameCamera_Step(
 /* Something at `x`, `z` of the view's map, at its `level`: the camera looks at it where the boat
  * has it, but not up and down with the waves. */
 static struct CameraFocus
-focus_at(
+make_focus(
     struct GameWorld const* w,
     int view,
     int x,
@@ -353,9 +354,9 @@ focus_at(
 {
     struct CameraFocus focus = { .x = x,
                                  .z = z,
-                                 .ground = GameWorld_GroundAt(w, view, x, z, level, false) };
+                                 .ground = GameWorld_GroundHeightAt(w, view, x, z, level, false) };
 
-    GameWorld_DeckToMap(w, view, &focus.x, &focus.z);
+    GameWorld_DeckToRootPosition(w, view, &focus.x, &focus.z);
     return focus;
 }
 
@@ -376,7 +377,7 @@ find_focus(
     /* One whose tile is not on this map waits for the one that comes, and the camera with him. */
     if( !player || player->view_placement.parked )
         return false;
-    *focus = focus_at(
+    *focus = make_focus(
         w,
         player->view_placement.view_id,
         (int)player->draw_position.x,
@@ -389,7 +390,7 @@ find_focus(
 
         if( type == CAM_SCRIPT_TARGET_PLAYER && (other = GameWorld_FindPlayer(w, which)) )
         {
-            *focus = focus_at(
+            *focus = make_focus(
                 w,
                 other->view_placement.view_id,
                 (int)other->draw_position.x,
@@ -398,7 +399,7 @@ find_focus(
         }
         else if( type == CAM_SCRIPT_TARGET_NPC && (npc = GameWorld_FindNpc(w, which)) )
         {
-            *focus = focus_at(
+            *focus = make_focus(
                 w,
                 npc->view_placement.view_id,
                 (int)npc->draw_position.x,
@@ -417,7 +418,7 @@ find_focus(
                 x = at;
                 z = at_z;
             }
-            *focus = focus_at(w, view, x * 128 + 64, z * 128 + 64, 0);
+            *focus = make_focus(w, view, x * 128 + 64, z * 128 + 64, 0);
         }
         else if( type == CAM_SCRIPT_TARGET_WORLDENTITY )
         {
@@ -425,7 +426,7 @@ find_focus(
             struct Wev const* const boat = view > WORLDVIEW_ROOT ? &w->boats.wevs[view] : NULL;
 
             if( boat && boat->parent_view_id == WORLDVIEW_ROOT )
-                *focus = focus_at(
+                *focus = make_focus(
                     w,
                     WORLDVIEW_ROOT,
                     boat->x - map->_base_tile_x * 128,
@@ -448,20 +449,20 @@ GameCamera_ClampZoom(
 }
 
 struct WorldCameraLimits
-GameCore_CameraLimits(struct GameCore const* core)
+GameCore_GetCameraLimits(struct GameCore const* core)
 {
     struct RS_CS2Host const* const said = core->cs2;
 
-    return GameCamera_Limits(
+    return GameCamera_CalculateLimits(
         &core->camera,
         &core->rules.camera,
         said->viewport_zoom,
         said->viewport_zoom_max,
-        core->picture.view.h);
+        core->picture.world_entry.h);
 }
 
 static void
-turn_player(
+set_player_angles(
     struct GameCamera* c,
     int pitch,
     int yaw)
@@ -486,8 +487,8 @@ apply_script_camera(struct GameCore* core)
         -1,
         core->rules.camera.viewport_zoom,
         true,
-        core->picture.view.w,
-        core->picture.view.h,
+        core->picture.world_entry.w,
+        core->picture.world_entry.h,
         said->viewport_zoom_near,
         said->viewport_zoom_far,
         &clamp);
@@ -495,9 +496,9 @@ apply_script_camera(struct GameCore* core)
     int yaw;
 
     if( projection.action == TORIRS_VIEWPORT_PROJECTION_SCALE )
-        core->camera.still.projection_scale = projection.scale;
+        core->camera.steady.projection_scale = projection.scale;
     if( RS_CS2Host_TakeCameraForce(said, &pitch, &yaw) )
-        turn_player(&core->camera, pitch, yaw);
+        set_player_angles(&core->camera, pitch, yaw);
 }
 
 void
@@ -510,16 +511,16 @@ GameCore_StepCamera(struct GameCore* core)
     if( !core->scene || !GameWorld_HasMap(core->world, WORLDVIEW_ROOT) )
         return;
     /* Water flows and fire burns. */
-    ToriDraw_SceneTexState(Scene_ToriDraw(core->scene))->scroll_cycles++;
-    core->seen_changed = true;
+    ToriDraw_SceneTexState(Scene_GetToriDrawScene(core->scene))->scroll_cycles++;
+    core->picture_dirty = true;
     apply_script_camera(core);
-    limits = GameCore_CameraLimits(core);
+    limits = GameCore_GetCameraLimits(core);
     follows = find_focus(core, GameWorld_GetRootMap(core->world), &focus);
     GameCamera_Step(
         &core->camera,
         &limits,
         GameWorld_GetRootMap(core->world),
-        GameWorld_PlayerFloor(core->world),
+        GameWorld_GetPlayerLevel(core->world),
         follows ? &focus : NULL);
 }
 
@@ -530,17 +531,17 @@ GameCore_DragCamera(
     int down)
 {
     struct GameCamera* const c = &core->camera;
-    struct WorldCameraLimits const limits = GameCore_CameraLimits(core);
+    struct WorldCameraLimits const limits = GameCore_GetCameraLimits(core);
 
     if( right != 0 || down != 0 )
-        turn_player(
+        set_player_angles(
             c,
             WorldCameraLimits_ClampPitch(&limits, c->player.pitch + down),
             c->player.yaw - right);
 }
 
 void
-GameCore_WheelCamera(
+GameCore_ZoomCamera(
     struct GameCore* core,
     int notches)
 {
@@ -552,7 +553,7 @@ GameCore_WheelCamera(
 }
 
 void
-GameCore_ShiftCamera(
+GameCore_ShiftCameraToMap(
     struct GameCore* core,
     int tiles_x,
     int tiles_z)
@@ -567,12 +568,12 @@ GameCore_ShiftCamera(
 }
 
 struct WorldPictureCamera
-GameCore_PictureCamera(struct GameCore const* core)
+GameCore_GetPictureCamera(struct GameCore const* core)
 {
     struct GameCamera const* const c = &core->camera;
-    struct WorldCameraLimits const limits = GameCore_CameraLimits(core);
+    struct WorldCameraLimits const limits = GameCore_GetCameraLimits(core);
     struct WorldPictureCamera made;
 
-    WorldPictureCamera_Make(&made, &c->still, &c->eye, &c->server, &limits);
+    WorldPictureCamera_Make(&made, &c->steady, &c->eye, &c->server, &limits);
     return made;
 }

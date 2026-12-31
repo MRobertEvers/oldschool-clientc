@@ -21,9 +21,9 @@
 
 enum
 {
-    PERCENT_ARCHIVES = 50, /* of the bar, by the time each part takes */
-    PERCENT_ANIMATIONS = 95,
-    ANIMATIONS_AT_ONCE = 32
+    PERCENT_AFTER_ARCHIVES = 50, /* of the bar, by the time each part takes */
+    PERCENT_AFTER_ANIMATIONS = 95,
+    MAX_PARALLEL_READS = 32
 };
 
 /* Everything in them is asked for without looking whether it is there, so each has to be. The
@@ -60,7 +60,7 @@ struct Task_ReadFile
 
 /* Kept packed, as v3 has it: a component is read when its interface is opened. */
 static void
-keep_interfaces(struct Task_ReadFile* self)
+store_interfaces(struct Task_ReadFile* self)
 {
     struct RSCache_FileListDat* const files = StoreRead_Jagfile(&self->read);
     int const at = files ? RSCache_FileListDatFindFileByName(files, "data") : -1;
@@ -82,7 +82,7 @@ keep_interfaces(struct Task_ReadFile* self)
 /* A file of frames that the list names and nobody has is no reason to stop: its sequences are not
  * seen. */
 static void
-keep_animation(struct Task_ReadFile* self)
+store_animation_frames(struct Task_ReadFile* self)
 {
     struct RSCache_Dat1AnimBaseFrames* const frames = StoreRead_AnimBaseFrames(&self->read);
 
@@ -97,7 +97,7 @@ keep_animation(struct Task_ReadFile* self)
 }
 
 static enum ToriRS_TaskStep
-file_step(
+read_file_step(
     struct ToriRS_Task* task,
     struct ToriRS_Pass* pass)
 {
@@ -110,26 +110,27 @@ file_step(
         &self->read,
         TaskArchiveBytes_SpaceKey(TASK_ARCHIVE_DAT1, self->table, self->file));
     if( self->table == RSCACHE_DAT1_DISK_TABLE_ANIMATIONS )
-        keep_animation(self);
+        store_animation_frames(self);
     else
-        keep_interfaces(self);
+        store_interfaces(self);
     PT_END(&self->pt);
 }
 
 static void
-file_free(struct ToriRS_Task* task)
+read_file_free(struct ToriRS_Task* task)
 {
     StoreRead_End(&((struct Task_ReadFile*)task)->read);
     ToriMem_Free(ToriMem_Assets(), task);
 }
 
 static struct ToriRS_Task*
-read_file(
+create_read_file_task(
     struct Task_ReadConfigs* from,
     int table,
     int file)
 {
-    static struct ToriRS_TaskVTable const k_file = { .step = file_step, .free = file_free };
+    static struct ToriRS_TaskVTable const k_file = { .step = read_file_step,
+                                                     .free = read_file_free };
     struct Task_ReadFile* const self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
 
     assert(self);
@@ -159,7 +160,7 @@ check_archives(struct Dat1BuildCache* bc)
 }
 
 static void
-give_files_to_configs(struct Task_ReadConfigs* self)
+set_configs_files(struct Task_ReadConfigs* self)
 {
     struct Dat1BuildCache* const bc = self->reader->mounts.dat1_bc;
     struct ConfigsDat1Files const files = {
@@ -175,7 +176,7 @@ give_files_to_configs(struct Task_ReadConfigs* self)
 
 /* The next one that the list has. -1: there are no more. */
 static int
-next_animation(struct Task_ReadConfigs* self)
+find_next_animation_file(struct Task_ReadConfigs* self)
 {
     int count = 0;
     uint16_t const* const versions =
@@ -184,8 +185,8 @@ next_animation(struct Task_ReadConfigs* self)
     while( self->next < count && versions[self->next] == 0 )
         self->next++;
     self->reader->configs_percent =
-        PERCENT_ARCHIVES +
-        (count > 0 ? self->next * (PERCENT_ANIMATIONS - PERCENT_ARCHIVES) / count : 0);
+        PERCENT_AFTER_ARCHIVES +
+        (count > 0 ? self->next * (PERCENT_AFTER_ANIMATIONS - PERCENT_AFTER_ARCHIVES) / count : 0);
     return self->next < count ? self->next++ : -1;
 }
 
@@ -193,13 +194,15 @@ next_animation(struct Task_ReadConfigs* self)
  * nowhere: the servers of today write an empty list of that. So all are read here, as the client of
  * 2004 does it: 289 has some 300 files. */
 static bool
-start_animations(struct Task_ReadConfigs* self)
+start_animation_reads(struct Task_ReadConfigs* self)
 {
     int file = -1;
 
-    while( self->pending < ANIMATIONS_AT_ONCE && (file = next_animation(self)) >= 0 )
+    while( self->pending < MAX_PARALLEL_READS && (file = find_next_animation_file(self)) >= 0 )
         (void)Task_Spawn(
-            &self->task, read_file(self, RSCACHE_DAT1_DISK_TABLE_ANIMATIONS, file), &self->pending);
+            &self->task,
+            create_read_file_task(self, RSCACHE_DAT1_DISK_TABLE_ANIMATIONS, file),
+            &self->pending);
     return self->pending > 0;
 }
 
@@ -217,21 +220,23 @@ read_step(
         (void)Task_Spawn(task, CreateTask_Dat1JagfileLoad(bc, k_archives[i]), &self->pending);
     (void)Task_Spawn(
         task,
-        read_file(self, RSCACHE_DAT1_DISK_TABLE_CONFIGS, RSCACHE_DAT1_CONFIG_INTERFACES),
+        create_read_file_task(
+            self, RSCACHE_DAT1_DISK_TABLE_CONFIGS, RSCACHE_DAT1_CONFIG_INTERFACES),
         &self->pending);
     while( self->pending > 0 )
     {
-        r->configs_percent = PERCENT_ARCHIVES * (ARCHIVES + 1 - self->pending) / (ARCHIVES + 1);
+        r->configs_percent =
+            PERCENT_AFTER_ARCHIVES * (ARCHIVES + 1 - self->pending) / (ARCHIVES + 1);
         TASK_AWAIT_COUNT_DROP(self, TORIRS_TASK_WAIT_JOIN, &self->pending);
     }
     check_archives(bc);
-    give_files_to_configs(self);
+    set_configs_files(self);
     dat1_buildcache_idks_init_from_config_jagfile(bc); /* for v3's own loaders */
     /* All ground at once: the file has no index. */
     TASK_AWAIT_TASK_IF(self, CreateTask_Dat1FlotypeLoad(r->provider, 0));
-    while( start_animations(self) )
+    while( start_animation_reads(self) )
         TASK_AWAIT_COUNT_DROP(self, TORIRS_TASK_WAIT_JOIN, &self->pending);
-    CacheReader_GiveTablesToConfigs(r, self->configs);
+    CacheReader_SetConfigsTables(r, self->configs);
     r->configs_percent = 100;
     PT_END(&self->pt);
 }

@@ -15,18 +15,18 @@ struct UITreeEmitBuffer;
 struct UITreeHostRequest;
 
 void
-GameCore_ForgetMiniMap(struct GameCore* core); /* the session has ended */
-/* Another map is in use, its corner so many tiles further. */
+GameCore_ResetMiniMap(struct GameCore* core); /* the session has ended */
+/* Another map is in use: its corner is so many tiles further. */
 void
-GameCore_ShiftMiniMap(
+GameCore_MoveMiniMapToMap(
     struct GameCore* core,
     int tiles_x,
     int tiles_z);
-/* The player may be on another floor. */
+/* The player may be on another level. */
 void
-GameCore_UpdateMiniMapFloor(struct GameCore* core);
+GameCore_UpdateMiniMapLevel(struct GameCore* core);
 /* A loc of the big map is another one now. `type` NULL: there is none. */
-struct MapLoc
+struct MinimapLocChange
 {
     int shape;
     int angle;
@@ -38,8 +38,8 @@ GameCore_UpdateMiniMapLoc(
     int x,
     int z,
     int level,
-    struct MapLoc const* was,
-    struct MapLoc const* now);
+    struct MinimapLocChange const* was,
+    struct MinimapLocChange const* now);
 /* A tile of the view's map in use; less than 0: none. The scripts are told. */
 void
 GameCore_SetMapFlag(
@@ -50,7 +50,7 @@ GameCore_SetMapFlag(
 
 /* What v3's tree asks for its two entries. */
 int
-GameCore_AnswerTreeMap(
+GameCore_AnswerTreeMinimapRequest(
     struct GameCore* core,
     struct UITreeHostRequest* request);
 /* A new list. */

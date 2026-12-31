@@ -50,14 +50,14 @@ PluginPage_Update(
     struct PluginPage* p,
     struct LibToriRS_Input* input,
     uint64_t step);
-/* A field of it is typed into: the keyboard is not the game's. */
+/* A text field of the page has the focus: the keyboard is not the game's. */
 bool
-PluginPage_HasKeys(struct PluginPage const* p);
+PluginPage_HasFocus(struct PluginPage const* p);
 struct PluginWindowContent const*
 PluginPage_GetContent(struct PluginPage const* p);
-/* The pictures of a page that is another now, one after the other: they have their numbers, and
- * whoever has pictures fills in the rest. NULL: no more. */
-struct PluginWindowPicture*
-PluginPage_NextPicture(struct PluginPage* p);
+/* The sprites of a page that has changed, one after the other: the caller fills in the pixels
+ * for the id. NULL: no more. */
+struct PluginWindowSprite*
+PluginPage_NextMissingSprite(struct PluginPage* p);
 
 #endif

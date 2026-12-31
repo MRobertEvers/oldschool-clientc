@@ -4,7 +4,7 @@
  * each of the revisions that there are, and gives a number for each picture; there is no cache.
  */
 #include "engine/uitree_builder/uitree_builder_manifest.h"
-#include "frame/frame_build.h"
+#include "frame/gameframe_build.h"
 #include "mem/torirs_mem.h"
 #include "ui/uitree.h"
 #include "ui/uitree_role.h"
@@ -120,11 +120,11 @@ test_frame(
         pictures[i] = FIRST_PICTURE + i;
     for( int i = 0; i < says.font_count; i++ )
         fonts[i] = FIRST_FONT + i;
-    Frame_Build(
+    Gameframe_BuildTree(
         tree,
         parent,
-        &(struct FrameBuildFrom){
-            .says = &says, .names = &names, .pictures = pictures, .fonts = fonts });
+        &(struct GameframeBuildInput){
+            .manifest = &says, .role_names = &names, .sprites = pictures, .fonts = fonts });
 
     /* It is there for the next session as it was. */
     CHECK(says.op_count == ops);

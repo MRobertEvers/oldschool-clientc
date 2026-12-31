@@ -9,13 +9,13 @@
 #include <string.h>
 
 void
-Report_Begin(
+Report_Open(
     struct Report* report,
     char const* name)
 {
     assert(report);
     assert(name);
-    report->silences = false;
+    report->mute_selected = false;
     snprintf(report->name, sizeof(report->name), "%s", name);
 }
 
@@ -38,7 +38,7 @@ Report_HandleKeys(
             report->name[length - 1] = '\0';
         else if(
             letter > 0 && letter < 128 && (isalnum(letter) || letter == ' ') &&
-            length < REPORT_NAME_LETTERS )
+            length < REPORT_NAME_MAX )
         {
             report->name[length] = (char)letter;
             report->name[length + 1] = '\0';

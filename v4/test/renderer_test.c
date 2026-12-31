@@ -57,7 +57,7 @@ open_run(struct Run* r)
 {
     g_fragile = Renderer_GL3;
     g_fragile.start = fragile_start;
-    g_fragile.lost = fragile_lost;
+    g_fragile.is_lost = fragile_lost;
     open_client(r, RECORDING, &g_fragile);
     begin_client(r);
 }
@@ -89,7 +89,7 @@ does_not_start(void)
         PlatformX_GetHost(r.px)->features.renderer.kind == TORIRS_RENDERER_KIND_SOFTWARE,
         "one that does not start: the software one runs");
     CHECK(
-        PlatformX_GetHost(r.px)->features.renderer.usual == TORIRS_RENDERER_KIND_SOFTWARE,
+        PlatformX_GetHost(r.px)->features.renderer.default_kind == TORIRS_RENDERER_KIND_SOFTWARE,
         "and is the usual one from then on");
     to_tick(&r, 40);
     ToriMem_Free(ToriMem_Process(), photograph(&r, &Renderer_Soft));
@@ -105,10 +105,10 @@ is_changed(int const* wanted)
 
     open_run(&r);
     to_tick(&r, 40);
-    CHECK(r.core->features.renderer.tests_depth, "OpenGL lists what is seen in no order");
+    CHECK(r.core->features.renderer.has_depth_test, "OpenGL lists what is seen in no order");
     r.choice = TORIRS_RENDERER_KIND_SOFTWARE + 1;
     CHECK(frame(&r), "the software one is chosen, and runs from the next frame on");
-    CHECK(!r.core->features.renderer.tests_depth, "the painter has been told");
+    CHECK(!r.core->features.renderer.has_depth_test, "the painter has been told");
     CHECK(!frame(&r), "once");
     to_tick(&r, 50);
     ToriMem_Free(ToriMem_Process(), photograph(&r, &Renderer_Soft));
@@ -116,7 +116,8 @@ is_changed(int const* wanted)
     r.choice = TORIRS_RENDERER_KIND_D3D9 + 1;
     CHECK(!frame(&r), "one that this client has not is not started");
     CHECK(
-        r.core->features.renderer.refused == r.choice && !frame(&r), "the settings are told, once");
+        r.core->features.renderer.rejected_choice == r.choice && !frame(&r),
+        "the settings are told, once");
 
     g_starts = false;
     r.choice = 0;
@@ -126,7 +127,7 @@ is_changed(int const* wanted)
     CHECK(!frame(&r), "and it is not tried in every frame");
     g_starts = true;
     r.choice = TORIRS_RENDERER_KIND_OPENGL3_DEPTH + 1;
-    CHECK(frame(&r) && r.core->features.renderer.tests_depth, "chosen by its name it starts");
+    CHECK(frame(&r) && r.core->features.renderer.has_depth_test, "chosen by its name it starts");
     to_tick(&r, 80);
     got = photograph(&r, &g_fragile);
     CHECK(unlike(wanted, got) < 1, "what it draws is as if it had always run");
@@ -204,7 +205,7 @@ has_the_vertices_of_v3(void)
     ToriTelemetry_Init();
     open_run(&r);
     to_tick(&r, 100);
-    CHECK(RendererGpu_ReadCheck(g_gpu, &records, &different), "the check is on");
+    CHECK(RendererGpu_GetVertexCheck(g_gpu, &records, &different), "the check is on");
     CHECK(
         records > 50000 && different == 0,
         "%u things of zones went up, %u of them with other vertices than v3's",
@@ -226,9 +227,9 @@ software_wants_nothing(void)
     to_tick(&r, 60);
     counts = Scene_GetCounts(r.core->scene);
     CHECK(
-        counts.bakes == 0 && counts.uploads == 0,
+        counts.vertex_steps == 0 && counts.uploads == 0,
         "the software one: %u bakes, %u uploads",
-        counts.bakes,
+        counts.vertex_steps,
         counts.uploads);
     close_client(&r);
 }
@@ -252,19 +253,20 @@ is_not_read(void)
         int written;
 
         (void)frame(&r);
-        written = CommandBuffer_Unread(&unread->buffer);
-        waiting = r.core->scene ? Scene_GetCounts(r.core->scene).waiting : 0;
+        written = CommandBuffer_CountUnread(&unread->buffer);
+        waiting = r.core->scene ? Scene_GetCounts(r.core->scene).deferred_frees : 0;
         most_unread = written > most_unread ? written : most_unread;
         most_waiting = waiting > most_waiting ? waiting : most_waiting;
     }
     CHECK(
-        most_unread <= SCENE_UNREAD_MOST && most_waiting < 20000,
+        most_unread <= SCENE_MAX_UNREAD && most_waiting < 20000,
         "nobody reads for %d ticks: at most %d commands, and %d things that wait to be freed",
         GameCore_ServerTickCount(r.core),
         most_unread,
         most_waiting);
     CHECK(
-        CommandBuffer_Unread(&unread->buffer) == 1 && Scene_GetCounts(r.core->scene).waiting == 0,
+        CommandBuffer_CountUnread(&unread->buffer) == 1 &&
+            Scene_GetCounts(r.core->scene).deferred_frees == 0,
         "and at the end one, and none");
     close_client(&r);
     SceneCommands_Free(unread);
@@ -293,7 +295,7 @@ low_memory_is_software(void)
     for( int i = 0; i < 100; i++ )
         (void)frame(&r);
     CHECK(
-        is->kind == TORIRS_RENDERER_KIND_SOFTWARE && is->refused == choice,
+        is->kind == TORIRS_RENDERER_KIND_SOFTWARE && is->rejected_choice == choice,
         "gl3 is chosen: it stays soft, and says so");
     close_client(&r);
     unsetenv("TORIRS_LOW_MEMORY");

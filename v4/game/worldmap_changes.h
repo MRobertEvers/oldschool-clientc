@@ -20,20 +20,20 @@ GameCore_BindWorldMapEntry(
 /* For the picture. */
 void
 GameCore_PaintWorldMap(struct GameCore* core);
-/* A frame's mouse on it. `taken`: it was the menu's. */
+/* Dragging and clicking, once a frame. `taken`: the click was the menu's. */
 void
-GameCore_DragWorldMap(
+GameCore_HandleWorldMapMouse(
     struct GameCore* core,
     bool taken);
-/* It forgets all that it has. If it is seen, it comes again. Before Scene. */
+/* Frees everything of the world map; if it is visible, it is loaded again. */
 void
-GameCore_CloseWorldMap(struct GameCore* core);
+GameCore_FreeWorldMap(struct GameCore* core);
 
 /* ---- worldmap_requests.c ---- */
 
-/* What it asks for and what takes no time. */
+/* Requests of the world map that need no loading. */
 void
-GameCore_AnswerWorldMap(struct GameCore* core);
+GameCore_HandleWorldMapRequests(struct GameCore* core);
 /* If it asks for more, and none runs: the Task that answers it. */
 void
 GameCore_StartWorldMapTask(struct GameCore* core);

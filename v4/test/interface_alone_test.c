@@ -4,9 +4,9 @@
  * alone and what that needs: v3's tree of components.
  */
 #include "engine/torirs_types.h"
+#include "interface/component_values.h"
 #include "interface/interface.h"
 #include "interface/nodes.h"
-#include "interface/values.h"
 #include "interface/widgets.h"
 #include "mem/torirs_mem.h"
 #include "ui/uitree_host.h"
@@ -56,11 +56,11 @@ enum
 static struct Interface* g_ui;
 static struct UITreeHost g_host;
 static struct UITreeEmitBuffer* g_list;
-static int g_asked[INTERFACE_LOCK + 1];
+static int g_asked[INTERFACE_LOCK_ASSET + 1];
 static int g_statue; /* what v3's scene has under that name. 0: nothing */
 
 /* What Scene has: its number is the place in this list. */
-static struct Asset
+static struct UploadedAsset
 {
     enum InterfaceAssetKind what;
     int name;
@@ -80,7 +80,7 @@ lock(
         at++;
     CHECK(at < 64);
     if( at == g_asset_count )
-        g_assets[g_asset_count++] = (struct Asset){ .what = what, .name = name };
+        g_assets[g_asset_count++] = (struct UploadedAsset){ .what = what, .name = name };
     g_assets[at].locks++;
     return at;
 }
@@ -99,7 +99,7 @@ static void
 fill(int asset)
 {
     g_assets[asset].filled = true;
-    Interface_SetFilled(g_ui, asset, true);
+    Interface_SetAssetLoaded(g_ui, asset, true);
 }
 
 /* A packet or a script puts it there. */
@@ -108,10 +108,10 @@ put_sprite(
     int component,
     int name)
 {
-    struct UITree* const tree = Interface_Tree(g_ui);
+    struct UITree* const tree = Interface_GetTree(g_ui);
     int const asset = lock(INTERFACE_SPRITE, name);
 
-    if( !Interface_TakeSprite(g_ui, asset, g_assets[asset].filled) )
+    if( !Interface_AddSpriteLock(g_ui, asset, g_assets[asset].filled) )
         g_assets[asset].locks--;
     CHECK(UITree_SetGraphicAt(tree, UITree_FindByComponentId(tree, component), asset, 0));
     return asset;
@@ -199,7 +199,7 @@ answer(struct InterfaceRequest const* asked)
         CHECK(g_assets[g_statue].locks > 0); /* it is not gone before nobody has it */
         g_statue = 0;
         break;
-    case INTERFACE_UNLOCK:
+    case INTERFACE_UNLOCK_ASSET:
         CHECK(g_assets[asked->asset].locks > 0);
         CHECK(asked->asset != g_statue);
         g_assets[asked->asset].locks--;
@@ -209,11 +209,11 @@ answer(struct InterfaceRequest const* asked)
         CHECK(g_assets[asked->asset].filled);
         g_statue = asked->asset;
         break;
-    case INTERFACE_FIND_COMPONENTS:
+    case INTERFACE_LOAD_COMPONENTS:
         Interface_SetComponents(g_ui, asked, find_components(asked->group));
         break;
-    case INTERFACE_LOCK:
-        asset = lock(asked->what, asked->name);
+    case INTERFACE_LOCK_ASSET:
+        asset = lock(asked->asset_kind, asked->name);
         if( !Interface_SetAsset(g_ui, asked, asset, g_assets[asset].filled) )
             g_assets[asset].locks--;
         break;
@@ -225,7 +225,7 @@ answer_all(void)
 {
     struct InterfaceRequest asked;
 
-    for( int i = 0; Interface_NextRequest(g_ui, &asked); i++ )
+    for( int i = 0; Interface_TakeRequest(g_ui, &asked); i++ )
     {
         CHECK(i < 40);
         answer(&asked);
@@ -237,9 +237,9 @@ picture(void)
 {
     enum InterfaceListChange change;
 
-    Interface_BeginList(g_ui);
+    Interface_PrepareList(g_ui);
     answer_all();
-    g_list = Interface_List(g_ui, &g_host, -1, &change);
+    g_list = Interface_BuildDrawList(g_ui, &g_host, -1, &change);
     return change;
 }
 
@@ -251,7 +251,7 @@ open(
     struct InterfaceClosed closed = { .count = 0 };
 
     if( !Interface_IsUnpacked(g_ui, group) )
-        Interface_Unpack(g_ui, group);
+        Interface_StartUnpacking(g_ui, group);
     answer_all();
     Interface_Open(g_ui, slot, group, 0, &closed);
     CHECK(closed.count == 0);
@@ -293,28 +293,28 @@ test_unpack(void)
 {
     struct InterfaceRequest asked;
 
-    CHECK(!Interface_NextRequest(g_ui, &asked));
-    Interface_Unpack(g_ui, NOWHERE);
+    CHECK(!Interface_TakeRequest(g_ui, &asked));
+    Interface_StartUnpacking(g_ui, NOWHERE);
     answer_all();
     CHECK(!Interface_IsUnpacked(g_ui, NOWHERE));
-    CHECK(g_asked[INTERFACE_LOCK] == 0);
+    CHECK(g_asked[INTERFACE_LOCK_ASSET] == 0);
     OK("an interface that the cache has not: asked for once, and nothing is locked");
-    Interface_Unpack(g_ui, TOP);
+    Interface_StartUnpacking(g_ui, TOP);
     for( int i = 0; i < 2; i++ )
     {
-        CHECK(Interface_NextRequest(g_ui, &asked));
-        CHECK(asked.kind == INTERFACE_FIND_COMPONENTS);
+        CHECK(Interface_TakeRequest(g_ui, &asked));
+        CHECK(asked.kind == INTERFACE_LOAD_COMPONENTS);
         CHECK(asked.group == TOP);
     }
     answer(&asked);
-    CHECK(Interface_NextRequest(g_ui, &asked));
-    CHECK(asked.kind == INTERFACE_LOCK);
-    CHECK(asked.what == INTERFACE_SPRITE);
+    CHECK(Interface_TakeRequest(g_ui, &asked));
+    CHECK(asked.kind == INTERFACE_LOCK_ASSET);
+    CHECK(asked.asset_kind == INTERFACE_SPRITE);
     CHECK(asked.name == LEAF);
     CHECK(!Interface_IsUnpacked(g_ui, TOP));
     answer_all();
     CHECK(Interface_IsUnpacked(g_ui, TOP));
-    CHECK(g_asked[INTERFACE_LOCK] == 2);
+    CHECK(g_asked[INTERFACE_LOCK_ASSET] == 2);
     CHECK(locks_of(INTERFACE_SPRITE, LEAF) == 1);
     CHECK(locks_of(INTERFACE_FONT, FONT) == 1);
     OK("a request stays until it is answered; with the last answer the components are there");
@@ -335,7 +335,7 @@ test_late(void)
     g_assets[seen_on(WORDS)].locks--;
     CHECK(picture() == INTERFACE_LIST_SAME);
     fill(leaf);
-    CHECK(picture() == INTERFACE_LIST_FILLED);
+    CHECK(picture() == INTERFACE_LIST_SPRITES_CHANGED);
     CHECK(picture() == INTERFACE_LIST_SAME);
     OK("the list again, and once more when a sprite in it is here");
 
@@ -354,7 +354,7 @@ test_late(void)
     CHECK(picture() == INTERFACE_LIST_SAME);
     CHECK(seen_on(PICTURE) == leaf);
     fill(lily);
-    CHECK(picture() == INTERFACE_LIST_FILLED);
+    CHECK(picture() == INTERFACE_LIST_SPRITES_CHANGED);
     CHECK(seen_on(PICTURE) == lily);
     OK("a sprite that is not here yet: its node has the one before");
 
@@ -392,8 +392,8 @@ test_model(void)
 
     /* Another one under the same name: as when a figure is dressed anew. */
     second = lock(INTERFACE_MODEL, -1);
-    CHECK(Interface_TakeNamed(g_ui, INTERFACE_MODEL, STATUE, second, false));
-    CHECK(!Interface_TakeNamed(g_ui, INTERFACE_MODEL, STATUE, second, false));
+    CHECK(Interface_SetNamedAsset(g_ui, INTERFACE_MODEL, STATUE, second, false));
+    CHECK(!Interface_SetNamedAsset(g_ui, INTERFACE_MODEL, STATUE, second, false));
     open(PAGE, NOTE);
     close_slot(PAGE);
     (void)picture();
@@ -418,11 +418,11 @@ test_model(void)
 static void
 test_lent(void)
 {
-    struct UITree* const tree = Interface_Tree(g_ui);
+    struct UITree* const tree = Interface_GetTree(g_ui);
     int const own = lock(INTERFACE_SPRITE, 900); /* somebody else's lock */
 
     fill(own);
-    Interface_LendSprite(g_ui, own, true);
+    Interface_BorrowSprite(g_ui, own, true);
     CHECK(UITree_SetGraphicAt(tree, UITree_FindByComponentId(tree, PICTURE), own, 0));
     (void)picture();
     CHECK(seen_on(PICTURE) == own);
@@ -431,7 +431,7 @@ test_lent(void)
     close_slot(SLOT);
     (void)picture();
     CHECK(g_assets[own].locks == 1);
-    Interface_TakeBackSprite(g_ui, own);
+    Interface_ReturnSprite(g_ui, own);
     open(SLOT, BOOK);
     close_slot(SLOT);
     (void)picture();
@@ -448,7 +448,7 @@ give_icon(int name)
     int const icon = lock(INTERFACE_SPRITE, name);
 
     g_assets[icon].filled = true;
-    if( !Interface_TakeSprite(g_ui, icon, true) )
+    if( !Interface_AddSpriteLock(g_ui, icon, true) )
         g_assets[icon].locks--;
     return icon;
 }
@@ -464,7 +464,7 @@ cover(
     CHECK(
         Interface_ChangeWidget(
             g_ui,
-            &(struct InterfaceWidgetChange){ .kind = WIDGET_SET_GAMES_ITEM,
+            &(struct InterfaceWidgetChange){ .kind = WIDGET_SET_GAME_ITEM,
                                              .node = Interface_NodeRef(g_ui, node),
                                              .owner = owner,
                                              .a = obj,
@@ -533,7 +533,7 @@ test_covered_items(void)
     look();
     CHECK(obj_on(node) == 2);
     CHECK(g_assets[own].locks == 1 && g_assets[his].locks == 1 && g_assets[hers].locks == 0);
-    Interface_ResetWidgetsOf(g_ui, HE);
+    Interface_ResetPluginChanges(g_ui, HE);
     look();
     CHECK(obj_on(node) == 1);
     CHECK(g_assets[own].locks == 1 && g_assets[his].locks == 0);
@@ -571,16 +571,16 @@ test_lost(void)
     int count = 0;
 
     for( int asset = 0; (asset = Interface_NextAsset(g_ui, asset)); count++ )
-        Interface_SetFilled(g_ui, asset, false);
+        Interface_SetAssetLoaded(g_ui, asset, false);
     CHECK(count >= 2);
     CHECK(picture() == INTERFACE_LIST_SAME);
     (void)UITree_SetHideAt(
-        Interface_Tree(g_ui), UITree_FindByComponentId(Interface_Tree(g_ui), WORDS), true);
+        Interface_GetTree(g_ui), UITree_FindByComponentId(Interface_GetTree(g_ui), WORDS), true);
     CHECK(picture() == INTERFACE_LIST_NEW);
     fill(seen_on(PICTURE));
-    CHECK(picture() == INTERFACE_LIST_FILLED);
+    CHECK(picture() == INTERFACE_LIST_SPRITES_CHANGED);
     OK("what is not filled any more is waited for again");
-    Interface_ListNothing(g_ui);
+    Interface_SkipList(g_ui);
     CHECK(picture() == INTERFACE_LIST_SAME);
 }
 
@@ -590,7 +590,7 @@ test_end(void)
     open(SLOT, BOOK);
     (void)picture();
     CHECK(g_statue);
-    Interface_LetGoOfAll(g_ui);
+    Interface_ReleaseAllAssets(g_ui);
     answer_all();
     CHECK(!g_statue);
     CHECK(Interface_NextAsset(g_ui, 0) == 0);

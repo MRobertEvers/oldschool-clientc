@@ -16,15 +16,16 @@
 
 struct CrashReport;
 
-/* First of all, before anything is said: from here on stderr is written once a frame. */
+/* Called first in main: stderr is written once a frame, and a crash finds the last frame's text
+ * in the buffer. */
 void
-CrashReport_CaptureStderr(void);
-/* What was said in this frame. */
+CrashReport_BufferStderr(void);
+/* Writes what was printed in this frame. */
 void
 CrashReport_FlushStderr(void);
 
-/* `directory` NULL: this run leaves nothing, and looks for nothing. `report_to` NULL: nobody.
- * Both outlive it. */
+/* Opens this run's file, and looks for runs that have crashed. `directory` NULL: neither.
+ * `report_to` NULL: sends nothing. */
 struct CrashReport*
 CrashReport_Begin(
     char const* directory,

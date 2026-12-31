@@ -58,12 +58,12 @@ test_canvas(void)
 static struct Phone
 make_phone(bool is_phone)
 {
-    struct ClientFacts const facts = {
-        .is_phone = is_phone, .fingers = is_phone, .revision_type = -1, .revision_mobile = -1
+    struct ClientTypeSources const facts = {
+        .is_phone = is_phone, .has_touch = is_phone, .revision_type = -1, .revision_mobile = -1
     };
     struct Phone p = { 0 };
 
-    Phone_ChooseClient(&p, &facts);
+    Phone_ChooseClientType(&p, &facts);
     return p;
 }
 

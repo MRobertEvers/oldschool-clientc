@@ -7,7 +7,7 @@
 #include "painters/painters.h"
 #include "platform/platform_renderer_soft3d.h"
 #include "platform/renderer.h"
-#include "platform/renderer_things.h"
+#include "platform/renderer_model_instances.h"
 #include "render/torirs_renderer_kind.h"
 #include "toridraw.h"
 #include "toridraw_scene.h"
@@ -20,7 +20,7 @@ struct RendererSoft
     struct PlatformWindow* window;
     struct ToriDraw_Scene* scene;
     struct ToriPlatform_Renderer_Soft3D* soft;
-    struct RendererThings things;
+    struct RendererModelInstances things;
     /* Water and fire: the scene's clock, as far as their texels are moved. */
     uint32_t scrolled;
     int* scroll_scratch;
@@ -48,14 +48,14 @@ soft_stop(void* user)
 {
     struct RendererSoft* const self = user;
 
-    RendererThings_Free(&self->things);
+    RendererModelInstances_Free(&self->things);
     ToriPlatform_Renderer_Soft3D_Free(self->soft);
     ToriMem_Free(ToriMem_Renderer(), self->scroll_scratch);
     ToriMem_Free(ToriMem_Renderer(), self);
 }
 
 static void
-soft_draw_together(
+soft_set_workers(
     void* user,
     struct ToriDraw_FrameWorkers const* workers)
 {
@@ -63,31 +63,32 @@ soft_draw_together(
 }
 
 static void
-soft_handle(
+soft_handle_command(
     void* user,
     struct SceneCommand const* command)
 {
     struct RendererSoft* const self = user;
 
-    if( command->kind == SCENE_BEGIN )
+    if( command->kind == SCENE_RESET )
     {
-        self->scene = command->u.begin.drawn;
+        self->scene = command->u.reset.toridraw_scene;
         self->scrolled = ToriDraw_SceneTexState(self->scene)->scroll_cycles;
     }
-    RendererThings_Handle(&self->things, command);
+    RendererModelInstances_HandleCommand(&self->things, command);
 }
 
 /* ---- draws ---- */
 
 /* What plugins have marked on the ground, up to that of the entry `at`. */
 static int
-draw_marks(
+draw_ground_marks(
     struct RendererSoft* self,
     struct Picture const* picture,
     int from,
     int at)
 {
-    for( ; from < picture->mark_count && picture->marks[from].after == at; from++ )
+    for( ; from < picture->ground_mark_count && picture->ground_marks[from].after_command == at;
+         from++ )
     {
         struct ToriRS_Frame frame;
         struct ToriRS_RenderCommand command;
@@ -95,7 +96,7 @@ draw_marks(
         ToriRS_FrameInit(&frame);
         ToriRS_FrameSetCanvas(&frame, picture->width, picture->height);
         ToriRS_FrameSetScene(&frame, self->scene);
-        ToriRS_FrameSetEmit(&frame, &picture->marks[from].drawn, 1);
+        ToriRS_FrameSetEmit(&frame, &picture->ground_marks[from].draw_entry, 1);
         ToriRS_FrameBegin(&frame);
         while( ToriRS_FrameNextCommand(&frame, &command) )
             ToriPlatform_Renderer_Soft3D_Execute(self->soft, &command);
@@ -105,12 +106,12 @@ draw_marks(
 }
 
 static void
-draw_list(
+draw_picture(
     struct RendererSoft* self,
     struct Picture const* picture)
 {
     struct ToriDraw_TextureState* const textures = ToriDraw_SceneTexState(self->scene);
-    struct ToriRS_Frame frame = picture->frame; /* a walk moves its cursors */
+    struct ToriRS_Frame frame = picture->v3_frame; /* a walk moves its cursors */
     struct ToriRS_RenderCommand command;
     struct ToriRS_RenderCommand model;
     int deck = 0;
@@ -134,11 +135,12 @@ draw_list(
     while( ToriRS_FrameNextCommand(&frame, &command) )
     {
         if( command.kind == TORIRSRC_END_3D )
-            for( int i = 0; picture->world && i < picture->world->command_count; i++ )
+            for( int i = 0; picture->world_order && i < picture->world_order->command_count; i++ )
             {
-                if( RendererThings_MakeDraw(&self->things, picture, &deck, i, &model) )
+                if( RendererModelInstances_MakeDrawCommand(
+                        &self->things, picture, &deck, i, &model) )
                     ToriPlatform_Renderer_Soft3D_Execute(self->soft, &model);
-                marks = draw_marks(self, picture, marks, i);
+                marks = draw_ground_marks(self, picture, marks, i);
             }
         ToriPlatform_Renderer_Soft3D_Execute(self->soft, &command);
     }
@@ -148,7 +150,7 @@ draw_list(
 
 /* v3's baked font, for the cache's own are not there yet. */
 static void
-draw_words(
+draw_loading_text(
     struct Picture const* picture,
     int* pixels)
 {
@@ -167,7 +169,7 @@ draw_words(
         &view,
         BootBar_OriginX(width) + BOOT_BAR_W / 2,
         BootBar_OriginY(height) + BOOT_BAR_TEXT_BASELINE,
-        picture->loading_words,
+        picture->loading_text,
         0xffffff,
         true,
         false,
@@ -177,7 +179,7 @@ draw_words(
 /* So many pixels it fills for this picture: the window scales them to its own size. The loading bar
  * has no more than the canvas has. */
 static void
-size_buffer(
+resize_buffer(
     struct RendererSoft* self,
     struct Picture const* picture,
     bool loads)
@@ -200,12 +202,12 @@ soft_draw(
 {
     struct RendererSoft* const self = user;
     int const background = (int)TORIRS_SOFT3D_BG;
-    bool const loads = picture->loading_percent >= 0 || picture->loading_words;
+    bool const loads = picture->loading_percent >= 0 || picture->loading_text;
     int width;
     int height;
     int* pixels;
 
-    size_buffer(self, picture, loads);
+    resize_buffer(self, picture, loads);
     width = PlatformWindow_Width(self->window);
     height = PlatformWindow_Height(self->window);
     pixels = PlatformWindow_Pixels(self->window);
@@ -216,8 +218,8 @@ soft_draw(
             BootBar_Draw((uint32_t*)pixels, width, height, picture->loading_percent);
         else
             memset(pixels, 0, (size_t)width * (size_t)height * sizeof(*pixels));
-        if( picture->loading_words )
-            draw_words(picture, pixels);
+        if( picture->loading_text )
+            draw_loading_text(picture, pixels);
     }
     else
     {
@@ -226,14 +228,14 @@ soft_draw(
         ToriPlatform_Renderer_Soft3D_Init(self->soft, self->scene, pixels, width, height);
         ToriPlatform_Renderer_Soft3D_SetLayout(self->soft, picture->width, picture->height);
         ToriPlatform_Renderer_Soft3D_SetInterfaceScaleMode(self->soft, picture->interface_filter);
-        ToriPlatform_Renderer_Soft3D_SetRsZBuffer(self->soft, picture->with_depth);
-        draw_list(self, picture);
+        ToriPlatform_Renderer_Soft3D_SetRsZBuffer(self->soft, picture->has_depth_test);
+        draw_picture(self, picture);
     }
     PlatformWindow_Present(self->window);
 }
 
 static bool
-soft_read(
+soft_read_pixels(
     void* user,
     int* pixels,
     int width,
@@ -259,8 +261,8 @@ struct Renderer const Renderer_Soft = {
     .features = { .scrolls_textures = true },
     .start = soft_start,
     .stop = soft_stop,
-    .handle = soft_handle,
+    .handle_command = soft_handle_command,
     .draw = soft_draw,
-    .read = soft_read,
-    .draw_together = soft_draw_together,
+    .read_pixels = soft_read_pixels,
+    .set_workers = soft_set_workers,
 };

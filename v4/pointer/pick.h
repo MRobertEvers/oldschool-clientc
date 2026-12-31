@@ -13,7 +13,7 @@
 
 #include <stdbool.h>
 
-struct DrawnMap;
+struct PainterMap;
 struct GameWorld;
 struct PaintersBuffer;
 struct PictureDeck;
@@ -23,14 +23,14 @@ struct ToriRS_RenderCommand_Begin3D;
 struct UIMinimenu;
 struct WorldEntity_Scenery;
 
-struct Picked
+struct PointerPicks
 {
     /* From near the eye to far is from the last to the first. A loc is here by v3's number for it,
      * which has its place in World's pool; its EntityId is beside it. */
     struct World_PickSet set;
     int locs[WORLD_PICKSET_MAX];
     struct ToriRS_PickResult tile; /* the nearest ground */
-    int told_coord;                /* that scripts were told of last. -1: none */
+    int notified_coord;            /* that scripts were told of last. -1: none */
 };
 
 /* The picture, as it was drawn. */
@@ -39,7 +39,7 @@ struct PickView
     struct Scene* scene;
     struct ToriRS_RenderCommand_Begin3D* world; /* where it is on the canvas, and its camera */
     struct PaintersBuffer const* listed;
-    struct DrawnMap* const* drawn;   /* by view */
+    struct PainterMap* const* drawn; /* by view */
     struct PictureDeck const* decks; /* likewise */
     int eye_x;                       /* in fine units of the world */
     int eye_y;
@@ -49,10 +49,10 @@ struct PickView
 
 /* Nothing is under it. */
 void
-Picked_Clear(struct Picked* picked);
+Picked_Clear(struct PointerPicks* picked);
 void
 Picked_HitTest(
-    struct Picked* picked,
+    struct PointerPicks* picked,
     struct GameWorld* world,
     struct PickView const* view,
     int x,
@@ -61,7 +61,7 @@ Picked_HitTest(
  * `view`: whose it is. NULL: it is gone. */
 struct WorldEntity_Scenery const*
 Picked_FindLoc(
-    struct Picked const* picked,
+    struct PointerPicks const* picked,
     struct GameWorld* world,
     int entity,
     int* view);
@@ -71,15 +71,15 @@ Picked_FindLoc(
  * the EntityIds. */
 void
 Picked_UseLocPlaces(
-    struct Picked const* picked,
+    struct PointerPicks const* picked,
     struct GameWorld* world);
 void
 Picked_RestoreLocIds(
-    struct Picked const* picked,
+    struct PointerPicks const* picked,
     struct GameWorld* world);
 void
 Picked_ReplaceMenuLocIds(
-    struct Picked const* picked,
+    struct PointerPicks const* picked,
     struct UIMinimenu* menu);
 
 #endif

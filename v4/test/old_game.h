@@ -44,14 +44,17 @@ start_game(void)
     snprintf(both, sizeof(both), "source=disk\n%s", dir);
     CHECK(write_old_manifest(path, lines, 4));
     g_pumps = pump_platform;
-    CHECK(PlatformConfig_Read(&g_config, 5, argv));
+    CHECK(PlatformConfig_ReadCommandLine(&g_config, 5, argv));
     g_px = PlatformX_Open(&g_config);
     CHECK(g_px);
     g_core = GameCore_New(&g_config.game, PlatformX_GetHost(g_px));
     while( g_core->starting )
     {
         uint64_t const began = PlatformX_CollectInput(
-            g_px, GameCore_CommandBus(g_core), GameCore_Network(g_core), GameCore_Cycle(g_core));
+            g_px,
+            GameCore_CommandBus(g_core),
+            GameCore_GetNetwork(g_core),
+            GameCore_GetCycle(g_core));
 
         run_frame(g_core, began, began + 20000);
         CHECK(PlatformWindow_Ticks64() < until);

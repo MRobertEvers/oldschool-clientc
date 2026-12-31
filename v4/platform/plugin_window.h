@@ -28,7 +28,7 @@ PluginWindow_CollectInput(
     struct ToriRS_CmdBus* bus);
 /* After the picture. */
 void
-PluginWindow_Draw(
+PluginWindow_DrawContent(
     struct PluginWindow* w,
     struct ToriRS_CmdBus* bus,
     struct PluginWindowContent const* shown);

@@ -111,7 +111,7 @@ finish_item(
 }
 
 bool
-AccountServer_HandleItem(
+AccountServer_HandleRequest(
     struct AccountServer* a,
     struct ToriRS_IOItem* item)
 {
@@ -121,7 +121,7 @@ AccountServer_HandleItem(
     if( item->kind != TORIRS_IOK_SCRIPT ||
         strncmp(item->u.script.path, PREFIX, strlen(PREFIX)) != 0 )
         return false;
-    if( item->pending != IO_NOT_YET )
+    if( item->pending != IO_IN_PROGRESS )
     {
         struct HttpPost* const post = start_request(a, item);
 
@@ -132,7 +132,7 @@ AccountServer_HandleItem(
          * waits there is nothing in it but the request's number. */
         item->data = NULL;
         item->data_size = at;
-        item->pending = IO_NOT_YET;
+        item->pending = IO_IN_PROGRESS;
     }
     if( a->requests[at] && !HttpPost_Step(a->requests[at]) )
         return true;

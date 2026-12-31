@@ -44,13 +44,17 @@ enum
 };
 
 /* The first stands still, the second plays a sequence, of the third the cache has no model. */
-static struct MadeLoc const k_locs[LOCS] = {
+static struct BuiltLoc const k_locs[LOCS] = {
     { .place = { .x = 100, .y = -5, .z = 200, .yaw = 512 },
-     .name = 11,
+     .placement_hash = 11,
      .number = 40,
      .sequence = -1 },
-    { .place = { .x = 300, .z = 400 }, .name = 22, .number = 41, .sequence = 808, .second = 1 },
-    { .name = 33, .number = 42, .sequence = -1 },
+    { .place = { .x = 300, .z = 400 },
+     .placement_hash = 22,
+     .number = 41,
+     .sequence = 808,
+     .second = 1 },
+    { .placement_hash = 33, .number = 42, .sequence = -1 },
 };
 static struct RS_LocChange const k_multiloc = { .x = 7, .z = 8, .level = 1, .loc_id = 999 };
 
@@ -72,12 +76,12 @@ static struct TaskParcel*
 region_parcel(void)
 {
     struct World* const world = World_New();
-    struct MadeRegion head = { .zone_x = ZONE_X,
-                               .zone_z = ZONE_Z,
-                               .scene_size = TILES,
-                               .side = SIDE,
-                               .loc_count = LOCS,
-                               .multiloc_count = 1 };
+    struct BuiltRegion head = { .zone_x = ZONE_X,
+                                .zone_z = ZONE_Z,
+                                .scene_size = TILES,
+                                .side = SIDE,
+                                .loc_count = LOCS,
+                                .multiloc_count = 1 };
     struct TaskLayout layout = { 0 };
     TaskOffset const at = TaskLayout_Add(&layout, sizeof(head));
     struct ToriDraw_WireOut out;
@@ -176,7 +180,7 @@ zone_parcel(
     bool baked)
 {
     static int32_t const k_from[LOCS + 2] = { 0, 4, 4, 4, 8 };
-    struct MadeZone head = { .facts = *facts, .content = 4711 };
+    struct BuiltZone head = { .facts = *facts, .content = 4711 };
     struct TaskLayout layout = { 0 };
     TaskOffset const at = TaskLayout_Add(&layout, sizeof(head));
     struct ToriDraw_WireOut out;
@@ -214,7 +218,7 @@ check_region(struct RegionBuild* b)
     struct ToriDraw_WireIn grid;
     struct RS_LocChange* multilocs;
     struct World* world;
-    struct MovingLoc moving;
+    struct AnimatedLoc moving;
     int count;
     int steps = 1;
 
@@ -231,11 +235,12 @@ check_region(struct RegionBuild* b)
     multilocs = RegionBuild_TakeMultilocs(b, &count);
     CHECK(count == 1 && memcmp(multilocs, &k_multiloc, sizeof(k_multiloc)) == 0);
     ToriMem_Free(ToriMem_Scene(), multilocs);
-    CHECK(RegionBuild_LocCount(b, ZONE) == LOCS);
-    CHECK(RegionBuild_LocCount(b, ZONE - 1) == 0 && RegionBuild_LocCount(b, ZONE + 1) == 0);
-    CHECK(RegionBuild_LocOf(b, ZONE, 2) == 42 && RegionBuild_LocName(b, ZONE, 1) == 22);
-    CHECK(!RegionBuild_IsLocAnimated(b, ZONE, 0, &moving));
-    CHECK(RegionBuild_IsLocAnimated(b, ZONE, 1, &moving));
+    CHECK(RegionBuild_CountLocs(b, ZONE) == LOCS);
+    CHECK(RegionBuild_CountLocs(b, ZONE - 1) == 0 && RegionBuild_CountLocs(b, ZONE + 1) == 0);
+    CHECK(
+        RegionBuild_GetLocPoolIndex(b, ZONE, 2) == 42 && RegionBuild_GetLocHash(b, ZONE, 1) == 22);
+    CHECK(!RegionBuild_GetAnimatedLoc(b, ZONE, 0, &moving));
+    CHECK(RegionBuild_GetAnimatedLoc(b, ZONE, 1, &moving));
     CHECK(moving.sequence == 808 && moving.second && moving.place.z == 400);
 }
 
@@ -261,15 +266,15 @@ check_zone(
     struct ToriDraw_Scene* drawn,
     bool baked)
 {
-    struct ZoneThing things[ZONE_PIECE];
+    struct ZoneModel things[ZONE_MODELS_PER_STEP];
     int count;
 
-    RegionBuild_ZoneBegin(b, ZONE, zone_parcel(RegionBuild_GetZoneFacts(b), baked));
-    CHECK(RegionBuild_ZoneContent(b) == 4711);
+    RegionBuild_BeginZone(b, ZONE, zone_parcel(RegionBuild_GetZoneFacts(b), baked));
+    CHECK(RegionBuild_GetZoneHash(b) == 4711);
     /* What it lacks is said of the map from now on. */
     CHECK(!RegionBuild_GetZoneFacts(b)->safe[ZONE] && RegionBuild_GetZoneFacts(b)->safe[ZONE + 1]);
     CHECK(RegionBuild_GetZoneFacts(b)->edge_bound[ZONE + 1]);
-    count = RegionBuild_ZoneNext(b, drawn, things);
+    count = RegionBuild_NextZoneModels(b, drawn, things);
     /* No thing for the one that plays, and none for the one without a model. */
     CHECK(count == 2);
     CHECK(things[0].loc == 0 && things[0].tile == -1);
@@ -278,12 +283,12 @@ check_zone(
     CHECK(things[1].loc == -1 && things[1].tile == TILE);
     CHECK(things[1].place.x == ((ZONE_X - SIDE / 2) * 8 + 5 * 8 + 2) * 128);
     CHECK(ToriDraw_ModelRead(things[1].model)->vertices_z[2] == 128);
-    CHECK(!baked || memcmp(things[0].baked, "locA", 4) == 0);
-    CHECK(!baked || memcmp(things[1].baked, "gnd", 4) == 0);
-    CHECK(baked || (!things[0].baked && !things[1].baked));
+    CHECK(!baked || memcmp(things[0].vertices, "locA", 4) == 0);
+    CHECK(!baked || memcmp(things[1].vertices, "gnd", 4) == 0);
+    CHECK(baked || (!things[0].vertices && !things[1].vertices));
     for( int i = 0; i < count; i++ )
         ToriDraw_ModelHandleFree(things[i].model);
-    CHECK(RegionBuild_ZoneNext(b, drawn, things) == -1);
+    CHECK(RegionBuild_NextZoneModels(b, drawn, things) == -1);
 }
 
 int
@@ -305,7 +310,7 @@ main(void)
     check_same_zone(b);
     World_SwapScene(live, RegionBuild_World(b));
     RegionBuild_SetInstalled(b, live);
-    RegionBuild_FreeOldMap(b);
+    RegionBuild_FreePreviousMap(b);
     for( int baked = 0; baked < 2; baked++ )
         check_zone(b, drawn, baked);
     RegionBuild_Free(b);

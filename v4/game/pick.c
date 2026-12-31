@@ -12,10 +12,10 @@ find_world(
     struct GameCore* core,
     struct ToriRS_RenderCommand_Begin3D* world)
 {
-    struct ToriRS_Frame frame = core->picture.frame; /* a walk moves its cursors */
+    struct ToriRS_Frame frame = core->picture.v3_frame; /* a walk moves its cursors */
     struct ToriRS_RenderCommand command;
 
-    ToriRS_FrameSetScene(&frame, Scene_ToriDraw(core->scene));
+    ToriRS_FrameSetScene(&frame, Scene_GetToriDrawScene(core->scene));
     ToriRS_FrameBegin(&frame);
     while( ToriRS_FrameNextCommand(&frame, &command) )
         if( command.kind == TORIRSRC_BEGIN_3D )
@@ -27,9 +27,9 @@ find_world(
 }
 
 void
-GameCore_Pick(struct GameCore* core)
+GameCore_PickUnderPointer(struct GameCore* core)
 {
-    struct UITreeEmitDesc const* const view = &core->picture.view;
+    struct UITreeEmitDesc const* const view = &core->picture.world_entry;
     struct Picture const* const picture = &core->picture;
     struct LibToriRS_Input const* const in = core->device.input;
     /* The menu is of where the button went down, however far the mouse is by now (rev-239
@@ -40,7 +40,7 @@ GameCore_Pick(struct GameCore* core)
     struct ToriRS_RenderCommand_Begin3D world;
 
     Picked_Clear(&core->pointer.picked);
-    if( !core->interface || !picture->world || view->kind != UITREE_EMIT_WORLD ||
+    if( !core->interface || !picture->world_order || view->kind != UITREE_EMIT_WORLD ||
         !(Device_HasPointer(&core->device) || in->curr.mouse_button_up[TORIRSM_LEFT]) ||
         x < view->x || y < view->y || x >= view->x + view->w || y >= view->y + view->h ||
         !find_world(core, &world) )
@@ -50,13 +50,13 @@ GameCore_Pick(struct GameCore* core)
         core->world,
         &(struct PickView){ .scene = core->scene,
                             .world = &world,
-                            .listed = picture->world,
-                            .drawn = core->drawn,
+                            .listed = picture->world_order,
+                            .drawn = core->painter_maps,
                             .decks = picture->decks,
-                            .eye_x = picture->zone_x * 1024 + picture->frame.cam_x,
-                            .eye_y = picture->frame.cam_y,
-                            .eye_z = picture->zone_z * 1024 + picture->frame.cam_z,
-                            .in_no_order = core->features.renderer.tests_depth },
+                            .eye_x = picture->zone_x * 1024 + picture->v3_frame.cam_x,
+                            .eye_y = picture->v3_frame.cam_y,
+                            .eye_z = picture->zone_z * 1024 + picture->v3_frame.cam_z,
+                            .in_no_order = core->features.renderer.has_depth_test },
         x,
         y);
 }

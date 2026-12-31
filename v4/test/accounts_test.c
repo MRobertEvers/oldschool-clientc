@@ -242,7 +242,7 @@ service_io(
     struct ToriRS_IODoor* door)
 {
     for( int i = 0; i < door->active_count; i++ )
-        if( !AccountServer_HandleItem(g_account_server, door->active[i]) )
+        if( !AccountServer_HandleRequest(g_account_server, door->active[i]) )
             PlatformX_IO_Process(
                 g_px, &(struct ToriRS_IODoor){ .active = &door->active[i], .active_count = 1 });
 }
@@ -298,7 +298,7 @@ start_client(
 
     r->revision = load_revision(manifest);
     config.revision = r->revision;
-    host.store = g_px;
+    host.v3_io = g_px;
     r->core = GameCore_New(&config, &host);
     server_start(&r->server, r->core);
 }
@@ -324,7 +324,7 @@ stop_client(struct Run* r)
 static struct ToriRS_Network*
 get_network(struct Run* r)
 {
-    return GameCore_Network(r->core);
+    return GameCore_GetNetwork(r->core);
 }
 
 /* With what was given last. */
@@ -433,7 +433,7 @@ test_password_sign_in(struct Run* r)
     CHECK(shows(r->core, "Existing User"));
     click(r->core, "Existing User");
     send_form(r, ANN, "wrong");
-    CHECK(shows(r->core, RS_LoginReplies_String(&r->core->revision->words, "connecting")));
+    CHECK(shows(r->core, RS_LoginReplies_String(&r->core->revision->texts, "connecting")));
     CHECK(get_network(r)->state == TORIRS_NET_DISCONNECTED);
     WAIT_FOR(shows(r->core, "Invalid username or password."), 2000);
     CHECK(read_accounts_file()[0] == '\0');
@@ -607,7 +607,7 @@ select_card(
     struct Run* r,
     int at)
 {
-    struct UITreeEmitBuffer const* const list = r->core->picture.interface;
+    struct UITreeEmitBuffer const* const list = r->core->picture.interface_list;
 
     for( int i = 0; i < list->count; i++ )
         if( list->cmds[i].kind == UITREE_EMIT_TEXT && list->cmds[i].text &&
@@ -815,7 +815,7 @@ test_lost_link(struct Run* r)
     CHECK(g_accounts.request_count == since + 3);
     CHECK(shows(r->core, ANN));
     CHECK(shows(r->core, "Connection lost."));
-    CHECK(!GameCore_IsLoadingBoxNeeded(r->core)); /* that it is trying again */
+    CHECK(!GameCore_NeedsLoadingBox(r->core)); /* that it is trying again */
     click_account(r, ANN);
     wait_for_login(r);
     enter_game(r);
@@ -852,7 +852,7 @@ test_killed_while_saving(void)
         signal(SIGXFSZ, SIG_DFL);
         fflush(NULL);
         setrlimit(RLIMIT_FSIZE, &least);
-        GameCoreScheduler_Start(r.core->scheduler, CreateTask_AccountsSave(&many, g_file));
+        GameCoreScheduler_StartTask(r.core->scheduler, CreateTask_AccountsSave(&many, g_file));
         frames(r.core, 20);
         _exit(0);
     }

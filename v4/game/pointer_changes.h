@@ -25,16 +25,17 @@ struct WorldEntity_Scenery;
 /* At the start of GameCore_Step: what is where the pointer is, or where the right button went down
  * in this step. */
 void
-GameCore_Pick(struct GameCore* core);
-/* After the steps. */
+GameCore_PickUnderPointer(struct GameCore* core);
+/* Once a frame, after the steps: clicks, keys and the camera, for the title or the game. */
 void
-GameCore_Input(struct GameCore* core);
+GameCore_HandleInput(struct GameCore* core);
 /* 20 ms: the mark of a click fades. */
 void
 GameCore_StepInput(struct GameCore* core);
-/* The nodes of the menu and of the mark, in a new tree. */
+/* In every new component tree: the nodes of the click mark and of the menu, above everything
+ * else. */
 void
-GameCore_InitPointerInput(struct GameCore* core);
+GameCore_AddPointerNodes(struct GameCore* core);
 /* A loc by its EntityId (pointer/pick.h). `view`: whose it is. NULL: it is gone. */
 struct WorldEntity_Scenery const*
 GameCore_FindLoc(
@@ -60,14 +61,14 @@ GameCore_CloseMenu(struct GameCore* core);
 void
 GameCore_CloseStaleMenu(struct GameCore* core);
 void
-GameCore_RunShownMenuRow(
+GameCore_RunShownMenuOption(
     struct GameCore* core,
     int row,
     int x,
     int y);
 /* The same, of a row that is in no menu that is shown. */
 void
-GameCore_RunMenuRow(
+GameCore_RunMenuOption(
     struct GameCore* core,
     struct UIMinimenuOption const* row,
     int x,
@@ -78,23 +79,23 @@ GameCore_BuildComponentMenu(
     struct GameCore* core,
     int32_t node,
     struct UIMinimenu* menu);
-/* What a left click does. False: there is nothing to do there. */
+/* A left click. False: there is nothing to do. */
 bool
-GameCore_RunDefaultRow(
+GameCore_RunDefaultOption(
     struct GameCore* core,
     int x,
     int y,
     bool in_world);
-/* For the line that says what the pointer is on. */
+/* The text about what is under the pointer. */
 void
 GameCore_BuildHoverText(
     struct GameCore* core,
     int x,
     int y,
     bool points);
-/* Nothing is to be used on anything any more. */
+/* No item or spell is selected any more. */
 void
-GameCore_ClearTarget(struct GameCore* core);
+GameCore_ClearSelectedTarget(struct GameCore* core);
 
 /* ---- its own files' ---- */
 
@@ -105,33 +106,33 @@ GameCore_FilterMenu(
     bool opening);
 /* The tile under the pointer is another: they mark it. */
 void
-GameCore_TellScriptsHoveredTile(
+GameCore_NotifyScriptsHoveredTile(
     struct GameCore* core,
     bool over_world);
 /* NULL: the pointer is on nothing. */
 void
-GameCore_TellScriptsMenuEntry(
+GameCore_NotifyScriptsMenuEntry(
     struct GameCore* core,
     struct UIMinimenu const* menu);
 void
-GameCore_RunScriptMenuRow(
+GameCore_RunScriptMenuOption(
     struct GameCore* core,
     struct UIMinimenuOption const* row);
 void
-GameCore_RunWorldMenuRow(
+GameCore_RunWorldMenuOption(
     struct GameCore* core,
     struct UIMinimenuOption const* row,
     int x,
     int y);
 /* On the line that a look at something gives: `words` "": the cache has none for it. */
 void
-GameCore_SayExamined(
+GameCore_AddExamineText(
     struct GameCore* core,
     char const* words,
     char const* name);
 /* Where the client finds the way. */
 void
-GameCore_WalkToPlayer(
+GameCore_WalkToPlayer2004(
     struct GameCore* core,
     struct WorldEntity_Player const* player);
 void

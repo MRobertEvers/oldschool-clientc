@@ -23,39 +23,39 @@ struct RegionBuild;
 struct TaskParcel;
 struct World;
 
-/* Takes `made`. */
+/* Reads a region that the worker has built. Takes `made`. */
 struct RegionBuild*
 RegionBuild_New(struct TaskParcel* made);
 void
 RegionBuild_Free(struct RegionBuild* b); /* at any time; NULL is fine */
-/* One piece. True: all of it is read. */
+/* Reads the next piece. True: all is read. */
 bool
 RegionBuild_Step(struct RegionBuild* b);
 
 /* ---- read ---- */
 
-/* Of a loc that sounds, World has only how many sounds it has: whoever knows its type says which
- * (World_AreaSound::sound_ids). */
+/* The World with this map. It knows only how many sounds a loc has; who knows its type fills in
+ * which (World_AreaSound::sound_ids). */
 struct World*
 RegionBuild_World(struct RegionBuild* b);
-/* The locs that varps choose, those that are nothing now included: what stands at such a place
- * changes without a packet for it. The caller's (ToriMem_Scene). */
+/* The locs whose shape a varp chooses, also those that show nothing now. The caller frees them
+ * (ToriMem_Scene). */
 struct RS_LocChange*
 RegionBuild_TakeMultilocs(
     struct RegionBuild* b,
     int* out_count);
-/* What stands on which tile, in bytes that are the Painter's to read (painter/drawn_map.h). They go
- * with `b`. */
+/* Which loc stands on which tile, in bytes for the painter (painter/painter_map.h). Valid as
+ * long as `b`. */
 struct ToriDraw_WireIn
 RegionBuild_PainterGrid(struct RegionBuild const* b);
 
-/* `live` has its map now. */
+/* The map was put into `live`: from now on that is the World with this map. */
 void
 RegionBuild_SetInstalled(
     struct RegionBuild* b,
     struct World* live);
-/* The map that `live` had before: it can take a millisecond. */
+/* Frees the map that was replaced. Called apart, because it can take a millisecond. */
 void
-RegionBuild_FreeOldMap(struct RegionBuild* b);
+RegionBuild_FreePreviousMap(struct RegionBuild* b);
 
 #endif

@@ -51,8 +51,8 @@ struct CacheReader
     int configs_percent; /* of CreateTask_ReadConfigs. 100: Configs has all */
 };
 
-/* `cache` is copied. `loads` (GameCoreScheduler_Queue) and `workers` (Background_Workers) are for
- * v3's loaders. Freed before the scheduler, after GameCoreScheduler_Clear and after
+/* `cache` is copied. `loads` (GameCoreScheduler_GetTaskQueue) and `workers` (Background_Workers)
+ * are for v3's loaders. Freed before the scheduler, after GameCoreScheduler_FreeTasks and after
  * Configs. */
 struct CacheReader*
 CacheReader_New(
@@ -93,7 +93,7 @@ CreateTask_ReadConfigsDat2(
     struct Configs* configs);
 /* At their end: `reader`'s tables are lent. */
 void
-CacheReader_GiveTablesToConfigs(
+CacheReader_SetConfigsTables(
     struct CacheReader* reader,
     struct Configs* configs);
 

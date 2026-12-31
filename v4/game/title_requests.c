@@ -30,14 +30,14 @@
 #define NODES_AT_FIRST 128
 
 static void
-answer(
+handle_title_request(
     struct GameCore* core,
     struct TitleRequest const* asked)
 {
     switch( asked->kind )
     {
     case TITLE_FREE_SPRITE:
-        Scene_Unlock(core->scene, asked->sprite);
+        Scene_UnlockAsset(core->scene, asked->sprite);
         break;
     case TITLE_REPEAT_KEYBOARD:
         Phone_RepeatKeyboardRequest(&core->phone);
@@ -46,7 +46,7 @@ answer(
         if( !GameCore_IsLoggingIn(core) )
             break;
         GameCore_CancelLogin(core);
-        Title_Say(&core->title, -1, NULL, NULL, NULL);
+        Title_ShowMessage(&core->title, -1, NULL, NULL, NULL);
         break;
     case TITLE_TOGGLE_MUSIC:
         GameCore_ToggleTitleMusic(core);
@@ -56,7 +56,7 @@ answer(
     case TITLE_LOG_IN_UNLINKED:
     case TITLE_PLAY_ACCOUNT:
     case TITLE_SIGN_OUT:
-        GameCore_HandlePlayerRequest(core, asked);
+        GameCore_HandleTitlePlayerRequest(core, asked);
         break;
     case TITLE_FIND_COMPONENTS:
     case TITLE_FIND_ACCOUNTS:
@@ -66,12 +66,12 @@ answer(
 }
 
 void
-GameCore_AnswerTitle(struct GameCore* core)
+GameCore_HandleTitleRequests(struct GameCore* core)
 {
     struct TitleRequest asked;
 
     while( Title_NextRequest(&core->title, &asked) && asked.kind < TITLE_FIND_COMPONENTS )
-        answer(core, &asked);
+        handle_title_request(core, &asked);
 }
 
 /* ---- its components ---- */
@@ -79,11 +79,11 @@ GameCore_AnswerTitle(struct GameCore* core)
 /* While they are made. */
 struct TitleBuild
 {
-    struct UIBuilderManifest const* wanted; /* what the revision says */
+    struct UIBuilderManifest const* manifest; /* what the revision says */
     struct UITreeBuilder builder;
     struct InvManager nothing; /* the builder insists on one: the title shows no items */
     struct UITreeRoleTable roles;
-    struct TitleComponents made;
+    struct TitleComponents components;
 };
 
 static struct TitleBuild*
@@ -92,21 +92,21 @@ begin_build(struct GameCore* core)
     struct TitleBuild* const b = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*b));
 
     assert(b);
-    b->made.tree = UITree_New(NODES_AT_FIRST);
+    b->components.tree = UITree_New(NODES_AT_FIRST);
     InvManager_Init(&b->nothing);
     /* It has no scripts of its own: so v3's other sort of builder, which needs no script host. */
     UITreeBuilder_InitCS1(
         &b->builder,
         Configs_Provider(core->configs),
-        b->made.tree,
+        b->components.tree,
         &b->nothing,
         NULL, /* it is told what is in the files */
         NULL);
     b->builder.roles = &b->roles;
-    b->wanted = &core->revision->title;
-    b->made.sprites =
-        ToriMem_Calloc(ToriMem_Ui(), (size_t)b->wanted->sprite_count + 1, sizeof(int));
-    assert(b->made.sprites);
+    b->manifest = &core->revision->title;
+    b->components.sprites =
+        ToriMem_Calloc(ToriMem_Ui(), (size_t)b->manifest->sprite_count + 1, sizeof(int));
+    assert(b->components.sprites);
     return b;
 }
 
@@ -121,24 +121,24 @@ free_build(struct TitleBuild* b)
 }
 
 static bool
-is_own(struct UIBuilderSpriteReq const* wanted)
+is_title_sprite(struct UIBuilderSpriteReq const* wanted)
 {
     return strcmp(wanted->group, APP_TITLE_LAYOUT_GROUP) == 0;
 }
 
 /* The names of the pictures that the fires need (title_fire.h). */
-static char const k_behind[] = "title_background";
-static char const k_runes[] = "runes";
+static char const k_background_name[] = "title_background";
+static char const k_runes_name[] = "runes";
 
 /* v3's loaders, each by the way in which the revision names a picture. NULL: it is here. */
 static struct ToriRS_Task*
-load_picture(
+create_sprite_load(
     struct GameCore* core,
     struct UIBuilderSpriteReq const* wanted)
 {
     struct CacheProvider* const provider = Configs_Provider(core->configs);
 
-    if( !is_own(wanted) && strcmp(wanted->name, k_runes) != 0 )
+    if( !is_title_sprite(wanted) && strcmp(wanted->name, k_runes_name) != 0 )
         return NULL;
     if( wanted->data_filename[0] )
         return CreateTask_NamedSprite(core, wanted);
@@ -156,7 +156,7 @@ load_picture(
 /* What was loaded is Scene's from here on, and the builder is told its number there. A picture is
  * known by the name of its section, or of its archive. */
 static void
-take_picture(
+register_sprite(
     struct GameCore* core,
     struct TitleBuild* b,
     struct UIBuilderSpriteReq const* wanted)
@@ -171,11 +171,12 @@ take_picture(
         id = CacheProvider_SpriteIdByName(provider, wanted->name);
     if( id < 0 && wanted->archive[0] )
         id = CacheProvider_SpriteIdByName(provider, wanted->archive);
-    from = id >= 0 && is_own(wanted) ? CacheProvider_SpriteGet(provider, id) : NULL;
+    from = id >= 0 && is_title_sprite(wanted) ? CacheProvider_SpriteGet(provider, id) : NULL;
     if( from && frame < from->frame_count )
     {
-        picture = Scene_LockMade(core->scene, ToriDraw_SpriteFromToriRSFrame(&from->frames[frame]));
-        b->made.sprites[b->made.sprite_count++] = picture;
+        picture = Scene_AddLockedSprite(
+            core->scene, ToriDraw_SpriteFromToriRSFrame(&from->frames[frame]));
+        b->components.sprites[b->components.sprite_count++] = picture;
         CacheProvider_SpriteRemove(provider, id);
         CacheProvider_SpriteNameMapRemove(provider, wanted->name);
         id = picture;
@@ -186,7 +187,7 @@ take_picture(
 
 /* By what the revision calls them; the fields by what they are. */
 static void
-find_nodes(struct TitleBuild* b)
+find_title_nodes(struct TitleBuild* b)
 {
     static char const* const k_roles[TITLE_NODE_COUNT] = {
         [TITLE_NODE_MENU_PAGE] = "title_menu_group",
@@ -208,8 +209,8 @@ find_nodes(struct TitleBuild* b)
         "title_account_name_2",
         "title_account_name_3",
     };
-    struct UITree const* const tree = b->made.tree;
-    int32_t* const nodes = b->made.nodes;
+    struct UITree const* const tree = b->components.tree;
+    int32_t* const nodes = b->components.nodes;
     uint16_t roles[TITLE_NODE_FIELD];
 
     for( int i = 0; i < TITLE_NODE_COUNT; i++ )
@@ -231,16 +232,16 @@ find_nodes(struct TitleBuild* b)
 
 /* Before the pictures are Scene's. */
 static void
-light_fire(struct GameCore* core)
+create_fire(struct GameCore* core)
 {
     struct CacheProvider* const provider = Configs_Provider(core->configs);
-    int const behind = CacheProvider_SpriteIdByName(provider, k_behind);
-    int const runes = CacheProvider_SpriteIdByName(provider, k_runes);
+    int const behind = CacheProvider_SpriteIdByName(provider, k_background_name);
+    int const runes = CacheProvider_SpriteIdByName(provider, k_runes_name);
     struct ToriRS_Sprite* const picture =
         behind >= 0 ? CacheProvider_SpriteGet(provider, behind) : NULL;
 
     if( picture && picture->frame_count > 0 )
-        GameCore_LightTitleFire(
+        GameCore_CreateTitleFire(
             core,
             &picture->frames[0],
             runes >= 0 ? CacheProvider_SpriteGet(provider, runes) : NULL);
@@ -251,20 +252,20 @@ finish_build(
     struct GameCore* core,
     struct TitleBuild* b)
 {
-    light_fire(core);
-    for( int i = 0; i < b->wanted->sprite_count; i++ )
-        take_picture(core, b, &b->wanted->sprites[i]);
-    for( int i = 0; i < b->wanted->font_count; i++ )
+    create_fire(core);
+    for( int i = 0; i < b->manifest->sprite_count; i++ )
+        register_sprite(core, b, &b->manifest->sprites[i]);
+    for( int i = 0; i < b->manifest->font_count; i++ )
         UITreeBuilder_RegisterFont(
             &b->builder,
-            b->wanted->fonts[i].name,
-            b->wanted->fonts[i].archive_id,
-            b->wanted->fonts[i].cache_font_id);
-    uitree_builder_bake(b->made.tree, &b->builder, b->wanted, &b->nothing);
-    UITree_LayoutInvalidate(b->made.tree);
-    find_nodes(b);
-    Title_SetComponents(&core->title, &b->made);
-    b->made = (struct TitleComponents){ .tree = NULL };
+            b->manifest->fonts[i].name,
+            b->manifest->fonts[i].archive_id,
+            b->manifest->fonts[i].cache_font_id);
+    uitree_builder_bake(b->components.tree, &b->builder, b->manifest, &b->nothing);
+    UITree_LayoutInvalidate(b->components.tree);
+    find_title_nodes(b);
+    Title_SetComponents(&core->title, &b->components);
+    b->components = (struct TitleComponents){ .tree = NULL };
 }
 
 /* ---- the Task ---- */
@@ -293,9 +294,9 @@ title_step(
         if( self->asked.kind == TITLE_FIND_COMPONENTS )
         {
             self->build = begin_build(core);
-            for( self->at = 0; self->at < self->build->wanted->sprite_count; self->at++ )
+            for( self->at = 0; self->at < self->build->manifest->sprite_count; self->at++ )
                 TASK_AWAIT_TASK_IF(
-                    self, load_picture(core, &self->build->wanted->sprites[self->at]));
+                    self, create_sprite_load(core, &self->build->manifest->sprites[self->at]));
             finish_build(core, self->build);
             free_build(self->build);
             self->build = NULL;
@@ -305,7 +306,7 @@ title_step(
         else if( self->asked.kind == TITLE_FIND_ACCOUNTS )
             Title_SetAccounts(&core->title, NULL, 0, -1);
         else
-            answer(core, &self->asked);
+            handle_title_request(core, &self->asked);
     }
     PT_END(&self->pt);
 }
@@ -317,8 +318,8 @@ title_free(struct ToriRS_Task* task)
 
     if( self->build )
     {
-        UITree_Free(self->build->made.tree);
-        ToriMem_Free(ToriMem_Ui(), self->build->made.sprites); /* none is locked yet */
+        UITree_Free(self->build->components.tree);
+        ToriMem_Free(ToriMem_Ui(), self->build->components.sprites); /* none is locked yet */
         free_build(self->build);
     }
     ToriMem_Free(ToriMem_Ui(), self);
@@ -335,5 +336,5 @@ GameCore_StartTitleTask(struct GameCore* core)
     snprintf(self->task.name, sizeof(self->task.name), "Title");
     self->core = core;
     PT_INIT(&self->pt);
-    Strand_Post(core->startup, &self->task);
+    Strand_PostTask(core->startup_strand, &self->task);
 }

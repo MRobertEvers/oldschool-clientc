@@ -34,16 +34,16 @@ enum
     ZOOM_MOST = 16384
 };
 
-enum FeatureAt
+enum FeatureLocation
 {
-    IN_FEATURES, /* struct ToriRS_FeatureTable */
-    IN_CAMERA,   /* struct RevConfigCameraItem */
-    CAMERA_BIT,  /* of its `controls`; `offset` is the bit */
-    ZOOM_RANGE   /* its two ends together, one of `zoom_ranges` */
+    FEATURE_IN_TABLE,           /* struct ToriRS_FeatureTable */
+    FEATURE_IN_CAMERA,          /* struct RevConfigCameraItem */
+    FEATURE_CAMERA_CONTROL_BIT, /* of its `controls`; `offset` is the bit */
+    FEATURE_ZOOM_RANGE          /* its two ends together, one of `zoom_ranges` */
 };
 
-#define FEATURE(field) IN_FEATURES, offsetof(struct ToriRS_FeatureTable, field)
-#define CAMERA(field) IN_CAMERA, offsetof(struct RevConfigCameraItem, field)
+#define FEATURE(field) FEATURE_IN_TABLE, offsetof(struct ToriRS_FeatureTable, field)
+#define CAMERA(field) FEATURE_IN_CAMERA, offsetof(struct RevConfigCameraItem, field)
 
 /* v3's list, word for word: settings are kept under these keys. */
 static struct Feature
@@ -51,7 +51,7 @@ static struct Feature
     char const* key;
     char const* label;
     char const* section;
-    enum FeatureAt at;
+    enum FeatureLocation at;
     size_t offset;
     int min; /* 0, 0: only one of `values` */
     int max;
@@ -67,7 +67,7 @@ static struct Feature
      2 },
     { "camera_zoom_band",
      "Zoom range", "",
-     ZOOM_RANGE, 0,
+     FEATURE_ZOOM_RANGE, 0,
      0, 0,
      "Standard|Close|Unlimited", { 1, 2, 3 },
      3 },
@@ -91,13 +91,13 @@ static struct Feature
      4 },
     { "camera_arrow_keys",
      "Arrow keys orbit", "",
-     CAMERA_BIT, REVCONFIG_CAMERA_CONTROL_ARROW_KEYS,
+     FEATURE_CAMERA_CONTROL_BIT, REVCONFIG_CAMERA_CONTROL_ARROW_KEYS,
      0, 0,
      "Off|On", { 0, 1 },
      2 },
     { "camera_mmb",
      "Middle-button drag", "",
-     CAMERA_BIT, REVCONFIG_CAMERA_CONTROL_MMB,
+     FEATURE_CAMERA_CONTROL_BIT, REVCONFIG_CAMERA_CONTROL_MMB,
      0, 0,
      "Off|On", { 0, 1 },
      2 },
@@ -167,7 +167,7 @@ static int const k_zoom_ranges[3][2] = {
 };
 
 static void
-zoom_range(
+calculate_zoom_range(
     int which,
     int rest,
     int* out_near,
@@ -184,41 +184,41 @@ zoom_range(
 }
 
 /* What the revision says, or what holds now. */
-struct Said
+struct FeatureSource
 {
     struct ToriRS_FeatureTable const* features;
     struct RevConfigCameraItem const* camera;
 };
 
-static struct Said
-now(struct GameCore const* core)
+static struct FeatureSource
+get_current_features(struct GameCore const* core)
 {
-    return (struct Said){ &core->rules.features, &core->rules.camera };
+    return (struct FeatureSource){ &core->rules.features, &core->rules.camera };
 }
 
-static struct Said
-of_revision(struct GameCore const* core)
+static struct FeatureSource
+get_revision_features(struct GameCore const* core)
 {
-    return (struct Said){ &core->revision->features, &core->revision->profile.camera };
+    return (struct FeatureSource){ &core->revision->features, &core->revision->profile.camera };
 }
 
 static int
-value_of(
-    struct Said said,
+get_feature_value(
+    struct FeatureSource said,
     struct Feature const* f)
 {
-    if( f->at == CAMERA_BIT )
+    if( f->at == FEATURE_CAMERA_CONTROL_BIT )
         return (said.camera->controls & (int)f->offset) != 0;
-    if( f->at == IN_FEATURES )
+    if( f->at == FEATURE_IN_TABLE )
         return *(int const*)((char const*)said.features + f->offset);
-    if( f->at == IN_CAMERA )
+    if( f->at == FEATURE_IN_CAMERA )
         return *(int const*)((char const*)said.camera + f->offset);
     for( int which = 1; which <= 3; which++ )
     {
         int near;
         int far;
 
-        zoom_range(which, said.camera->rest, &near, &far);
+        calculate_zoom_range(which, said.camera->rest, &near, &far);
         if( said.camera->zoom_closest == near && said.camera->zoom_furthest == far )
             return which;
     }
@@ -226,7 +226,7 @@ value_of(
 }
 
 static struct Feature const*
-feature_of(char const* key)
+find_feature(char const* key)
 {
     for( int i = 0; i < FEATURES; i++ )
         if( strcmp(k_features[i].key, key) == 0 )
@@ -243,7 +243,7 @@ feature_next(
     struct GameCore* const core = user;
     int const at = iterator < 0 ? 0 : iterator + 1;
     struct Feature const* const f = &k_features[at < FEATURES ? at : 0];
-    struct Said const was = of_revision(core);
+    struct FeatureSource const was = get_revision_features(core);
 
     if( at >= FEATURES )
         return -1;
@@ -252,7 +252,7 @@ feature_next(
         .min = f->min,
         .max = f->max,
         .value_count = f->count,
-        .value = value_of(now(core), f),
+        .value = get_feature_value(get_current_features(core), f),
     };
     snprintf(out->key, sizeof(out->key), "%s", f->key);
     snprintf(out->label, sizeof(out->label), "%s", f->label);
@@ -262,7 +262,7 @@ feature_next(
     out->effective = strcmp(f->key, "draw_distance") == 0
                          ? ToriRS_Features_PainterDrawDistanceOf(out->value)
                          : out->value;
-    out->is_default = out->value == value_of(was, f);
+    out->is_default = out->value == get_feature_value(was, f);
     return at;
 }
 
@@ -271,13 +271,13 @@ feature_get(
     void* user,
     char const* key)
 {
-    struct Feature const* const f = feature_of(key);
+    struct Feature const* const f = find_feature(key);
 
-    return f ? value_of(now(user), f) : TORIRS_FEATURE_UNSET;
+    return f ? get_feature_value(get_current_features(user), f) : TORIRS_FEATURE_UNSET;
 }
 
 static bool
-may_be(
+is_allowed_value(
     struct Feature const* f,
     int value)
 {
@@ -296,33 +296,33 @@ feature_set(
     int value)
 {
     struct GameCore* const core = user;
-    struct Feature const* const f = feature_of(key);
-    struct Said const was = of_revision(core);
+    struct Feature const* const f = find_feature(key);
+    struct FeatureSource const was = get_revision_features(core);
     struct RevConfigCameraItem* const camera = &core->rules.camera;
 
-    if( !f || (value != TORIRS_FEATURE_UNSET && !may_be(f, value)) )
+    if( !f || (value != TORIRS_FEATURE_UNSET && !is_allowed_value(f, value)) )
         return 0;
     if( value == TORIRS_FEATURE_UNSET )
-        value = value_of(was, f);
-    if( f->at == ZOOM_RANGE && value > 0 )
-        zoom_range(value, camera->rest, &camera->zoom_closest, &camera->zoom_furthest);
-    else if( f->at == ZOOM_RANGE )
+        value = get_feature_value(was, f);
+    if( f->at == FEATURE_ZOOM_RANGE && value > 0 )
+        calculate_zoom_range(value, camera->rest, &camera->zoom_closest, &camera->zoom_furthest);
+    else if( f->at == FEATURE_ZOOM_RANGE )
     {
         camera->zoom_closest = was.camera->zoom_closest;
         camera->zoom_furthest = was.camera->zoom_furthest;
     }
-    else if( f->at == CAMERA_BIT )
+    else if( f->at == FEATURE_CAMERA_CONTROL_BIT )
         camera->controls =
             value ? camera->controls | (int)f->offset : camera->controls & ~(int)f->offset;
-    else if( f->at == IN_CAMERA )
+    else if( f->at == FEATURE_IN_CAMERA )
         *(int*)((char*)camera + f->offset) = value;
     else
         *(int*)((char*)&core->rules.features + f->offset) = value;
     if( strcmp(key, "camera_zoom") == 0 && value == REVCONFIG_CAMERA_WHEEL_PINNED )
         core->camera.zoom = camera->rest;
-    if( f->at != IN_FEATURES )
+    if( f->at != FEATURE_IN_TABLE )
         core->camera.zoom = GameCamera_ClampZoom(camera, core->camera.zoom);
-    core->seen_changed = true;
+    core->picture_dirty = true;
     return 1;
 }
 
@@ -356,7 +356,7 @@ static struct DisplayOption
 };
 
 static struct DisplayOption const*
-option_of(int setting)
+find_display_option(int setting)
 {
     for( size_t i = 0; i < sizeof(k_options) / sizeof(k_options[0]); i++ )
         if( k_options[i].setting == setting )
@@ -403,7 +403,7 @@ size_setting(
     struct Canvas const* const canvas = &core->canvas;
     /* A fixed window follows the picture, and nobody tells its size. */
     int const density = core->features.density_percent > 0 ? core->features.density_percent : 100;
-    bool const fixed = core->picture.fixed;
+    bool const fixed = core->picture.window_is_fixed;
     struct ClientScalePresent placed;
 
     if( canvas->width == 0 )
@@ -415,7 +415,7 @@ size_setting(
     switch( setting )
     {
     case TORIRS_DISPLAY_EFFECTIVE_UI_SCALE:
-        *value = canvas->shown_percent > 0 ? canvas->shown_percent : 100;
+        *value = canvas->actual_percent > 0 ? canvas->actual_percent : 100;
         return true;
     case TORIRS_DISPLAY_LAYOUT_WIDTH:
         *value = canvas->width;
@@ -436,8 +436,8 @@ size_setting(
         *value = placed.output.h;
         return true;
     case TORIRS_DISPLAY_SCALE_ADJUSTED:
-        *value = (canvas->rounded ? TORIRS_DISPLAY_ADJUSTED_INTEGER_ROUNDED : 0) |
-                 (canvas->limited ? TORIRS_DISPLAY_ADJUSTED_LIMIT_RAISED : 0) |
+        *value = (canvas->rounded_to_whole ? TORIRS_DISPLAY_ADJUSTED_INTEGER_ROUNDED : 0) |
+                 (canvas->lowered_to_max_size ? TORIRS_DISPLAY_ADJUSTED_LIMIT_RAISED : 0) |
                  (canvas->lowered_to_fit ? TORIRS_DISPLAY_ADJUSTED_LOWERED_TO_FIT : 0) |
                  (placed.integer_fell_back ? TORIRS_DISPLAY_ADJUSTED_INTEGER_FELL_BACK : 0);
         return true;
@@ -458,7 +458,7 @@ display_setting(
 {
     struct GameCore* const core = user;
     struct RS_CS2Host* const host = core->cs2;
-    struct DisplayOption const* const option = option_of(setting);
+    struct DisplayOption const* const option = find_display_option(setting);
     int min = 0;
     int max = INT32_MAX;
     int value;
@@ -497,7 +497,7 @@ display_setting_set(
     int setting,
     int value)
 {
-    struct DisplayOption const* const option = option_of(setting);
+    struct DisplayOption const* const option = find_display_option(setting);
     struct RS_CS2Host* const host = ((struct GameCore*)user)->cs2;
 
     if( setting == TORIRS_DISPLAY_RENDERER )
@@ -529,7 +529,7 @@ client_telemetry(
     *out = (struct ToriRS_Telemetry){ .struct_size = sizeof(*out),
                                       .compiled = ToriTelemetry_Compiled() != 0,
                                       .on = ToriTelemetry_Master() != 0,
-                                      .sample_serial = ++p->telemetry_asked };
+                                      .sample_serial = ++p->telemetry_requests };
     if( !out->compiled )
         return;
     ToriTelemetry_Snapshot(&at);

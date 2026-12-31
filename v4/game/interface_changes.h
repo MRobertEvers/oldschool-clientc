@@ -7,7 +7,7 @@
  * count on it. Included by game/ alone.
  *
  * v3's op code writes what a script says of a node straight into the interface's tree: it is given
- * all of it (GameCore_OpenScripts), and the tree marks what is changed. Through here goes what
+ * all of it (GameCore_InitScripts), and the tree marks what is changed. Through here goes what
  * others must know of: opening, closing, and whatever has an id in Scene.
  */
 
@@ -18,45 +18,45 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-struct ComponentFigure;
-struct FollowedHead;
+struct ComponentPlayer;
+struct ActiveNpcHead;
 struct GameCore;
 struct RevPacket;
 struct ToriRS_ComponentPack;
 struct UITreeHostRequest;
 struct WorldEntity_NPC;
 
-/* Players whom the server dresses, on components of theirs (interface_figures.c). */
-struct ComponentFigures
+/* Players whom the server dresses, on components of theirs (player_models_on_interface.c). */
+struct ComponentPlayers
 {
-    struct ComponentFigure* items;
+    struct ComponentPlayer* items;
     int count;
     int cap;
 };
-/* interface_heads.c */
-struct FollowedHeads
+/* npc_heads_on_interface.c */
+struct ActiveNpcHeads
 {
-    struct FollowedHead* items;
+    struct ActiveNpcHead* items;
     int count;
     int cap;
 };
 
 /* Once Configs has started and Scene is there. */
 void
-GameCore_StartInterface(struct GameCore* core);
+GameCore_CreateInterface(struct GameCore* core);
 void
 GameCore_FreeInterface(struct GameCore* core); /* before Scene */
 /* The session has ended: nothing is open. */
 void
-GameCore_ForgetInterface(struct GameCore* core);
+GameCore_ResetInterface(struct GameCore* core);
 /* The canvas has another size: laid out, and the onResize hooks run. */
 void
 GameCore_ResizeInterface(struct GameCore* core);
 
 /* ---- open and close (interface_changes.c) ---- */
 
-/* Into the component `slot`; -1: as the top. Mount, lock ids, layout, its onLoad scripts, layout
- * again. */
+/* Opens the interface in the component `slot`, or as the top level (-1): unpacks it, lays it out
+ * and runs its onLoad scripts. */
 void
 GameCore_OpenInterface(
     struct GameCore* core,
@@ -75,7 +75,7 @@ GameCore_MoveInterface(
 
 /* ---- what is put on a component ---- */
 
-/* The node of a component. If nobody has opened its interface, that is unpacked now, hidden. -1:
+/* The component's node. If its interface was never opened, it is unpacked now, detached. -1:
  * there is none. */
 int32_t
 GameCore_FindComponent(
@@ -124,22 +124,21 @@ GameCore_SetComponentAngle(
 
 /* What to write into a node for an asset of the cache, which is locked: the picture comes when it
  * is here.
- *     Interface_SetSprite(core->interface, node, GameCore_SpriteForComponent(core, graphic))
- *     Interface_SetFont(core->interface, node, GameCore_FontForComponent(core, font))
+ *     Interface_SetSprite(core->interface, node, GameCore_LockComponentSprite(core, graphic))
+ *     Interface_SetFont(core->interface, node, GameCore_LockComponentFont(core, font))
  * A negative one: none, -1. The answer is good until the next picture, and from then on if a node
  * has it. */
 int
-GameCore_SpriteForComponent(
+GameCore_LockComponentSprite(
     struct GameCore* core,
     int graphic);
 int
-GameCore_FontForComponent(
+GameCore_LockComponentFont(
     struct GameCore* core,
     int font);
 
-/* `node`: GameCore_FindComponent's, or one that a script made. The obj, and what is seen of it: its
- * icon, or on a component of the kind "model" the obj itself, turned as its type says. Of many it
- * may be another one that is seen, a pile. `obj` -1: none. */
+/* Shows an obj on a component: its icon, or its model if the component shows models. `node`:
+ * GameCore_FindComponent's, or a script's own. A stack may look different. `obj` -1: none. */
 void
 GameCore_SetComponentObj(
     struct GameCore* core,
@@ -148,29 +147,29 @@ GameCore_SetComponentObj(
     int count,
     int num_mode);
 
-enum ComponentShows
+enum ComponentModelKind
 {
-    COMPONENT_SHOWS_MODEL,    /* `id`: a model */
-    COMPONENT_SHOWS_NPC_HEAD, /* an npc, or what a varp makes of it. One without a head: as it was
+    COMPONENT_MODEL_CACHE,    /* `id`: a model */
+    COMPONENT_MODEL_NPC_HEAD, /* an npc, or what a varp makes of it. One without a head: as it was
                                */
-    COMPONENT_SHOWS_LOC,
-    COMPONENT_SHOWS_OWN_HEAD, /* the player's */
+    COMPONENT_MODEL_LOC,
+    COMPONENT_MODEL_PLAYER_HEAD, /* the player's */
 };
 /* On a component of the kind "model". `id` -1: nothing. */
 void
 GameCore_ShowModelOnComponent(
     struct GameCore* core,
     int32_t node,
-    enum ComponentShows what,
+    enum ComponentModelKind what,
     int id);
 void
 GameCore_SetComponentAnim(
     struct GameCore* core,
     int32_t node,
     int sequence);
-/* Turned and moved as in its icon. */
+/* Position and rotation of the model as in the obj's icon. */
 void
-GameCore_PoseComponentAsItem(
+GameCore_SetItemModelPose(
     struct GameCore* core,
     int32_t node,
     int obj);
@@ -190,10 +189,9 @@ GameCore_HandleInterfacePacket(
     struct GameCore* core,
     struct RevPacket* packet);
 
-/* A button of the screen on which a player of 2004 is designed (enum RS_ClientCodeId); and the last
- * one. */
+/* A button of the 2004 character design screen (enum RS_ClientCodeId). */
 void
-GameCore_ChangeDesign(
+GameCore_HandleDesignButton(
     struct GameCore* core,
     int button);
 void
@@ -208,9 +206,9 @@ GameCore_StepInterface(struct GameCore* core);
 /* Into core->picture: the interface's part of the CommandList, in which the world is one entry.
  * Before the loads are asked for, or what it shows for the first time comes a picture later. */
 void
-GameCore_ListInterface(struct GameCore* core);
+GameCore_BuildInterfaceList(struct GameCore* core);
 /* v3's walk over the tree asks this for what is not in the tree: UITreeHost.request. Whoever
- * changes an answer says so with UITree_HostInputsChanged(&core->tree_asks,
+ * changes an answer says so with UITree_HostInputsChanged(&core->tree_host,
  * UITREE_HOST_INPUT_BIT(its domain)). */
 int
 GameCore_AnswerTreeRequest(
@@ -225,29 +223,28 @@ struct ToriRS_ComponentPack const*
 GameCore_FindComponentPack(
     struct GameCore* core,
     int group);
-/* All of them, here and now. */
+/* Everything that the interface has asked for. */
 void
-GameCore_AnswerInterface(struct GameCore* core);
-/* What Scene has filled since the last picture. */
+GameCore_HandleInterfaceRequests(struct GameCore* core);
+/* Assets that became ready since the last frame. */
 void
-GameCore_ShowFilledOnInterface(struct GameCore* core);
-/* The renderer has lost everything: much of what was filled is not any more. */
+GameCore_UpdateReadyInterfaceAssets(struct GameCore* core);
+/* The renderer has lost everything: finds out which assets of the interface are ready. */
 void
 GameCore_RecheckInterfaceAssets(struct GameCore* core);
-/* These hand over the lock that the caller has taken: the interface has one on each, and a second
- * one is let go here. */
+/* The interface takes over the caller's lock on the sprite. Returns `id`. */
 SceneId
-GameCore_GiveComponentSprite(
+GameCore_HandOverSprite(
     struct GameCore* core,
     SceneId id);
 /* What to write into the node. `id` -1: none. */
 int
-GameCore_ModelForComponent(
+GameCore_LockComponentModel(
     struct GameCore* core,
     int id);
 /* A made model, under v3's name for it. Returns `name`. */
 int
-GameCore_BodyForComponent(
+GameCore_LockComponentRecipe(
     struct GameCore* core,
     int name,
     struct SceneRecipe const* recipe);
@@ -255,50 +252,51 @@ void
 GameCore_LockComponentAnimation(
     struct GameCore* core,
     int sequence);
-/* A picture that a plugin puts on a node, and holds itself. `lent` false: it is the plugin's alone
- * again. */
+/* A plugin's sprite on a component. `lent` false: the plugin takes it back. */
 void
-GameCore_LendPicture(
+GameCore_SetSpriteBorrowed(
     struct GameCore* core,
     SceneId id,
     bool lent);
 
-/* ---- interface_changes.c, for interface_figures.c ---- */
+/* ---- interface_changes.c, for player_models_on_interface.c ---- */
 
 int
-GameCore_LockNpcHead(
+GameCore_LockNpcHeadModel(
     struct GameCore* core,
     int npc);
 
-/* ---- interface_heads.c: npcs that are there ---- */
+/* ---- npc_heads_on_interface.c: npcs that are there ---- */
 
-/* Nobody of that number is here: the component stays as it is. */
+/* IF_SETNPCHEAD_ACTIVE: the head of the npc with this server number. If it is not in view, the
+ * component stays as it is. */
 void
 GameCore_ShowActiveNpcHead(
     struct GameCore* core,
     int32_t node,
     int slot);
-/* He is of another type, or the server gave him another head, or took his. */
+/* The npc has another type or head now: components that show it follow. */
 void
 GameCore_UpdateActiveNpcHeads(
     struct GameCore* core,
     struct WorldEntity_NPC const* npc);
 
-/* ---- interface_figures.c: players on components ---- */
+/* ---- player_models_on_interface.c: players on components ---- */
 
 int
-GameCore_LockPlayerHead(struct GameCore* core);
-/* A group is unpacked: its figures of the player are somebody, until he is there (client codes 327,
- * 328). */
+GameCore_LockPlayerHeadModel(struct GameCore* core);
+/* An interface was unpacked: its player components show somebody until the player is there. */
 void
-GameCore_InitPlayerFigures(
+GameCore_InitPlayerModels(
     struct GameCore* core,
     int group);
+
+/* They stand still again. */
 void
-GameCore_ResetFigureAnimations(
+GameCore_ResetPlayerModelAnimations(
     struct GameCore* core); /* that somebody, whatever an onLoad has set */
 void
-GameCore_FreePlayerFigures(
+GameCore_FreePlayerModels(
     struct GameCore* core,
     int group);
 /* IF_SETPLAYERMODEL_*: the component's own player, who begins as this one. */

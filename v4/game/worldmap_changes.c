@@ -14,7 +14,7 @@
 
 /* What the scripts have it show. False: the cache's list of areas is not here. */
 static bool
-read_view(
+get_world_map_view(
     struct GameCore* core,
     struct WorldMapView* view)
 {
@@ -28,18 +28,18 @@ read_view(
     *view = (struct WorldMapView){
         .area = area->id,
         .background = area->background_colour & 0xFFFFFF,
-        .low_x = area->region_low_x,
-        .low_y = area->region_low_y,
-        .high_x = area->region_high_x,
-        .high_y = area->region_high_y,
+        .min_square_x = area->region_low_x,
+        .min_square_y = area->region_low_y,
+        .max_square_x = area->region_high_x,
+        .max_square_y = area->region_high_y,
         .scale = RS_WorldMap_ZoomScale(said),
         .scale_256 = RS_WorldMap_ZoomScaleFp(said) * 256 / RS_WORLDMAP_ZOOM_SCALE_ONE,
         .overview = area->overview_pixels,
         .overview_width = area->overview_width,
         .overview_height = area->overview_height,
     };
-    view->step = core->steps;
-    RS_WorldMap_DisplayPosition(said, &view->middle_x, &view->middle_y);
+    view->step = core->step_count;
+    RS_WorldMap_DisplayPosition(said, &view->center_x, &view->center_y);
     view->has_hint = hint->type == RS_HINT_ARROW_COORD &&
                      ToriRS_WorldMapArea_Position(
                          area, 0, hint->target, hint->tile_z, &view->hint_x, &view->hint_y);
@@ -58,13 +58,13 @@ GameCore_PaintWorldMap(struct GameCore* core)
     if( !WorldMap_IsShown(map) )
     {
         if( !core->world_map_task )
-            GameCore_CloseWorldMap(core);
+            GameCore_FreeWorldMap(core);
         return;
     }
-    has_view = read_view(core, &view);
-    WorldMap_BeginPicture(map, has_view ? &view : NULL);
-    GameCore_AnswerWorldMap(core);
-    WorldMap_EndPicture(map);
+    has_view = get_world_map_view(core, &view);
+    WorldMap_BeginFrame(map, has_view ? &view : NULL);
+    GameCore_HandleWorldMapRequests(core);
+    WorldMap_EndFrame(map);
     if( entry )
     {
         entry->color = has_view ? view.background : 0;
@@ -75,7 +75,7 @@ GameCore_PaintWorldMap(struct GameCore* core)
     {
         overview->color = has_view ? view.background : 0;
         overview->worldmap_tiles = &map->overview_tile;
-        overview->worldmap_tile_count = map->overview ? 1 : 0;
+        overview->worldmap_tile_count = map->overview_sprite ? 1 : 0;
     }
     GameCore_StartWorldMapTask(core);
 }
@@ -110,17 +110,17 @@ GameCore_BindWorldMapEntry(
 }
 
 void
-GameCore_CloseWorldMap(struct GameCore* core)
+GameCore_FreeWorldMap(struct GameCore* core)
 {
     assert(core);
     WorldMap_Close(&core->world_map);
-    GameCore_AnswerWorldMap(core);
+    GameCore_HandleWorldMapRequests(core);
 }
 
 /* ---- the mouse on it ---- */
 
 void
-GameCore_DragWorldMap(
+GameCore_HandleWorldMapMouse(
     struct GameCore* core,
     bool taken)
 {
@@ -132,11 +132,12 @@ GameCore_DragWorldMap(
         .pressed = LibToriRS_Input_IsMouseDown(in, TORIRSM_LEFT),
         .held = LibToriRS_Input_IsMouseHeld(in, TORIRSM_LEFT),
         .released = in->curr.mouse_button_up[TORIRSM_LEFT],
-        .taken = taken || core->pointer.interaction.minimenu.visible ||
-                 core->pointer.interaction.published_hover_com_id >= 0,
+        .is_blocked = taken || core->pointer.interaction.minimenu.visible ||
+                      core->pointer.interaction.published_hover_com_id >= 0,
     };
     struct WorldMapView view;
-    bool const is = core->entries.world_map && RS_WorldMap_IsLoaded(said) && read_view(core, &view);
+    bool const is =
+        core->entries.world_map && RS_WorldMap_IsLoaded(said) && get_world_map_view(core, &view);
     int tile;
     int level;
     int x;
@@ -159,5 +160,5 @@ GameCore_DragWorldMap(
     ToriRS_WorldMapUnpackCoord(tile, &level, &x, &y);
     SESSION_SEND(
         core->session,
-        net_out_click_world_map(net->rev, net->random_out, buf, sizeof(buf), level, x, y));
+        net_out_click_world_map(net->rev, net->opcode_cipher, buf, sizeof(buf), level, x, y));
 }

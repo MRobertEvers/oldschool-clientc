@@ -47,14 +47,14 @@ bool
 Interface_IsNodeShown(
     struct Interface const* ui,
     int32_t node);
-/* Hidden for its own scripts, it or what it lies in: what only a plugin has hidden is not, so that
- * they go on. */
+/* Whether the game hides it or its parents. What only a plugin hides does not count, so that its
+ * scripts go on. */
 bool
 Interface_IsHiddenByGame(
     struct Interface const* ui,
     int component);
 
-/* It itself, whatever it lies in. */
+/* Whether it is hidden itself; its parents do not count. */
 bool
 Interface_IsHidden(
     struct Interface const* ui,
@@ -85,17 +85,19 @@ Interface_DescribeNode(
     int32_t node);
 /* The option that its file or a script gave it: "Continue". */
 char const*
-Interface_NodeOption(
+Interface_GetNodeOption(
     struct Interface const* ui,
     int32_t node);
 
 /* Which tree this is, another one after a logout; and the count of changes to who is in it. */
-struct InterfaceAge
+struct InterfaceTreeVersion
 {
     uint64_t tree;
     uint32_t changes;
 };
-struct InterfaceAge
-Interface_Age(struct Interface const* ui);
+
+/* Which tree this is (a new one after a logout), and how often nodes were added or removed. */
+struct InterfaceTreeVersion
+Interface_GetTreeVersion(struct Interface const* ui);
 
 #endif

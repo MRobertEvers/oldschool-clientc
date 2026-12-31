@@ -18,7 +18,7 @@
  * It lies in a layer above the interface and the painter (tools/layers.py): what is under a point
  * both have to be asked.
  */
-#include "interface/cells.h"
+#include "interface/item_cells.h"
 #include "pointer/pick.h"
 #include "ui/inv_drag.h"
 #include "ui/target_select.h"
@@ -45,8 +45,8 @@ struct Pointer
     struct UIInvDrag held;
     struct UICross click_mark; /* of the last click */
     struct UIHoverText hover_text;
-    struct Picked picked; /* what is under it in the world */
-    bool turns_camera;    /* the middle button went down on the world */
+    struct PointerPicks picked; /* what is under it in the world */
+    bool turns_camera;          /* the middle button went down on the world */
 };
 
 /* In a new tree. `menu_font`: v3's name for it. */

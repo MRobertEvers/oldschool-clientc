@@ -24,16 +24,16 @@ struct PlatformConfig
     char const* play_path; /* --play: the session is this one, by platform/input_replay.h. NULL: it
                               is not */
     int play_phase;        /* --play-phase */
-    bool play_live;        /* --live */
+    bool play_input_only;  /* --live */
     char const* sent_path; /* --sent: what the client sends in it. NULL: nowhere */
-    char const* fingers_path; /* --fingers (platform/touch.h). NULL: none */
+    char const* touch_script_path; /* --fingers (platform/touch.h). NULL: none */
     /* --mobile: this machine as a phone. density_percent 0: it is what it is. */
     struct
     {
         int density_percent;
         struct ToriRS_CmdSafeArea safe_area;
     } mobile;
-    bool scales_points; /* PlatformFeatures: the manifest's hidpi=0, but not TORIRS_HIDPI=1 */
+    bool percent_of_points; /* PlatformFeatures: the manifest's hidpi=0, but not TORIRS_HIDPI=1 */
     struct Renderer const* renderer; /* --renderer. NULL: not named */
     /* TORIRS_LOW_MEMORY=1, which is the player's switch, or the revision's [memory] lowmem=1: the
      * software renderer draws, whatever was named or chosen, and there is no OpenGL at all. */
@@ -50,10 +50,11 @@ struct PlatformConfig
     /* platform/account_server.h: TORIRS_AUTH_URL and TORIRS_GATE_COOKIE, as v3. */
     char const* account_server;
     char const* gate_ticket;
-    uint64_t frames; /* stop after so many; 0: when the window is closed */
-    int seconds;     /* stop after so many, by the clock and from --replay-from on; 0: not */
-    bool worker;     /* it may have a background thread (platform/worker.h) */
-    int slower; /* the clock runs so many times faster: as on a machine that is so much slower */
+    uint64_t frames;   /* stop after so many; 0: when the window is closed */
+    int seconds;       /* stop after so many, by the clock and from --replay-from on; 0: not */
+    bool worker;       /* it may have a background thread (platform/worker.h) */
+    int clock_divisor; /* the clock runs so many times faster: as on a machine that is so much
+                          slower */
     int replay_from; /* up to this server tick no wait between frames, and few pictures; 0: from the
                         start */
     char bmp_path[512]; /* "": none */
@@ -66,15 +67,15 @@ struct PlatformConfig
     int last_tick; /* TORIRS_DIGEST_LAST_TICK: the run ends after it. 0: at the recording's end */
 };
 
-/* What the player chose of a device option (RS_CS2_DEVICEOPTION_*, game/rs_cs2_host.h) in the file
- * of his settings, for what is decided before the game reads it. Without one, the option's
- * default. */
+/* A device option (RS_CS2_DEVICEOPTION_*) from the player's settings file, for decisions before
+ * the game reads it. The default if it is not set. */
 int
-PlatformConfig_SavedOption(int option);
+PlatformConfig_ReadSavedOption(int option);
 
-/* False: it said what is wrong. PlatformConfig_Free either way, and after the game. */
+/* Reads the command line, the environment and the manifest. False: it has printed what is wrong.
+ * PlatformConfig_Free in both cases, after the game. */
 bool
-PlatformConfig_Read(
+PlatformConfig_ReadCommandLine(
     struct PlatformConfig* config,
     int argc,
     char** argv);

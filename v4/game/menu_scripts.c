@@ -40,7 +40,7 @@ add_script_rows(
 }
 
 void
-GameCore_RunScriptMenuRow(
+GameCore_RunScriptMenuOption(
     struct GameCore* core,
     struct UIMinimenuOption const* row)
 {
@@ -62,7 +62,7 @@ GameCore_RunScriptMenuRow(
     else if( !GameCore_FindScriptSubject(core, kind, row->pick.id, &about) )
         return;
     about.script_id = op->script_id;
-    GameCore_QueueScriptAbout(core, op->script_id, &about);
+    GameCore_QueueSubjectScript(core, op->script_id, &about);
 }
 
 /* ---- which stay ---- */
@@ -80,7 +80,7 @@ GameCore_FilterMenu(
      * only under the scripts' own shift: a click with the key held still walks. */
     if( shifted && (opening || client->simulated_shift) )
         add_script_rows(core, menu);
-    Menu_Filter(menu, client->minimenu_block_mode, client->minimenu_add_mode, shifted);
+    Menu_FilterRows(menu, client->minimenu_block_mode, client->minimenu_add_mode, shifted);
 }
 
 /* ---- what the pointer is on ---- */
@@ -107,7 +107,7 @@ find_script_entry(
 }
 
 void
-GameCore_TellScriptsHoveredTile(
+GameCore_NotifyScriptsHoveredTile(
     struct GameCore* core,
     bool over_world)
 {
@@ -128,15 +128,15 @@ GameCore_TellScriptsHoveredTile(
                 3,
             world->_base_tile_x + at->hover_tile_x,
             world->_base_tile_z + at->hover_tile_z);
-    if( tile.coord == core->pointer.picked.told_coord )
+    if( tile.coord == core->pointer.picked.notified_coord )
         return;
-    core->pointer.picked.told_coord = tile.coord;
+    core->pointer.picked.notified_coord = tile.coord;
     if( tile.coord >= 0 && script > 0 )
-        GameCore_QueueScriptAbout(core, script, &tile);
+        GameCore_QueueSubjectScript(core, script, &tile);
 }
 
 void
-GameCore_TellScriptsMenuEntry(
+GameCore_NotifyScriptsMenuEntry(
     struct GameCore* core,
     struct UIMinimenu const* menu)
 {

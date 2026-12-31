@@ -26,19 +26,19 @@ struct GameCamera
 {
     struct CamScript server;
     struct WorldCameraOrbit player;
-    struct WorldCameraKeys keys;  /* held now */
-    int zoom;                     /* how far back it sits, as the wheel moved it */
-    struct ToriDraw_Camera still; /* without the shake */
+    struct WorldCameraKeys keys;   /* held now */
+    int zoom;                      /* how far back it sits, as the wheel moved it */
+    struct ToriDraw_Camera steady; /* without the shake */
     struct ToriDraw_Position eye;
     /* The server's look turns in eighths of `still`'s units. Good while `still` shows them. */
     struct
     {
-        bool is;
+        bool is_valid;
         int pitch;
         int yaw;
         int shown_pitch;
         int shown_yaw;
-    } fine;
+    } fine_angles;
 };
 
 /* Whom it follows. */
@@ -54,10 +54,10 @@ void
 GameCamera_Reset(
     struct GameCamera* c,
     struct RevConfigCameraItem const* rules);
-/* What it may do now. `near`, `far`: how much farther back it sits in a low and in a high view of
- * the world (VIEWPORT_SETZOOM), and `height` that view's. */
+/* How the camera may move now. `near`, `far`: extra distance in a low and in a high view of the
+ * world (VIEWPORT_SETZOOM); `height`: height of the view. */
 struct WorldCameraLimits
-GameCamera_Limits(
+GameCamera_CalculateLimits(
     struct GameCamera const* c,
     struct RevConfigCameraItem const* rules,
     int near,
@@ -68,7 +68,8 @@ int
 GameCamera_ClampZoom(
     struct RevConfigCameraItem const* rules,
     int zoom);
-/* 20 ms. `focus` NULL: nobody is here to be followed, and it stays unless the server moves it. */
+/* One step of 20 ms. `focus` NULL: there is nobody to follow, and only the server moves the
+ * camera. */
 void
 GameCamera_Step(
     struct GameCamera* c,
@@ -86,7 +87,7 @@ GameCamera_LookAt(
     int z);
 
 struct WorldCameraLimits
-GameCore_CameraLimits(struct GameCore const* core);
+GameCore_GetCameraLimits(struct GameCore const* core);
 /* 20 ms, after World's. */
 void
 GameCore_StepCamera(struct GameCore* core);
@@ -97,19 +98,21 @@ GameCore_DragCamera(
     struct GameCore* core,
     int right,
     int down);
+
+/* Notches of the mouse wheel; more than 0 is nearer, within the revision's limits. */
 void
-GameCore_WheelCamera(
+GameCore_ZoomCamera(
     struct GameCore* core,
     int notches);
-/* The map moved under it: tiles. */
+/* The map's corner has moved by so many tiles. */
 void
-GameCore_ShiftCamera(
+GameCore_ShiftCameraToMap(
     struct GameCore* core,
     int tiles_x,
     int tiles_z);
-/* What the picture is drawn with: with the shake. */
+/* The camera for drawing, with the shake. */
 struct WorldPictureCamera
-GameCore_PictureCamera(struct GameCore const* core);
+GameCore_GetPictureCamera(struct GameCore const* core);
 
 /* packets_camera.c: CAM_*, HINT_ARROW, the round map's two packets, and the server's rules for the
  * menu. False: not one of them. */

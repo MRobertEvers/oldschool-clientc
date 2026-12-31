@@ -28,9 +28,10 @@ struct ToriRS_Task;
 /* NULL core->accounts: this world has no account server, and nothing of this is ever done. */
 void
 GameCore_OpenAccounts(struct GameCore* core);
-/* A new token that has come in this moment: the old one is spent. */
+/* At the end of the client: a refresh token that has just come is saved, because the old one is
+ * not valid any more. */
 void
-GameCore_SaveLastToken(struct GameCore* core);
+GameCore_SavePendingToken(struct GameCore* core);
 /* TITLE_FIND_ACCOUNTS, in a world with an account server: they are loaded the first time. */
 struct ToriRS_Task*
 CreateTask_LoadAccounts(struct GameCore* core);

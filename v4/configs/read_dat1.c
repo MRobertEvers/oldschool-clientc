@@ -33,14 +33,14 @@ Dat1Records_Free(struct Dat1Records* records)
     Dat1Components_Free(&records->components);
 }
 
-struct Record
+struct RecordBytes
 {
     char* bytes;
     int size;
 };
 
 /* Of one that the cache has not: nothing is stated. */
-static char g_nothing[1] = { 0 };
+static char g_empty_record[1] = { 0 };
 
 static int
 find_file(
@@ -54,8 +54,8 @@ find_file(
 }
 
 /* `data` and `index`: the names of the file and its index. */
-static struct Record
-record_of(
+static struct RecordBytes
+find_record(
     struct Configs* c,
     struct RSCache_FileListDatIndexed** records,
     char const* data,
@@ -79,24 +79,24 @@ record_of(
     }
     in = *records;
     if( id >= in->offset_count )
-        return (struct Record){ g_nothing, sizeof(g_nothing) };
-    return (struct Record){ in->data + in->offsets[id], in->data_size - in->offsets[id] };
+        return (struct RecordBytes){ g_empty_record, sizeof(g_empty_record) };
+    return (struct RecordBytes){ in->data + in->offsets[id], in->data_size - in->offsets[id] };
 }
 
-static struct Record
-npc_record(
+static struct RecordBytes
+find_npc_record(
     struct Configs* c,
     int id)
 {
-    return record_of(c, &c->dat1.npcs, "npc.dat", "npc.idx", id);
+    return find_record(c, &c->dat1.npcs, "npc.dat", "npc.idx", id);
 }
 
-static struct Record
-obj_record(
+static struct RecordBytes
+find_obj_record(
     struct Configs* c,
     int id)
 {
-    return record_of(c, &c->dat1.objs, "obj.dat", "obj.idx", id);
+    return find_record(c, &c->dat1.objs, "obj.dat", "obj.idx", id);
 }
 
 static struct RSCache_Dat1ConfigIdkList const*
@@ -122,7 +122,7 @@ Dat1Records_CountSequences(struct Configs const* c)
 }
 
 bool
-Dat1Records_Has(
+Dat1Records_HasRecord(
     struct Configs* c,
     int kind,
     int id)
@@ -130,9 +130,9 @@ Dat1Records_Has(
     switch( kind )
     {
     case RSCACHE_DAT2_CONFIG_KIND_NPC:
-        return npc_record(c, id).bytes != g_nothing;
+        return find_npc_record(c, id).bytes != g_empty_record;
     case RSCACHE_DAT2_CONFIG_KIND_OBJECT:
-        return obj_record(c, id).bytes != g_nothing;
+        return find_obj_record(c, id).bytes != g_empty_record;
     case RSCACHE_DAT2_CONFIG_KIND_LOCS:
         return id < c->dat1.files.loc_index->offset_count;
     case RSCACHE_DAT2_CONFIG_KIND_SEQUENCE:
@@ -151,7 +151,7 @@ Dat1Records_Npc(
     struct Configs* c,
     int id)
 {
-    struct Record const from = npc_record(c, id);
+    struct RecordBytes const from = find_npc_record(c, id);
     struct RSCache_Buffer buffer;
     struct RSCache_Dat1ConfigNpc* decoded;
     struct ToriRS_Npctype* made;
@@ -169,7 +169,7 @@ Dat1Records_Obj(
     struct Configs* c,
     int id)
 {
-    struct Record const from = obj_record(c, id);
+    struct RecordBytes const from = find_obj_record(c, id);
     struct RSCache_Dat1ConfigObj* const decoded =
         RSCache_Dat1ConfigObjDecodeOne(from.bytes, from.size);
     struct ToriRS_Objtype* made;
@@ -195,8 +195,8 @@ Dat1Records_Loc(
     RSCache_Dat2ConfigLocDecodeInplace(
         CacheProvider_Profile(c->provider),
         &decoded,
-        is_there ? locs->data + locs->offsets[id] : g_nothing,
-        is_there ? locs->data_size - locs->offsets[id] : (int)sizeof(g_nothing));
+        is_there ? locs->data + locs->offsets[id] : g_empty_record,
+        is_there ? locs->data_size - locs->offsets[id] : (int)sizeof(g_empty_record));
     decoded._id = id;
     made = ToriRS_LocationFromRSCacheDat2(id, &decoded);
     RSCache_Dat2ConfigLocFreeInplace(&decoded);
@@ -260,7 +260,7 @@ Configs_SetFrameLength(
 
 /* How long a frame is seen: as the sequence says, else as the frame itself says. */
 static int
-frame_length(
+find_frame_duration(
     struct Configs const* c,
     struct RSCache_Dat1ConfigSeq const* seq,
     int at)
@@ -274,7 +274,7 @@ frame_length(
 
 /* A list of numbers that ends with 9999999. */
 static int*
-copy_ended_list(int const* from)
+copy_terminated_list(int const* from)
 {
     int count = 1;
     int* to;
@@ -312,11 +312,11 @@ Dat1Records_Sequence(
         for( int i = 0; i < to->frame_count; i++ )
         {
             to->frame_ids[i] = from->frames[i];
-            to->frame_lengths[i] = frame_length(c, from, i);
+            to->frame_lengths[i] = find_frame_duration(c, from, i);
         }
     }
     if( from->walkmerge )
-        to->interleave_leave = copy_ended_list(from->walkmerge);
+        to->interleave_leave = copy_terminated_list(from->walkmerge);
     to->frame_step = from->loops;
     to->stretches = from->stretches;
     to->forced_priority = from->priority;

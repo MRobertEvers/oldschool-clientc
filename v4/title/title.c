@@ -20,15 +20,15 @@ Title_Open(
     char const* enter_credentials)
 {
     assert(t);
-    assert(!t->open);
+    assert(!t->is_open);
     assert(!t->components.sprites);
-    t->open = t->changed = true;
+    t->is_open = t->changed = true;
     t->enter_credentials = enter_credentials;
     RS_Title_Init(&t->form);
     UITree_EmitBufferInit(&t->list);
-    t->pointer = ToriMem_Alloc(ToriMem_Ui(), sizeof(*t->pointer));
-    assert(t->pointer);
-    UIInteraction_Init(t->pointer);
+    t->interaction = ToriMem_Alloc(ToriMem_Ui(), sizeof(*t->interaction));
+    assert(t->interaction);
+    UIInteraction_Init(t->interaction);
 }
 
 void
@@ -36,11 +36,11 @@ Title_Close(struct Title* t)
 {
     struct TitleComponents const had = t->components;
 
-    assert(t->open);
+    assert(t->is_open);
     if( had.tree )
         UITree_Free(had.tree);
     UITree_EmitBufferFree(&t->list);
-    ToriMem_Free(ToriMem_Ui(), t->pointer);
+    ToriMem_Free(ToriMem_Ui(), t->interaction);
     memset(t, 0, sizeof(*t));
     t->components.sprites = had.sprites;
     t->components.sprite_count = had.sprite_count;
@@ -50,14 +50,14 @@ bool
 Title_IsOpen(struct Title const* t)
 {
     assert(t);
-    return t->open;
+    return t->is_open;
 }
 
 bool
 Title_IsShown(struct Title const* t)
 {
     assert(t);
-    return t->open && t->components.tree;
+    return t->is_open && t->components.tree;
 }
 
 /* ---- what it asks for ---- */
@@ -78,7 +78,7 @@ next_unused_sprite(
 }
 
 static bool
-take(bool* wanted)
+test_and_clear(bool* wanted)
 {
     bool const was = *wanted;
 
@@ -94,16 +94,16 @@ Title_NextRequest(
     assert(t);
     assert(request);
     *request = (struct TitleRequest){ .kind = TITLE_FREE_SPRITE };
-    if( !t->open )
+    if( !t->is_open )
         return next_unused_sprite(&t->components, &request->sprite);
-    if( take(&t->keyboard_wanted) )
+    if( test_and_clear(&t->keyboard_requested) )
         request->kind = TITLE_REPEAT_KEYBOARD;
-    else if( take(&t->cancel_wanted) )
+    else if( test_and_clear(&t->cancel_requested) )
         request->kind = TITLE_CANCEL_LOGIN;
-    else if( take(&t->music_pressed) )
+    else if( test_and_clear(&t->music_pressed) )
         request->kind = TITLE_TOGGLE_MUSIC;
-    else if( take(&t->player_asks) )
-        *request = t->asked;
+    else if( test_and_clear(&t->has_player_request) )
+        *request = t->player_request;
     else if( !t->components.tree )
         request->kind = TITLE_FIND_COMPONENTS;
     else if( !t->accounts_known )
@@ -115,7 +115,7 @@ Title_NextRequest(
 
 /* How long a name and a password may be, and of which letters: the RevConfig says it. */
 static void
-set_limits(struct Title* t)
+set_field_limits(struct Title* t)
 {
     for( int i = 0; i < RS_TITLE_FIELD_COUNT; i++ )
     {
@@ -144,9 +144,9 @@ Title_SetComponents(
     assert(!t->components.tree);
     t->components = *components;
     t->changed = true;
-    if( t->open )
+    if( t->is_open )
     {
-        set_limits(t);
+        set_field_limits(t);
         return;
     }
     /* It was closed meanwhile. */
@@ -157,14 +157,14 @@ Title_SetComponents(
 /* ---- what it says ---- */
 
 void
-Title_Say(
+Title_ShowMessage(
     struct Title* t,
     int screen,
     char const* line1,
     char const* line2,
     char const* line3)
 {
-    assert(t->open);
+    assert(t->is_open);
     if( screen >= 0 )
         RS_Title_SetScreen(&t->form, (enum RS_TitleScreen)screen);
     RS_Title_SetMessages(&t->form, line1, line2, line3);
@@ -178,7 +178,7 @@ Title_SetAccounts(
     int count,
     int chosen)
 {
-    assert(t->open);
+    assert(t->is_open);
     assert(count >= 0);
     assert(count <= TITLE_ACCOUNTS_MAX);
     for( int i = 0; i < count; i++ )
@@ -196,7 +196,7 @@ Title_SetAccounts(
 }
 
 void
-Title_SetMusic(
+Title_SetMusicOn(
     struct Title* t,
     bool on)
 {
@@ -206,7 +206,7 @@ Title_SetMusic(
 }
 
 int
-Title_Song(struct Title const* t)
+Title_GetSong(struct Title const* t)
 {
     assert(t);
     return t->song_plus1 - 1;
@@ -218,7 +218,7 @@ Title_SetFields(
     char const* user,
     char const* password)
 {
-    assert(t->open);
+    assert(t->is_open);
     if( user )
         RS_Title_SetFieldText(&t->form, RS_TITLE_FIELD_USERNAME, user);
     RS_Title_SetFieldText(&t->form, RS_TITLE_FIELD_PASSWORD, password);
@@ -228,12 +228,12 @@ Title_SetFields(
 /* ---- what its components ask ---- */
 
 static void
-act(
+handle_button(
     struct Title* t,
     enum RS_TitleAction action,
     int account)
 {
-    t->changed = t->keyboard_wanted = true;
+    t->changed = t->keyboard_requested = true;
     switch( action )
     {
     case RS_TITLE_ACTION_PLAY_ACCOUNT:
@@ -259,13 +259,13 @@ act(
 }
 
 static bool
-caret_shows(struct Title const* t)
+is_caret_visible(struct Title const* t)
 {
-    return (int)(t->now_ms / 20 % (uint64_t)t->blinks) < t->blinks / 2;
+    return (int)(t->now_ms / 20 % (uint64_t)t->caret_blink_steps) < t->caret_blink_steps / 2;
 }
 
 static int
-field_line(
+format_field(
     struct Title* t,
     struct UITreeHostRequest* request)
 {
@@ -282,34 +282,34 @@ field_line(
         memset(value, look->mask[0], strlen(value));
     if( look->caret_blink > 0 && has_keys )
     {
-        t->blinks = look->caret_blink;
-        t->caret = caret = caret_shows(t);
+        t->caret_blink_steps = look->caret_blink;
+        t->caret_visible = caret = is_caret_visible(t);
     }
     snprintf(
-        t->line[look->field],
-        sizeof(t->line[look->field]),
+        t->field_text[look->field],
+        sizeof(t->field_text[look->field]),
         "%s%s%s",
         look->prefix,
         value,
         caret ? look->caret : "");
     if( request->u.get_title_field.out_focused )
         *request->u.get_title_field.out_focused = has_keys;
-    *request->u.get_title_field.out_text = t->line[look->field];
+    *request->u.get_title_field.out_text = t->field_text[look->field];
     return 1;
 }
 
 static int
-answer_fire(
+store_fire_position(
     struct Title* t,
     struct UITreeHostRequest const* request)
 {
     int const side = request->u.get_title_flames.side;
     struct TitleFire* fire;
 
-    if( side < 0 || side >= TITLE_FIRES )
+    if( side < 0 || side >= TITLE_FIRE_COUNT )
         return 0;
     fire = &t->fires[side];
-    fire->placed = true;
+    fire->is_placed = true;
     fire->bias = request->u.get_title_flames.bias;
     fire->sway = request->u.get_title_flames.sway;
     fire->run = request->u.get_title_flames.run;
@@ -320,18 +320,18 @@ answer_fire(
 }
 
 struct TitleFire const*
-Title_FirePlace(
+Title_GetFire(
     struct Title const* t,
     int side)
 {
     assert(t);
     assert(side >= 0);
-    assert(side < TITLE_FIRES);
-    return t->fires[side].placed ? &t->fires[side] : NULL;
+    assert(side < TITLE_FIRE_COUNT);
+    return t->fires[side].is_placed ? &t->fires[side] : NULL;
 }
 
 int
-Title_SwapFire(
+Title_SetFireSprite(
     struct Title* t,
     int side,
     int sprite)
@@ -339,7 +339,7 @@ Title_SwapFire(
     int const was = t->fires[side].sprite;
 
     assert(side >= 0);
-    assert(side < TITLE_FIRES);
+    assert(side < TITLE_FIRE_COUNT);
     t->fires[side].sprite = sprite;
     /* The first and the last make another list; in between only the picture is another. */
     if( !was || !sprite )
@@ -353,7 +353,7 @@ Title_SwapFire(
 
 /* v3's tree asks by calling this. */
 static int
-answer_tree(
+answer_tree_request(
     void* user,
     struct UITreeHostRequest* request)
 {
@@ -365,7 +365,7 @@ answer_tree(
     case UITREE_HOST_GET_TITLE_SCREEN:
         return (int)t->form.screen;
     case UITREE_HOST_GET_TITLE_FIELD:
-        return field_line(t, request);
+        return format_field(t, request);
     case UITREE_HOST_GET_TITLE_MESSAGE:
         at = request->u.get_title_message.index;
         if( at < 0 || at >= RS_TITLE_MESSAGE_LINES || !t->form.messages[at][0] )
@@ -373,7 +373,7 @@ answer_tree(
         *request->u.get_title_message.out_text = t->form.messages[at];
         return 1;
     case UITREE_HOST_GET_TITLE_FLAMES:
-        return answer_fire(t, request);
+        return store_fire_position(t, request);
     case UITREE_HOST_GET_TITLE_TOGGLE:
         at = request->u.get_title_toggle.toggle;
         if( at == RS_TITLE_TOGGLE_MUSIC )
@@ -383,7 +383,8 @@ answer_tree(
         }
         return at >= 0 && at < RS_TITLE_TOGGLE_COUNT && t->form.toggles[at];
     case UITREE_HOST_TITLE_ACTION:
-        act(t, (enum RS_TitleAction)request->u.title_action.action, request->u.title_action.index);
+        handle_button(
+            t, (enum RS_TitleAction)request->u.title_action.action, request->u.title_action.index);
         return 0;
     default:
         return 0; /* of plugins, items and menus: there are none here */
@@ -394,29 +395,29 @@ answer_tree(
 
 /* What the form and its buttons have noted down, once. */
 static void
-ask_for_player(struct Title* t)
+store_player_request(struct Title* t)
 {
     struct RS_Title* const form = &t->form;
     char const* const user = RS_Title_FieldText(form, RS_TITLE_FIELD_USERNAME);
 
-    t->player_asks = true;
-    t->asked = (struct TitleRequest){
+    t->has_player_request = true;
+    t->player_request = (struct TitleRequest){
         .user = user,
         .password = RS_Title_FieldText(form, RS_TITLE_FIELD_PASSWORD),
         .account = form->play_requested,
     };
     if( t->sign_out_pressed )
-        t->asked.kind = TITLE_SIGN_OUT;
+        t->player_request.kind = TITLE_SIGN_OUT;
     else if( form->play_requested >= 0 )
-        t->asked.kind = TITLE_PLAY_ACCOUNT;
+        t->player_request.kind = TITLE_PLAY_ACCOUNT;
     else if( form->link_choice == RS_TITLE_LINK_LINK )
-        t->asked.kind = TITLE_LINK_ACCOUNT;
+        t->player_request.kind = TITLE_LINK_ACCOUNT;
     else if( form->link_choice != RS_TITLE_LINK_NONE )
-        t->asked.kind = TITLE_LOG_IN_UNLINKED;
+        t->player_request.kind = TITLE_LOG_IN_UNLINKED;
     else if( form->submit_requested && user[0] )
-        t->asked.kind = TITLE_LOG_IN;
+        t->player_request.kind = TITLE_LOG_IN;
     else
-        t->player_asks = false;
+        t->has_player_request = false;
     /* Back to the form, which still has both fields: what the server says is shown there. */
     if( form->link_choice != RS_TITLE_LINK_NONE )
         RS_Title_SetScreen(form, RS_TITLE_LOGIN_FORM);
@@ -441,18 +442,18 @@ Title_HandleInput(
     struct LibToriRS_Input* input,
     uint64_t now_ms)
 {
-    struct UITreeHost const host = { .request = answer_tree, .user = t };
+    struct UITreeHost const host = { .request = answer_tree_request, .user = t };
     struct UIInteractOut out;
 
     assert(Title_IsShown(t));
     t->now_ms = now_ms;
-    UITree_InteractFrame(t->pointer, t->components.tree, &host, input, now_ms, &out);
+    UITree_InteractFrame(t->interaction, t->components.tree, &host, input, now_ms, &out);
     for( int i = 0; i < input->key_event_count; i++ )
         (void)RS_Title_HandleKey(
             &t->form, input->key_events[i].key_typed, input->key_events[i].key_pressed);
     t->changed |= out.need_redraw || input->key_event_count > 0;
-    t->cancel_wanted |= was_escape_typed(input);
-    ask_for_player(t);
+    t->cancel_requested |= was_escape_typed(input);
+    store_player_request(t);
 }
 
 bool
@@ -485,7 +486,7 @@ set_node_text(
 
 /* One page is shown. While a login is on its way the form stays, without its buttons. */
 static void
-turn_to_page(
+show_page(
     struct Title* t,
     bool connecting)
 {
@@ -547,27 +548,27 @@ layout_accounts(struct Title* t)
 }
 
 struct UITreeEmitBuffer*
-Title_ListDrawn(
+Title_BuildDrawList(
     struct Title* t,
     int width,
     int height,
     bool connecting,
     bool* made)
 {
-    struct UITreeHost host = { .request = answer_tree, .user = t };
+    struct UITreeHost host = { .request = answer_tree_request, .user = t };
 
     assert(made);
     assert(Title_IsShown(t));
     *made = t->changed || width != t->width || height != t->height || connecting != t->connecting ||
-            (t->blinks > 0 && caret_shows(t) != t->caret);
+            (t->caret_blink_steps > 0 && is_caret_visible(t) != t->caret_visible);
     if( !*made )
         return &t->list;
     t->changed = false;
     t->width = width;
     t->height = height;
     t->connecting = connecting;
-    t->blinks = 0;
-    turn_to_page(t, connecting);
+    t->caret_blink_steps = 0;
+    show_page(t, connecting);
     layout_accounts(t);
     UITree_LayoutResolve(t->components.tree, 0, 0, width, height);
     t->list.count = 0;
@@ -576,20 +577,20 @@ Title_ListDrawn(
 }
 
 void
-Title_LayOutAnew(struct Title* t)
+Title_InvalidateLayout(struct Title* t)
 {
-    assert(t->open);
+    assert(t->is_open);
     t->changed = true;
 }
 
 /* A line of the form's font, with room. */
 enum
 {
-    LINE_ROWS = 16
+    FIELD_LINE_HEIGHT = 16
 };
 
 bool
-Title_FindFocusedRows(
+Title_FindFocusedFieldRows(
     struct Title const* t,
     int* top,
     int* bottom)
@@ -607,7 +608,7 @@ Title_FindFocusedRows(
         return false;
     /* Its place is where the letters stand. */
     y = UITree_CompAbsY(tree, node) - tree->layout_resolved_root_y;
-    *top = y - LINE_ROWS;
+    *top = y - FIELD_LINE_HEIGHT;
     *bottom = y + UITree_CompAbsH(tree, node);
     return true;
 }

@@ -1,5 +1,5 @@
 /* The if_* packets: each calls the one function for what it changes (interface_changes.h). Those
- * that open something in the frame of 2004 are in frame_changes.c. */
+ * that open something in the frame of 2004 are in gameframe_changes.c. */
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
@@ -7,9 +7,9 @@
 #include "game/plugin_changes.h"
 #include "game/recipes.h"
 #include "game/rs_server_state.h"
+#include "interface/component_values.h"
 #include "interface/interface.h"
 #include "interface/nodes.h"
-#include "interface/values.h"
 #include "log/torirs_log.h"
 #include "net/rev/revpacket.h"
 #include "world/game_world.h"
@@ -29,16 +29,16 @@ set_object(
     if( at.is_if3 )
     {
         GameCore_SetComponentObj(core, node, p->obj_id, p->zoom, at.number_mode);
-        GameCore_PoseComponentAsItem(
+        GameCore_SetItemModelPose(
             core,
             node,
-            Recipe_CountedObj(Configs_Obj(core->configs, p->obj_id), p->zoom)); /* v3's */
+            Recipe_GetStackedObj(Configs_Obj(core->configs, p->obj_id), p->zoom)); /* v3's */
         return;
     }
     type = Configs_Obj(core->configs, p->obj_id);
     GameCore_SetComponentObj(core, node, p->obj_id, 1, at.number_mode);
     if( p->zoom > 0 )
-        Interface_TurnModel(
+        Interface_SetModelAngleAndZoom(
             core->interface,
             node,
             type->xan2d,
@@ -48,7 +48,7 @@ set_object(
 
 /* What is shown on a component. False: it is none of these. */
 static bool
-show_packet(
+handle_model_packet(
     struct GameCore* core,
     struct RevPacket const* packet)
 {
@@ -65,23 +65,23 @@ show_packet(
         return true;
     if( name == PKT_NAME_IF_SETMODEL && packet->_if_setmodel.model_id >= 0 )
         GameCore_ShowModelOnComponent(
-            core, node, COMPONENT_SHOWS_MODEL, packet->_if_setmodel.model_id);
+            core, node, COMPONENT_MODEL_CACHE, packet->_if_setmodel.model_id);
     else if( name == PKT_NAME_IF_SETOBJECT && packet->_if_setobject.obj_id >= 0 )
         set_object(core, node, &packet->_if_setobject);
     else if( name == PKT_NAME_IF_SETNPCHEAD && packet->_if_setnpchead.npc_id >= 0 )
         GameCore_ShowModelOnComponent(
-            core, node, COMPONENT_SHOWS_NPC_HEAD, packet->_if_setnpchead.npc_id);
+            core, node, COMPONENT_MODEL_NPC_HEAD, packet->_if_setnpchead.npc_id);
     else if( name == PKT_NAME_IF_SETNPCHEAD_ACTIVE )
         GameCore_ShowActiveNpcHead(core, node, packet->_if_setnpchead_active.index);
     else if( name == PKT_NAME_IF_SETPLAYERHEAD )
-        GameCore_ShowModelOnComponent(core, node, COMPONENT_SHOWS_OWN_HEAD, 0);
+        GameCore_ShowModelOnComponent(core, node, COMPONENT_MODEL_PLAYER_HEAD, 0);
     else if( name == PKT_NAME_IF_SETANIM )
         GameCore_SetComponentAnim(core, node, packet->_if_setanim.anim_id);
     return true;
 }
 
 static bool
-set_packet(
+handle_component_packet(
     struct GameCore* core,
     struct RevPacket const* packet)
 {
@@ -91,7 +91,7 @@ set_packet(
     {
     case PKT_NAME_IF_SETTEXT:
         GameCore_SetComponentText(core, packet->_if_settext.component_id, packet->_if_settext.text);
-        GameCore_TellPluginsTextChanged(core, packet->_if_settext.text);
+        GameCore_NotifyPluginsTextChanged(core, packet->_if_settext.text);
         return true;
     case PKT_NAME_IF_SETHIDE:
         GameCore_SetComponentHide(
@@ -133,7 +133,7 @@ set_packet(
     case PKT_NAME_IF_SETROTATESPEED:
         node = GameCore_FindComponent(core, packet->_if_setrotatespeed.component_id);
         if( node >= 0 )
-            Interface_SetTurning(
+            Interface_SetModelRotateSpeed(
                 core->interface,
                 node,
                 packet->_if_setrotatespeed.x_speed,
@@ -151,7 +151,7 @@ set_packet(
 
 /* A slot in which something is that the server does not name. -1: there is none. */
 static int
-find_unsaid_slot(
+find_unlisted_slot(
     struct GameCore const* core,
     struct PktIfResync const* p)
 {
@@ -163,17 +163,17 @@ find_unsaid_slot(
         bool is_said = false;
 
         for( int k = 0; k < p->mount_count && !is_said; k++ )
-            is_said = p->mounts[k].target_uid == open.of[i].component &&
-                      p->mounts[k].interface_id == open.of[i].group;
+            is_said = p->mounts[k].target_uid == open.slots[i].component &&
+                      p->mounts[k].interface_id == open.slots[i].group;
         if( !is_said )
-            return open.of[i].component;
+            return open.slots[i].component;
     }
     return -1;
 }
 
 /* All that is open, as the server has it. What is open already stays as its scripts made it. */
 static void
-resync(
+apply_resync(
     struct GameCore* core,
     struct PktIfResync const* p)
 {
@@ -187,9 +187,9 @@ resync(
                 p->mounts[i].interface_id )
             GameCore_OpenInterface(
                 core, p->mounts[i].target_uid, p->mounts[i].interface_id, p->mounts[i].type);
-    while( (slot = find_unsaid_slot(core, p)) >= 0 ) /* others may go with it */
+    while( (slot = find_unlisted_slot(core, p)) >= 0 ) /* others may go with it */
         GameCore_CloseInterface(core, slot);
-    Interface_ForgetEvents(core->interface);
+    Interface_ClearEvents(core->interface);
     for( int i = 0; i < p->event_count; i++ )
         GameCore_SetComponentEvents(
             core,
@@ -206,7 +206,7 @@ GameCore_HandleInterfacePacket(
 {
     assert(core);
     assert(packet);
-    if( set_packet(core, packet) || show_packet(core, packet) ||
+    if( handle_component_packet(core, packet) || handle_model_packet(core, packet) ||
         GameCore_HandlePlayerModelPacket(core, packet) )
         return true;
     switch( packet->packet_type )
@@ -234,7 +234,7 @@ GameCore_HandleInterfacePacket(
             TORIRS_ERR("packet: IF_MOVESUB names no component\n");
         return true;
     case PKT_NAME_IF_RESYNC_V2:
-        resync(core, &packet->_if_resync);
+        apply_resync(core, &packet->_if_resync);
         return true;
     default:
         return false;

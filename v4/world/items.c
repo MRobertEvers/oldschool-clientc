@@ -41,7 +41,15 @@ GameWorld_AddItem(
 
     assert(item);
     place = World_ObjStackAdd(
-        map, GameWorld_NewId(w), x, z, at.level, item->obj, item->count, item->name, item->actions);
+        map,
+        GameWorld_NewEntityId(w),
+        x,
+        z,
+        at.level,
+        item->obj,
+        item->count,
+        item->name,
+        item->actions);
     World_ObjStackSetOwnership(
         map, place, item->public_at, item->gone_at, item->owner, item->stays_private);
     return place;
@@ -95,7 +103,7 @@ GameWorld_SetItemOps(
 }
 
 void
-GameWorld_CustomiseItem(
+GameWorld_SetItemAppearance(
     struct GameWorld* w,
     int view,
     int item,

@@ -1,10 +1,10 @@
 /*
  * The maps that a server of 225 sends with the game's packets, from their pieces to the read of
- * one: `make -C v4 test-old_maps`.
+ * one: `make -C v4 test-server_maps`.
  */
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
-#include "platform/given_maps.h"
+#include "platform/server_maps.h"
 #include "session/map_files.h"
 
 #include <rscache.h>
@@ -60,28 +60,28 @@ test_pieces(void)
     add(&m, LUMBRIDGE, false, 20, all - 20);
     add(&m, LUMBRIDGE, true, 0, 10);
     add(&m, LUMBRIDGE, false, 0, 20);
-    CHECK(!MapFiles_Next(&m, &file));
-    MapFiles_EndFile(&m, LUMBRIDGE, false);
-    CHECK(MapFiles_Next(&m, &file));
+    CHECK(!MapFiles_TakeComplete(&m, &file));
+    MapFiles_MarkComplete(&m, LUMBRIDGE, false);
+    CHECK(MapFiles_TakeComplete(&m, &file));
     CHECK(file.square == LUMBRIDGE && !file.locs && file.size == all);
     CHECK(memcmp(file.bytes, k_packed, sizeof(k_packed)) == 0);
     ToriMem_Free(ToriMem_Net(), file.bytes);
-    CHECK(!MapFiles_Next(&m, &file));
+    CHECK(!MapFiles_TakeComplete(&m, &file));
     printf("ok   a map in pieces, between those of another\n");
 
     /* A piece that is outside is left out, and the end of one that nobody knows is nothing. */
     MapFiles_AddPiece(&m, LUMBRIDGE, true, 8, 10, k_packed, 4);
-    MapFiles_EndFile(&m, VARROCK, true);
-    CHECK(!MapFiles_Next(&m, &file));
+    MapFiles_MarkComplete(&m, VARROCK, true);
+    CHECK(!MapFiles_TakeComplete(&m, &file));
     add(&m, LUMBRIDGE, true, 10, all - 10);
-    MapFiles_EndFile(&m, LUMBRIDGE, true);
-    CHECK(MapFiles_Next(&m, &file));
+    MapFiles_MarkComplete(&m, LUMBRIDGE, true);
+    CHECK(MapFiles_TakeComplete(&m, &file));
     CHECK(file.locs && memcmp(file.bytes, k_packed, sizeof(k_packed)) == 0);
     ToriMem_Free(ToriMem_Net(), file.bytes);
     add(&m, VARROCK, true, 0, 10);
     MapFiles_Clear(&m);
-    MapFiles_EndFile(&m, VARROCK, true);
-    CHECK(!MapFiles_Next(&m, &file));
+    MapFiles_MarkComplete(&m, VARROCK, true);
+    CHECK(!MapFiles_TakeComplete(&m, &file));
     MapFiles_Clear(&m);
     printf("ok   after another login nothing is left of the last one's\n");
 }
@@ -89,28 +89,28 @@ test_pieces(void)
 static void
 test_reads(void)
 {
-    struct GivenMaps g = { 0 };
+    struct ServerMaps g = { 0 };
     struct RSCache_Dat1DiskArchive* map;
 
-    CHECK(!GivenMaps_Read(&g, LUMBRIDGE, false, &map));
-    GivenMaps_Put(&g, LUMBRIDGE, true, NULL, 0);
-    CHECK(!GivenMaps_Read(&g, LUMBRIDGE, false, &map));
-    CHECK(GivenMaps_Read(&g, LUMBRIDGE, true, &map));
+    CHECK(!ServerMaps_ReadFile(&g, LUMBRIDGE, false, &map));
+    ServerMaps_StoreFile(&g, LUMBRIDGE, true, NULL, 0);
+    CHECK(!ServerMaps_ReadFile(&g, LUMBRIDGE, false, &map));
+    CHECK(ServerMaps_ReadFile(&g, LUMBRIDGE, true, &map));
     CHECK(!map);
     printf("ok   a read waits until the map was given, and one that there is not is none\n");
 
-    GivenMaps_Put(&g, LUMBRIDGE, false, "nonsense", 8);
-    CHECK(GivenMaps_Read(&g, LUMBRIDGE, false, &map));
+    ServerMaps_StoreFile(&g, LUMBRIDGE, false, "nonsense", 8);
+    CHECK(ServerMaps_ReadFile(&g, LUMBRIDGE, false, &map));
     CHECK(!map);
-    GivenMaps_Put(&g, LUMBRIDGE, false, k_packed, (int)sizeof(k_packed));
+    ServerMaps_StoreFile(&g, LUMBRIDGE, false, k_packed, (int)sizeof(k_packed));
     for( int i = 0; i < 2; i++ )
     {
-        CHECK(GivenMaps_Read(&g, LUMBRIDGE, false, &map));
+        CHECK(ServerMaps_ReadFile(&g, LUMBRIDGE, false, &map));
         CHECK(map && map->data_size == (int)strlen(k_text));
         CHECK(memcmp(map->data, k_text, strlen(k_text)) == 0);
         RSCache_Dat1DiskArchiveFree(map);
     }
-    GivenMaps_Free(&g);
+    ServerMaps_Free(&g);
     printf("ok   it is unpacked at each read\n");
 }
 

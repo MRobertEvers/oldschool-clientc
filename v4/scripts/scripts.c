@@ -14,7 +14,7 @@
 
 /* Some numbers in a hook's arguments stand for what ran it. */
 static int
-int_argument(
+resolve_int_argument(
     struct ScriptsEvent const* event,
     int value)
 {
@@ -47,7 +47,7 @@ int_argument(
 }
 
 static char const*
-string_argument(
+resolve_string_argument(
     struct ScriptsEvent const* event,
     char const* text)
 {
@@ -79,12 +79,13 @@ fill_locals(
         else if( call->str_mask & bit )
         {
             char const* const text =
-                strs < call->str_count ? string_argument(event, call->strs[strs]) : "";
+                strs < call->str_count ? resolve_string_argument(event, call->strs[strs]) : "";
 
             (void)CS2VM2_SetStringCurrentFrameLocal(thread, strs++, text);
         }
         else
-            CS2VM2_SetIntCurrentFrameLocal(thread, ints++, int_argument(event, call->ints[i]));
+            CS2VM2_SetIntCurrentFrameLocal(
+                thread, ints++, resolve_int_argument(event, call->ints[i]));
     }
 }
 
@@ -93,7 +94,7 @@ fill_locals(
 /* v3's VM stops one after CS2VM_MAX_CYCLES instructions, and has no operation to name then. The
  * next one would hang the client as long again, so it ends here, in every build. */
 static void
-stop_if_endless(
+abort_on_endless_script(
     struct CS2VM2_Thread const* thread,
     struct RS_CS2Call const* call)
 {
@@ -112,7 +113,7 @@ stop_if_endless(
 }
 
 static void
-say_error(
+log_script_error(
     struct CS2VM2_Thread const* thread,
     struct RS_CS2Call const* call)
 {
@@ -131,7 +132,7 @@ say_error(
 }
 
 struct CS2VM2*
-Scripts_Begin(
+Scripts_BeginRun(
     struct Scripts* s,
     struct CS2VM2_Script* script,
     struct RS_CS2Call const* call,
@@ -156,7 +157,7 @@ Scripts_Begin(
 }
 
 void
-Scripts_Run(
+Scripts_RunPrepared(
     struct Scripts* s,
     struct CS2VM2* vm,
     struct RS_CS2Call const* call)
@@ -166,15 +167,15 @@ Scripts_Run(
 
     if( CS2VM2_ThreadRun(thread, &error) == CS2VM2_THREAD_ERROR )
     {
-        stop_if_endless(thread, call);
-        say_error(thread, call);
+        abort_on_endless_script(thread, call);
+        log_script_error(thread, call);
     }
     CS2VM2_Release(vm);
-    s->runs++;
+    s->run_count++;
 }
 
 int
-Scripts_Compute(
+Scripts_CallWithInt(
     struct Scripts const* s,
     struct CS2VM2_Script* script,
     int value)
@@ -191,7 +192,7 @@ Scripts_Compute(
     if( CS2VM2_ThreadRun(thread, &error) != CS2VM2_THREAD_DONE ||
         CS2VM2_PopInt(thread, &answer) != CS2VM_EXECNO_OK )
     {
-        stop_if_endless(thread, &(struct RS_CS2Call){ .script_id = script->script_id });
+        abort_on_endless_script(thread, &(struct RS_CS2Call){ .script_id = script->script_id });
         TORIRS_ERR("script %d, which computes, failed for %d\n", script->script_id, value);
     }
     CS2VM2_Release(vm);

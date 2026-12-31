@@ -32,7 +32,7 @@ Es3Context_Free(struct Es3Context* c)
 
 /* There is no other reason here to be without a surface. */
 bool
-Es3Context_Leave(struct Es3Context* c)
+Es3Context_DetachWindow(struct Es3Context* c)
 {
     assert(c);
     c->lost = true;
@@ -40,7 +40,7 @@ Es3Context_Leave(struct Es3Context* c)
 }
 
 void
-Es3Context_Return(struct Es3Context* c)
+Es3Context_AttachWindow(struct Es3Context* c)
 {
     assert(c);
 }

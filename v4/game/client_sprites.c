@@ -26,7 +26,7 @@ static enum StaticSpriteSlot const k_places[] = {
 };
 enum
 {
-    PLACES = (int)(sizeof(k_places) / sizeof(k_places[0])),
+    CLIENT_SPRITE_COUNT = (int)(sizeof(k_places) / sizeof(k_places[0])),
     FONT_ICONS_MOST = 128
 };
 
@@ -40,17 +40,17 @@ struct Task_ClientSprites
 
 /* The things on the map are drawn into its picture: nobody but the map needs them. */
 static void
-take_drawings(struct GameCore* core)
+install_minimap_loc_sprites(struct GameCore* core)
 {
     struct CacheProvider* const provider = Configs_Provider(core->configs);
-    int const graphic = core->client_sprites.graphics[STATIC_SPRITE_MAPSCENE];
+    int const graphic = core->client_sprites.cache_ids[STATIC_SPRITE_MAPSCENE];
     struct ToriRS_Sprite* const from =
         graphic >= 0 ? CacheProvider_SpriteGet(provider, graphic) : NULL;
     int count;
 
     if( !from )
         return;
-    MiniMap_SetDrawings(&core->minimap, ToriDraw_SpritesFromToriRS(from, &count), count);
+    MiniMap_SetLocSprites(&core->minimap, ToriDraw_SpritesFromToriRS(from, &count), count);
     CacheProvider_SpriteRemove(provider, graphic); /* its pixels are gone from it */
 }
 
@@ -64,7 +64,7 @@ sprites_step(
     struct CacheProvider* const provider = Configs_Provider(self->core->configs);
 
     PT_BEGIN(&self->pt);
-    for( int at = 0; at < PLACES; at++ )
+    for( int at = 0; at < CLIENT_SPRITE_COUNT; at++ )
         (void)Task_Spawn(
             task,
             CreateTask_DefaultsSpriteLoad(provider, at, StaticSprite_SlotName(k_places[at])),
@@ -72,9 +72,9 @@ sprites_step(
     TASK_AWAIT_TASKS(self, self->pending);
     /* A cache of 2004 has no such list: there RevConfig named them all, and they are here. */
     for( int i = 0; i < STATIC_SPRITE_COUNT; i++ )
-        own->graphics[i] =
+        own->cache_ids[i] =
             CacheProvider_SpriteIdByName(provider, StaticSprite_SlotName((enum StaticSpriteSlot)i));
-    take_drawings(self->core);
+    install_minimap_loc_sprites(self->core);
     PT_END(&self->pt);
 }
 
@@ -126,34 +126,37 @@ CreateTask_NamedSprite(
 }
 
 static SceneId
-keep(
+lock_for_good(
     struct GameCore* core,
     enum SceneKind kind,
     int cache_id)
 {
     struct ClientSprites* const own = &core->client_sprites;
 
-    for( int i = 0; i < own->kept_count; i++ )
-        if( own->kept[i].cache_id == cache_id && own->kept[i].kind == kind )
-            return own->kept[i].id;
-    if( own->kept_count == own->kept_cap )
+    for( int i = 0; i < own->locked_asset_count; i++ )
+        if( own->locked_assets[i].cache_id == cache_id && own->locked_assets[i].kind == kind )
+            return own->locked_assets[i].id;
+    if( own->locked_asset_count == own->locked_asset_capacity )
     {
-        own->kept_cap = own->kept_cap ? own->kept_cap * 2 : 64;
-        own->kept =
-            ToriMem_Realloc(ToriMem_Ui(), own->kept, (size_t)own->kept_cap * sizeof(*own->kept));
-        assert(own->kept);
+        own->locked_asset_capacity =
+            own->locked_asset_capacity ? own->locked_asset_capacity * 2 : 64;
+        own->locked_assets = ToriMem_Realloc(
+            ToriMem_Ui(),
+            own->locked_assets,
+            (size_t)own->locked_asset_capacity * sizeof(*own->locked_assets));
+        assert(own->locked_assets);
     }
-    own->kept[own->kept_count] =
-        (struct KeptAsset){ kind, cache_id, Scene_Lock(core->scene, kind, cache_id) };
-    return own->kept[own->kept_count++].id;
+    own->locked_assets[own->locked_asset_count] =
+        (struct KeptAsset){ kind, cache_id, Scene_LockAsset(core->scene, kind, cache_id) };
+    return own->locked_assets[own->locked_asset_count++].id;
 }
 
 SceneId
-GameCore_LoadGraphic(
+GameCore_LoadSprite(
     struct GameCore* core,
     int graphic)
 {
-    return graphic < 0 ? 0 : keep(core, SCENE_SPRITE, graphic);
+    return graphic < 0 ? 0 : lock_for_good(core, SCENE_SPRITE, graphic);
 }
 
 SceneId
@@ -162,22 +165,22 @@ GameCore_LoadFont(
     int font)
 {
     assert(font >= 0);
-    return keep(core, SCENE_FONT, font);
+    return lock_for_good(core, SCENE_FONT, font);
 }
 
 SceneId
-GameCore_ClientSprite(
+GameCore_GetClientSprite(
     struct GameCore* core,
     enum StaticSpriteSlot slot)
 {
     assert(core);
     assert(slot >= 0 && slot < STATIC_SPRITE_COUNT);
-    return GameCore_LoadGraphic(core, core->client_sprites.graphics[slot]);
+    return GameCore_LoadSprite(core, core->client_sprites.cache_ids[slot]);
 }
 
 /* A picture of 2004 has no alpha: what is black there is clear. The fonts want one. */
 static void
-make_solid(
+add_alpha_to_icons(
     struct GameCore* core,
     struct ToriDraw_FontIcon* icons,
     int count)
@@ -195,7 +198,7 @@ make_solid(
         return;
     to = ToriMem_Alloc(ToriMem_Ui(), total * sizeof(*to));
     assert(to);
-    core->client_sprites.solid_icons = to;
+    core->client_sprites.icons_with_alpha = to;
     for( int i = 0; i < count; i++ )
     {
         uint32_t const* const from = icons[i].pixels;
@@ -210,11 +213,11 @@ make_solid(
 
 /* `<img=N>` in any text is the N-th of these. */
 void
-GameCore_SetFontIcons(struct GameCore* core)
+GameCore_InstallFontIcons(struct GameCore* core)
 {
     struct ToriDraw_FontIcon icons[FONT_ICONS_MOST];
-    SceneId const id = GameCore_ClientSprite(core, STATIC_SPRITE_MOD_ICONS);
-    union SceneData const* const data = id ? Scene_Get(core->scene, id) : NULL;
+    SceneId const id = GameCore_GetClientSprite(core, STATIC_SPRITE_MOD_ICONS);
+    union SceneData const* const data = id ? Scene_GetAsset(core->scene, id) : NULL;
     int const count = !data                                  ? 0
                       : data->sprite.count < FONT_ICONS_MOST ? data->sprite.count
                                                              : FONT_ICONS_MOST;
@@ -227,7 +230,7 @@ GameCore_SetFontIcons(struct GameCore* core)
                                                .pixels = data->sprite.frames[i]->pixels_argb,
                                                .scene_id = id,
                                                .frame = i };
-    make_solid(core, icons, count);
+    add_alpha_to_icons(core, icons, count);
     ToriDraw_FontSetIcons(icons, count);
     core->client_sprites.has_font_icons = count > 0;
 }
@@ -236,6 +239,6 @@ void
 GameCore_FreeClientSprites(struct GameCore* core)
 {
     ToriDraw_FontSetIcons(NULL, 0);
-    ToriMem_Free(ToriMem_Ui(), core->client_sprites.kept);
-    ToriMem_Free(ToriMem_Ui(), core->client_sprites.solid_icons);
+    ToriMem_Free(ToriMem_Ui(), core->client_sprites.locked_assets);
+    ToriMem_Free(ToriMem_Ui(), core->client_sprites.icons_with_alpha);
 }

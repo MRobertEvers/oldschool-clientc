@@ -18,15 +18,15 @@ struct SoundDevice
     int block_frames;
 
     /* The thread's, read when it is gone. */
-    int blocks;
-    int late; /* came more than half a block late: silence may have been heard */
+    int block_count;
+    int late_blocks; /* came more than half a block late: silence may have been heard */
     Uint64 last_at;
-    Uint64 longest;
+    Uint64 longest_block;
 };
 
 /* The device's thread. */
 static void
-mix(
+fill_audio_block(
     void* user,
     Uint8* out,
     int bytes)
@@ -40,10 +40,10 @@ mix(
     assert(frames <= d->block_frames); /* or the mixer would allocate */
     ToriRS_Mixer_Render(&d->mixer, (int16_t*)(void*)out, frames);
     took = SDL_GetPerformanceCounter() - began;
-    d->longest = took > d->longest ? took : d->longest;
-    d->late += d->blocks > 0 && began - d->last_at > block * 3 / 2;
+    d->longest_block = took > d->longest_block ? took : d->longest_block;
+    d->late_blocks += d->block_count > 0 && began - d->last_at > block * 3 / 2;
     d->last_at = began;
-    d->blocks++;
+    d->block_count++;
 }
 
 struct SoundDevice*
@@ -55,7 +55,7 @@ SoundDevice_Open(void)
         .format = AUDIO_S16SYS,
         .channels = TORIRS_AUDIO_CHANNELS,
         .samples = BLOCK_FRAMES,
-        .callback = mix,
+        .callback = fill_audio_block,
         .userdata = d,
     };
     SDL_AudioSpec have;
@@ -85,10 +85,10 @@ SoundDevice_Close(struct SoundDevice* d)
         DEVICE,
         "sound: %d blocks of %d, the longest %.2f ms, %d late; %d voices, %d of them for want of "
         "room\n",
-        d->blocks,
+        d->block_count,
         d->block_frames,
-        (double)d->longest * 1000.0 / (double)SDL_GetPerformanceFrequency(),
-        d->late,
+        (double)d->longest_block * 1000.0 / (double)SDL_GetPerformanceFrequency(),
+        d->late_blocks,
         d->mixer.stats.voices_started,
         d->mixer.stats.voices_stolen);
     ToriRS_Mixer_Free(&d->mixer);
@@ -96,14 +96,14 @@ SoundDevice_Close(struct SoundDevice* d)
 }
 
 int
-SoundDevice_BlockFrames(struct SoundDevice const* d)
+SoundDevice_GetBlockFrames(struct SoundDevice const* d)
 {
     assert(d);
     return d->block_frames;
 }
 
 void
-SoundDevice_Submit(
+SoundDevice_SubmitCommands(
     struct SoundDevice* d,
     struct ToriRS_AudioCommand const* commands,
     int count)
@@ -117,7 +117,7 @@ SoundDevice_Submit(
 
 /* As v3's asset_load, without its copy: Scene keeps them. */
 void
-SoundDevice_Samples(
+SoundDevice_AddSamples(
     struct SoundDevice* d,
     SceneId id,
     struct ToriDraw_Sound const* data)
@@ -149,5 +149,5 @@ SoundDevice_Samples(
 }
 
 void
-SoundDevice_Frame(struct SoundDevice* d)
+SoundDevice_Update(struct SoundDevice* d)
 {}

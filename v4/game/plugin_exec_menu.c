@@ -24,7 +24,7 @@ _Static_assert(
 /* RuneLite's number for what a row does: plugins of players are written with those. -1: it has
  * none. */
 static int
-runelite_type(
+to_runelite_action(
     struct GameCore const* core,
     int action,
     bool if3)
@@ -117,7 +117,7 @@ fill_component_row(
         row->slot = pick->secondary_id;
         row->target_id = pick->tertiary_id;
     }
-    row->type = runelite_type(core, row->action, on.is_if3);
+    row->type = to_runelite_action(core, row->action, on.is_if3);
     if( row->type == 57 || row->type == 24 )
         row->identifier = option->action_index >= 0 ? option->action_index + 1 : 0;
     else if( cell )
@@ -149,7 +149,7 @@ fill_row(
         fill_component_row(core, option, row);
         return;
     }
-    row->type = runelite_type(core, row->action, true);
+    row->type = to_runelite_action(core, row->action, true);
     if( pick->kind == UI_MINIMENU_PICK_NPC )
     {
         struct WorldEntity_NPC const* const npc =
@@ -293,7 +293,7 @@ menu_shown(
 /* ---- told ---- */
 
 void
-GameCore_PluginsBuildMenu(
+GameCore_LetPluginsEditMenu(
     struct GameCore* core,
     struct UIMinimenu* menu,
     bool hover)
@@ -315,7 +315,7 @@ GameCore_PluginsBuildMenu(
 }
 
 bool
-GameCore_GivePluginsMenuRow(
+GameCore_SendMenuOptionToPlugins(
     struct GameCore* core,
     struct UIMinimenuOption const* option,
     int x,
@@ -341,7 +341,7 @@ GameCore_GivePluginsMenuRow(
     (void)PluginHost_WidgetOperation(
         core->plugins->host,
         on.owner,
-        GameCore_PluginWidget(core, pick->node_index),
+        GameCore_MakeWidgetRef(core, pick->node_index),
         on.operation,
         option->action_index + 1);
     return true;

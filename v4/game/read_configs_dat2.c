@@ -26,10 +26,10 @@ static int const k_groups[] = {
 /* Where the bar stands, by the time each part takes. */
 enum
 {
-    PERCENT_STORE = 5,
-    PERCENT_STORE_UNPACKED = 45,
-    PERCENT_GROUPS = 60,
-    PERCENT_TABLES = 90
+    PERCENT_AFTER_STORE_READ = 5,
+    PERCENT_AFTER_STORE_UNPACKED = 45,
+    PERCENT_AFTER_GROUPS = 60,
+    PERCENT_AFTER_TABLES = 90
 };
 
 struct Task_ReadConfigs
@@ -44,18 +44,19 @@ struct Task_ReadConfigs
 };
 
 static int
-store_percent(struct Task_ReadConfigs const* self)
+calculate_store_percent(struct Task_ReadConfigs const* self)
 {
     uint64_t unpacked;
     uint64_t raw;
 
     CfgStore_StagedBytes(self->store, &unpacked, &raw);
-    return PERCENT_STORE + (int)(unpacked * (PERCENT_STORE_UNPACKED - PERCENT_STORE) /
-                                 CfgStore_ContainersBytes(&self->containers));
+    return PERCENT_AFTER_STORE_READ +
+           (int)(unpacked * (PERCENT_AFTER_STORE_UNPACKED - PERCENT_AFTER_STORE_READ) /
+                 CfgStore_ContainersBytes(&self->containers));
 }
 
 static void
-keep_store(struct Task_ReadConfigs* self)
+install_store(struct Task_ReadConfigs* self)
 {
     CacheProvider_SetCfgStore(self->reader->provider, CfgStore_StagedFinish(self->store, NULL));
     self->store = NULL;
@@ -76,7 +77,7 @@ check_groups(struct Dat2GroupCache* groups)
 }
 
 static void
-start_tables(struct Task_ReadConfigs* self)
+start_table_loads(struct Task_ReadConfigs* self)
 {
     struct CacheReader* const r = self->reader;
     struct ToriRS_Task* const tables[] = {
@@ -105,10 +106,10 @@ read_step(
     self->store = CfgStore_StagedNew(&self->containers, CacheProvider_Profile(r->provider));
     do
     {
-        r->configs_percent = store_percent(self);
+        r->configs_percent = calculate_store_percent(self);
         TASK_YIELD_BEFORE(self, LEDGER_CONFIG, 1);
     } while( !CfgStore_StagedStep(self->store) );
-    keep_store(self);
+    install_store(self);
 
     /* Together: over a network one after the other would be a wait for each. */
     for( int i = 0; i < GROUPS; i++ )
@@ -118,18 +119,18 @@ read_step(
             &self->pending);
     while( self->pending > 0 )
     {
-        r->configs_percent =
-            PERCENT_TABLES - self->pending * (PERCENT_TABLES - PERCENT_GROUPS) / GROUPS;
+        r->configs_percent = PERCENT_AFTER_TABLES -
+                             self->pending * (PERCENT_AFTER_TABLES - PERCENT_AFTER_GROUPS) / GROUPS;
         TASK_AWAIT_COUNT_DROP(self, TORIRS_TASK_WAIT_JOIN, &self->pending);
     }
     check_groups(r->mounts.dat2_bc->group_cache);
     Configs_SetGroupCache(self->configs, r->mounts.dat2_bc->group_cache);
 
-    r->configs_percent = PERCENT_TABLES;
+    r->configs_percent = PERCENT_AFTER_TABLES;
     /* The splats' and the bars' sprites, and the soundscapes' loops, come with them. */
-    start_tables(self);
+    start_table_loads(self);
     TASK_AWAIT_TASKS(self, self->pending);
-    CacheReader_GiveTablesToConfigs(r, self->configs);
+    CacheReader_SetConfigsTables(r, self->configs);
     r->configs_percent = 100;
     PT_END(&self->pt);
 }

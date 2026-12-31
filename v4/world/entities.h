@@ -11,7 +11,7 @@
  *     for( int at = -1; (npc = GameWorld_NextNpc(w, &at)); )
  *
  * `at` is its place. It stays the same as long as the entity is there; the place of a loc, of an
- * item and of a graphic is good until its map changes. Looks (looks.h) name entities by it.
+ * item and of a graphic is good until its map changes. Looks (entity_models.h) name entities by it.
  */
 #include <stdbool.h>
 

@@ -14,9 +14,9 @@
 #include "configs/configs.h"
 #include "cs1vm/cs1_opcode.h"
 #include "game/core.h"
-#include "game/frame_changes.h"
+#include "game/gameframe_changes.h"
 #include "game/interface_changes.h"
-#include "interface/frame.h"
+#include "interface/gameframe.h"
 #include "interface/interface.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
@@ -64,12 +64,12 @@ open_all(void)
 {
     int count = 0;
 
-    CHECK(GameCore_HasOldInterfaces(g_core));
-    GameCore_OpenFrame(g_core);
+    CHECK(GameCore_Is2004Interface(g_core));
+    GameCore_CreateGameframe(g_core);
     for( int place = 1; place < 65535; place++ )
-        if( Configs_ComponentNumber(g_core->configs, place) == (place << 16 | place) )
+        if( Configs_TranslateComponentId(g_core->configs, place) == (place << 16 | place) )
         {
-            GameCore_OpenInterface(g_core, Interface_FrameSlot(FRAME_SLOT_MAIN), place, 0);
+            GameCore_OpenInterface(g_core, Interface_GetGameframeSlotId(FRAME_SLOT_MAIN), place, 0);
             count++;
         }
     CHECK(count > 100);
@@ -87,7 +87,7 @@ static int const k_operands[OPCODES] = {
 static void
 count_opcodes(int used[OPCODES])
 {
-    struct UITree const* const tree = Interface_Tree(g_core->interface);
+    struct UITree const* const tree = Interface_GetTree(g_core->interface);
 
     for( int i = 0; i < tree->cs1_scripts.count; i++ )
     {
@@ -158,7 +158,7 @@ push_own(
 static void
 find_grid(void)
 {
-    struct UITree const* const tree = Interface_Tree(g_core->interface);
+    struct UITree const* const tree = Interface_GetTree(g_core->interface);
 
     for( int32_t node = 0; node < (int32_t)tree->component_count && !g_grid; node++ )
         if( !UITree_CompFreed(tree, node) && UITree_CompType(tree, node) == UIELEM_RS_INV )
@@ -196,7 +196,7 @@ test_what_is_read(void)
             &g_core->varps,
             &g_core->stats);
         for( unsigned kind = 1; kind < CONDITION_COMPONENTS; kind <<= 1 )
-            CHECK(Conditions_Read(&alone, kind) == (k_reads[op] == kind));
+            CHECK(Conditions_DependOn(&alone, kind) == (k_reads[op] == kind));
         UITree_Free(tree);
     }
     printf("ok   what each opcode reads\n");
@@ -218,7 +218,7 @@ change_something(int how)
         GameCore_SetVarp(g_core, (int)dice(320), (int)dice(3) ? (int)dice(4) : big);
         break;
     case 2:
-        GameCore_SetVarpAtOnce(g_core, (int)dice(320), (int)dice(2));
+        GameCore_SetVarpOptimistic(g_core, (int)dice(320), (int)dice(2));
         break;
     case 3:
         GameCore_SetRunEnergy(g_core, (int)dice(101), big);
@@ -235,10 +235,10 @@ change_something(int how)
         break;
     }
     case 6:
-        /* As he walks: who sees him move tells (GameCore_StepFrame). */
+        /* As he walks: who sees him move tells (GameCore_StepGameframe). */
         g_core->stats.coord_x = 3000 + (int)dice(400);
         g_core->stats.coord_z = 3000 + (int)dice(400);
-        Conditions_Tell(&g_core->conditions, CONDITION_PLACE);
+        Conditions_MarkChanged(&g_core->conditions, CONDITION_PLACE);
         break;
     case 7:
         GameCore_SyncVarps(g_core);
@@ -267,7 +267,7 @@ has_number(
 static int
 check_all(void)
 {
-    struct UITree const* const tree = Interface_Tree(g_core->interface);
+    struct UITree const* const tree = Interface_GetTree(g_core->interface);
 
     for( int i = 0; i < tree->cs1_scripts.count; i++ )
     {
@@ -285,7 +285,7 @@ check_all(void)
 static uint64_t
 sum_of_all(void)
 {
-    struct UITree const* const tree = Interface_Tree(g_core->interface);
+    struct UITree const* const tree = Interface_GetTree(g_core->interface);
     uint64_t sum = 0;
 
     for( int i = 0; i < tree->cs1_scripts.count; i++ )
@@ -346,10 +346,10 @@ main(void)
     find_grid();
     test_what_is_read();
     for( int op = 1; op < OPCODES; op++ )
-        push_own(Interface_Tree(g_core->interface), op);
+        push_own(Interface_GetTree(g_core->interface), op);
     RS_CS1Host_Init(
         &g_v3,
-        Interface_Tree(g_core->interface),
+        Interface_GetTree(g_core->interface),
         Configs_Provider(g_core->configs),
         &g_core->invs,
         &g_core->varps,

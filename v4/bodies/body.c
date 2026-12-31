@@ -22,9 +22,9 @@ enum
 struct Body
 {
     int const* steps;
-    int count;
-    struct ToriDraw_Scene* drawn;
-    int step_at; /* the next step */
+    int steps_size;
+    struct ToriDraw_Scene* draw_scene;
+    int next_step; /* the next step */
     int vertices_this_turn;
     /* One for each STEP_ADD_MODEL, in their order. */
     int* input_model_ids;
@@ -42,10 +42,20 @@ struct Body
 };
 
 int const k_body_step_numbers[STEPS] = {
-    [STEP_ADD_MODEL] = 1,  [STEP_JOIN] = 1,       [STEP_COLOUR] = 2, [STEP_TEXTURE] = 2,
-    [STEP_ONE_COLOUR] = 1, [STEP_TURN] = 1,       [STEP_SIZE] = 3,   [STEP_MOVE] = 3,
-    [STEP_POSED_TURN] = 1, [STEP_POSED_SIZE] = 3, [STEP_LIGHT] = 3,  [STEP_LIGHT_HEAD] = 1,
-    [STEP_FLAGS] = 1,      [STEP_ICON] = 7,
+    [STEP_ADD_MODEL] = 1,
+    [STEP_MERGE] = 1,
+    [STEP_REPLACE_COLOUR] = 2,
+    [STEP_REPLACE_TEXTURE] = 2,
+    [STEP_SET_COLOUR] = 1,
+    [STEP_ROTATE] = 1,
+    [STEP_SCALE] = 3,
+    [STEP_MOVE] = 3,
+    [STEP_ROTATE_AFTER_POSE] = 1,
+    [STEP_SCALE_AFTER_POSE] = 3,
+    [STEP_LIGHT] = 3,
+    [STEP_LIGHT_HEAD] = 1,
+    [STEP_FLAGS] = 1,
+    [STEP_ICON] = 7,
 };
 
 static int
@@ -57,7 +67,7 @@ find_next_step(
 }
 
 static bool
-is_valid_texture(int id)
+is_texture_id(int id)
 {
     return id >= 0 && id < TORIDRAW_TEXTURE_ID_CAPACITY;
 }
@@ -91,8 +101,8 @@ Body_New(
     assert(steps);
     assert(drawn);
     b->steps = steps;
-    b->count = count;
-    b->drawn = drawn;
+    b->steps_size = count;
+    b->draw_scene = drawn;
     for( int step_at = 0; step_at < count; step_at = find_next_step(b, step_at) )
         input_models += steps[step_at] == STEP_ADD_MODEL;
     b->input_model_ids =
@@ -105,7 +115,7 @@ Body_New(
     for( int step_at = 0; step_at < count; step_at = find_next_step(b, step_at) )
         if( steps[step_at] == STEP_ADD_MODEL )
             b->input_model_ids[b->input_model_count++] = steps[step_at + 1];
-        else if( steps[step_at] == STEP_TEXTURE && is_valid_texture(steps[step_at + 2]) )
+        else if( steps[step_at] == STEP_REPLACE_TEXTURE && is_texture_id(steps[step_at + 2]) )
             set_bit(b->textures, steps[step_at + 2]);
     return b;
 }
@@ -135,7 +145,7 @@ Body_SetModel(
     assert(model);
     b->input_models[i] = model;
     for( int face = 0; model->face_textures && face < model->face_count; face++ )
-        if( is_valid_texture((int)model->face_textures[face]) )
+        if( is_texture_id((int)model->face_textures[face]) )
             set_bit(b->textures, (int)model->face_textures[face]);
 }
 
@@ -160,7 +170,7 @@ Body_DisableTexture(
     int texture)
 {
     assert(b);
-    assert(is_valid_texture(texture));
+    assert(is_texture_id(texture));
     set_bit(b->disabled_textures, texture);
     b->has_disabled_textures = true;
 }
@@ -189,7 +199,7 @@ remove_disabled_textures(
     struct ToriDraw_Model* model)
 {
     for( int i = 0; b->has_disabled_textures && model->face_textures && i < model->face_count; i++ )
-        if( is_valid_texture((int)model->face_textures[i]) &&
+        if( is_texture_id((int)model->face_textures[i]) &&
             has_bit(b->disabled_textures, (int)model->face_textures[i]) )
             model->face_textures[i] = (faceint_t)-1;
 }
@@ -243,7 +253,7 @@ draw_icon(
 
     ToriDraw_ModelSetBoundsCylinder(model);
     sprite = ToriDraw_SpriteNewFromObjIconRaster(
-        b->drawn,
+        b->draw_scene,
         ToriDraw_ModelHandleOwned(model),
         step[1],
         step[2],
@@ -302,37 +312,37 @@ run_step(
         add_work_model(b, b->input_models[b->next_input_model]);
         b->input_models[b->next_input_model++] = NULL;
         break;
-    case STEP_JOIN:
+    case STEP_MERGE:
         merge_models(b, step[1]);
         break;
-    case STEP_COLOUR:
+    case STEP_REPLACE_COLOUR:
         ToriDraw_ModelRecolor(model, step[1], step[2]);
         break;
-    case STEP_TEXTURE:
+    case STEP_REPLACE_TEXTURE:
         ToriDraw_ModelRetexture(model, step[1], step[2]);
         break;
-    case STEP_ONE_COLOUR:
+    case STEP_SET_COLOUR:
         ToriDraw_ModelSetAllFaceColors(model, (hsl16_t)step[1]);
         break;
     case STEP_MIRROR:
         ToriDraw_ModelMirror(model);
         break;
-    case STEP_TURN:
+    case STEP_ROTATE:
         ToriDraw_ModelOrient(model, step[1]);
         break;
-    case STEP_SIZE:
+    case STEP_SCALE:
         ToriDraw_ModelScale(model, step[1], step[2], step[3]);
         break;
     case STEP_MOVE:
         ToriDraw_ModelTranslate(model, step[1], step[2], step[3]);
         break;
-    case STEP_POSED_TURN:
+    case STEP_ROTATE_AFTER_POSE:
         ToriDraw_ModelSetPostOrient(model, step[1]);
         break;
-    case STEP_POSED_SIZE:
+    case STEP_SCALE_AFTER_POSE:
         ToriDraw_ModelSetPostResize(model, step[1], step[2], step[3]);
         break;
-    case STEP_REST:
+    case STEP_SET_REST_POSE:
         capture_rest_pose(model);
         break;
     case STEP_LIGHT:
@@ -355,14 +365,14 @@ bool
 Body_RunSteps(struct Body* b)
 {
     assert(b);
-    for( ; b->step_at < b->count; b->step_at = find_next_step(b, b->step_at) )
+    for( ; b->next_step < b->steps_size; b->next_step = find_next_step(b, b->next_step) )
     {
         if( b->vertices_this_turn > VERTICES_PER_TURN )
         {
             b->vertices_this_turn = 0;
             return true;
         }
-        b->vertices_this_turn += run_step(b, b->steps + b->step_at);
+        b->vertices_this_turn += run_step(b, b->steps + b->next_step);
     }
     return false;
 }
@@ -373,7 +383,7 @@ Body_TakeModel(struct Body* b)
     struct ToriDraw_Model* model;
 
     assert(b);
-    assert(b->step_at == b->count);
+    assert(b->next_step == b->steps_size);
     assert(!b->is_taken);
     assert(!b->icon);
     assert(b->work_model_count <= 1);
@@ -390,7 +400,7 @@ Body_TakeIcon(struct Body* b)
     struct ToriDraw_Sprite* icon;
 
     assert(b);
-    assert(b->step_at == b->count);
+    assert(b->next_step == b->steps_size);
     assert(b->icon);
     icon = b->icon;
     b->icon = NULL;

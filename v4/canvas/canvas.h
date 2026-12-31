@@ -20,7 +20,7 @@
 
 #include <stdbool.h>
 
-struct CanvasAsk
+struct CanvasConstraints
 {
     int window_width; /* the game's part of the window, in pixels of the display */
     int window_height;
@@ -31,12 +31,12 @@ struct CanvasAsk
     int strip_width;
     bool fixed;
     /* ---- the player's settings ---- */
-    int percent;        /* interface scaling: 100 and up */
-    bool counts_points; /* what that is of: 100 is a point of the window, and not a pixel */
+    int percent;            /* interface scaling: 100 and up */
+    bool percent_of_points; /* what that is of: 100 is a point of the window, and not a pixel */
     enum ClientScaleFit fit;
     enum ClientScaleFilter filter; /* of the finished picture */
-    int most_width;                /* of the buffer. 0: no limit */
-    int most_height;
+    int max_width;                 /* of the buffer. 0: no limit */
+    int max_height;
 };
 
 struct Canvas
@@ -48,16 +48,18 @@ struct Canvas
      * small for it. */
     int window_width;
     int window_height;
-    int shown_percent; /* the interface scaling that this is */
+    int actual_percent; /* the interface scaling that this is */
     /* It is not the one that was chosen, because ... */
-    bool lowered_to_fit; /* the window has no room for the gameframe */
-    bool limited;        /* the buffer may not be larger */
-    bool rounded;        /* only whole multiples are wanted */
+    bool lowered_to_fit;      /* the window has no room for the gameframe */
+    bool lowered_to_max_size; /* the buffer may not be larger */
+    bool rounded_to_whole;    /* only whole multiples are wanted */
 };
 
+/* The canvas size, the window size it needs, and the interface scaling, for these constraints.
+ * No state. */
 struct Canvas
-Canvas_Fit(struct CanvasAsk const* ask);
-/* Where such a window has the picture, and how many pixels the renderer fills. */
+Canvas_CalculateSize(struct CanvasConstraints const* ask);
+/* Where a window of this size shows the canvas, and how many pixels the renderer fills. */
 struct ClientScalePresent
 Canvas_PlaceInWindow(
     struct Canvas const* canvas,

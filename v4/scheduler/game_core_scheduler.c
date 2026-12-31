@@ -9,24 +9,24 @@
 enum
 {
     /* The platform has its turn when no Task can go on, or when so many requests are asked for. */
-    READS_TOGETHER = 32,
+    MAX_READS_PER_PUMP = 32,
     /* Or when the uploads among them are taken to last so long: else, while Tasks have work for all
      * of the frame, it would have its turn once in it. */
-    UPLOADS_TOGETHER_US = 1000,
+    MAX_UPLOAD_US_PER_PUMP = 1000,
     /* What a piece is taken to cost while its kind has not been measured twice. */
-    FIRST_US = 500,
-    PRICE_READINGS = 16,
+    DEFAULT_COST_US = 500,
+    COST_SAMPLES = 16,
     /* The number of a slow read, in its `pending`: none of the platform's. */
     FIRST_BLOCKED_READ_NUMBER = IO_PLATFORM_NUMBERS
 };
 
 /* What a kind of piece costs: the second largest of its last readings, so that one outlier changes
  * nothing, and two dear ones in a row are believed at once. */
-struct Price
+struct WorkCost
 {
-    float us_per_amount[PRICE_READINGS];
-    uint32_t readings;
-    float price;
+    float us_per_amount[COST_SAMPLES];
+    uint32_t sample_count;
+    float us_per_unit;
     /* since the start, for the telemetry */
     uint64_t sum_us;
     uint32_t longest_us;
@@ -49,7 +49,7 @@ struct Strand
 /* A Task that can go on, or a sealed one, and what it goes on with. */
 struct Piece
 {
-    struct TaskReady* place; /* NULL: there is none */
+    struct TaskReady* ready; /* NULL: there is none */
     bool sealed;
     int kind;
     uint32_t amount;
@@ -68,20 +68,20 @@ struct GameCoreScheduler
     struct SchedulerHost host;
     bool frame_locked;
     bool running;
-    bool cleared; /* GameCoreScheduler_Clear */
+    bool cleared; /* GameCoreScheduler_FreeTasks */
     struct ToriRS_TaskQueue* tasks;
     struct ToriRS_TriggerState triggers;
     struct ToriRS_Pass* pass;
     struct IoQueue* io; /* the main loop's; the pass's door is in it. NULL before the first frame */
-    int asked_again;    /* of the queue: requests that the platform is to look at once more */
+    int retried_requests; /* of the queue: requests that the platform is to look at once more */
     /* What it was called for last: how much of which kind (amount 0: nothing); LEDGER_NO_KIND, of
      * several; and when that was. */
-    struct ToriRS_Unit asked;
-    uint64_t asked_us;
+    struct ToriRS_Unit platform_work;
+    uint64_t platform_called_us;
     /* Of the requests that it has not seen yet so many are weighed, and the uploads among them are
      * taken to cost so much; and those of further turns, which only fill spare time. */
-    int weighed;
-    uint64_t submitted_us;
+    int counted_requests;
+    uint64_t queued_upload_us;
     uint64_t spare_us;
     /* The turn of a sealed Task, which GameCore gives. Then the loop goes on as if it had not
      * stopped: with the kinds that did not fit. */
@@ -97,14 +97,14 @@ struct GameCoreScheduler
     uint32_t frame; /* TaskReady::turn is the last in which it had a turn; 0: it has not begun */
     /* From _VisitAll until all are visited: the age of the youngest that is visited (one that comes
      * meanwhile has its visit in the next frame). 0: it does not. */
-    uint64_t visit_to;
-    uint32_t visits_us;
-    uint32_t turns; /* since the start */
-    bool busy;
-    struct SchedulerTurn longest;
+    uint64_t guaranteed_age;
+    uint32_t guaranteed_turns_us;
+    uint32_t turn_count; /* since the start */
+    bool had_work;
+    struct SchedulerTurn longest_turn;
     char longest_name[32]; /* the Task may be gone */
 
-    struct Price prices[LEDGER_KIND_COUNT];
+    struct WorkCost costs[LEDGER_KIND_COUNT];
 };
 
 /* ---- made and freed --------------------------------------------------------------------- */
@@ -144,7 +144,7 @@ free_tasks(struct ToriRS_TaskQueue* tasks)
 }
 
 void
-GameCoreScheduler_Clear(struct GameCoreScheduler* s)
+GameCoreScheduler_FreeTasks(struct GameCoreScheduler* s)
 {
     assert(s);
     assert(!s->running);
@@ -157,7 +157,7 @@ GameCoreScheduler_Clear(struct GameCoreScheduler* s)
     s->tasks->sealed = NULL;
     s->sealed_turn_is_pending = false;
     s->cleared = true;
-    s->busy = false;
+    s->had_work = false;
 }
 
 void
@@ -165,7 +165,7 @@ GameCoreScheduler_Free(struct GameCoreScheduler* s)
 {
     if( !s )
         return;
-    GameCoreScheduler_Clear(s);
+    GameCoreScheduler_FreeTasks(s);
     assert(!s->strands && "strands are freed before the scheduler");
     ToriRS_Trigger_Retire(&s->next_frame);
     ToriRS_TaskQueue_Free(s->tasks);
@@ -174,18 +174,18 @@ GameCoreScheduler_Free(struct GameCoreScheduler* s)
 }
 
 void
-GameCoreScheduler_Start(
+GameCoreScheduler_StartTask(
     struct GameCoreScheduler* s,
     struct ToriRS_Task* task)
 {
     assert(s);
     assert(task);
-    assert(!s->cleared && "nothing is posted after GameCoreScheduler_Clear");
+    assert(!s->cleared && "nothing is posted after GameCoreScheduler_FreeTasks");
     ToriRS_TaskQueue_Add(s->tasks, task);
 }
 
 void
-GameCoreScheduler_Cancel(
+GameCoreScheduler_CancelTask(
     struct GameCoreScheduler* s,
     struct ToriRS_Task* task)
 {
@@ -256,7 +256,7 @@ Strand_Free(struct Strand* strand)
         {
             for( task = s->tasks->head; task->join != &strand->count; task = task->next )
                 ;
-            GameCoreScheduler_Cancel(s, task);
+            GameCoreScheduler_CancelTask(s, task);
         }
     for( at = &s->strands; *at != strand; at = &(*at)->next )
         assert(*at);
@@ -265,13 +265,13 @@ Strand_Free(struct Strand* strand)
 }
 
 void
-Strand_Post(
+Strand_PostTask(
     struct Strand* strand,
     struct ToriRS_Task* task)
 {
     assert(strand);
     assert(task);
-    assert(!strand->scheduler->cleared && "nothing is posted after GameCoreScheduler_Clear");
+    assert(!strand->scheduler->cleared && "nothing is posted after GameCoreScheduler_FreeTasks");
     ToriRS_TaskQueue_AddParallelPoolSubTask(strand->tasks, task, &strand->count);
 }
 
@@ -287,7 +287,7 @@ now_us(struct GameCoreScheduler const* s)
 
 /* `task` waits. */
 static void
-stop_client(
+abort_on_waiting_task(
     struct Strand const* strand,
     struct ToriRS_Task const* task)
 {
@@ -309,7 +309,7 @@ stop_client(
 }
 
 static void
-stop_flood(
+abort_on_endless_strand(
     struct Strand const* strand,
     struct ToriRS_Task const* next)
 {
@@ -344,9 +344,9 @@ Strand_RunUntil(
             ToriRS_TaskQueue_RunTask(strand->tasks, s->pass, strand->tasks->head);
 
         if( step == TORIRS_STEP_WAIT )
-            stop_client(strand, strand->tasks->head);
+            abort_on_waiting_task(strand, strand->tasks->head);
         if( ++ran == STRAND_MOST && strand->tasks->head )
-            stop_flood(strand, strand->tasks->head);
+            abort_on_endless_strand(strand, strand->tasks->head);
         if( until_us != UINT64_MAX && now_us(s) >= until_us )
             break;
     }
@@ -355,13 +355,13 @@ Strand_RunUntil(
 }
 
 void
-Strand_Run(struct Strand* strand)
+Strand_RunAll(struct Strand* strand)
 {
     (void)Strand_RunUntil(strand, UINT64_MAX);
 }
 
 int
-Strand_Count(struct Strand const* strand)
+Strand_CountTasks(struct Strand const* strand)
 {
     assert(strand);
     return strand->count;
@@ -370,53 +370,53 @@ Strand_Count(struct Strand const* strand)
 /* ---- what a piece costs ------------------------------------------------------------------ */
 
 static uint64_t
-cost_us(
+estimate_cost_us(
     struct GameCoreScheduler const* s,
     struct Piece const* piece)
 {
-    struct Price const* const price = &s->prices[piece->kind];
+    struct WorkCost const* const price = &s->costs[piece->kind];
 
-    if( price->readings < 2 )
-        return FIRST_US;
-    return (uint64_t)(price->price * (float)piece->amount + 0.5f);
+    if( price->sample_count < 2 )
+        return DEFAULT_COST_US;
+    return (uint64_t)(price->us_per_unit * (float)piece->amount + 0.5f);
 }
 
 static void
-learn(
+record_cost(
     struct GameCoreScheduler* s,
     struct Piece const* piece,
     uint32_t us)
 {
-    struct Price* const price = &s->prices[piece->kind];
+    struct WorkCost* const price = &s->costs[piece->kind];
     float const reading = (float)us / (float)piece->amount;
     float most = 0.0f;
 
-    price->us_per_amount[price->readings++ % PRICE_READINGS] = reading;
-    price->price = 0.0f;
-    for( uint32_t i = 0; i < PRICE_READINGS && i < price->readings; i++ )
+    price->us_per_amount[price->sample_count++ % COST_SAMPLES] = reading;
+    price->us_per_unit = 0.0f;
+    for( uint32_t i = 0; i < COST_SAMPLES && i < price->sample_count; i++ )
     {
         float const one = price->us_per_amount[i];
 
         if( one >= most )
         {
-            price->price = most;
+            price->us_per_unit = most;
             most = one;
         }
-        else if( one > price->price )
-            price->price = one;
+        else if( one > price->us_per_unit )
+            price->us_per_unit = one;
     }
 }
 
 /* Which one it is, down to the Task that it waits for: before the turn, after which it may be
  * gone. */
 static char const*
-name_of(struct Piece const* piece)
+find_task_name(struct Piece const* piece)
 {
     struct ToriRS_Task const* task;
 
     if( piece->sealed )
         return "sealed";
-    task = TASK_READY_OF(piece->place, struct ToriRS_Task, ready);
+    task = TASK_READY_OF(piece->ready, struct ToriRS_Task, ready);
     while( task->inline_child )
         task = task->inline_child;
     return task->name;
@@ -425,8 +425,8 @@ name_of(struct Piece const* piece)
 /* What only says where the time went: behind TORI_TELEM_ON(PACER), and so not in a build without
  * telemetry (make TELEMETRY=0). */
 static void
-tally(
-    struct Price* price,
+count_cost(
+    struct WorkCost* price,
     char const* name,
     uint32_t us)
 {
@@ -439,16 +439,16 @@ tally(
 }
 
 static void
-tally_turn(
+count_turn(
     struct GameCoreScheduler* s,
     struct Piece const* piece,
     char const* name,
     uint32_t us)
 {
-    tally(&s->prices[piece->kind], name, us);
-    if( us <= s->longest.us )
+    count_cost(&s->costs[piece->kind], name, us);
+    if( us <= s->longest_turn.us )
         return;
-    s->longest = (struct SchedulerTurn){ NULL, piece->kind, piece->amount, us };
+    s->longest_turn = (struct SchedulerTurn){ NULL, piece->kind, piece->amount, us };
     strcpy(s->longest_name, name);
 }
 
@@ -499,18 +499,18 @@ GameCoreScheduler_RetryRead(
     struct ToriRS_IOItem* item;
 
     assert(s);
-    item = IoQueue_Find(s->io, number);
+    item = IoQueue_FindRequest(s->io, number);
     if( !item )
         return;
-    item->pending = IO_DO;
-    s->asked_again++;
+    item->pending = IO_REQUESTED;
+    s->retried_requests++;
 }
 
 /* ---- the queue of requests ---- */
 
 /* Tasks have pointers into it: it is the same one for as long as there are Tasks. */
 static void
-use_queue(
+set_io_queue(
     struct GameCoreScheduler* s,
     struct IoQueue* io)
 {
@@ -532,21 +532,22 @@ is_upload(struct ToriRS_IOItem const* item)
  * asks for several, one a turn, would ask for more than fit. True: there was one. Then the turn
  * says nothing of what that costs; the platform's turn will. */
 static bool
-weigh_uploads(
+count_upload_time(
     struct GameCoreScheduler* s,
     bool first_turn)
 {
     struct ToriRS_IODoor const* const door = s->pass->door;
     bool found = false;
 
-    for( ; s->weighed < door->active_count; s->weighed++ )
-        if( is_upload(door->active[s->weighed]) )
+    for( ; s->counted_requests < door->active_count; s->counted_requests++ )
+        if( is_upload(door->active[s->counted_requests]) )
         {
-            struct ToriRS_Unit const unit = IoQueue_UnitOf(door->active[s->weighed]);
+            struct ToriRS_Unit const unit =
+                IoQueue_GetUploadCost(door->active[s->counted_requests]);
             uint64_t const cost =
-                cost_us(s, &(struct Piece){ .kind = unit.kind, .amount = unit.amount });
+                estimate_cost_us(s, &(struct Piece){ .kind = unit.kind, .amount = unit.amount });
 
-            s->submitted_us += cost;
+            s->queued_upload_us += cost;
             s->spare_us += first_turn ? 0 : cost;
             found = true;
         }
@@ -554,38 +555,38 @@ weigh_uploads(
 }
 
 static void
-add_asked(
+count_platform_work(
     struct GameCoreScheduler* s,
     struct ToriRS_IOItem const* item)
 {
     struct ToriRS_Unit const unit =
-        is_upload(item) ? IoQueue_UnitOf(item) : (struct ToriRS_Unit){ LEDGER_READ, 1 };
+        is_upload(item) ? IoQueue_GetUploadCost(item) : (struct ToriRS_Unit){ LEDGER_READ, 1 };
 
     /* What the other requests of v4's own cost is not learned. */
-    if( s->asked.amount == 0 )
-        s->asked.kind = unit.kind;
-    if( s->asked.kind != unit.kind || (IoQueue_IsOwn(item) && !is_upload(item)) )
-        s->asked.kind = LEDGER_NO_KIND;
-    s->asked.amount += unit.amount;
+    if( s->platform_work.amount == 0 )
+        s->platform_work.kind = unit.kind;
+    if( s->platform_work.kind != unit.kind || (IoQueue_IsV4Kind(item) && !is_upload(item)) )
+        s->platform_work.kind = LEDGER_NO_KIND;
+    s->platform_work.amount += unit.amount;
 }
 
 /* What Tasks have asked for since the last time stands in the queue now, and the platform is to
  * have its turn. */
 static void
-ask_platform(struct GameCoreScheduler* s)
+hand_requests_to_platform(struct GameCoreScheduler* s)
 {
     struct ToriRS_IODoor* const door = s->pass->door;
 
-    s->asked = (struct ToriRS_Unit){ LEDGER_READ, (uint32_t)s->asked_again };
+    s->platform_work = (struct ToriRS_Unit){ LEDGER_READ, (uint32_t)s->retried_requests };
     for( int i = 0; i < door->active_count; i++ )
     {
-        door->active[i]->pending = s->reads_are_non_blocking ? IO_DO_IF_FAST : IO_DO;
-        add_asked(s, door->active[i]);
+        door->active[i]->pending = s->reads_are_non_blocking ? IO_REQUESTED_IF_FAST : IO_REQUESTED;
+        count_platform_work(s, door->active[i]);
     }
-    s->weighed = 0;
-    s->submitted_us = 0;
-    s->asked_us = now_us(s);
-    s->asked_again = 0;
+    s->counted_requests = 0;
+    s->queued_upload_us = 0;
+    s->platform_called_us = now_us(s);
+    s->retried_requests = 0;
     ToriRS_IO_Sent(door);
 }
 
@@ -593,27 +594,27 @@ ask_platform(struct GameCoreScheduler* s)
  * the uploads that only filled spare time. What a kind costs is learned when it had nothing else to
  * do. */
 static void
-measure_platform(struct GameCoreScheduler* s)
+measure_platform_turn(struct GameCoreScheduler* s)
 {
-    struct Piece const asked = { .kind = s->asked.kind, .amount = s->asked.amount };
+    struct Piece const asked = { .kind = s->platform_work.kind, .amount = s->platform_work.amount };
     uint32_t us;
 
-    s->asked.amount = 0;
+    s->platform_work.amount = 0;
     if( s->frame_locked || asked.amount == 0 )
         return;
-    us = (uint32_t)(now_us(s) - s->asked_us);
-    s->visits_us += us > s->spare_us ? us - (uint32_t)s->spare_us : 0;
+    us = (uint32_t)(now_us(s) - s->platform_called_us);
+    s->guaranteed_turns_us += us > s->spare_us ? us - (uint32_t)s->spare_us : 0;
     s->spare_us = 0;
     if( asked.kind == LEDGER_NO_KIND )
         return;
-    learn(s, &asked, us);
+    record_cost(s, &asked, us);
     if( TORI_TELEM_ON(PACER) )
-        tally(&s->prices[asked.kind], "the platform", us);
+        count_cost(&s->costs[asked.kind], "the platform", us);
 }
 
 /* Who waits for what the platform has answered since can go on. */
 static void
-take_answers(struct GameCoreScheduler* s)
+take_io_results(struct GameCoreScheduler* s)
 {
     for( struct ToriRS_IOAsk* ask = s->pass->door->first; ask; ask = ask->next )
         assert(ask->item.pending != IO_WOULD_BLOCK && "GameCoreScheduler_NextBlockedRead has them");
@@ -624,18 +625,18 @@ take_answers(struct GameCoreScheduler* s)
 
 /* From _VisitAll until all are visited, only those that had no turn in this frame. */
 static int
-to_visit(
+needs_guaranteed_turn(
     void* user,
     struct TaskReady const* place)
 {
     struct GameCoreScheduler const* const s = user;
 
-    return !s->visit_to || (place->turn != s->frame && place->age <= s->visit_to);
+    return !s->guaranteed_age || (place->turn != s->frame && place->age <= s->guaranteed_age);
 }
 
 /* And one that is on a strand and has not begun waits until no other of the strand can go on. */
 static int
-may_go(
+may_run_now(
     void* user,
     struct TaskReady const* place)
 {
@@ -643,7 +644,7 @@ may_go(
     struct ToriRS_Task const* const task = TASK_READY_OF(place, struct ToriRS_Task, ready);
     struct Strand const* strand = s->strands;
 
-    if( !to_visit(user, place) )
+    if( !needs_guaranteed_turn(user, place) )
         return 0;
     if( place->turn || !task->join )
         return 1;
@@ -660,21 +661,22 @@ may_go(
 
 /* Of the kinds that are not in `refused`. A piece that was not announced is a LEDGER_SMALL. */
 static struct Piece
-waits_longest(
+find_longest_waiting_piece(
     struct GameCoreScheduler* s,
     uint32_t refused)
 {
     uint64_t const skip = (uint64_t)refused << 1 | (refused >> LEDGER_SMALL & 1u);
-    struct TaskReady* const task = TaskReadyList_Next(&s->tasks->ready, skip, may_go, s);
+    struct TaskReady* const task = TaskReadyList_Next(&s->tasks->ready, skip, may_run_now, s);
     struct TaskReady* const sealed =
-        s->tasks->sealed ? TaskReadyList_Next(s->tasks->sealed, skip, to_visit, s) : NULL;
-    struct Piece piece = { .place = task, .kind = LEDGER_SMALL, .amount = 1 };
+        s->tasks->sealed ? TaskReadyList_Next(s->tasks->sealed, skip, needs_guaranteed_turn, s)
+                         : NULL;
+    struct Piece piece = { .ready = task, .kind = LEDGER_SMALL, .amount = 1 };
 
     if( sealed && (!task || sealed->age < task->age) )
-        piece = (struct Piece){ .place = sealed, .sealed = true, .amount = 1 };
-    if( piece.place && piece.place->row > 0 )
+        piece = (struct Piece){ .ready = sealed, .sealed = true, .amount = 1 };
+    if( piece.ready && piece.ready->row > 0 )
     {
-        piece.kind = piece.place->row - 1;
+        piece.kind = piece.ready->row - 1;
         if( !piece.sealed )
             piece.amount = TASK_READY_OF(task, struct ToriRS_Task, ready)->unit.amount;
     }
@@ -692,15 +694,15 @@ begin_turn(
     struct TaskReadyList* const list = piece->sealed ? s->tasks->sealed : &s->tasks->ready;
 
     turn->piece = *piece;
-    turn->first = piece->place->turn != s->frame;
+    turn->first = piece->ready->turn != s->frame;
     turn->began_us = now;
     if( TORI_TELEM_ON(PACER) )
-        strcpy(turn->name, name_of(piece));
-    s->busy = true;
-    TaskReadyList_Take(list, piece->place);
-    TaskReadyList_Give(&s->tasks->ready, piece->place);
-    TaskReadyList_Put(list, piece->place, piece->place->row);
-    piece->place->turn = s->frame;
+        strcpy(turn->name, find_task_name(piece));
+    s->had_work = true;
+    TaskReadyList_Take(list, piece->ready);
+    TaskReadyList_Give(&s->tasks->ready, piece->ready);
+    TaskReadyList_Put(list, piece->ready, piece->ready->row);
+    piece->ready->turn = s->frame;
 }
 
 /* One piece; frame_locked, all until it waits or ends. */
@@ -709,7 +711,7 @@ run_piece(
     struct GameCoreScheduler* s,
     struct Piece const* piece)
 {
-    struct ToriRS_Task* const task = TASK_READY_OF(piece->place, struct ToriRS_Task, ready);
+    struct ToriRS_Task* const task = TASK_READY_OF(piece->ready, struct ToriRS_Task, ready);
 
     if( ToriRS_TaskQueue_RunTask(s->tasks, s->pass, task) == TORIRS_STEP_MORE )
         ToriRS_TaskQueue_Ready(s->tasks, task);
@@ -725,42 +727,42 @@ end_turn(
     uint64_t now;
     uint32_t us;
 
-    s->turns++;
+    s->turn_count++;
     if( s->frame_locked )
         return 0;
-    asked = weigh_uploads(s, turn->first);
+    asked = count_upload_time(s, turn->first);
     now = now_us(s);
     us = (uint32_t)(now - turn->began_us);
     if( !asked )
-        learn(s, &turn->piece, us);
+        record_cost(s, &turn->piece, us);
     if( !asked && TORI_TELEM_ON(PACER) )
-        tally_turn(s, &turn->piece, turn->name, us);
+        count_turn(s, &turn->piece, turn->name, us);
     if( turn->first )
-        s->visits_us += us;
+        s->guaranteed_turns_us += us;
     return now;
 }
 
 void
-GameCoreScheduler_VisitAll(struct GameCoreScheduler* s)
+GameCoreScheduler_BeginGuaranteedTurns(struct GameCoreScheduler* s)
 {
     assert(s);
-    s->visit_to = s->frame_locked ? 0 : s->tasks->ready.given;
+    s->guaranteed_age = s->frame_locked ? 0 : s->tasks->ready.given;
 }
 
-enum TasksReturn
+enum TasksStopReason
 GameCoreScheduler_RunUntil(
     struct GameCoreScheduler* s,
     struct IoQueue* io,
     uint64_t until_us)
 {
     uint32_t refused = 0; /* kinds: kind k is bit k */
-    enum TasksReturn why = TASKS_ASK_FOR_IO;
+    enum TasksStopReason why = TASKS_NEED_IO;
     uint64_t now;
 
     assert(s);
-    assert(!s->cleared && "nothing runs after GameCoreScheduler_Clear");
+    assert(!s->cleared && "nothing runs after GameCoreScheduler_FreeTasks");
     assert(!s->running && "a Task runs no Tasks");
-    use_queue(s, io);
+    set_io_queue(s, io);
     if( s->sealed_turn_is_pending )
     {
         s->sealed_turn_is_pending = false;
@@ -769,8 +771,8 @@ GameCoreScheduler_RunUntil(
     }
     else
     {
-        measure_platform(s);
-        take_answers(s);
+        measure_platform_turn(s);
+        take_io_results(s);
         now = now_us(s);
     }
     s->running = true;
@@ -779,29 +781,30 @@ GameCoreScheduler_RunUntil(
         s->pass->slice = (struct ToriRS_Slice){ .deadline_us = 1, .sliced = 1, .spent = 1 };
     for( ;; )
     {
-        struct Piece const piece = waits_longest(s, refused);
+        struct Piece const piece = find_longest_waiting_piece(s, refused);
         struct Turn turn;
 
-        if( s->pass->door->active_count + s->asked_again >= (piece.place ? READS_TOGETHER : 1) ||
-            s->submitted_us >= UPLOADS_TOGETHER_US )
+        if( s->pass->door->active_count + s->retried_requests >=
+                (piece.ready ? MAX_READS_PER_PUMP : 1) ||
+            s->queued_upload_us >= MAX_UPLOAD_US_PER_PUMP )
         {
-            ask_platform(s);
+            hand_requests_to_platform(s);
             break;
         }
-        if( !piece.place && s->visit_to )
+        if( !piece.ready && s->guaranteed_age )
         {
-            s->visit_to = 0; /* all are visited: the rest of the time */
+            s->guaranteed_age = 0; /* all are visited: the rest of the time */
             continue;
         }
-        if( !piece.place )
+        if( !piece.ready )
         {
-            why = GameCoreScheduler_HasPendingIo(s) ? TASKS_WAIT_OUTSIDE
-                  : refused                         ? TASKS_HAVE_NO_TIME
-                                                    : TASKS_HAVE_NOTHING_TO_DO;
+            why = GameCoreScheduler_HasPendingIo(s) ? TASKS_WAIT_FOR_IO
+                  : refused                         ? TASKS_OUT_OF_TIME
+                                                    : TASKS_IDLE;
             break;
         }
-        if( !s->visit_to && !s->frame_locked &&
-            now + s->submitted_us + cost_us(s, &piece) > until_us )
+        if( !s->guaranteed_age && !s->frame_locked &&
+            now + s->queued_upload_us + estimate_cost_us(s, &piece) > until_us )
         {
             refused |= 1u << piece.kind;
             continue;
@@ -827,7 +830,7 @@ GameCoreScheduler_GetSealedTurn(struct GameCoreScheduler* s)
 {
     assert(s);
     assert(s->sealed_turn_is_pending);
-    return s->sealed_turn.piece.place;
+    return s->sealed_turn.piece.ready;
 }
 
 bool
@@ -842,7 +845,7 @@ GameCoreScheduler_CollectIoAnswers(struct GameCoreScheduler* s)
 {
     assert(s);
     assert(!s->running);
-    take_answers(s);
+    take_io_results(s);
 }
 
 void
@@ -853,22 +856,23 @@ GameCoreScheduler_BeginFrame(
     assert(s);
     assert(!s->running);
     assert(!s->sealed_turn_is_pending && "it is given first");
-    use_queue(s, io);
+    set_io_queue(s, io);
     s->frame++;
-    s->visit_to = 0;
-    s->visits_us = 0;
-    s->longest = (struct SchedulerTurn){ .name = "" };
+    s->guaranteed_age = 0;
+    s->guaranteed_turns_us = 0;
+    s->longest_turn = (struct SchedulerTurn){ .name = "" };
     s->longest_name[0] = '\0';
-    s->busy = false;
-    take_answers(s);
+    s->had_work = false;
+    take_io_results(s);
     /* v3's TASK_AWAIT_FRAME: a frame was shown. */
     ToriRS_Trigger_FireIfPrimed(&s->pass->frame.shown);
     ToriRS_Trigger_Fire(&s->next_frame);
     ToriRS_Trigger_Prime(&s->next_frame, &s->frames);
 }
 
+/* The trigger that fires when the next frame begins. */
 struct ToriRS_Trigger*
-GameCoreScheduler_NextFrame(struct GameCoreScheduler* s)
+GameCoreScheduler_GetNextFrameTrigger(struct GameCoreScheduler* s)
 {
     assert(s);
     return &s->next_frame;
@@ -877,26 +881,26 @@ GameCoreScheduler_NextFrame(struct GameCoreScheduler* s)
 /* ---- asked ------------------------------------------------------------------------------- */
 
 uint32_t
-GameCoreScheduler_TurnCount(struct GameCoreScheduler const* s)
+GameCoreScheduler_GetTurnCount(struct GameCoreScheduler const* s)
 {
     assert(s);
-    return s->turns;
+    return s->turn_count;
 }
 
 uint32_t
-GameCoreScheduler_FirstTurnsUs(struct GameCoreScheduler const* s)
+GameCoreScheduler_GuaranteedTurnsUs(struct GameCoreScheduler const* s)
 {
     assert(s);
-    return s->visits_us;
+    return s->guaranteed_turns_us;
 }
 
 struct SchedulerTurn
-GameCoreScheduler_LongestTurn(struct GameCoreScheduler const* s)
+GameCoreScheduler_GetLongestTurn(struct GameCoreScheduler const* s)
 {
     struct SchedulerTurn longest;
 
     assert(s);
-    longest = s->longest;
+    longest = s->longest_turn;
     longest.name = s->longest_name;
     return longest;
 }
@@ -905,18 +909,18 @@ bool
 GameCoreScheduler_HadWork(struct GameCoreScheduler const* s)
 {
     assert(s);
-    return s->busy || s->tasks->ready.count > 0 || ToriRS_TaskQueue_SealedReady(s->tasks);
+    return s->had_work || s->tasks->ready.count > 0 || ToriRS_TaskQueue_SealedReady(s->tasks);
 }
 
 struct ToriRS_TaskQueue*
-GameCoreScheduler_Queue(struct GameCoreScheduler* s)
+GameCoreScheduler_GetTaskQueue(struct GameCoreScheduler* s)
 {
     assert(s);
     return s->tasks;
 }
 
 int
-GameCoreScheduler_Count(struct GameCoreScheduler const* s)
+GameCoreScheduler_CountTasks(struct GameCoreScheduler const* s)
 {
     int count;
 
@@ -929,7 +933,7 @@ GameCoreScheduler_Count(struct GameCoreScheduler const* s)
 }
 
 static void
-print_tasks(
+print_queue(
     char const* on,
     struct ToriRS_TaskQueue const* tasks)
 {
@@ -943,20 +947,20 @@ print_tasks(
 }
 
 void
-GameCoreScheduler_PrintPieces(struct GameCoreScheduler const* s)
+GameCoreScheduler_PrintWorkCosts(struct GameCoreScheduler const* s)
 {
     assert(s);
     for( int kind = 0; kind < LEDGER_KIND_COUNT; kind++ )
     {
-        struct Price const* const price = &s->prices[kind];
+        struct WorkCost const* const price = &s->costs[kind];
 
-        if( price->readings > 0 )
+        if( price->sample_count > 0 )
             TORI_TELEM_LINE(
                 PACER,
                 "pieces: %-8s %7u, %6.0f us on average, longest %6.2f ms (%s), %u over 1 ms\n",
                 LedgerKindId_Name(kind),
-                price->readings,
-                (double)price->sum_us / price->readings,
+                price->sample_count,
+                (double)price->sum_us / price->sample_count,
                 (double)price->longest_us / 1000.0,
                 price->longest_name,
                 price->over_1ms);
@@ -964,11 +968,11 @@ GameCoreScheduler_PrintPieces(struct GameCoreScheduler const* s)
 }
 
 void
-GameCoreScheduler_Print(struct GameCoreScheduler const* s)
+GameCoreScheduler_PrintTasks(struct GameCoreScheduler const* s)
 {
     assert(s);
-    print_tasks("tasks", s->tasks);
+    print_queue("tasks", s->tasks);
     for( struct Strand const* strand = s->strands; strand; strand = strand->next )
         if( strand->tasks != s->tasks )
-            print_tasks(strand->name, strand->tasks);
+            print_queue(strand->name, strand->tasks);
 }

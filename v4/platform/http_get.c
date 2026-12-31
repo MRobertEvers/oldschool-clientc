@@ -13,8 +13,8 @@
 
 enum
 {
-    CONNECT_MS = 5000,
-    SILENT_MS = 15000,
+    CONNECT_TIMEOUT_MS = 5000,
+    RECEIVE_TIMEOUT_MS = 15000,
     FIRST_BYTES = 64 * 1024
 };
 
@@ -57,7 +57,7 @@ HttpGet_New(
     get->moved_ms = PlatformWindow_Ticks64();
     get->stream = sockstream_new();
     assert(get->stream);
-    sockstream_connect(get->stream, host, port, CONNECT_MS / 1000);
+    sockstream_connect(get->stream, host, port, CONNECT_TIMEOUT_MS / 1000);
     return get;
 }
 
@@ -100,7 +100,7 @@ is_socket_error(int count)
 
 /* All that has come. True: there is no more to wait for. */
 static bool
-receive(
+receive_reply(
     struct HttpGet* get,
     uint64_t now)
 {
@@ -135,7 +135,7 @@ HttpGet_Step(struct HttpGet* get)
     int count;
 
     assert(get);
-    if( now - get->moved_ms > (get->connected ? SILENT_MS : CONNECT_MS) )
+    if( now - get->moved_ms > (get->connected ? RECEIVE_TIMEOUT_MS : CONNECT_TIMEOUT_MS) )
         return true;
     if( !get->connected )
     {
@@ -154,7 +154,7 @@ HttpGet_Step(struct HttpGet* get)
             get->moved_ms = now;
         return is_socket_error(count);
     }
-    return receive(get, now);
+    return receive_reply(get, now);
 }
 
 char*

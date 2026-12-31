@@ -10,27 +10,27 @@
 
 /* ---- its locs ---- */
 
-static struct MadeLoc const*
-loc_at(
+static struct BuiltLoc const*
+get_loc(
     struct RegionBuild const* b,
     int zone,
     int at)
 {
-    struct MadeRegion const* const head = RegionBuild_Head(b);
+    struct BuiltRegion const* const head = RegionBuild_GetHeader(b);
 
     assert(at >= 0);
-    assert(at < RegionBuild_LocCount(b, zone));
-    return TASK_PARCEL_READ_AT(b->made, head->locs, struct MadeLoc) +
-           TASK_PARCEL_READ_AT(b->made, head->zone_first, int32_t)[zone] + at;
+    assert(at < RegionBuild_CountLocs(b, zone));
+    return TASK_PARCEL_READ_AT(b->parcel, head->locs, struct BuiltLoc) +
+           TASK_PARCEL_READ_AT(b->parcel, head->zone_first, int32_t)[zone] + at;
 }
 
 int
-RegionBuild_LocCount(
+RegionBuild_CountLocs(
     struct RegionBuild const* b,
     int zone)
 {
-    struct MadeRegion const* const head = RegionBuild_Head(b);
-    int32_t const* const first = TASK_PARCEL_READ_AT(b->made, head->zone_first, int32_t) + zone;
+    struct BuiltRegion const* const head = RegionBuild_GetHeader(b);
+    int32_t const* const first = TASK_PARCEL_READ_AT(b->parcel, head->zone_first, int32_t) + zone;
 
     assert(zone >= 0);
     assert(zone < head->side * head->side);
@@ -38,35 +38,35 @@ RegionBuild_LocCount(
 }
 
 int
-RegionBuild_LocOf(
+RegionBuild_GetLocPoolIndex(
     struct RegionBuild const* b,
     int zone,
     int at)
 {
-    return loc_at(b, zone, at)->number;
+    return get_loc(b, zone, at)->number;
 }
 
 uint32_t
-RegionBuild_LocName(
+RegionBuild_GetLocHash(
     struct RegionBuild const* b,
     int zone,
     int at)
 {
-    return loc_at(b, zone, at)->name;
+    return get_loc(b, zone, at)->placement_hash;
 }
 
 bool
-RegionBuild_IsLocAnimated(
+RegionBuild_GetAnimatedLoc(
     struct RegionBuild const* b,
     int zone,
     int at,
-    struct MovingLoc* out)
+    struct AnimatedLoc* out)
 {
-    struct MadeLoc const* const loc = loc_at(b, zone, at);
+    struct BuiltLoc const* const loc = get_loc(b, zone, at);
 
     if( loc->sequence < 0 )
         return false;
-    *out = (struct MovingLoc){ loc->sequence, loc->second != 0, loc->place };
+    *out = (struct AnimatedLoc){ loc->sequence, loc->second != 0, loc->place };
     return true;
 }
 
@@ -103,7 +103,7 @@ RegionBuild_IsSameZone(
 /* Zones may be answered in any order, and by a builder that was made again: what one of them
  * said is lacking stays said. */
 static void
-add_facts(
+merge_zone_facts(
     struct RegionBuild* b,
     struct WorldZoneFacts const* facts)
 {
@@ -115,84 +115,84 @@ add_facts(
 }
 
 void
-RegionBuild_ZoneBegin(
+RegionBuild_BeginZone(
     struct RegionBuild* b,
     int zone,
     struct TaskParcel* made)
 {
-    struct MadeZone const* head;
+    struct BuiltZone const* head;
     struct WorldZoneHead of;
 
     assert(b->installed);
     assert(made);
-    TaskParcel_Free(b->zone_made);
-    b->zone_made = made;
+    TaskParcel_Free(b->zone_parcel);
+    b->zone_parcel = made;
     b->zone = zone;
     b->next_loc = 0;
     b->next_tile = 0;
     b->next_model = 0;
-    head = TASK_PARCEL_READ_ROOT(made, struct MadeZone);
-    add_facts(b, &head->facts);
+    head = TASK_PARCEL_READ_ROOT(made, struct BuiltZone);
+    merge_zone_facts(b, &head->facts);
     ToriDraw_WireIn(
-        &b->in, TASK_PARCEL_READ_AT(made, head->bytes, uint8_t), (size_t)head->bytes_size);
-    ToriDraw_WireGet(&b->in, &of, sizeof(of));
+        &b->zone_reader, TASK_PARCEL_READ_AT(made, head->bytes, uint8_t), (size_t)head->bytes_size);
+    ToriDraw_WireGet(&b->zone_reader, &of, sizeof(of));
     assert(of.zone == zone);
-    (void)ToriDraw_WireTake(&b->in, (size_t)of.models * sizeof(int32_t));
+    (void)ToriDraw_WireTake(&b->zone_reader, (size_t)of.models * sizeof(int32_t));
 }
 
 uint64_t
-RegionBuild_ZoneContent(struct RegionBuild const* b)
+RegionBuild_GetZoneHash(struct RegionBuild const* b)
 {
     assert(b);
-    assert(b->zone_made);
-    return TASK_PARCEL_READ_ROOT(b->zone_made, struct MadeZone)->content;
+    assert(b->zone_parcel);
+    return TASK_PARCEL_READ_ROOT(b->zone_parcel, struct BuiltZone)->content;
 }
 
 /* Every model of the bytes is taken here. `vertices`: those that came with it, or NULL. */
 static struct ToriDraw_ModelHandle
-next_model(
+read_next_model(
     struct RegionBuild* b,
     struct ToriDraw_Scene* drawn,
     void const** vertices)
 {
-    struct MadeZone const* const head = TASK_PARCEL_READ_ROOT(b->zone_made, struct MadeZone);
+    struct BuiltZone const* const head = TASK_PARCEL_READ_ROOT(b->zone_parcel, struct BuiltZone);
     int const at = b->next_model++;
 
     *vertices = NULL;
     if( head->vertices )
     {
         int32_t const* const from =
-            TASK_PARCEL_READ_AT(b->zone_made, head->vertices_from, int32_t) + at;
+            TASK_PARCEL_READ_AT(b->zone_parcel, head->vertices_from, int32_t) + at;
 
         if( from[1] > from[0] )
-            *vertices = TASK_PARCEL_READ_AT(b->zone_made, head->vertices, uint8_t) + from[0];
+            *vertices = TASK_PARCEL_READ_AT(b->zone_parcel, head->vertices, uint8_t) + from[0];
     }
-    return ZoneModels_ReadNext(&b->in, drawn);
+    return ZoneModels_ReadNext(&b->zone_reader, drawn);
 }
 
 int
-RegionBuild_ZoneNext(
+RegionBuild_NextZoneModels(
     struct RegionBuild* b,
     struct ToriDraw_Scene* drawn,
-    struct ZoneThing out[ZONE_PIECE])
+    struct ZoneModel out[ZONE_MODELS_PER_STEP])
 {
-    int const locs = RegionBuild_LocCount(b, b->zone);
-    int const side = RegionBuild_Head(b)->side;
+    int const locs = RegionBuild_CountLocs(b, b->zone);
+    int const side = RegionBuild_GetHeader(b)->side;
     int count = 0;
     struct ToriMem_Scope scope;
 
     assert(b->installed);
     if( b->next_tile == ZONE_TILES )
     {
-        assert(b->in.at == b->in.size);
+        assert(b->zone_reader.at == b->zone_reader.size);
         return -1;
     }
     scope = ToriMem_ScopeEnter(ToriMem_Scene());
-    for( int read = 0; read < ZONE_PIECE && b->next_loc < locs; read++, b->next_loc++ )
+    for( int read = 0; read < ZONE_MODELS_PER_STEP && b->next_loc < locs; read++, b->next_loc++ )
     {
-        struct MadeLoc const* const loc = loc_at(b, b->zone, b->next_loc);
+        struct BuiltLoc const* const loc = get_loc(b, b->zone, b->next_loc);
         void const* vertices;
-        struct ToriDraw_ModelHandle const model = next_model(b, drawn, &vertices);
+        struct ToriDraw_ModelHandle const model = read_next_model(b, drawn, &vertices);
 
         /* The model of one that plays a sequence was made for its neighbours' light alone.
          * Another may be missing in the cache. */
@@ -200,17 +200,18 @@ RegionBuild_ZoneNext(
             ToriDraw_ModelHandleFree(model);
         else if( model.kind != TORIDRAWMK_NONE )
         {
-            out[count++] = (struct ZoneThing){
+            out[count++] = (struct ZoneModel){
                 .loc = b->next_loc,
                 .tile = -1,
                 .model = model,
                 .place = loc->place,
-                .baked = vertices,
+                .vertices = vertices,
             };
         }
     }
     /* Then the ground, in the order level, z, x. */
-    for( ; b->next_loc == locs && b->next_tile < ZONE_TILES && count < ZONE_PIECE; b->next_tile++ )
+    for( ; b->next_loc == locs && b->next_tile < ZONE_TILES && count < ZONE_MODELS_PER_STEP;
+         b->next_tile++ )
     {
         int const x = b->zone % side * 8 + b->next_tile % 8;
         int const z = b->zone / side * 8 + b->next_tile / 8 % 8;
@@ -220,14 +221,14 @@ RegionBuild_ZoneNext(
 
         if( World_TerrainElementAt(b->world, x, z, b->next_tile / 64) < 0 )
             continue;
-        model = next_model(b, drawn, &vertices);
-        out[count++] = (struct ZoneThing){
+        model = read_next_model(b, drawn, &vertices);
+        out[count++] = (struct ZoneModel){
             .loc = -1,
             .tile = b->next_tile,
             .model = model,
             .place = { .x = (b->world->_base_tile_x + x) * 128,
                       .z = (b->world->_base_tile_z + z) * 128 },
-            .baked = vertices,
+            .vertices = vertices,
         };
     }
     ToriMem_ScopeLeave(scope);

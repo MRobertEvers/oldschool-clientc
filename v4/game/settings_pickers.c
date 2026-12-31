@@ -29,11 +29,11 @@ GameCore_AddSettingsPickersNode(struct GameCore* core)
     };
 
     memset(&windows.u.debug_overlay, -1, sizeof(windows.u.debug_overlay)); /* no font, no picture */
-    (void)UITree_Push(Interface_Tree(core->interface), -1, &windows);
+    (void)UITree_Push(Interface_GetTree(core->interface), -1, &windows);
 }
 
 static SceneId
-font(
+get_font_id(
     struct GameCore* core,
     char const* name)
 {
@@ -42,14 +42,17 @@ font(
 
 /* v3 measures with a copy of these three. */
 static void
-put_fonts(struct GameCore* core)
+set_picker_fonts(struct GameCore* core)
 {
     UITree_DebugOverlaySetFontIds(
-        Interface_Tree(core->interface), font(core, "p11"), font(core, "b12"), font(core, "p12"));
+        Interface_GetTree(core->interface),
+        get_font_id(core, "p11"),
+        get_font_id(core, "b12"),
+        get_font_id(core, "p12"));
 }
 
 static SceneId
-lock_picture(
+lock_chrome_sprite(
     struct GameCore* core,
     int slot)
 {
@@ -65,25 +68,25 @@ lock_picture(
     memcpy(pixels, from->argb, size);
     sprite = ToriDraw_SpriteNewFromArgbOwned(pixels, from->w, from->h);
     sprite->alpha_channel = 1; /* soft edges */
-    return Scene_LockMade(core->scene, sprite);
+    return Scene_AddLockedSprite(core->scene, sprite);
 }
 
 /* Each is locked once, for good: they are small, and few. */
 static void
-give_pictures(struct GameCore* core)
+provide_missing_sprites(struct GameCore* core)
 {
-    SceneId* const pictures = core->picker_pictures;
+    SceneId* const pictures = core->picker_sprites;
     int slot = -1;
 
-    while( (slot = SettingsPickers_NextMissingPicture(core->settings_pickers, slot)) >= 0 )
+    while( (slot = SettingsPickers_NextMissingSprite(core->settings_pickers, slot)) >= 0 )
     {
         if( !pictures[slot] )
-            pictures[slot] = lock_picture(core, slot);
-        if( !Scene_Get(core->scene, pictures[slot]) )
+            pictures[slot] = lock_chrome_sprite(core, slot);
+        if( !Scene_GetAsset(core->scene, pictures[slot]) )
             continue;
-        SettingsPickers_SetPicture(core->settings_pickers, slot, pictures[slot]);
+        SettingsPickers_SetSprite(core->settings_pickers, slot, pictures[slot]);
         UITree_HostInputsChanged(
-            &core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_OVERLAYS));
+            &core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_OVERLAYS));
     }
 }
 
@@ -97,27 +100,27 @@ GameCore_OpenSettingsPickers(struct GameCore* core)
 
     if( wants_colour || wants_number )
     {
-        put_fonts(core);
+        set_picker_fonts(core);
         if( !core->settings_pickers )
             core->settings_pickers = SettingsPickers_New();
     }
     if( wants_colour )
         SettingsPickers_OpenColour(
-            core->settings_pickers, Interface_Tree(core->interface), &colour);
+            core->settings_pickers, Interface_GetTree(core->interface), &colour);
     if( wants_number )
         SettingsPickers_OpenNumber(
-            core->settings_pickers, Interface_Tree(core->interface), &number);
+            core->settings_pickers, Interface_GetTree(core->interface), &number);
     if( wants_colour || wants_number )
         UITree_HostInputsChanged(
-            &core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_OVERLAYS));
+            &core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_OVERLAYS));
     if( core->settings_pickers )
-        give_pictures(core);
+        provide_missing_sprites(core);
 }
 
 void
 GameCore_HandleSettingsPickersInput(struct GameCore* core)
 {
-    struct SettingsPickersTaken taken;
+    struct SettingsPickersInput taken;
     int varp;
     int value;
 
@@ -125,19 +128,19 @@ GameCore_HandleSettingsPickersInput(struct GameCore* core)
         return;
     taken = SettingsPickers_HandleInput(
         core->settings_pickers,
-        Interface_Tree(core->interface),
+        Interface_GetTree(core->interface),
         core->device.input,
         core->device.now_ms);
     if( taken.pointer )
-        Device_HidePointer(&core->device);
+        Device_BlockPointer(&core->device);
     if( taken.keys )
-        Device_HideKeys(&core->device);
+        Device_BlockKeys(&core->device);
     /* The row's own scripts listen for it, and what the setting is for. */
     while( SettingsPickers_TakeChoice(core->settings_pickers, &varp, &value) )
         RS_CS2Host_ScriptWriteVarp(core->cs2, varp, value);
     if( taken.changed )
         UITree_HostInputsChanged(
-            &core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_OVERLAYS));
+            &core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_OVERLAYS));
 }
 
 int
@@ -146,13 +149,15 @@ GameCore_AnswerTreeSettingsPickers(
     struct UITreeHostRequest* request)
 {
     struct UITreeDebugOverlayConfig const* const drawn = UITree_DebugOverlay(
-        Interface_Tree(core->interface), Interface_Tree(core->interface)->debug_overlays.slots[0]);
+        Interface_GetTree(core->interface),
+        Interface_GetTree(core->interface)->debug_overlays.slots[0]);
 
     /* The fonts are here as soon as anything of the interface is; but nothing waits for them. */
     if( !core->settings_pickers || drawn->font_id_small <= 0 ||
-        !Scene_Get(core->scene, drawn->font_id_small) ||
-        !Scene_Get(core->scene, drawn->font_id_menu) ||
-        !Scene_Get(core->scene, drawn->font_id_body) )
+        !Scene_GetAsset(core->scene, drawn->font_id_small) ||
+        !Scene_GetAsset(core->scene, drawn->font_id_menu) ||
+        !Scene_GetAsset(core->scene, drawn->font_id_body) )
         return 0;
-    return SettingsPickers_List(core->settings_pickers, request->u.get_debug_overlay.out_prims);
+    return SettingsPickers_GetDrawList(
+        core->settings_pickers, request->u.get_debug_overlay.out_prims);
 }

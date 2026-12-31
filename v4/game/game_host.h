@@ -33,7 +33,7 @@ struct GameHost
      * may use: before revision 237 it writes there the keys of maps that the thread lacks. NULL
      * without a cache, as in a test. */
     char const* cache_dir;
-    Platform_IO* store;
+    Platform_IO* v3_io;
 
     /* What the renderer and the mixer have to know, written by Scene (scene/commands.h) and read by
      * the platform when it has its turn. NULL: nobody draws, or nobody plays and no sound is

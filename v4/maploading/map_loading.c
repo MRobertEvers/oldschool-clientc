@@ -8,22 +8,22 @@
 enum
 {
     STEP_MS = 20,
-    LATE_SECONDS = 10
+    LATE_MAP_SECONDS = 10
 };
 
 /* What was asked for last. */
 enum MapStage
 {
     STAGE_NONE, /* nothing is being loaded */
-    STAGE_WANTED,
-    STAGE_REGION,
-    STAGE_COMPARE,
+    STAGE_REQUESTED,
+    STAGE_BUILD_REGION,
+    STAGE_COMPARE_ZONES,
     STAGE_INSTALL,
-    STAGE_ZONES /* it is the map in use */
+    STAGE_BUILD_ZONES /* it is the map in use */
 };
 
 static struct MapView*
-view_of(
+get_view(
     struct MapLoading const* m,
     int view)
 {
@@ -37,7 +37,7 @@ view_of(
 
 /* Of the map in use. -1: it is not in it. */
 static int
-zone_at(
+find_zone_index(
     struct MapView const* v,
     int zone_x,
     int zone_z)
@@ -52,7 +52,7 @@ zone_at(
 
 /* Which sides of the map it is at. */
 static uint8_t
-edges_of(
+find_map_edges(
     struct MapWindow const* window,
     int zone)
 {
@@ -65,17 +65,17 @@ edges_of(
 
 /* It is from the edge of the old map, and what comes behind it is in this one. */
 static bool
-is_cut_off(
+is_outdated_edge_zone(
     struct MapView const* v,
     int zone)
 {
-    return v->zones[zone].shown == MAP_ZONE_SHOWS_OLD &&
-           (v->zones[zone].edges & ~edges_of(&v->window, zone));
+    return v->zones[zone].shown == MAP_ZONE_SHOWS_OLD_MAP &&
+           (v->zones[zone].edges & ~find_map_edges(&v->window, zone));
 }
 
 /* What is made for it would not meet what is shown beside it. */
 static bool
-is_at_seam(
+is_beside_outdated_zone(
     struct MapView const* v,
     int zone)
 {
@@ -83,12 +83,12 @@ is_at_seam(
     int const z = v->window.base_z + zone / v->window.side;
 
     if( v->zones[zone].shown != MAP_ZONE_NOT_SHOWN )
-        return is_cut_off(v, zone);
+        return is_outdated_edge_zone(v, zone);
     for( int i = 0; i < 9; i++ )
     {
-        int const beside = zone_at(v, x + i % 3 - 1, z + i / 3 - 1);
+        int const beside = find_zone_index(v, x + i % 3 - 1, z + i / 3 - 1);
 
-        if( beside >= 0 && is_cut_off(v, beside) )
+        if( beside >= 0 && is_outdated_edge_zone(v, beside) )
             return true;
     }
     return false;
@@ -97,15 +97,15 @@ is_at_seam(
 /* The nine round the player, who is on the map in use, or round the middle. Until the new map is
  * installed, those of the old one: round where he will be, which after a teleport is outside it. */
 static bool
-are_near_shown(
+are_zones_around_player_shown(
     struct MapView const* v,
     int view,
     struct MapPlayer player,
     bool is_installed)
 {
-    struct MapWindow const* const window = is_installed ? &v->window : &v->wanted;
-    int x = window->middle_x;
-    int z = window->middle_z;
+    struct MapWindow const* const window = is_installed ? &v->window : &v->requested;
+    int x = window->center_x;
+    int z = window->center_z;
 
     if( is_installed && player.view < 0 )
         return true;
@@ -116,7 +116,7 @@ are_near_shown(
     }
     for( int i = 0; i < 9; i++ )
     {
-        int const zone = zone_at(v, x + i % 3 - 1, z + i / 3 - 1);
+        int const zone = find_zone_index(v, x + i % 3 - 1, z + i / 3 - 1);
 
         /* Beyond the edge of the new one there is nothing to wait for. */
         if( zone < 0 ? !is_installed : v->zones[zone].shown == MAP_ZONE_NOT_SHOWN )
@@ -139,36 +139,36 @@ MapLoading_Init(
 }
 
 void
-MapLoading_Clear(struct MapLoading* m)
+MapLoading_Reset(struct MapLoading* m)
 {
     assert(m);
     for( int view = 0; view < MAP_VIEWS_MAX; view++ )
-        MapLoading_ForgetView(m, view);
+        MapLoading_RemoveView(m, view);
     assert(m->packet_count == 0);
 }
 
 void
-MapLoading_WantMap(
+MapLoading_RequestMap(
     struct MapLoading* m,
     int view,
     struct MapWindow const* window,
     uint64_t step)
 {
-    struct MapView* const v = view_of(m, view);
+    struct MapView* const v = get_view(m, view);
 
     assert(window);
     assert(window->side > 0);
     assert(v->stage == STAGE_NONE);
-    v->is_wanted = true;
-    v->wanted = *window;
-    v->stage = STAGE_WANTED;
-    v->number = m->maps++;
-    v->wanted_at = step;
-    v->next = 0;
-    v->asked = 0;
-    v->seams_made = false;
-    v->near_shown = false;
-    MapLoading_DropPackets(m, view);
+    v->is_requested = true;
+    v->requested = *window;
+    v->stage = STAGE_REQUESTED;
+    v->request_number = m->map_count++;
+    v->requested_step = step;
+    v->next_zone = 0;
+    v->zones_building = 0;
+    v->edges_built = false;
+    v->player_area_shown = false;
+    MapLoading_DropOutsidePackets(m, view);
 }
 
 void
@@ -176,55 +176,56 @@ MapLoading_StopLoading(
     struct MapLoading* m,
     int view)
 {
-    struct MapView* const v = view_of(m, view);
+    struct MapView* const v = get_view(m, view);
 
     v->stage = STAGE_NONE;
-    ToriMem_Free(ToriMem_Scene(), v->wanted_zones);
-    v->wanted_zones = NULL;
+    ToriMem_Free(ToriMem_Scene(), v->requested_zones);
+    v->requested_zones = NULL;
 }
 
 void
-MapLoading_ForgetZones(
+MapLoading_ClearZones(
     struct MapLoading* m,
     int view)
 {
-    struct MapView* const v = view_of(m, view);
+    struct MapView* const v = get_view(m, view);
 
-    assert(v->stage != STAGE_ZONES);
+    assert(v->stage != STAGE_BUILD_ZONES);
     ToriMem_Free(ToriMem_Scene(), v->zones);
     v->zones = NULL;
 }
 
 void
-MapLoading_ForgetView(
+MapLoading_RemoveView(
     struct MapLoading* m,
     int view)
 {
-    struct MapView* const v = view_of(m, view);
+    struct MapView* const v = get_view(m, view);
 
     assert(v->stage == STAGE_NONE);
-    MapLoading_ForgetZones(m, view);
-    v->is_wanted = false;
-    MapLoading_DropPackets(m, view);
+    MapLoading_ClearZones(m, view);
+    v->is_requested = false;
+    MapLoading_DropOutsidePackets(m, view);
 }
 
 /* ---- what is next ---- */
 
 /* A zone that is made and may be shown. -1: there is none. */
 static int
-next_to_show(struct MapView* v)
+find_zone_to_show(struct MapView* v)
 {
     int const zones = v->window.side * v->window.side;
 
-    for( ; v->next < zones; v->next++ )
-        if( v->zones[v->next].made == MAP_ZONE_MADE && (v->seams_made || !is_at_seam(v, v->next)) )
-            return v->next++;
+    for( ; v->next_zone < zones; v->next_zone++ )
+        if( v->zones[v->next_zone].build_state == MAP_ZONE_BUILT &&
+            (v->edges_built || !is_beside_outdated_zone(v, v->next_zone)) )
+            return v->next_zone++;
     return -1;
 }
 
 /* The nearest to the player that is not shown and not asked for yet. -1: there is none. */
 static int
-next_to_make(
+find_zone_to_build(
     struct MapView const* v,
     int view,
     struct MapPlayer player)
@@ -240,8 +241,8 @@ next_to_make(
         int const dx = zone % side * 8 + 4 - x;
         int const dz = zone / side * 8 + 4 - z;
 
-        if( v->zones[zone].made != MAP_ZONE_NOT_ASKED || v->zones[zone].shown == MAP_ZONE_SHOWN ||
-            (best >= 0 && dx * dx + dz * dz >= nearest) )
+        if( v->zones[zone].build_state != MAP_ZONE_NOT_REQUESTED ||
+            v->zones[zone].shown == MAP_ZONE_SHOWN || (best >= 0 && dx * dx + dz * dz >= nearest) )
             continue;
         nearest = dx * dx + dz * dz;
         best = zone;
@@ -250,34 +251,35 @@ next_to_make(
 }
 
 static bool
-next_of_zones(
+next_zone_request(
     struct MapView* v,
     int view,
     struct MapPlayer player,
     int zones_most,
     struct MapRequest* request)
 {
-    if( (request->zone = next_to_show(v)) >= 0 )
+    if( (request->zone = find_zone_to_show(v)) >= 0 )
     {
         request->kind = MAP_SHOW_ZONE;
         v->zones[request->zone] = (struct MapZone){
             .shown = MAP_ZONE_SHOWN,
-            .made = MAP_ZONE_ASKED,
-            .edges = edges_of(&v->window, request->zone),
+            .build_state = MAP_ZONE_REQUESTED,
+            .edges = find_map_edges(&v->window, request->zone),
         };
         return true;
     }
-    if( v->asked < zones_most && (request->zone = next_to_make(v, view, player)) >= 0 )
+    if( v->zones_building < zones_most &&
+        (request->zone = find_zone_to_build(v, view, player)) >= 0 )
     {
-        request->kind = MAP_MAKE_ZONE;
-        v->zones[request->zone].made = MAP_ZONE_ASKED;
-        v->asked++;
+        request->kind = MAP_BUILD_ZONE;
+        v->zones[request->zone].build_state = MAP_ZONE_REQUESTED;
+        v->zones_building++;
         return true;
     }
-    if( v->near_shown || !are_near_shown(v, view, player, true) )
+    if( v->player_area_shown || !are_zones_around_player_shown(v, view, player, true) )
         return false;
-    request->kind = MAP_NEAR_SHOWN;
-    v->near_shown = v->was_near = true;
+    request->kind = MAP_PLAYER_AREA_SHOWN;
+    v->player_area_shown = v->player_area_was_shown = true;
     return true;
 }
 
@@ -289,28 +291,28 @@ MapLoading_NextRequest(
     int zones_most,
     struct MapRequest* request)
 {
-    struct MapView* const v = view_of(m, view);
+    struct MapView* const v = get_view(m, view);
 
     assert(request);
     assert(zones_most > 0);
-    *request = (struct MapRequest){ .map = v->number };
+    *request = (struct MapRequest){ .map = v->request_number };
     switch( v->stage )
     {
-    case STAGE_WANTED:
-        request->kind = MAP_MAKE_REGION;
-        v->stage = STAGE_REGION;
+    case STAGE_REQUESTED:
+        request->kind = MAP_BUILD_REGION;
+        v->stage = STAGE_BUILD_REGION;
         return true;
-    case STAGE_COMPARE:
+    case STAGE_COMPARE_ZONES:
         request->kind = MAP_COMPARE_ZONES;
-        request->zone = v->next;
-        v->next += v->wanted.side;
-        if( request->zone < v->wanted.side * v->wanted.side )
+        request->zone = v->next_zone;
+        v->next_zone += v->requested.side;
+        if( request->zone < v->requested.side * v->requested.side )
             return true;
         request->kind = MAP_INSTALL;
         v->stage = STAGE_INSTALL;
         return true;
-    case STAGE_ZONES:
-        return next_of_zones(v, view, player, zones_most, request);
+    case STAGE_BUILD_ZONES:
+        return next_zone_request(v, view, player, zones_most, request);
     default:
         return false;
     }
@@ -319,41 +321,43 @@ MapLoading_NextRequest(
 /* ---- the answers ---- */
 
 void
-MapLoading_SetRegionMade(
+MapLoading_SetRegionBuilt(
     struct MapLoading* m,
     int view)
 {
-    struct MapView* const v = view_of(m, view);
+    struct MapView* const v = get_view(m, view);
 
-    assert(v->stage == STAGE_REGION);
-    v->wanted_zones = ToriMem_Calloc(
-        ToriMem_Scene(), (size_t)(v->wanted.side * v->wanted.side), sizeof(*v->wanted_zones));
-    assert(v->wanted_zones);
-    v->stage = STAGE_COMPARE;
+    assert(v->stage == STAGE_BUILD_REGION);
+    v->requested_zones = ToriMem_Calloc(
+        ToriMem_Scene(),
+        (size_t)(v->requested.side * v->requested.side),
+        sizeof(*v->requested_zones));
+    assert(v->requested_zones);
+    v->stage = STAGE_COMPARE_ZONES;
 }
 
 void
-MapLoading_KeepZone(
+MapLoading_ReuseZone(
     struct MapLoading* m,
     int view,
     int zone,
     bool all)
 {
-    struct MapView* const v = view_of(m, view);
-    int const side = v->wanted.side;
+    struct MapView* const v = get_view(m, view);
+    int const side = v->requested.side;
     int old;
     bool is_whole;
 
-    assert(v->stage == STAGE_COMPARE);
+    assert(v->stage == STAGE_COMPARE_ZONES);
     assert(zone >= 0);
     assert(zone < side * side);
-    old = zone_at(v, v->wanted.base_x + zone % side, v->wanted.base_z + zone / side);
+    old = find_zone_index(v, v->requested.base_x + zone % side, v->requested.base_z + zone / side);
     assert(old >= 0);
     assert(v->zones[old].shown != MAP_ZONE_NOT_SHOWN);
     is_whole = v->zones[old].shown == MAP_ZONE_SHOWN &&
-               !(v->zones[old].edges & ~edges_of(&v->wanted, zone));
-    v->wanted_zones[zone].shown = all && is_whole ? MAP_ZONE_SHOWN : MAP_ZONE_SHOWS_OLD;
-    v->wanted_zones[zone].edges = v->zones[old].edges;
+               !(v->zones[old].edges & ~find_map_edges(&v->requested, zone));
+    v->requested_zones[zone].shown = all && is_whole ? MAP_ZONE_SHOWN : MAP_ZONE_SHOWS_OLD_MAP;
+    v->requested_zones[zone].edges = v->zones[old].edges;
 }
 
 void
@@ -361,40 +365,40 @@ MapLoading_SetInstalled(
     struct MapLoading* m,
     int view)
 {
-    struct MapView* const v = view_of(m, view);
+    struct MapView* const v = get_view(m, view);
 
     assert(v->stage == STAGE_INSTALL);
     ToriMem_Free(ToriMem_Scene(), v->zones);
-    v->zones = v->wanted_zones;
-    v->window = v->wanted;
-    v->in_use = v->number;
-    v->was_near = false;
-    v->wanted_zones = NULL;
-    v->is_wanted = false;
-    v->next = v->window.side * v->window.side; /* none is made yet */
-    v->stage = STAGE_ZONES;
+    v->zones = v->requested_zones;
+    v->window = v->requested;
+    v->current_number = v->request_number;
+    v->player_area_was_shown = false;
+    v->requested_zones = NULL;
+    v->is_requested = false;
+    v->next_zone = v->window.side * v->window.side; /* none is made yet */
+    v->stage = STAGE_BUILD_ZONES;
 }
 
 void
-MapLoading_SetZoneMade(
+MapLoading_SetZoneBuilt(
     struct MapLoading* m,
     int view,
     int zone)
 {
-    struct MapView* const v = view_of(m, view);
+    struct MapView* const v = get_view(m, view);
 
-    assert(v->stage == STAGE_ZONES);
+    assert(v->stage == STAGE_BUILD_ZONES);
     assert(zone >= 0);
     assert(zone < v->window.side * v->window.side);
-    assert(v->zones[zone].made == MAP_ZONE_ASKED);
+    assert(v->zones[zone].build_state == MAP_ZONE_REQUESTED);
     assert(v->zones[zone].shown != MAP_ZONE_SHOWN);
-    v->zones[zone].made = MAP_ZONE_MADE;
-    v->asked--;
-    v->next = 0;
-    v->seams_made = true;
+    v->zones[zone].build_state = MAP_ZONE_BUILT;
+    v->zones_building--;
+    v->next_zone = 0;
+    v->edges_built = true;
     for( int i = 0; i < v->window.side * v->window.side; i++ )
-        if( v->zones[i].made != MAP_ZONE_MADE && is_cut_off(v, i) )
-            v->seams_made = false;
+        if( v->zones[i].build_state != MAP_ZONE_BUILT && is_outdated_edge_zone(v, i) )
+            v->edges_built = false;
 }
 
 /* ---- asked ---- */
@@ -405,7 +409,7 @@ MapLoading_IsZoneShown(
     int view,
     int zone)
 {
-    struct MapView const* const v = view_of(m, view);
+    struct MapView const* const v = get_view(m, view);
 
     assert(v->zones);
     assert(zone >= 0);
@@ -414,40 +418,41 @@ MapLoading_IsZoneShown(
 }
 
 bool
-MapLoading_IsNearAwaited(
+MapLoading_IsPlayerAreaPending(
     struct MapLoading const* m,
     int view,
     struct MapPlayer player)
 {
-    struct MapView const* const v = view_of(m, view);
+    struct MapView const* const v = get_view(m, view);
 
-    return v->zones && !v->was_near && !are_near_shown(v, view, player, true);
+    return v->zones && !v->player_area_was_shown &&
+           !are_zones_around_player_shown(v, view, player, true);
 }
 
 bool
-MapLoading_WillAwaitNear(
+MapLoading_WouldPlayerAreaBePending(
     struct MapLoading const* m,
     int view,
     struct MapPlayer player)
 {
-    struct MapView const* const v = view_of(m, view);
+    struct MapView const* const v = get_view(m, view);
 
-    return v->is_wanted && !are_near_shown(v, view, player, false);
+    return v->is_requested && !are_zones_around_player_shown(v, view, player, false);
 }
 
 bool
-MapLoading_IsNearLate(
+MapLoading_IsPlayerAreaLate(
     struct MapLoading const* m,
     int view,
     struct MapPlayer player,
     uint64_t step,
     int most_ms)
 {
-    struct MapView const* const v = view_of(m, view);
+    struct MapView const* const v = get_view(m, view);
 
-    return v->stage != STAGE_NONE && !v->near_shown &&
-           (step - v->wanted_at) * STEP_MS > (uint64_t)most_ms &&
-           !are_near_shown(v, view, player, v->stage == STAGE_ZONES);
+    return v->stage != STAGE_NONE && !v->player_area_shown &&
+           (step - v->requested_step) * STEP_MS > (uint64_t)most_ms &&
+           !are_zones_around_player_shown(v, view, player, v->stage == STAGE_BUILD_ZONES);
 }
 
 bool
@@ -462,11 +467,12 @@ MapLoading_NextLateMap(
     {
         struct MapView const* const v = &m->views[late->view];
 
-        if( v->stage == STAGE_NONE || (step - v->wanted_at) * STEP_MS != LATE_SECONDS * 1000 )
+        if( v->stage == STAGE_NONE ||
+            (step - v->requested_step) * STEP_MS != LATE_MAP_SECONDS * 1000 )
             continue;
-        late->is_installed = v->stage == STAGE_ZONES;
-        late->window = late->is_installed ? v->window : v->wanted;
-        late->seconds = LATE_SECONDS;
+        late->is_installed = v->stage == STAGE_BUILD_ZONES;
+        late->window = late->is_installed ? v->window : v->requested;
+        late->seconds = LATE_MAP_SECONDS;
         return true;
     }
     return false;

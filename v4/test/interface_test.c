@@ -155,17 +155,17 @@ rig_open(void)
     R.cache_reader = CacheReader_New(
         &R.revision->cache,
         RevisionRules_CacheLimits(&R.revision->profile),
-        GameCoreScheduler_Queue(R.scheduler),
+        GameCoreScheduler_GetTaskQueue(R.scheduler),
         Background_Workers(R.background));
     R.configs = Configs_New(R.cache_reader->provider);
     task->task.vtable = &k_startup;
     strcpy(task->task.name, "Startup");
     PT_INIT(&task->pt);
-    GameCoreScheduler_Start(R.scheduler, &task->task);
+    GameCoreScheduler_StartTask(R.scheduler, &task->task);
     do
     {
         run_frame_alone(R.scheduler, R.background, now_us(NULL) + 1000000);
-    } while( GameCoreScheduler_Count(R.scheduler) > 0 );
+    } while( GameCoreScheduler_CountTasks(R.scheduler) > 0 );
     R.provider = Configs_Provider(R.configs);
     R.v3_scene = ToriDraw_SceneNew(TORIDRAW_SCENE_SMALL, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     UITreeSceneBridge_Init(&R.bridge, R.v3_scene, R.provider);
@@ -175,7 +175,7 @@ rig_open(void)
 static void
 rig_close(void)
 {
-    GameCoreScheduler_Clear(R.scheduler);
+    GameCoreScheduler_FreeTasks(R.scheduler);
     Background_Free(R.background);
     R.background = NULL;
     UITreeSceneBridge_Free(&R.bridge);
@@ -217,13 +217,13 @@ answer_all(struct Interface* ui)
 {
     struct InterfaceRequest asked;
 
-    while( Interface_NextRequest(ui, &asked) )
-        if( asked.kind == INTERFACE_FIND_COMPONENTS )
+    while( Interface_TakeRequest(ui, &asked) )
+        if( asked.kind == INTERFACE_LOAD_COMPONENTS )
             Interface_SetComponents(ui, &asked, find(asked.group));
-        else if( asked.kind == INTERFACE_LOCK && asked.what == INTERFACE_SPRITE )
+        else if( asked.kind == INTERFACE_LOCK_ASSET && asked.asset_kind == INTERFACE_SPRITE )
             (void)Interface_SetAsset(ui, &asked, SPRITE_IDS + asked.name, true);
-        else if( asked.kind == INTERFACE_LOCK )
-            (void)Interface_SetAsset(ui, &asked, number_of(asked.what, asked.name), true);
+        else if( asked.kind == INTERFACE_LOCK_ASSET )
+            (void)Interface_SetAsset(ui, &asked, number_of(asked.asset_kind, asked.name), true);
 }
 
 static bool
@@ -232,7 +232,7 @@ unpack(
     int group)
 {
     if( !Interface_IsUnpacked(ui, group) )
-        Interface_Unpack(ui, group);
+        Interface_StartUnpacking(ui, group);
     answer_all(ui);
     return Interface_IsUnpacked(ui, group);
 }
@@ -246,9 +246,9 @@ list_ours(
     enum InterfaceListChange change;
     struct UITreeEmitBuffer* list;
 
-    Interface_BeginList(ui);
+    Interface_PrepareList(ui);
     answer_all(ui);
-    list = Interface_List(ui, host, -1, &change);
+    list = Interface_BuildDrawList(ui, host, -1, &change);
     *made = change == INTERFACE_LIST_NEW;
     return list;
 }
@@ -264,7 +264,7 @@ open_ours(
     *closed = (struct InterfaceClosed){ .count = 0 };
     CHECK(unpack(ui, group));
     Interface_Open(ui, slot, group, type, closed);
-    Interface_Layout(ui);
+    Interface_UpdateLayout(ui);
 }
 
 /* ---- v3's ---- */
@@ -396,7 +396,7 @@ static void
 test_every_interface(void)
 {
     struct Interface* const ui = Interface_New(k_sizes[0][0], k_sizes[0][1]);
-    struct UITree* const tree = Interface_Tree(ui);
+    struct UITree* const tree = Interface_GetTree(ui);
     uint64_t longest = 0;
     int longest_group = 0;
     int groups = 0;
@@ -433,7 +433,7 @@ test_every_interface(void)
         v3_open(&v3, group);
         for( int size = 0; size < 3; size++ )
         {
-            Interface_Resize(ui, k_sizes[size][0], k_sizes[size][1], &resized);
+            Interface_SetCanvasSize(ui, k_sizes[size][0], k_sizes[size][1], &resized);
             CHECK(resized.count == 0); /* no script ran */
             UITree_LayoutSetRootSize(k_sizes[size][0], k_sizes[size][1]);
             v3_layout(&v3);
@@ -447,7 +447,7 @@ test_every_interface(void)
         CHECK(digest != 0);
         v3_close(&v3);
         groups++;
-        Interface_Resize(ui, k_sizes[0][0], k_sizes[0][1], &resized);
+        Interface_SetCanvasSize(ui, k_sizes[0][0], k_sizes[0][1], &resized);
     }
     printf(
         "interface: %d interfaces, %d components at 3 sizes, are as v3 has them; the longest to "
@@ -473,7 +473,7 @@ answer(
         request->kind == UITREE_HOST_GET_TITLE_SCREEN )
         return -1;
     if( request->kind == UITREE_HOST_GET_IF_EVENTS && user )
-        return (int)Interface_Events(user, request->u.get_if_events.com_id);
+        return (int)Interface_GetEvents(user, request->u.get_if_events.com_id);
     return 0;
 }
 
@@ -555,8 +555,8 @@ test_list(void)
         (void)list_ours(ui, &host, &made);
         CHECK(!made);
         (void)UITree_SetHideAt(
-            Interface_Tree(ui),
-            UITree_FindByComponentId(Interface_Tree(ui), COMPONENT(k_tops[i], 0)),
+            Interface_GetTree(ui),
+            UITree_FindByComponentId(Interface_GetTree(ui), COMPONENT(k_tops[i], 0)),
             1);
         (void)list_ours(ui, &host, &made);
         CHECK(made);
@@ -578,7 +578,7 @@ is_under(
     int group,
     int slot)
 {
-    struct UITree* const tree = Interface_Tree(ui);
+    struct UITree* const tree = Interface_GetTree(ui);
 
     return UITree_CompParent(tree, UITree_FindByComponentId(tree, COMPONENT(group, 0))) ==
            UITree_FindByComponentId(tree, slot);
@@ -589,7 +589,7 @@ is_seen(
     struct Interface* ui,
     int group)
 {
-    struct UITree* const tree = Interface_Tree(ui);
+    struct UITree* const tree = Interface_GetTree(ui);
     int32_t const node = UITree_FindByComponentId(tree, COMPONENT(group, 0));
 
     return node >= 0 && !UITree_NodeOrAncestorDisplayHidden(tree, node);
@@ -610,7 +610,7 @@ static void
 test_open(void)
 {
     struct Interface* const ui = Interface_New(765, 503);
-    struct UITree* const tree = Interface_Tree(ui);
+    struct UITree* const tree = Interface_GetTree(ui);
     int const text = COMPONENT(QUESTS, 1);
     int const journal_slot = COMPONENT(STRETCH, 78);
     int const quests_slot = COMPONENT(JOURNAL, 43);
@@ -633,7 +633,7 @@ test_open(void)
 
     /* The server's events: of a component that is open, and gone with it. */
     Interface_SetEvents(ui, text, -1, -1, 2);
-    CHECK(Interface_Events(ui, text) == 2);
+    CHECK(Interface_GetEvents(ui, text) == 2);
 
     /* Another top: they stay, unseen, with all that they have; and are moved to where they belong
      * there. */
@@ -642,15 +642,15 @@ test_open(void)
     CHECK(Interface_GroupInSlot(ui, journal_slot) == JOURNAL);
     CHECK(!is_seen(ui, JOURNAL));
     CHECK(is_under(ui, QUESTS, quests_slot));
-    CHECK(Interface_Move(ui, journal_slot, COMPONENT(FIXED, 66), &closed, &resized));
+    CHECK(Interface_MoveToSlot(ui, journal_slot, COMPONENT(FIXED, 66), &closed, &resized));
     CHECK(closed.count == 1); /* as it was: nothing went */
     CHECK(is_under(ui, JOURNAL, COMPONENT(FIXED, 66)));
     CHECK(Interface_GroupInSlot(ui, journal_slot) == -1);
     CHECK(UITree_CompTrans(tree, UITree_FindByComponentId(tree, text)) == 77);
-    CHECK(Interface_Events(ui, text) == 2);
+    CHECK(Interface_GetEvents(ui, text) == 2);
 
     /* One that nobody moves is back with its own top. */
-    CHECK(Interface_Move(ui, COMPONENT(FIXED, 66), journal_slot, &closed, &resized));
+    CHECK(Interface_MoveToSlot(ui, COMPONENT(FIXED, 66), journal_slot, &closed, &resized));
     CHECK(!is_seen(ui, JOURNAL));
     open_ours(ui, -1, STRETCH, 0, &closed);
     CHECK(is_under(ui, JOURNAL, journal_slot));
@@ -659,15 +659,15 @@ test_open(void)
     /* The same into its slot again keeps its nodes, but not its events. */
     open_ours(ui, quests_slot, QUESTS, 1, &closed);
     CHECK(closed.count == 0);
-    CHECK(Interface_Events(ui, text) == 0);
+    CHECK(Interface_GetEvents(ui, text) == 0);
     CHECK(UITree_CompTrans(tree, UITree_FindByComponentId(tree, text)) == 77);
 
     /* An empty slot that is moved empties the other. */
     open_ours(ui, chat_slot, CHATBOX, 1, &closed);
     closed.count = 0;
-    CHECK(Interface_Move(ui, COMPONENT(STRETCH, 97), chat_slot, &closed, &resized));
+    CHECK(Interface_MoveToSlot(ui, COMPONENT(STRETCH, 97), chat_slot, &closed, &resized));
     CHECK(closed.count == 1 && has(&closed, CHATBOX));
-    CHECK(!Interface_Move(ui, COMPONENT(STRETCH, 97), chat_slot, &closed, &resized));
+    CHECK(!Interface_MoveToSlot(ui, COMPONENT(STRETCH, 97), chat_slot, &closed, &resized));
 
     /* Closed, with what is open in it. Then nothing of either is left. */
     closed.count = 0;
@@ -728,11 +728,11 @@ test_quick(void)
         open_ours(ui, slot, BANK, 0, &closed);
         opening += now_us(NULL) - began;
         began = now_us(NULL);
-        Interface_Resize(ui, 1920 - i % 2, 1080, &resized);
+        Interface_SetCanvasSize(ui, 1920 - i % 2, 1080, &resized);
         layout += now_us(NULL) - began;
         UITree_HostInputsChanged(&host, UITREE_HOST_INPUT_ALL);
         (void)UITree_SetTransparencyAt(
-            Interface_Tree(ui), UITree_FindByComponentId(Interface_Tree(ui), slot), i + 1);
+            Interface_GetTree(ui), UITree_FindByComponentId(Interface_GetTree(ui), slot), i + 1);
         began = now_us(NULL);
         (void)list_ours(ui, &host, &made);
         walk += now_us(NULL) - began;

@@ -7,7 +7,8 @@
  * Here the pieces are put together. A part of Session.
  *
  *     MapFiles_AddPiece / _EndFile       as they come
- *     while( MapFiles_Next(m, &file) )   whole ones, once each; the bytes are the caller's then
+ *     while( MapFiles_TakeComplete(m, &file) )   whole ones, once each; the bytes are the caller's
+ *                                                then
  */
 #include <stdbool.h>
 #include <stdint.h>
@@ -22,10 +23,10 @@ struct MapFile
 
 struct MapFiles
 {
-    struct ComingFile
+    struct IncomingMapFile
     {
         struct MapFile file;
-        bool whole;
+        bool complete;
     }* files;
     int count;
     int capacity;
@@ -40,16 +41,20 @@ MapFiles_AddPiece(
     int total,
     uint8_t const* bytes,
     int size);
+
+/* The server has sent the last piece of this file. */
 void
-MapFiles_EndFile(
+MapFiles_MarkComplete(
     struct MapFiles* m,
     int square,
     bool locs);
+
+/* A file that arrived completely, once each; its bytes are the caller's then. False: none. */
 bool
-MapFiles_Next(
+MapFiles_TakeComplete(
     struct MapFiles* m,
     struct MapFile* file);
-/* The link is another one: what is not whole comes no more. */
+/* The connection is a new one: files that are incomplete will not be finished. */
 void
 MapFiles_Clear(struct MapFiles* m);
 

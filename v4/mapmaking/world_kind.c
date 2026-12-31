@@ -24,7 +24,7 @@ static _Thread_local struct WorldAssetSourceOps t_reads;
 static _Thread_local struct WorldAssetSourceOps const* t_v3_reads;
 
 static struct ToriRS_Model*
-read_model(
+read_model_or_placeholder(
     void* user,
     int id)
 {
@@ -36,7 +36,7 @@ read_model(
 }
 
 static void
-let_faceless_stand(
+keep_faceless_locs(
     struct WorldBuilder* builder,
     bool stand)
 {
@@ -44,7 +44,7 @@ let_faceless_stand(
     {
         t_v3_reads = builder->assets.ops;
         t_reads = *t_v3_reads;
-        t_reads.model = read_model;
+        t_reads.model = read_model_or_placeholder;
     }
     builder->assets.ops = stand ? &t_reads : t_v3_reads;
 }
@@ -52,7 +52,7 @@ let_faceless_stand(
 /* ---- the region ---- */
 
 static struct ToriDraw_Position
-place_of(
+world_position(
     struct WorldBuilder const* builder,
     struct WorldBuildPlacement const* p)
 {
@@ -65,7 +65,7 @@ place_of(
 }
 
 static uint32_t
-mix(
+mix_hash(
     uint32_t name,
     int value)
 {
@@ -74,38 +74,38 @@ mix(
 }
 
 static uint32_t
-name_of(
+hash_placement(
     struct WorldBuildPlacement const* p,
     int zone,
     int side)
 {
     uint32_t name = 0x9e3779b9u;
 
-    name = mix(name, p->pos_x - zone % side * 1024);
-    name = mix(name, p->pos_z - zone / side * 1024);
-    name = mix(name, p->level);
-    name = mix(name, p->loc_id);
-    name = mix(name, p->config_id);
-    name = mix(name, p->shape * 8 + p->rotation);
-    return mix(name, p->yaw);
+    name = mix_hash(name, p->pos_x - zone % side * 1024);
+    name = mix_hash(name, p->pos_z - zone / side * 1024);
+    name = mix_hash(name, p->level);
+    name = mix_hash(name, p->loc_id);
+    name = mix_hash(name, p->config_id);
+    name = mix_hash(name, p->shape * 8 + p->rotation);
+    return mix_hash(name, p->yaw);
 }
 
 /* v3 places both halves one after the other. */
 static bool
-is_second(
+is_second_half(
     struct WorldBuildZones const* z,
     struct WorldBuildPlacement const* p)
 {
     struct WorldBuildPlacement const* const before = p - 1;
 
     return p > z->placements && before->loc_id == p->loc_id && before->x == p->x &&
-           before->z == p->z && before->level == p->level && !is_second(z, before);
+           before->z == p->z && before->level == p->level && !is_second_half(z, before);
 }
 
 static void
-put_locs(
+write_locs(
     struct WorldBuilder const* builder,
-    struct MadeLoc* out)
+    struct BuiltLoc* out)
 {
     struct WorldBuildZones const* const z = &builder->zones;
 
@@ -116,11 +116,11 @@ put_locs(
 
             /* Every byte of what crosses is said. */
             memset(&out[m], 0, sizeof(out[m]));
-            out[m].place = place_of(builder, p);
-            out[m].name = name_of(p, zone, z->size);
+            out[m].place = world_position(builder, p);
+            out[m].placement_hash = hash_placement(p, zone, z->size);
             out[m].number = z->members[m];
             out[m].sequence = p->binds_seq ? p->seq_id : -1;
-            out[m].second = is_second(z, p);
+            out[m].second = is_second_half(z, p);
         }
 }
 
@@ -128,7 +128,7 @@ static char const k_no_ops[5][32];
 
 /* NULL: only how many. */
 static int
-put_multilocs(
+write_multilocs(
     struct WorldBuilder* builder,
     struct RS_LocChange* out)
 {
@@ -177,7 +177,7 @@ put_multilocs(
 }
 
 static void
-put_map(
+write_map(
     struct WorldBuilder* builder,
     struct ToriDraw_WireOut* out)
 {
@@ -187,18 +187,18 @@ put_map(
 }
 
 static struct TaskParcel*
-made_region(struct WorldBuilder* builder)
+pack_region(struct WorldBuilder* builder)
 {
     struct WorldBuilderBuild const* const b = &builder->build;
     struct WorldBuildZones const* const z = &builder->zones;
     size_t const firsts = (size_t)(z->size * z->size + 1) * sizeof(int32_t);
-    struct MadeRegion head = { .facts = builder->zone_facts,
-                               .zone_x = b->zone_center_x,
-                               .zone_z = b->zone_center_z,
-                               .scene_size = b->scene_size,
-                               .side = z->size,
-                               .loc_count = z->member_first[z->size * z->size],
-                               .multiloc_count = put_multilocs(builder, NULL) };
+    struct BuiltRegion head = { .facts = builder->zone_facts,
+                                .zone_x = b->zone_center_x,
+                                .zone_z = b->zone_center_z,
+                                .scene_size = b->scene_size,
+                                .side = z->size,
+                                .loc_count = z->member_first[z->size * z->size],
+                                .multiloc_count = write_multilocs(builder, NULL) };
     struct TaskLayout layout = { 0 };
     TaskOffset const at = TaskLayout_Add(&layout, sizeof(head));
     struct ToriDraw_WireOut out;
@@ -207,20 +207,20 @@ made_region(struct WorldBuilder* builder)
     World_SetLoadComplete(builder->world, true);
     /* Counted, then written where it stays: there is never a second one of it. */
     ToriDraw_WireOutCount(&out);
-    put_map(builder, &out);
+    write_map(builder, &out);
     head.bytes_size = (int32_t)out.at;
     head.zone_first = TaskLayout_Add(&layout, firsts);
-    head.locs = TaskLayout_Add(&layout, (size_t)head.loc_count * sizeof(struct MadeLoc));
+    head.locs = TaskLayout_Add(&layout, (size_t)head.loc_count * sizeof(struct BuiltLoc));
     head.multilocs =
         TaskLayout_Add(&layout, (size_t)head.multiloc_count * sizeof(struct RS_LocChange));
     head.bytes = TaskLayout_Add(&layout, out.at);
     part = TaskParcel_New(&layout);
     TaskParcel_Write(part, at, &head, sizeof(head));
     TaskParcel_Write(part, head.zone_first, z->member_first, firsts);
-    put_locs(builder, TASK_PARCEL_AT(part, head.locs, struct MadeLoc));
-    (void)put_multilocs(builder, TASK_PARCEL_AT(part, head.multilocs, struct RS_LocChange));
+    write_locs(builder, TASK_PARCEL_AT(part, head.locs, struct BuiltLoc));
+    (void)write_multilocs(builder, TASK_PARCEL_AT(part, head.multilocs, struct RS_LocChange));
     ToriDraw_WireOutInto(&out, TASK_PARCEL_AT(part, head.bytes, uint8_t), (size_t)head.bytes_size);
-    put_map(builder, &out);
+    write_map(builder, &out);
     assert(out.at == (size_t)head.bytes_size);
     WorldBuilder_RegionPutDone(builder);
     return part;
@@ -228,7 +228,7 @@ made_region(struct WorldBuilder* builder)
 
 /* ---- a zone ---- */
 
-struct Shown
+struct ZoneLocRange
 {
     int first;
     int end;
@@ -236,15 +236,15 @@ struct Shown
 
 /* v3's builder makes a zone whole. Here it is shown some of its locs, as if there were no others.
  * The light comes out the same, for it is of what stands there, made or not. */
-static struct Shown
-show_locs(
+static struct ZoneLocRange
+limit_zone_locs(
     struct WorldBuilder* builder,
     int zone,
     int from,
     int to)
 {
     int* const range = &builder->zones.member_first[zone];
-    struct Shown const all = { range[0], range[1] };
+    struct ZoneLocRange const all = { range[0], range[1] };
 
     range[0] = all.first + from;
     range[1] = all.first + to;
@@ -252,10 +252,10 @@ show_locs(
 }
 
 static void
-show_all(
+restore_zone_locs(
     struct WorldBuilder* builder,
     int zone,
-    struct Shown all)
+    struct ZoneLocRange all)
 {
     builder->zones.member_first[zone] = all.first;
     builder->zones.member_first[zone + 1] = all.end;
@@ -264,7 +264,7 @@ show_all(
 /* v3 takes a loc that draws nothing for one whose model is missing, and says that the zones round
  * it are to be made again in the next map. Not here: `complete`, all models were there. */
 static void
-make_locs(
+build_locs(
     struct WorldBuilder* builder,
     int zone,
     int from,
@@ -273,17 +273,17 @@ make_locs(
 {
     struct WorldZoneFacts* const facts = &builder->zone_facts;
     struct WorldZoneFacts const before = *facts;
-    struct Shown const all = show_locs(builder, zone, from, to);
+    struct ZoneLocRange const all = limit_zone_locs(builder, zone, from, to);
 
     WorldBuilder_ZoneMake(builder, zone);
-    show_all(builder, zone, all);
+    restore_zone_locs(builder, zone, all);
     if( complete && facts->marks.unsafe_large == before.marks.unsafe_large )
         memcpy(facts->safe, before.safe, sizeof(before.safe));
 }
 
 /* The models that the bytes say, one after the other as whoever reads them will have them: the
  * locs' in their order, then the ground's by level, z, x. */
-struct Baking
+struct VertexBuild
 {
     struct ToriDraw_WireIn in;
     struct ToriDraw_Scene* scene;
@@ -294,24 +294,24 @@ struct Baking
 };
 
 static void
-bake_next(
-    struct Baking* b,
+make_model_vertices(
+    struct VertexBuild* b,
     bool wanted,
     struct ToriDraw_Position const* place)
 {
     struct ToriDraw_ModelHandle const model = ZoneModels_ReadNext(&b->in, b->scene);
-    size_t const bytes = wanted ? b->maker->bytes(model) : 0;
+    size_t const bytes = wanted ? b->maker->measure_bytes(model) : 0;
     int32_t* const from = &b->from[b->count++];
 
     if( bytes > 0 )
-        b->maker->make(model, place, b->out + from[0]);
+        b->maker->make_vertices(model, place, b->out + from[0]);
     from[1] = from[0] + (int32_t)bytes;
     if( model.kind != TORIDRAWMK_NONE )
         ToriDraw_ModelHandleFree(model);
 }
 
 static void
-bake_zone(
+make_zone_vertices(
     struct WorldBuilder* builder,
     int zone,
     struct ToriDraw_WireOut const* bytes,
@@ -322,7 +322,7 @@ bake_zone(
     struct WorldBuildZones const* const z = &builder->zones;
     int const x0 = zone % z->size * 8;
     int const z0 = zone / z->size * 8;
-    struct Baking b = { .scene = builder->scene, .maker = maker, .out = out, .from = from };
+    struct VertexBuild b = { .scene = builder->scene, .maker = maker, .out = out, .from = from };
     struct WorldZoneHead head;
 
     from[0] = 0; /* a parcel comes with what was there before */
@@ -336,25 +336,25 @@ bake_zone(
             .x = p->pos_x - x0 * 128, .y = p->pos_y, .z = p->pos_z - z0 * 128, .yaw = p->yaw
         };
 
-        bake_next(&b, !p->binds_seq, &place);
+        make_model_vertices(&b, !p->binds_seq, &place);
     }
     for( int i = 0; i < 4 * 8 * 8; i++ )
         if( World_TerrainElementAt(builder->world, x0 + i % 8, z0 + i / 8 % 8, i / 64) >= 0 )
-            bake_next(
+            make_model_vertices(
                 &b, true, &(struct ToriDraw_Position){ .x = i % 8 * 128, .z = i / 8 % 8 * 128 });
     assert(b.in.at == b.in.size);
     assert(b.count == head.models);
 }
 
 static struct TaskParcel*
-made_zone(
+pack_zone(
     struct WorldMaker* maker,
     int zone,
     int vertex_maker)
 {
     struct WorldBuilder* const builder = WorldMaker_BuilderOnly(maker);
     struct ToriDraw_WireOut* const out = WorldMaker_Out(maker);
-    struct MadeZone head = { .facts = builder->zone_facts };
+    struct BuiltZone head = { .facts = builder->zone_facts };
     struct TaskLayout layout = { 0 };
     TaskOffset const at = TaskLayout_Add(&layout, sizeof(head));
     struct WorldZoneHead of;
@@ -368,17 +368,17 @@ made_zone(
     if( vertex_maker )
     {
         head.vertices_from = TaskLayout_Add(&layout, (size_t)(of.models + 1) * sizeof(int32_t));
-        head.vertices =
-            TaskLayout_Add(&layout, (size_t)of.faces * VertexMaker_Get(vertex_maker)->face_bytes);
+        head.vertices = TaskLayout_Add(
+            &layout, (size_t)of.faces * VertexMaker_GetByNumber(vertex_maker)->face_bytes);
     }
     part = TaskParcel_New(&layout);
     TaskParcel_Write(part, head.bytes, out->base, out->at);
     if( vertex_maker )
-        bake_zone(
+        make_zone_vertices(
             builder,
             zone,
             out,
-            VertexMaker_Get(vertex_maker),
+            VertexMaker_GetByNumber(vertex_maker),
             TASK_PARCEL_AT(part, head.vertices, uint8_t),
             TASK_PARCEL_AT(part, head.vertices_from, int32_t));
     TaskParcel_Write(part, at, &head, sizeof(head));
@@ -391,7 +391,7 @@ made_zone(
  * needed for the rest: those of another zone, of which these were to be copies, may have gone
  * meanwhile. What was just asked for and is not there is nowhere. */
 static enum ToriRS_TaskStep
-zone_step(
+build_zone_step(
     struct TaskSealed* self,
     struct WorldKindState* state,
     int zone)
@@ -400,13 +400,13 @@ zone_step(
     struct WorldBuilder* builder = WorldMaker_BuilderOnly(maker);
     int const locs = builder->zones.member_first[zone + 1] - builder->zones.member_first[zone];
     int const end =
-        self->away || state->next + LOCS_A_PIECE > locs ? locs : state->next + LOCS_A_PIECE;
-    struct Shown all;
+        self->away || state->next_loc + LOCS_A_PIECE > locs ? locs : state->next_loc + LOCS_A_PIECE;
+    struct ZoneLocRange all;
     int count;
 
-    if( !state->begun )
+    if( !state->zone_begun )
     {
-        state->begun = true;
+        state->zone_begun = true;
         count = WorldBuilder_ZoneLocs(builder, zone, WorldMaker_Ids(maker), WORLD_MAKER_IDS);
         if( count > 0 )
             return need_records(
@@ -414,24 +414,24 @@ zone_step(
     }
     if( lacking(self) )
         return TaskSealed_Lacks(self);
-    if( state->next == locs )
+    if( state->next_loc == locs )
     {
-        self->emit = made_zone(
+        self->emit = pack_zone(
             maker, zone, TASK_PARCEL_READ_ROOT(self->in, struct WorldKindIn)->vertex_maker);
         return TORIRS_STEP_DONE;
     }
     builder = builder_of(self, &state->to_region);
-    all = show_locs(builder, zone, state->next, locs);
+    all = limit_zone_locs(builder, zone, state->next_loc, locs);
     count = WorldBuilder_ZoneModels(builder, zone, WorldMaker_Ids(maker), WORLD_MAKER_IDS);
-    show_all(builder, zone, all);
-    if( count > 0 && !state->asked )
+    restore_zone_locs(builder, zone, all);
+    if( count > 0 && !state->models_requested )
     {
-        state->asked = true;
+        state->models_requested = true;
         return need_records(self, &state->to_region, count, ASSET_KIND_MODEL, 0);
     }
-    make_locs(builder, zone, state->next, end, count == 0);
-    state->asked = false;
-    state->next = end;
+    build_locs(builder, zone, state->next_loc, end, count == 0);
+    state->models_requested = false;
+    state->next_loc = end;
     return TORIRS_STEP_MORE;
 }
 
@@ -464,14 +464,14 @@ WorldKind_Step(struct TaskSealed* self)
     {
         step = to_region(self, to);
         if( to->maker && step != TORIRS_STEP_DONE )
-            let_faceless_stand(WorldMaker_BuilderOnly(to->maker), to->at != AT_REGION);
+            keep_faceless_locs(WorldMaker_BuilderOnly(to->maker), to->at != AT_REGION);
         if( to->at == AT_REGION )
             self->answers[0].kept->free = free_maker;
         return step;
     }
     if( zone != WORLD_KIND_REGION )
-        return zone_step(self, state, zone);
-    self->emit = made_region(builder_of(self, to));
+        return build_zone_step(self, state, zone);
+    self->emit = pack_region(builder_of(self, to));
     return TORIRS_STEP_DONE;
 }
 

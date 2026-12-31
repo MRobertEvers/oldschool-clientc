@@ -7,7 +7,7 @@ static struct VertexMaker const* g_makers;
 static int g_count;
 
 void
-VertexMakers_Set(
+VertexMakers_SetTable(
     struct VertexMaker const* makers,
     int count)
 {
@@ -18,7 +18,7 @@ VertexMakers_Set(
 }
 
 struct VertexMaker const*
-VertexMaker_Get(int number)
+VertexMaker_GetByNumber(int number)
 {
     assert(g_makers && "the platform has set them");
     assert(number > 0);

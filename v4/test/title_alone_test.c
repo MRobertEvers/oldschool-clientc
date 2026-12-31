@@ -268,7 +268,7 @@ frame(void)
     LibToriRS_Input_End(g_input);
     Title_HandleInput(&g_title, g_input, g_now_ms);
     answer_all();
-    g_list = Title_ListDrawn(&g_title, WIDTH, HEIGHT, g_connecting, &made);
+    g_list = Title_BuildDrawList(&g_title, WIDTH, HEIGHT, g_connecting, &made);
     g_now_ms += 20;
     LibToriRS_Input_Begin(g_input, g_now_ms);
     return made;
@@ -379,19 +379,19 @@ test_form(void)
     CHECK(!shows("Welcome"));
     type("ann");
     CHECK(shows("Login: ann|") || shows("Login: ann"));
-    CHECK(Title_FindFocusedRows(&g_title, &top, &bottom));
+    CHECK(Title_FindFocusedFieldRows(&g_title, &top, &bottom));
     CHECK(top < 240 && bottom == 255);
     press(TORIRS_OSRSKEY_TAB);
-    CHECK(Title_FindFocusedRows(&g_title, &top, &bottom));
+    CHECK(Title_FindFocusedFieldRows(&g_title, &top, &bottom));
     CHECK(bottom == 275);
     /* A phone's keyboard is under it. */
     CHECK(UITree_LayoutSetPanY(50));
-    Title_LayOutAnew(&g_title);
+    Title_InvalidateLayout(&g_title);
     CHECK(frame());
-    CHECK(Title_FindFocusedRows(&g_title, &top, &bottom));
+    CHECK(Title_FindFocusedFieldRows(&g_title, &top, &bottom));
     CHECK(bottom == 275);
     CHECK(UITree_LayoutSetPanY(0));
-    Title_LayOutAnew(&g_title);
+    Title_InvalidateLayout(&g_title);
     type("pw7");
     CHECK(shows("Login: ann"));
     CHECK(shows("Password: ***|") || shows("Password: ***"));
@@ -421,7 +421,7 @@ test_form(void)
 static void
 test_login_on_its_way(void)
 {
-    Title_Say(&g_title, -1, NULL, "Connecting...", NULL);
+    Title_ShowMessage(&g_title, -1, NULL, "Connecting...", NULL);
     g_connecting = true;
     CHECK(frame());
     CHECK(shows("Connecting..."));
@@ -432,7 +432,7 @@ test_login_on_its_way(void)
     frame();
     CHECK(shows("Welcome"));
     OK("while it is on its way the form has no buttons; Escape gives it up");
-    Title_Say(&g_title, RS_TITLE_INFO, "The world is full.", NULL, NULL);
+    Title_ShowMessage(&g_title, RS_TITLE_INFO, "The world is full.", NULL, NULL);
     frame();
     CHECK(shows("The world is full."));
     CHECK(!shows("Welcome"));
@@ -444,7 +444,7 @@ test_accounts(void)
 {
     char const* const names[] = { "ann", "bob", "carol" };
 
-    Title_Say(&g_title, RS_TITLE_MAIN_MENU, NULL, NULL, NULL);
+    Title_ShowMessage(&g_title, RS_TITLE_MAIN_MENU, NULL, NULL, NULL);
     Title_SetAccounts(&g_title, names, 3, 1);
     frame();
     CHECK(shows("bob"));
@@ -476,7 +476,7 @@ static void
 test_link(void)
 {
     Title_SetFields(&g_title, "dave", "pw8");
-    Title_Say(&g_title, RS_TITLE_LINK_PROMPT, "Link dave?", NULL, NULL);
+    Title_ShowMessage(&g_title, RS_TITLE_LINK_PROMPT, "Link dave?", NULL, NULL);
     frame();
     CHECK(shows("Link dave?"));
     memset(g_asked, 0, sizeof(g_asked));
@@ -485,7 +485,7 @@ test_link(void)
     CHECK(strcmp(g_user, "dave") == 0);
     CHECK(strcmp(g_password, "pw8") == 0);
     CHECK(Title_HasFocusedField(&g_title));
-    Title_Say(&g_title, RS_TITLE_LINK_PROMPT, "Link dave?", NULL, NULL);
+    Title_ShowMessage(&g_title, RS_TITLE_LINK_PROMPT, "Link dave?", NULL, NULL);
     frame();
     click(410, 310);
     CHECK(player_asked(TITLE_LOG_IN_UNLINKED));

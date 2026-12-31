@@ -45,7 +45,7 @@ import boundaries
 # Besides these the game answers v3's scripts (HostExec) and v3's component tree (UITreeHost), with v3's own types.
 AGREED_CALLS = {
     # Pure calculations that the platform hands in: a model's vertices, as its renderer sends them.
-    "worker/vertex_maker.h": {"bytes", "make"},
+    "worker/vertex_maker.h": {"measure_bytes", "make_vertices"},
     # The clock.
     "scheduler/scheduler_host.h": {"now_us"},
     "game/game_host.h": {"now_us"},

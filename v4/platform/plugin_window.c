@@ -13,9 +13,9 @@
 struct PluginWindow
 {
     struct ToriRSChromeExec surfaces;
-    bool open;
-    uint32_t rail_drawn; /* PluginWindowContent's changes: these were drawn */
-    uint32_t page_drawn;
+    bool page_is_open;
+    uint32_t drawn_rail_version; /* PluginWindowContent's changes: these were drawn */
+    uint32_t drawn_page_version;
     struct PluginWindowSize pushed_size;
 };
 
@@ -33,9 +33,9 @@ PluginWindow_New(struct ToriRSChromeExec const* surfaces)
 static void
 close_page(struct PluginWindow* w)
 {
-    if( w->open )
+    if( w->page_is_open )
         w->surfaces.end(w->surfaces.user);
-    w->open = false;
+    w->page_is_open = false;
 }
 
 void
@@ -58,7 +58,7 @@ push_page_size(
     int width;
     int height;
 
-    if( w->open && w->surfaces.surface_size(w->surfaces.user, &width, &height) )
+    if( w->page_is_open && w->surfaces.surface_size(w->surfaces.user, &width, &height) )
     {
         now.width = width;
         now.height = height;
@@ -84,7 +84,7 @@ PluginWindow_CollectInput(
     push_page_size(w, bus);
     if( on->take_rail_snapshot_request && on->take_rail_snapshot_request(on->user) )
         (void)CmdBus_Push(bus, PLUGIN_WINDOW_LOST_RAIL, NULL, 0);
-    if( !w->open )
+    if( !w->page_is_open )
         return;
     if( on->surface_stale && on->surface_stale(on->user) )
         (void)CmdBus_Push(bus, PLUGIN_WINDOW_LOST_PAGE, NULL, 0);
@@ -122,8 +122,8 @@ draw_rail(
 {
     struct ToriRSChromeExec const* const on = &w->surfaces;
 
-    if( shown->rail_change != w->rail_drawn && on->rail_sync(on->user, &shown->rail) )
-        w->rail_drawn = shown->rail_change;
+    if( shown->rail_change != w->drawn_rail_version && on->rail_sync(on->user, &shown->rail) )
+        w->drawn_rail_version = shown->rail_change;
     for( int i = 0; i < shown->icon_count && on->rail_icon; i++ )
         (void)on->rail_icon(on->user, &shown->icons[i]);
 }
@@ -135,14 +135,14 @@ draw_page(
 {
     struct ToriRSChromeExec const* const on = &w->surfaces;
 
-    if( w->open && !shown->open )
+    if( w->page_is_open && !shown->open )
         close_page(w);
     /* It may not be able to yet: then with the next picture. */
-    if( !w->open && shown->open )
-        w->open = on->begin(on->user) != 0;
-    if( !w->open || shown->page_change == 0 || shown->page_change == w->page_drawn )
+    if( !w->page_is_open && shown->open )
+        w->page_is_open = on->begin(on->user) != 0;
+    if( !w->page_is_open || shown->page_change == 0 || shown->page_change == w->drawn_page_version )
         return;
-    w->page_drawn = shown->page_change;
+    w->drawn_page_version = shown->page_change;
     on->surface_prims(
         on->user,
         shown->page,
@@ -172,7 +172,7 @@ exchange_clipboard(
 }
 
 void
-PluginWindow_Draw(
+PluginWindow_DrawContent(
     struct PluginWindow* w,
     struct ToriRS_CmdBus* bus,
     struct PluginWindowContent const* shown)

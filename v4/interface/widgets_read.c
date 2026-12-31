@@ -1,5 +1,5 @@
 /* What a plugin asks of a node (interface/widgets.h). */
-#include "interface/interface_own.h"
+#include "interface/interface_internal.h"
 #include "interface/widgets.h"
 #include "mem/torirs_mem.h"
 #include "ui/uitree_host.h"
@@ -11,7 +11,7 @@
 /* ---- where it is ---- */
 
 void
-Interface_FindBoxes(
+Interface_GetBoxes(
     struct Interface* ui,
     int32_t node,
     struct InterfaceBox* drawn,
@@ -33,7 +33,7 @@ Interface_FindBoxes(
 }
 
 bool
-Interface_FindLaidOutBox(
+Interface_GetLastBox(
     struct Interface const* ui,
     int32_t node,
     struct InterfaceBox* drawn)
@@ -49,7 +49,7 @@ Interface_FindLaidOutBox(
 /* ---- is it seen ---- */
 
 bool
-Interface_IsWidgetSeen(
+Interface_IsWidgetVisible(
     struct Interface const* ui,
     struct UITreeHost const* host,
     int hovered,
@@ -74,7 +74,7 @@ Interface_IsWidgetUsable(
 /* ---- what is on it ---- */
 
 static int
-picture_on(
+find_sprite(
     struct UITree const* tree,
     int32_t node,
     int* frame)
@@ -106,13 +106,13 @@ Interface_ReadWidgetState(
     struct UITree const* const tree = ui->tree;
 
     assert(state);
-    Interface_FindBoxes(ui, node, &state->drawn, &state->in_parent);
-    state->is_seen = Interface_IsWidgetSeen(ui, host, hovered, node);
+    Interface_GetBoxes(ui, node, &state->drawn, &state->in_parent);
+    state->is_visible = Interface_IsWidgetVisible(ui, host, hovered, node);
     state->is_usable = Interface_IsWidgetUsable(ui, host, node);
     state->is_hidden = UITree_CompHide(tree, node) != 0;
     state->is_hidden_by_game = UITree_CompNativeHide(tree, node) != 0;
-    state->paints = state->is_seen && UITree_NodeSubtreePaintsArt(tree, host, node, hovered);
-    state->picture = picture_on(tree, node, &state->frame);
+    state->has_sprite = state->is_visible && UITree_NodeSubtreePaintsArt(tree, host, node, hovered);
+    state->sprite = find_sprite(tree, node, &state->frame);
     state->text_hash = UITree_NodeTextHash(tree, node);
     state->incarnation = UITree_CompIncarnation(tree, node);
 }
@@ -130,7 +130,7 @@ Interface_ReadWidgetDetail(
 
     assert(detail);
     *detail = (struct InterfaceWidgetDetail){
-        .picture = picture_on(tree, node, &frame),
+        .sprite = find_sprite(tree, node, &frame),
         .obj_count = UITree_CompItemCount(tree, node),
         .model = -1,
         .animation = -1,
@@ -192,13 +192,14 @@ is_child_of_kind(
     if( UITree_CompPluginOwner(tree, child) )
         return false;
     if( UITree_CompDynamic(tree, child) )
-        return which == CHILDREN_OF_SCRIPT;
-    return which == (own >= 0 && above >= 0 && own >> 16 != above >> 16 ? CHILDREN_OPEN_IN_IT
-                                                                        : CHILDREN_OF_FILE);
+        return which == CHILDREN_FROM_SCRIPTS;
+    return which == (own >= 0 && above >= 0 && own >> 16 != above >> 16
+                         ? CHILDREN_FROM_OPEN_INTERFACES
+                         : CHILDREN_FROM_CACHE);
 }
 
 static int
-by_number(
+compare_child_numbers(
     void const* a,
     void const* b)
 {
@@ -229,12 +230,12 @@ Interface_ListChildren(
             assert(ui->children);
         }
         ui->children[count] = (struct InterfaceChild){
-            which == CHILDREN_OF_SCRIPT ? UITree_CompDynamicChildIndex(tree, in) : count, in
+            which == CHILDREN_FROM_SCRIPTS ? UITree_CompDynamicChildIndex(tree, in) : count, in
         };
         count++;
     }
     if( count > 0 )
-        qsort(ui->children, (size_t)count, sizeof(*ui->children), by_number);
+        qsort(ui->children, (size_t)count, sizeof(*ui->children), compare_child_numbers);
     *children = ui->children;
     return count;
 }

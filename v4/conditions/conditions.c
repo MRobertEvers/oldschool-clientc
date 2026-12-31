@@ -53,16 +53,16 @@ Conditions_Init(
 }
 
 void
-Conditions_Tell(
+Conditions_MarkChanged(
     struct Conditions* c,
     enum ConditionInput what)
 {
     assert(c);
-    c->told |= what;
+    c->changed_inputs |= what;
 }
 
 static unsigned
-read_by_script(
+find_script_inputs(
     int const* script,
     int length)
 {
@@ -76,17 +76,17 @@ read_by_script(
 
 /* Of those that are there, when they are others: a component that comes is worked out at once. */
 static void
-look_up(struct Conditions* c)
+collect_used_inputs(struct Conditions* c)
 {
     struct UITree const* const tree = c->host.tree;
     struct UITreeNodeSet const* const all = &tree->cs1_scripts;
 
-    if( c->count == all->count && c->tree_changes == tree->generation )
+    if( c->script_count == all->count && c->tree_generation == tree->generation )
         return;
-    c->count = all->count;
-    c->tree_changes = tree->generation;
-    c->told |= CONDITION_COMPONENTS;
-    c->reads = 0;
+    c->script_count = all->count;
+    c->tree_generation = tree->generation;
+    c->changed_inputs |= CONDITION_COMPONENTS;
+    c->used_inputs = 0;
     for( int i = 0; i < all->count; i++ )
     {
         int32_t const node = all->slots[i];
@@ -94,18 +94,19 @@ look_up(struct Conditions* c)
 
         for( int k = 0; k < UITree_CompScriptsCount(tree, node); k++ )
             if( scripts[k] )
-                c->reads |= read_by_script(scripts[k], UITree_CompScriptsLengths(tree, node)[k]);
+                c->used_inputs |=
+                    find_script_inputs(scripts[k], UITree_CompScriptsLengths(tree, node)[k]);
     }
 }
 
 bool
-Conditions_Read(
+Conditions_DependOn(
     struct Conditions* c,
     enum ConditionInput what)
 {
     assert(c);
-    look_up(c);
-    return (c->reads & what) != 0;
+    collect_used_inputs(c);
+    return (c->used_inputs & what) != 0;
 }
 
 bool
@@ -114,8 +115,8 @@ Conditions_Update(struct Conditions* c)
     unsigned told;
 
     assert(c);
-    look_up(c);
-    told = c->told & (c->reads | CONDITION_COMPONENTS);
-    c->told = 0;
+    collect_used_inputs(c);
+    told = c->changed_inputs & (c->used_inputs | CONDITION_COMPONENTS);
+    c->changed_inputs = 0;
     return told && RS_CS1Host_EvalTree(&c->host);
 }

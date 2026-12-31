@@ -131,7 +131,7 @@ struct Gpu
     int held_count;
     uint64_t contents[IDS]; /* of groups */
 
-    uint32_t begin; /* the last SCENE_BEGIN */
+    uint32_t begin; /* the last SCENE_RESET */
     int calls;      /* all that it was told and asked */
     int uploads;
     int refused;
@@ -273,24 +273,24 @@ make_b(
 }
 
 static struct VertexMaker const k_makers[] = {
-    [1] = { .face_bytes = 12, .bytes = bytes_a, .make = make_a },
-    [2] = { .face_bytes = 24, .bytes = bytes_b, .make = make_b },
+    [1] = { .face_bytes = 12, .measure_bytes = bytes_a, .make_vertices = make_a },
+    [2] = { .face_bytes = 24, .measure_bytes = bytes_b, .make_vertices = make_b },
 };
 static int g_maker; /* that the renderer wants */
 
 static void
 check_vertices(
-    struct SceneThing const* thing,
+    struct ModelInstance const* thing,
     struct ToriDraw_Position const* corner)
 {
     static int32_t mine[1 << 20];
     struct ToriDraw_Position place = thing->place;
-    size_t const bytes = k_makers[g_maker].bytes(thing->model);
+    size_t const bytes = k_makers[g_maker].measure_bytes(thing->model);
 
     CHECK(bytes <= sizeof(mine));
     place.x -= corner->x;
     place.z -= corner->z;
-    k_makers[g_maker].make(thing->model, &place, mine);
+    k_makers[g_maker].make_vertices(thing->model, &place, mine);
     CHECK((bytes > 0) == (thing->vertices != NULL));
     CHECK(bytes == 0 || memcmp(mine, thing->vertices, bytes) == 0);
     g_gpu.vertices += bytes > 0;
@@ -322,10 +322,10 @@ gpu_add_group(
     SceneId group,
     enum SceneGroup kind,
     struct ToriDraw_Position const* corner,
-    struct SceneThing const* things,
+    struct ModelInstance const* things,
     int count)
 {
-    CHECK(kind == SCENE_MOVING || memcmp(corner, &k_corner, sizeof(*corner)) == 0);
+    CHECK(kind == SCENE_GROUP_DYNAMIC || memcmp(corner, &k_corner, sizeof(*corner)) == 0);
     CHECK(g_gpu.ids[group].what == NOTHING);
     memset(&g_gpu.ids[group], 0, sizeof(g_gpu.ids[group]));
     g_gpu.ids[group].what = GROUP;
@@ -380,13 +380,13 @@ gpu_pose(struct SceneCommand const* c)
     SceneId const id = c->id;
 
     CHECK(g_gpu.ids[id].what == THING);
-    CHECK(g_gpu.ids[g_gpu.ids[id].group].kind == SCENE_MOVING);
+    CHECK(g_gpu.ids[g_gpu.ids[id].group].kind == SCENE_GROUP_DYNAMIC);
     /* The one before is there still. */
-    if( ToriDraw_ModelRead(c->u.thing.model) != ToriDraw_ModelRead(g_gpu.ids[id].model) )
+    if( ToriDraw_ModelRead(c->u.instance.model) != ToriDraw_ModelRead(g_gpu.ids[id].model) )
         CHECK(sum_model(g_gpu.ids[id].model) == g_gpu.ids[id].sum);
-    g_gpu.ids[id].model = c->u.thing.model;
-    g_gpu.ids[id].place = c->u.thing.place;
-    g_gpu.ids[id].sum = sum_model(c->u.thing.model);
+    g_gpu.ids[id].model = c->u.instance.model;
+    g_gpu.ids[id].place = c->u.instance.place;
+    g_gpu.ids[id].sum = sum_model(c->u.instance.model);
     note("pose %d;", id);
 }
 
@@ -446,31 +446,31 @@ gpu_read(void)
 {
     struct SceneCommand const* c;
 
-    while( g_commands && (c = SceneCommands_Next(g_commands)) )
-        if( c->kind == SCENE_BEGIN )
-            gpu_begin(c->u.begin.number);
-        else if( c->kind == SCENE_ADD )
+    while( g_commands && (c = SceneCommands_TakeNext(g_commands)) )
+        if( c->kind == SCENE_RESET )
+            gpu_begin(c->u.reset.number);
+        else if( c->kind == SCENE_ADD_SPRITE )
         {
             gpu_add_asset(c->id, c->u.add.kind, &c->u.add.data);
             note("made %d;", c->id);
         }
-        else if( c->kind == SCENE_GROUP )
+        else if( c->kind == SCENE_ADD_GROUP )
             gpu_add_group(
                 c->id,
                 c->u.group.kind,
                 &c->u.group.corner,
-                c->u.group.things,
-                c->u.group.thing_count);
-        else if( c->kind == SCENE_THING )
+                c->u.group.instances,
+                c->u.group.instance_count);
+        else if( c->kind == SCENE_ADD_INSTANCE )
         {
-            CHECK(g_gpu.ids[c->u.thing.group].kind == SCENE_MOVING);
-            gpu_add_thing(c->u.thing.group, c->id, c->u.thing.model, &c->u.thing.place);
+            CHECK(g_gpu.ids[c->u.instance.group].kind == SCENE_GROUP_DYNAMIC);
+            gpu_add_thing(c->u.instance.group, c->id, c->u.instance.model, &c->u.instance.place);
         }
-        else if( c->kind == SCENE_SHOW )
+        else if( c->kind == SCENE_SHOW_GROUP )
             gpu_show(c->id);
-        else if( c->kind == SCENE_DROP )
+        else if( c->kind == SCENE_REMOVE_GROUP )
             gpu_drop(c->id);
-        else if( c->kind == SCENE_LET_GO )
+        else if( c->kind == SCENE_RELEASE_GROUP )
         {
             CHECK(g_gpu.ids[c->id].what == GROUP);
             CHECK(g_gpu.ids[c->id].sent == g_gpu.ids[c->id].part_count);
@@ -479,7 +479,7 @@ gpu_read(void)
             note("hold;");
             gpu_drop(c->id);
         }
-        else if( c->kind == SCENE_POSE )
+        else if( c->kind == SCENE_UPDATE_INSTANCE )
             gpu_pose(c);
         else
             gpu_remove(c->id);
@@ -496,37 +496,38 @@ gpu_open(struct SceneUpload* what)
 
     if( g_gpu.ids[what->id].what == GROUP )
         gpu_drop(what->id); /* a Task that has ended has left it */
-    gpu_add_group(what->id, SCENE_STILL, &what->corner, what->things, what->thing_count);
-    g_gpu.contents[what->id] = what->content;
-    what->part_count = 0;
-    for( int i = 0; i < g_gpu.held_count && what->content; i++ )
-        if( g_gpu.held[i] == what->content )
+    gpu_add_group(
+        what->id, SCENE_GROUP_STATIC, &what->corner, what->instances, what->instance_count);
+    g_gpu.contents[what->id] = what->content_hash;
+    what->chunk_count = 0;
+    for( int i = 0; i < g_gpu.held_count && what->content_hash; i++ )
+        if( g_gpu.held[i] == what->content_hash )
         {
             g_gpu.held[i] = 0;
-            what->held = true;
+            what->was_cached = true;
             note("held;");
             return;
         }
-    for( int i = 0; i < what->thing_count; i++ )
+    for( int i = 0; i < what->instance_count; i++ )
     {
-        if( !what->things[i].id )
+        if( !what->instances[i].id )
             continue;
-        vertices += (uint32_t)faces_of(what->things[i].model) * 3;
+        vertices += (uint32_t)faces_of(what->instances[i].model) * 3;
         if( parts > 0 && vertices <= PART_VERTICES )
             continue;
         CHECK(parts < 64);
-        what->parts[parts].kb = 100;
-        what->parts[parts].has_buffer = g_gpu.ids[what->id].has_buffer[parts] = parts % 3 == 1;
+        what->chunks[parts].kb = 100;
+        what->chunks[parts].has_buffer = g_gpu.ids[what->id].has_buffer[parts] = parts % 3 == 1;
         parts++;
         vertices = 0;
     }
-    g_gpu.ids[what->id].part_count = what->part_count = parts;
+    g_gpu.ids[what->id].part_count = what->chunk_count = parts;
 }
 
 static bool
-gpu_upload(struct SceneUploadPart const* part)
+gpu_upload(struct SceneUploadRequest const* part)
 {
-    struct SceneUpload* const what = part->of;
+    struct SceneUpload* const what = part->upload;
     SceneId const id = what->id;
 
     if( !id || g_maker == 0 || (what->is_group && what->vertex_maker != g_maker) )
@@ -536,32 +537,32 @@ gpu_upload(struct SceneUploadPart const* part)
         g_gpu.refused++;
         return false;
     }
-    if( part->step == UPLOAD_OPEN || (!what->is_group && part->part == 0) )
-        what->begin = g_gpu.begin;
-    if( what->begin != g_gpu.begin )
+    if( part->step == UPLOAD_PREPARE_CHUNKS || (!what->is_group && part->chunk == 0) )
+        what->reset_number = g_gpu.begin;
+    if( what->reset_number != g_gpu.begin )
         return true;
-    if( part->step == UPLOAD_OPEN )
+    if( part->step == UPLOAD_PREPARE_CHUNKS )
     {
         gpu_open(what);
         return true;
     }
-    if( !what->is_group && part->part == 0 )
+    if( !what->is_group && part->chunk == 0 )
         gpu_add_asset(id, what->kind, &what->data);
-    CHECK(part->part < g_gpu.ids[id].part_count);
+    CHECK(part->chunk < g_gpu.ids[id].part_count);
     if( part->step == UPLOAD_MAKE_BUFFER )
     {
-        CHECK(!g_gpu.ids[id].has_buffer[part->part]);
-        g_gpu.ids[id].has_buffer[part->part] = true;
-        note("buffer %d.%d;", id, part->part);
+        CHECK(!g_gpu.ids[id].has_buffer[part->chunk]);
+        g_gpu.ids[id].has_buffer[part->chunk] = true;
+        note("buffer %d.%d;", id, part->chunk);
         return true;
     }
-    CHECK(part->part == g_gpu.ids[id].sent); /* in their order */
-    CHECK(!what->is_group || g_gpu.ids[id].has_buffer[part->part]);
-    for( int i = 0; what->is_group && part->part == 0 && i < what->thing_count; i++ )
-        if( what->things[i].id )
-            check_vertices(&what->things[i], &what->corner);
+    CHECK(part->chunk == g_gpu.ids[id].sent); /* in their order */
+    CHECK(!what->is_group || g_gpu.ids[id].has_buffer[part->chunk]);
+    for( int i = 0; what->is_group && part->chunk == 0 && i < what->instance_count; i++ )
+        if( what->instances[i].id )
+            check_vertices(&what->instances[i], &what->corner);
     g_gpu.ids[id].sent++;
-    note("send %d.%d;", id, part->part);
+    note("send %d.%d;", id, part->chunk);
     return true;
 }
 
@@ -610,11 +611,11 @@ mix_read(void)
 {
     struct MixerCommand const* c;
 
-    while( g_mixer_commands && (c = MixerCommands_Next(g_mixer_commands)) )
+    while( g_mixer_commands && (c = MixerCommands_TakeNext(g_mixer_commands)) )
     {
         char* const to = g_mix.log + g_mix.length;
 
-        if( c->kind == MIXER_SAMPLES )
+        if( c->kind == MIXER_ADD_SAMPLES )
         {
             CHECK(!g_mix.sound[c->id]);
             CHECK(c->u.samples->sample_count > 0);
@@ -630,14 +631,14 @@ mix_read(void)
             g_mix.sound[c->id] = NULL;
             g_mix.length += snprintf(to, 32, "removed;");
         }
-        else if( c->kind == MIXER_PLAY )
+        else if( c->kind == MIXER_PLAY_VOICE )
         {
-            CHECK(g_mix.sound[c->u.how.sound]);
+            CHECK(g_mix.sound[c->u.settings.sound]);
             g_mix.length += snprintf(to, 32, "play %d;", c->voice);
         }
-        else if( c->kind == MIXER_CHANGE )
-            g_mix.length += snprintf(to, 32, "change %d %d;", c->voice, c->u.how.volume);
-        else if( c->kind == MIXER_STOP )
+        else if( c->kind == MIXER_CHANGE_VOICE )
+            g_mix.length += snprintf(to, 32, "change %d %d;", c->voice, c->u.settings.volume);
+        else if( c->kind == MIXER_STOP_VOICE )
             g_mix.length += snprintf(to, 32, "stop %d;", c->voice);
     }
 }
@@ -704,7 +705,7 @@ frame(
     struct ToriRS_Task* load;
 
     while( s && (load = SceneLoads_CreateNextTask(s, Configs_Provider(r->configs))) )
-        GameCoreScheduler_Start(r->scheduler, load);
+        GameCoreScheduler_StartTask(r->scheduler, load);
     run_frame_alone(r->scheduler, r->background, now_us(NULL) + us);
 }
 
@@ -721,7 +722,7 @@ settle(
         {
             frame(r, s, 1000000);
             CHECK(++frames < 100000); /* or a Task waits for what never comes */
-        } while( GameCoreScheduler_Count(r->scheduler) > 0 );
+        } while( GameCoreScheduler_CountTasks(r->scheduler) > 0 );
 }
 
 static void
@@ -729,7 +730,7 @@ v3_open(struct Rig* r)
 {
     r->v3 = CacheMounts_OpenDat2BuildCache(&r->v3_mounts);
     CacheProvider_SetProfile(r->v3, &r->revision->cache);
-    CacheProvider_SetAssetQueue(r->v3, GameCoreScheduler_Queue(r->scheduler));
+    CacheProvider_SetAssetQueue(r->v3, GameCoreScheduler_GetTaskQueue(r->scheduler));
     CacheProvider_SetTaskWorkers(r->v3, Background_Workers(r->background));
     r->v3_scene = ToriDraw_SceneNew(TORIDRAW_SCENE_SMALL, TORIDRAW_SCRATCH_BUFFER_LOW_2K);
     UITreeSceneBridge_Init(&r->v3_bridge, r->v3_scene, r->v3);
@@ -757,14 +758,14 @@ rig_open(struct Rig* r)
     r->cache_reader = CacheReader_New(
         &r->revision->cache,
         RevisionRules_CacheLimits(&r->revision->profile),
-        GameCoreScheduler_Queue(r->scheduler),
+        GameCoreScheduler_GetTaskQueue(r->scheduler),
         Background_Workers(r->background));
     r->configs = Configs_New(r->cache_reader->provider);
     task->task.vtable = &k_startup;
     strcpy(task->task.name, "Startup");
     task->rig = r;
     PT_INIT(&task->pt);
-    GameCoreScheduler_Start(r->scheduler, &task->task);
+    GameCoreScheduler_StartTask(r->scheduler, &task->task);
     settle(r, NULL);
 
     v3_open(r);
@@ -773,7 +774,7 @@ rig_open(struct Rig* r)
 static void
 rig_close(struct Rig* r)
 {
-    GameCoreScheduler_Clear(r->scheduler);
+    GameCoreScheduler_FreeTasks(r->scheduler);
     Background_Free(r->background);
     r->background = NULL;
     v3_close(r);
@@ -797,7 +798,7 @@ scene_open(
     enum Drawn drawn,
     size_t keep)
 {
-    struct SceneNeeds const needs = { drawn == BY_GPU, drawn == BY_GPU ? 1 : 0 };
+    struct SceneRendererNeeds const needs = { drawn == BY_GPU, drawn == BY_GPU ? 1 : 0 };
     struct Scene* s;
 
     memset(&g_gpu, 0, sizeof(g_gpu));
@@ -838,25 +839,25 @@ test_lock(struct Rig* r)
     SceneId other;
 
     /* Before the load: an id, empty; the same for the same key; one Load for both. */
-    id = Scene_Lock(s, SCENE_SPRITE, 0);
+    id = Scene_LockAsset(s, SCENE_SPRITE, 0);
     CHECK(id > 0);
-    CHECK(!Scene_Get(s, id));
-    CHECK(Scene_Lock(s, SCENE_SPRITE, 0) == id);
-    other = Scene_Lock(s, SCENE_MODEL, 0);
+    CHECK(!Scene_GetAsset(s, id));
+    CHECK(Scene_LockAsset(s, SCENE_SPRITE, 0) == id);
+    other = Scene_LockAsset(s, SCENE_MODEL, 0);
     CHECK(other != id);
-    Scene_Unlock(s, other); /* before it began: it is not loaded at all */
+    Scene_UnlockAsset(s, other); /* before it began: it is not loaded at all */
     load = SceneLoads_CreateNextTask(s, Configs_Provider(r->configs));
     CHECK(load);
     CHECK(!SceneLoads_CreateNextTask(s, Configs_Provider(r->configs)));
-    GameCoreScheduler_Start(r->scheduler, load);
+    GameCoreScheduler_StartTask(r->scheduler, load);
 
     /* While it runs: the same id still, and no other Load. */
     frame(r, NULL, 0);
-    CHECK(!Scene_Get(s, id));
-    CHECK(Scene_Lock(s, SCENE_SPRITE, 0) == id);
+    CHECK(!Scene_GetAsset(s, id));
+    CHECK(Scene_LockAsset(s, SCENE_SPRITE, 0) == id);
     CHECK(!SceneLoads_CreateNextTask(s, Configs_Provider(r->configs)));
     CHECK(g_gpu.calls == 0);
-    while( !Scene_Get(s, id) )
+    while( !Scene_GetAsset(s, id) )
         frame(r, NULL, 0);
     /* Filled when the last part is up, and not before. */
     snprintf(expect, sizeof(expect), "send %d.0;", id);
@@ -864,16 +865,16 @@ test_lock(struct Rig* r)
     settle(r, s);
 
     /* After it. */
-    CHECK(Scene_Lock(s, SCENE_SPRITE, 0) == id);
-    CHECK(Scene_Get(s, id));
+    CHECK(Scene_LockAsset(s, SCENE_SPRITE, 0) == id);
+    CHECK(Scene_GetAsset(s, id));
     CHECK(!SceneLoads_CreateNextTask(s, Configs_Provider(r->configs)));
     log_empty();
     for( int i = 0; i < 3; i++ )
-        Scene_Unlock(s, id);
-    CHECK(Scene_Get(s, id)); /* one lock is left */
+        Scene_UnlockAsset(s, id);
+    CHECK(Scene_GetAsset(s, id)); /* one lock is left */
     read_all();
     CHECK(g_gpu.calls == 1);
-    Scene_Unlock(s, id); /* nothing unlocked is kept in this scene */
+    Scene_UnlockAsset(s, id); /* nothing unlocked is kept in this scene */
     read_all();
     snprintf(expect, sizeof(expect), "remove %d;", id);
     CHECK(strcmp(g_gpu.log, expect) == 0);
@@ -881,23 +882,23 @@ test_lock(struct Rig* r)
     /* Unlocked by all while it loads: it is loaded, and goes. And again, from the start. */
     for( int turns = 1; turns < 6; turns++ )
     {
-        id = Scene_Lock(s, SCENE_SPRITE, 7);
+        id = Scene_LockAsset(s, SCENE_SPRITE, 7);
         for( int i = 0; i < turns; i++ )
             frame(r, s, 0);
-        Scene_Unlock(s, id);
+        Scene_UnlockAsset(s, id);
         settle(r, s);
         CHECK(!g_gpu.ids[id].what);
     }
     /* Unlocked and locked again while it loads: it stays. */
-    id = Scene_Lock(s, SCENE_MODEL, 1000);
+    id = Scene_LockAsset(s, SCENE_MODEL, 1000);
     frame(r, s, 0);
-    Scene_Unlock(s, id);
-    CHECK(Scene_Lock(s, SCENE_MODEL, 1000) == id);
+    Scene_UnlockAsset(s, id);
+    CHECK(Scene_LockAsset(s, SCENE_MODEL, 1000) == id);
     settle(r, s);
-    CHECK(Scene_Get(s, id));
+    CHECK(Scene_GetAsset(s, id));
     /* Of the models that came, it is the only one that is still there, and it is told once. */
-    CHECK(Scene_NextFilledModel(s) == id);
-    while( (other = Scene_NextFilledModel(s)) )
+    CHECK(Scene_TakeReadyModel(s) == id);
+    while( (other = Scene_TakeReadyModel(s)) )
         CHECK(other == id);
     scene_close(s);
 }
@@ -909,26 +910,26 @@ test_missing(struct Rig* r)
     SceneId ids[KINDS];
 
     for( int kind = 0; kind < KINDS; kind++ )
-        ids[kind] = Scene_Lock(s, kind, NO_SUCH_ID);
+        ids[kind] = Scene_LockAsset(s, kind, NO_SUCH_ID);
     settle(r, s);
     for( int kind = 0; kind < KINDS; kind++ )
     {
-        CHECK(!Scene_Get(s, ids[kind]));
-        Scene_Unlock(s, ids[kind]);
-        CHECK(Scene_Lock(s, kind, NO_SUCH_ID) == ids[kind]);
-        Scene_Unlock(s, ids[kind]);
+        CHECK(!Scene_GetAsset(s, ids[kind]));
+        Scene_UnlockAsset(s, ids[kind]);
+        CHECK(Scene_LockAsset(s, kind, NO_SUCH_ID) == ids[kind]);
+        Scene_UnlockAsset(s, ids[kind]);
     }
     CHECK(g_gpu.calls == 0);
     /* Nor does one go for want of room. */
     {
-        SceneId const here = Scene_Lock(s, SCENE_MODEL, 1000);
+        SceneId const here = Scene_LockAsset(s, SCENE_MODEL, 1000);
 
         settle(r, s);
-        CHECK(Scene_Get(s, here));
-        Scene_Unlock(s, here);
+        CHECK(Scene_GetAsset(s, here));
+        Scene_UnlockAsset(s, here);
     }
     for( int kind = 0; kind < KINDS; kind++ )
-        CHECK(Scene_Lock(s, kind, NO_SUCH_ID) == ids[kind]);
+        CHECK(Scene_LockAsset(s, kind, NO_SUCH_ID) == ids[kind]);
     CHECK(!SceneLoads_CreateNextTask(s, Configs_Provider(r->configs))); /* not asked again */
     scene_close(s);
 }
@@ -946,12 +947,12 @@ test_budget(struct Rig* r)
     int left = 0;
 
     for( int i = 0; i < SPRITES; i++ )
-        ids[i] = Scene_Lock(s, SCENE_SPRITE, i);
+        ids[i] = Scene_LockAsset(s, SCENE_SPRITE, i);
     settle(r, s);
-    CHECK(Scene_Get(s, ids[0]));
+    CHECK(Scene_GetAsset(s, ids[0]));
     log_empty();
     for( int i = 0; i < SPRITES; i++ )
-        Scene_Unlock(s, ids[i]);
+        Scene_UnlockAsset(s, ids[i]);
     read_all();
     settle(r, s); /* what went is freed */
     for( int i = 0; i < SPRITES; i++ )
@@ -964,18 +965,18 @@ test_budget(struct Rig* r)
     CHECK(left > 0);
     CHECK(left < SPRITES);
     /* One that stayed is there at once. */
-    CHECK(Scene_Lock(s, SCENE_SPRITE, SPRITES - 1) == ids[SPRITES - 1]);
-    CHECK(Scene_Get(s, ids[SPRITES - 1]));
+    CHECK(Scene_LockAsset(s, SCENE_SPRITE, SPRITES - 1) == ids[SPRITES - 1]);
+    CHECK(Scene_GetAsset(s, ids[SPRITES - 1]));
     CHECK(!SceneLoads_CreateNextTask(s, Configs_Provider(r->configs)));
     /* And it is not among the unlocked any more, however many of those go. */
     for( int i = 0; i < SPRITES; i++ )
-        ids[i] = i < SPRITES - 1 ? Scene_Lock(s, SCENE_SPRITE, i) : ids[i];
+        ids[i] = i < SPRITES - 1 ? Scene_LockAsset(s, SCENE_SPRITE, i) : ids[i];
     settle(r, s);
     for( int i = 0; i < SPRITES - 1; i++ )
-        Scene_Unlock(s, ids[i]);
+        Scene_UnlockAsset(s, ids[i]);
     for( int i = 0; i < SPRITES - 1; i++ )
-        Scene_Unlock(s, Scene_Lock(s, SCENE_SPRITE, i));
-    CHECK(Scene_Get(s, ids[SPRITES - 1]));
+        Scene_UnlockAsset(s, Scene_LockAsset(s, SCENE_SPRITE, i));
+    CHECK(Scene_GetAsset(s, ids[SPRITES - 1]));
     settle(r, s);
     printf("scene: a budget of 128 KB keeps %d of %d unlocked sprites\n", left, SPRITES);
     scene_close(s);
@@ -1135,8 +1136,8 @@ v3_run(
     struct ToriRS_Task* task)
 {
     if( task )
-        GameCoreScheduler_Start(r->scheduler, task);
-    while( GameCoreScheduler_Count(r->scheduler) > 0 )
+        GameCoreScheduler_StartTask(r->scheduler, task);
+    while( GameCoreScheduler_CountTasks(r->scheduler) > 0 )
         frame(r, NULL, 1000000);
 }
 
@@ -1248,15 +1249,15 @@ test_kind(
 
     for( int id = 0; id < k_kinds[kind].ids; id += step )
     {
-        SceneId const at = Scene_Lock(s, kind, id);
+        SceneId const at = Scene_LockAsset(s, kind, id);
         uint32_t most = 0;
 
         do
         {
             frame(r, s, 0);
-            if( GameCoreScheduler_FirstTurnsUs(r->scheduler) > most )
-                most = GameCoreScheduler_FirstTurnsUs(r->scheduler);
-        } while( GameCoreScheduler_Count(r->scheduler) > 0 );
+            if( GameCoreScheduler_GuaranteedTurnsUs(r->scheduler) > most )
+                most = GameCoreScheduler_GuaranteedTurnsUs(r->scheduler);
+        } while( GameCoreScheduler_CountTasks(r->scheduler) > 0 );
         if( most > 1000 )
         {
             over++;
@@ -1267,15 +1268,15 @@ test_kind(
             longest = most;
             longest_id = id;
         }
-        here += Scene_Get(s, at) != NULL;
-        curves +=
-            kind == SCENE_ANIMATION && Scene_Get(s, at) && Scene_Get(s, at)->animation->skeletal;
-        if( !as_v3(r, kind, id, Scene_Get(s, at)) )
+        here += Scene_GetAsset(s, at) != NULL;
+        curves += kind == SCENE_ANIMATION && Scene_GetAsset(s, at) &&
+                  Scene_GetAsset(s, at)->animation->skeletal;
+        if( !as_v3(r, kind, id, Scene_GetAsset(s, at)) )
         {
             printf("FAIL %s %d is not as v3 has it\n", k_kinds[kind].name, id);
             exit(1);
         }
-        Scene_Unlock(s, at);
+        Scene_UnlockAsset(s, at);
         if( ++compared % 2000 == 0 ) /* v3 keeps all that it has made */
         {
             v3_close(r);
@@ -1284,7 +1285,7 @@ test_kind(
     }
     CHECK(here > 0);
     CHECK(kind != SCENE_ANIMATION || curves > 0);
-    CHECK(ToriDraw_SceneEvents(Scene_ToriDraw(s))->count == 0);
+    CHECK(ToriDraw_SceneEvents(Scene_GetToriDrawScene(s))->count == 0);
     printf(
         "scene: %d %ss as v3 has them; the longest turn of a Load %.2f ms (%s %d), %d Loads had "
         "one over 1 ms\n",
@@ -1325,17 +1326,17 @@ test_many(struct Rig* r)
     SceneId sequence;
 
     for( int i = 0; i < SPRITES; i++ )
-        ids[i] = Scene_Lock(s, SCENE_SPRITE, i);
-    sequence = Scene_Lock(s, SCENE_ANIMATION, 1979);
+        ids[i] = Scene_LockAsset(s, SCENE_SPRITE, i);
+    sequence = Scene_LockAsset(s, SCENE_ANIMATION, 1979);
     do
     {
         frame(r, s, 2000);
         frames++;
-        if( !sequence_after && Scene_Get(s, sequence) )
+        if( !sequence_after && Scene_GetAsset(s, sequence) )
             sequence_after = frames;
-        if( GameCoreScheduler_FirstTurnsUs(r->scheduler) > longest )
-            longest = GameCoreScheduler_FirstTurnsUs(r->scheduler);
-    } while( GameCoreScheduler_Count(r->scheduler) > 0 );
+        if( GameCoreScheduler_GuaranteedTurnsUs(r->scheduler) > longest )
+            longest = GameCoreScheduler_GuaranteedTurnsUs(r->scheduler);
+    } while( GameCoreScheduler_CountTasks(r->scheduler) > 0 );
     printf(
         "scene: %d sprites at once in %d frames, %.1f ms; one turn for each took %.1f ms at most; "
         "a "
@@ -1345,7 +1346,7 @@ test_many(struct Rig* r)
         (double)(now_us(NULL) - began) / 1000,
         longest / 1000.0,
         sequence_after);
-    CHECK(Scene_Get(s, ids[SPRITES - 1]));
+    CHECK(Scene_GetAsset(s, ids[SPRITES - 1]));
     CHECK(sequence_after > 0);
     CHECK(sequence_after < 10);
     CHECK(sequence_after < frames / 4);
@@ -1402,14 +1403,14 @@ a_zone(
     int things,
     SceneId* out)
 {
-    SceneId const zone = Scene_GroupBegin(s, SCENE_STILL, &k_corner);
+    SceneId const zone = Scene_BeginGroup(s, SCENE_GROUP_STATIC, &k_corner);
 
     for( int i = 0; i < things; i++ )
     {
         struct ToriDraw_ModelHandle const model = a_model(r, i);
         struct ToriDraw_Position const place = a_place(i);
 
-        TOLD(out[i] = Scene_GroupAdd(s, zone, model, &place));
+        TOLD(out[i] = Scene_AddToGroup(s, zone, model, &place));
     }
     return zone;
 }
@@ -1420,7 +1421,7 @@ start_upload(
     struct Scene* s,
     SceneId group)
 {
-    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneUpload(s, group));
+    GameCoreScheduler_StartTask(r->scheduler, CreateTask_SceneUpload(s, group));
 }
 
 static void
@@ -1450,8 +1451,8 @@ test_still(struct Rig* r)
     CHECK(g_gpu.calls == 0);
     settle(r, s);
     log_empty();
-    Scene_GroupEnd(s, zone);
-    Scene_GroupShow(s, zone);
+    Scene_EndGroup(s, zone);
+    Scene_ShowGroup(s, zone);
     read_all();
     CHECK(g_gpu.log_length == 0);
     start_upload(r, s, zone);
@@ -1473,34 +1474,34 @@ test_still(struct Rig* r)
 
     /* A large one: its vertices in pieces, and in parts, of which some find a buffer. */
     log_empty();
-    TOLD(Scene_GroupEnd(s, other));
+    TOLD(Scene_EndGroup(s, other));
     start_upload(r, s, other);
     settle(r, NULL);
-    CHECK(Scene_GetCounts(s).bakes > 3);
+    CHECK(Scene_GetCounts(s).vertex_steps > 3);
     CHECK(g_gpu.ids[other].part_count > 2);
     CHECK(g_gpu.ids[other].sent == g_gpu.ids[other].part_count);
     for( char const* at = g_gpu.log; (at = strstr(at, "send")); at++ )
         sends++;
     CHECK(sends == g_gpu.ids[other].part_count);
     CHECK(!g_gpu.ids[other].shown);
-    Scene_GroupShow(s, other);
+    Scene_ShowGroup(s, other);
     read_all();
     CHECK(g_gpu.ids[other].shown);
 
     /* A door goes: its thing alone. Then the old map. */
     log_empty();
-    TOLD(Scene_Remove(s, ids[2]));
+    TOLD(Scene_RemoveInstance(s, ids[2]));
     read_all();
     snprintf(expect, sizeof(expect), "remove %d;", ids[2]);
     CHECK(strcmp(g_gpu.log, expect) == 0);
     settle(r, s);
-    TOLD(Scene_GroupDrop(s, other));
-    Scene_GroupDrop(s, zone);
-    CHECK(Scene_GetCounts(s).waiting == 2); /* until the renderer has read it */
+    TOLD(Scene_RemoveGroup(s, other));
+    Scene_RemoveGroup(s, zone);
+    CHECK(Scene_GetCounts(s).deferred_frees == 2); /* until the renderer has read it */
     read_all();
     CHECK(g_gpu.in_order_count == 0);
     settle(r, s);
-    CHECK(Scene_GetCounts(s).waiting == 0);
+    CHECK(Scene_GetCounts(s).deferred_frees == 0);
     scene_close(s);
 }
 
@@ -1515,9 +1516,9 @@ put_up(
     SceneId const zone = a_zone(r, s, 100, ids);
 
     settle(r, s);
-    Scene_SetContent(s, zone, content);
-    TOLD(Scene_GroupEnd(s, zone));
-    Scene_GroupShow(s, zone);
+    Scene_SetGroupHash(s, zone, content);
+    TOLD(Scene_EndGroup(s, zone));
+    Scene_ShowGroup(s, zone);
     log_empty();
     start_upload(r, s, zone);
     settle(r, s);
@@ -1534,43 +1535,43 @@ test_held(struct Rig* r)
     SceneId zone = put_up(r, s, 7, ids);
     struct SceneCounts const first = Scene_GetCounts(s);
 
-    CHECK(first.bakes > 0);
-    CHECK(first.held == 0);
+    CHECK(first.vertex_steps > 0);
+    CHECK(first.cached_groups == 0);
     CHECK(strstr(g_gpu.log, "send"));
 
     /* It comes again: under other ids. */
-    TOLD(Scene_GroupLetGo(s, zone));
+    TOLD(Scene_ReleaseGroup(s, zone));
     settle(r, s);
     zone = put_up(r, s, 7, ids);
     CHECK(strstr(g_gpu.log, "held;"));
     CHECK(!strstr(g_gpu.log, "send") && !strstr(g_gpu.log, "buffer"));
-    CHECK(Scene_GetCounts(s).bakes == first.bakes);
+    CHECK(Scene_GetCounts(s).vertex_steps == first.vertex_steps);
     CHECK(Scene_GetCounts(s).uploads == first.uploads + 1);
-    CHECK(Scene_GetCounts(s).held == 1);
+    CHECK(Scene_GetCounts(s).cached_groups == 1);
 
     /* Another one stands there now. */
-    Scene_GroupLetGo(s, zone);
+    Scene_ReleaseGroup(s, zone);
     settle(r, s);
     zone = put_up(r, s, 8, ids);
     CHECK(!strstr(g_gpu.log, "held;"));
-    CHECK(Scene_GetCounts(s).bakes > first.bakes);
+    CHECK(Scene_GetCounts(s).vertex_steps > first.vertex_steps);
 
     /* A loc of it has gone: it is not what comes again. */
-    Scene_Remove(s, ids[5]);
+    Scene_RemoveInstance(s, ids[5]);
     log_empty();
-    Scene_GroupLetGo(s, zone);
+    Scene_ReleaseGroup(s, zone);
     settle(r, s);
     CHECK(strstr(g_gpu.log, "drop") && !strstr(g_gpu.log, "hold;"));
 
     /* A newer one has taken its place. And one whose number nobody knows. */
     zone = put_up(r, s, 9, ids);
     log_empty();
-    Scene_GroupDrop(s, zone);
+    Scene_RemoveGroup(s, zone);
     settle(r, s);
     CHECK(!strstr(g_gpu.log, "hold;"));
     zone = put_up(r, s, 0, ids);
     log_empty();
-    Scene_GroupLetGo(s, zone);
+    Scene_ReleaseGroup(s, zone);
     settle(r, s);
     CHECK(!strstr(g_gpu.log, "hold;"));
 
@@ -1578,28 +1579,28 @@ test_held(struct Rig* r)
     for( int turns = 0; turns < 12; turns++ )
     {
         zone = put_up(r, s, 100 + (uint64_t)turns, ids);
-        Scene_GroupLetGo(s, zone);
+        Scene_ReleaseGroup(s, zone);
         settle(r, s);
         zone = a_zone(r, s, 100, ids);
         settle(r, s);
-        Scene_SetContent(s, zone, 100 + (uint64_t)turns);
-        Scene_GroupEnd(s, zone);
+        Scene_SetGroupHash(s, zone, 100 + (uint64_t)turns);
+        Scene_EndGroup(s, zone);
         start_upload(r, s, zone);
         run_frames(r, NULL, turns);
-        Scene_Remove(s, ids[3]);
+        Scene_RemoveInstance(s, ids[3]);
         settle(r, s);
         CHECK(g_gpu.ids[ids[3]].what == NOTHING);
         CHECK(g_gpu.ids[ids[4]].what == THING);
         CHECK(g_gpu.ids[zone].sent == g_gpu.ids[zone].part_count);
-        Scene_GroupDrop(s, zone);
+        Scene_RemoveGroup(s, zone);
         settle(r, s);
     }
 
     /* The GPU is lost. */
     zone = put_up(r, s, 10, ids);
-    Scene_GroupLetGo(s, zone);
+    Scene_ReleaseGroup(s, zone);
     settle(r, s);
-    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
+    GameCoreScheduler_StartTask(r->scheduler, CreateTask_SceneResend(s));
     settle(r, s);
     zone = put_up(r, s, 10, ids);
     CHECK(strstr(g_gpu.log, "send"));
@@ -1621,23 +1622,23 @@ test_taken_back(struct Rig* r)
         SceneId const second = a_zone(r, s, 10, ids);
 
         settle(r, s);
-        Scene_GroupEnd(s, first);
-        Scene_GroupEnd(s, second);
+        Scene_EndGroup(s, first);
+        Scene_EndGroup(s, second);
         start_upload(r, s, first);
         start_upload(r, s, second);
         run_frames(r, NULL, turns);
         with_parts +=
             g_gpu.ids[first].what == GROUP && g_gpu.ids[first].sent < g_gpu.ids[first].part_count;
         unknown += g_gpu.ids[first].what == NOTHING;
-        TOLD(Scene_GroupDrop(s, first));
+        TOLD(Scene_RemoveGroup(s, first));
         /* The other one goes on. */
         settle(r, s);
         CHECK(g_gpu.ids[first].what == NOTHING);
         CHECK(g_gpu.ids[second].sent > 0);
         CHECK(g_gpu.ids[second].sent == g_gpu.ids[second].part_count);
-        Scene_GroupDrop(s, second);
+        Scene_RemoveGroup(s, second);
         settle(r, s);
-        CHECK(Scene_GetCounts(s).waiting == 0);
+        CHECK(Scene_GetCounts(s).deferred_frees == 0);
     }
     CHECK(unknown > 0);
     CHECK(with_parts > 0);
@@ -1649,18 +1650,18 @@ test_taken_back(struct Rig* r)
         SceneId const zone = a_zone(r, s, 200, ids);
 
         settle(r, s);
-        Scene_GroupEnd(s, zone);
+        Scene_EndGroup(s, zone);
         start_upload(r, s, zone);
         run_frames(r, NULL, turns);
-        Scene_Remove(s, ids[150]);
-        Scene_Remove(s, ids[3]);
+        Scene_RemoveInstance(s, ids[150]);
+        Scene_RemoveInstance(s, ids[3]);
         settle(r, s);
         CHECK(g_gpu.ids[ids[150]].what == NOTHING);
         CHECK(g_gpu.ids[ids[3]].what == NOTHING);
         CHECK(g_gpu.ids[ids[4]].what == THING);
         CHECK(g_gpu.ids[zone].sent == g_gpu.ids[zone].part_count);
         CHECK(g_gpu.in_order_count == 198);
-        Scene_GroupDrop(s, zone);
+        Scene_RemoveGroup(s, zone);
         settle(r, s);
     }
     /* Its Task alone ends (that of a map that is dropped does), and then it goes. */
@@ -1671,13 +1672,13 @@ test_taken_back(struct Rig* r)
         struct ToriRS_Task* task;
 
         settle(r, s);
-        Scene_GroupEnd(s, zone);
+        Scene_EndGroup(s, zone);
         task = CreateTask_SceneUpload(s, zone);
-        GameCoreScheduler_Start(r->scheduler, task);
-        for( int i = 0; i < turns && GameCoreScheduler_Count(r->scheduler) > 0; i++ )
+        GameCoreScheduler_StartTask(r->scheduler, task);
+        for( int i = 0; i < turns && GameCoreScheduler_CountTasks(r->scheduler) > 0; i++ )
             frame(r, NULL, 0);
-        if( GameCoreScheduler_Count(r->scheduler) > 0 )
-            GameCoreScheduler_Cancel(r->scheduler, task);
+        if( GameCoreScheduler_CountTasks(r->scheduler) > 0 )
+            GameCoreScheduler_CancelTask(r->scheduler, task);
         /* Or it is asked for once more. */
         if( turns % 2 )
         {
@@ -1686,7 +1687,7 @@ test_taken_back(struct Rig* r)
             CHECK(g_gpu.ids[zone].sent > 0);
             CHECK(g_gpu.ids[zone].sent == g_gpu.ids[zone].part_count);
         }
-        Scene_GroupDrop(s, zone);
+        Scene_RemoveGroup(s, zone);
         settle(r, s);
         CHECK(g_gpu.ids[zone].what == NOTHING);
     }
@@ -1706,29 +1707,29 @@ test_vertices(struct Rig* r)
 
     for( int other = 0; other < 2; other++ )
     {
-        SceneId const zone = Scene_GroupBegin(s, SCENE_STILL, &k_corner);
+        SceneId const zone = Scene_BeginGroup(s, SCENE_GROUP_STATIC, &k_corner);
         void* vertices[THINGS];
-        uint32_t const bakes = Scene_GetCounts(s).bakes;
+        uint32_t const bakes = Scene_GetCounts(s).vertex_steps;
 
         for( int i = 0; i < THINGS; i++ )
         {
             struct ToriDraw_ModelHandle const model = a_model(r, i);
             struct ToriDraw_Position const place = a_place(i);
             struct ToriDraw_Position in_zone = place;
-            SceneId const id = Scene_GroupAdd(s, zone, model, &place);
+            SceneId const id = Scene_AddToGroup(s, zone, model, &place);
 
             in_zone.x -= k_corner.x;
             in_zone.z -= k_corner.z;
             vertices[i] = malloc(bytes_a(model));
             make_a(model, &in_zone, vertices[i]);
-            Scene_SetVertices(s, id, 1, vertices[i]);
+            Scene_SetInstanceVertices(s, id, 1, vertices[i]);
         }
         settle(r, s);
-        Scene_GroupEnd(s, zone);
+        Scene_EndGroup(s, zone);
         if( other )
         {
             g_maker = 2;
-            Scene_SetNeeds(s, (struct SceneNeeds){ true, 2 });
+            Scene_SetRendererNeeds(s, (struct SceneRendererNeeds){ true, 2 });
         }
         start_upload(r, s, zone);
         settle(r, s);
@@ -1736,7 +1737,7 @@ test_vertices(struct Rig* r)
             free(vertices[i]);
         CHECK(g_gpu.ids[zone].sent > 0);
         CHECK(g_gpu.ids[zone].sent == g_gpu.ids[zone].part_count);
-        CHECK((Scene_GetCounts(s).bakes > bakes) == (other == 1));
+        CHECK((Scene_GetCounts(s).vertex_steps > bakes) == (other == 1));
     }
     CHECK(g_gpu.vertices == 2 * THINGS);
     scene_close(s);
@@ -1746,27 +1747,27 @@ static void
 test_moving(struct Rig* r)
 {
     struct Scene* const s = scene_open(r, BY_GPU, 0);
-    SceneId const group = Scene_GroupBegin(s, SCENE_MOVING, NULL);
+    SceneId const group = Scene_BeginGroup(s, SCENE_GROUP_DYNAMIC, NULL);
     struct ToriDraw_Position place = a_place(0);
     struct ToriDraw_ModelHandle model = a_model(r, 0);
     SceneId ids[50];
     char expect[256];
 
-    Scene_GroupEnd(s, group);
-    Scene_GroupShow(s, group); /* nothing of it is sent before the picture */
+    Scene_EndGroup(s, group);
+    Scene_ShowGroup(s, group); /* nothing of it is sent before the picture */
     read_all();
     CHECK(g_gpu.ids[group].shown);
-    ids[0] = Scene_GroupAdd(s, group, model, &place);
+    ids[0] = Scene_AddToGroup(s, group, model, &place);
     for( int i = 1; i < 50; i++ )
-        ids[i] = Scene_GroupAdd(s, group, a_model(r, i), &place);
+        ids[i] = Scene_AddToGroup(s, group, a_model(r, i), &place);
     settle(r, s);
     CHECK(g_gpu.in_order_count == 50);
-    CHECK(Scene_GetCounts(s).waiting == 0);
+    CHECK(Scene_GetCounts(s).deferred_frees == 0);
     {
         struct SceneCounts const counts = Scene_GetCounts(s);
 
         /* Its textures went up, and nothing else. */
-        CHECK(counts.bakes == 0);
+        CHECK(counts.vertex_steps == 0);
         CHECK((int)counts.uploads == g_gpu.calls - 52);
     }
 
@@ -1774,18 +1775,18 @@ test_moving(struct Rig* r)
     /* A new pose, where the model is. */
     model.u.model.model->vertices_y[0] += 5;
     place.x += 128;
-    TOLD(Scene_SetPosed(s, ids[0], model, &place));
+    TOLD(Scene_SetInstanceModel(s, ids[0], model, &place));
     read_all();
     CHECK(g_gpu.ids[ids[0]].place.x == place.x);
     /* Another model: the one before is freed when this is read (gpu_pose reads it). */
     model = a_model(r, 3);
-    TOLD(Scene_SetPosed(s, ids[0], model, &place));
-    Scene_Remove(s, ids[0]);
-    CHECK(Scene_GetCounts(s).waiting == 2);
+    TOLD(Scene_SetInstanceModel(s, ids[0], model, &place));
+    Scene_RemoveInstance(s, ids[0]);
+    CHECK(Scene_GetCounts(s).deferred_frees == 2);
     read_all();
     snprintf(expect, sizeof(expect), "pose %d;pose %d;remove %d;", ids[0], ids[0], ids[0]);
     CHECK(strcmp(g_gpu.log, expect) == 0);
-    Scene_GroupDrop(s, group);
+    Scene_RemoveGroup(s, group);
     scene_close(s);
 }
 
@@ -1796,7 +1797,7 @@ static void
 test_patch(struct Rig* r)
 {
     struct Scene* const s = scene_open(r, BY_GPU, 0);
-    SceneId const group = Scene_GroupBegin(s, SCENE_MOVING, NULL);
+    SceneId const group = Scene_BeginGroup(s, SCENE_GROUP_DYNAMIC, NULL);
     struct ToriDraw_Position places[2] = { a_place(1), a_place(5) };
     struct ToriDraw_ModelHandle const models[2] = { a_model(r, 0), a_model(r, 4) };
     struct ToriDraw_ModelHandle handle;
@@ -1812,12 +1813,12 @@ test_patch(struct Rig* r)
 
     places[0].yaw = places[1].yaw = 0;
     for( int i = 0; i < 2; i++ )
-        ids[i] = Scene_GroupAdd(s, group, models[i], &places[i]);
-    Scene_GroupEnd(s, group);
-    Scene_GroupShow(s, group);
-    CHECK(Scene_AddGroundPatch(s, group, ids, 0, 1234) == 0);
-    id = Scene_AddGroundPatch(s, group, ids, 2, 1234);
-    CHECK(id && Scene_FindThing(s, id, &handle, &place));
+        ids[i] = Scene_AddToGroup(s, group, models[i], &places[i]);
+    Scene_EndGroup(s, group);
+    Scene_ShowGroup(s, group);
+    CHECK(Scene_AddFootprint(s, group, ids, 0, 1234) == 0);
+    id = Scene_AddFootprint(s, group, ids, 2, 1234);
+    CHECK(id && Scene_FindInstance(s, id, &handle, &place));
     patch = ToriDraw_ModelRead(handle);
     CHECK(patch->face_count > 0 && patch->face_count % 2 == 0);
     for( int f = 0; f < patch->face_count; f++ )
@@ -1869,7 +1870,7 @@ test_patch(struct Rig* r)
     CHECK(place.y == low);
     for( int i = 0; i < 4; i++ )
         CHECK(abs(box[0][i] - box[1][i]) <= 16);
-    Scene_GroupDrop(s, group);
+    Scene_RemoveGroup(s, group);
     scene_close(s);
 }
 
@@ -1890,7 +1891,7 @@ test_textures(struct Rig* r)
         for( int i = 0; model && model->face_textures && i < model->face_count; i++ )
             named += model->face_textures[i] >= 0;
         if( named > 0 )
-            Scene_Lock(s, SCENE_MODEL, id);
+            Scene_LockAsset(s, SCENE_MODEL, id);
     }
     CHECK(named > 0);
     settle(r, s);
@@ -1898,7 +1899,7 @@ test_textures(struct Rig* r)
         here += g_gpu.ids[id].what == ASSET && g_gpu.ids[id].kind == SCENE_TEXTURE &&
                 g_gpu.ids[id].sent == 1;
     CHECK(here > 0);
-    CHECK(ToriDraw_SceneTexState(Scene_ToriDraw(s))->texture_map.count > 0);
+    CHECK(ToriDraw_SceneTexState(Scene_GetToriDrawScene(s))->texture_map.count > 0);
     scene_close(s);
 }
 
@@ -1912,15 +1913,15 @@ a_textured_zone(
     struct ToriDraw_ModelHandle const handle = a_model(r, 0);
     struct ToriDraw_Model* const model = handle.u.model.model;
     struct ToriDraw_Position const place = a_place(0);
-    SceneId const zone = Scene_GroupBegin(s, SCENE_STILL, &k_corner);
+    SceneId const zone = Scene_BeginGroup(s, SCENE_GROUP_STATIC, &k_corner);
 
     TORIDRAW_FREE(model->face_textures);
     model->face_textures =
         TORIDRAW_MALLOC((size_t)model->face_count * sizeof(*model->face_textures));
     for( int i = 0; i < model->face_count; i++ )
         model->face_textures[i] = (faceint_t)texture;
-    Scene_GroupAdd(s, zone, handle, &place);
-    Scene_GroupEnd(s, zone);
+    Scene_AddToGroup(s, zone, handle, &place);
+    Scene_EndGroup(s, zone);
     return zone;
 }
 
@@ -1954,9 +1955,9 @@ test_textures_first(struct Rig* r)
     /* Nobody starts the Loads. The two wait, and have no turn in any frame but the first. */
     for( int i = 0; i < 20; i++ )
         frame(r, NULL, 1000);
-    CHECK(Scene_GetCounts(s).bakes == 0);
+    CHECK(Scene_GetCounts(s).vertex_steps == 0);
     CHECK(g_gpu.ids[late].part_count == 0);
-    CHECK(GameCoreScheduler_Count(r->scheduler) == 2);
+    CHECK(GameCoreScheduler_CountTasks(r->scheduler) == 2);
     CHECK(!GameCoreScheduler_HadWork(r->scheduler));
     settle(r, s);
     CHECK(gpu_texture(HERE));
@@ -1975,7 +1976,7 @@ test_textures_first(struct Rig* r)
             while( g_gpu.ids[third].what == NOTHING )
                 frame(r, NULL, 0);
         }
-        GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
+        GameCoreScheduler_StartTask(r->scheduler, CreateTask_SceneResend(s));
         read_all();
         while( !g_gpu.ids[late].sent || !g_gpu.ids[never].sent || (own && !g_gpu.ids[third].sent) )
         {
@@ -2000,15 +2001,15 @@ test_textures_first(struct Rig* r)
             from = CacheProvider_ModelGet(r->v3, id);
             for( int i = 0; from && from->face_textures && i < from->face_count && model == 0; i++ )
                 if( from->face_textures[i] >= 0 && from->face_textures[i] != HERE )
-                    model = Scene_Lock(s, SCENE_MODEL, id);
+                    model = Scene_LockAsset(s, SCENE_MODEL, id);
         }
-    GameCoreScheduler_Start(
+    GameCoreScheduler_StartTask(
         r->scheduler, SceneLoads_CreateNextTask(s, Configs_Provider(r->configs)));
     for( int i = 0; i < 20; i++ )
         frame(r, NULL, 1000);
-    CHECK(!Scene_Get(s, model));
+    CHECK(!Scene_GetAsset(s, model));
     settle(r, s);
-    CHECK(Scene_Get(s, model));
+    CHECK(Scene_GetAsset(s, model));
     scene_close(s);
 }
 
@@ -2027,68 +2028,68 @@ test_again(struct Rig* r)
     uint32_t before;
 
     for( int i = 0; i < 200; i++ )
-        ids[i] = Scene_Lock(s, i % KINDS, i % KINDS == SCENE_FONT ? 494 : 10 + i);
+        ids[i] = Scene_LockAsset(s, i % KINDS, i % KINDS == SCENE_FONT ? 494 : 10 + i);
     for( int i = 0; i < 4; i++ )
     {
         zones[i] = a_zone(r, s, 40 + i, things);
-        Scene_GroupEnd(s, zones[i]);
+        Scene_EndGroup(s, zones[i]);
         start_upload(r, s, zones[i]);
         if( i > 0 )
-            Scene_GroupShow(s, zones[i]);
+            Scene_ShowGroup(s, zones[i]);
         settle(r, s);
     }
-    moving = Scene_GroupBegin(s, SCENE_MOVING, NULL);
+    moving = Scene_BeginGroup(s, SCENE_GROUP_DYNAMIC, NULL);
     for( int i = 0; i < 20; i++ )
-        third = Scene_GroupAdd(s, moving, a_model(r, i), &place);
-    Scene_GroupEnd(s, moving);
-    Scene_GroupShow(s, moving);
+        third = Scene_AddToGroup(s, moving, a_model(r, i), &place);
+    Scene_EndGroup(s, moving);
+    Scene_ShowGroup(s, moving);
     place.yaw = 77;
-    Scene_SetPosed(s, third, a_model(r, 5), &place);
+    Scene_SetInstanceModel(s, third, a_model(r, 5), &place);
     settle(r, s);
     before = gpu_holds();
-    CHECK(Scene_Get(s, ids[SCENE_SPRITE]));
+    CHECK(Scene_GetAsset(s, ids[SCENE_SPRITE]));
 
     /* A piece at a time: a frame has one turn of it, which tells of one id or does one piece. */
-    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
+    GameCoreScheduler_StartTask(r->scheduler, CreateTask_SceneResend(s));
     read_all();
     CHECK(gpu_holds() != before);
-    CHECK(Scene_Get(s, ids[SCENE_MODEL]));   /* that is on no GPU */
-    CHECK(!Scene_Get(s, ids[SCENE_SPRITE])); /* nothing of it is there */
+    CHECK(Scene_GetAsset(s, ids[SCENE_MODEL]));   /* that is on no GPU */
+    CHECK(!Scene_GetAsset(s, ids[SCENE_SPRITE])); /* nothing of it is there */
     log_empty();
     run_frames(r, NULL, 2);
     CHECK(g_gpu.log_length < 40);
     settle(r, NULL);
     CHECK(gpu_holds() == before);
-    CHECK(Scene_Get(s, ids[SCENE_SPRITE]));
+    CHECK(Scene_GetAsset(s, ids[SCENE_SPRITE]));
 
     /* Lost again in the middle, and with the game going on: what goes meanwhile is told of no more,
      * what comes is told of once. */
     for( int turns = 0; turns < 60; turns += 3 )
     {
-        SceneId const more = Scene_GroupAdd(s, moving, a_model(r, 2), &place);
+        SceneId const more = Scene_AddToGroup(s, moving, a_model(r, 2), &place);
         struct ToriDraw_ModelHandle const other = a_model(r, 6);
 
-        GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
+        GameCoreScheduler_StartTask(r->scheduler, CreateTask_SceneResend(s));
         run_frames(r, NULL, turns);
-        GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
+        GameCoreScheduler_StartTask(r->scheduler, CreateTask_SceneResend(s));
         if( turns == 30 )
         {
-            Scene_Unlock(s, ids[180 + SCENE_SPRITE]);
-            Scene_GroupDrop(s, zones[3]);
+            Scene_UnlockAsset(s, ids[180 + SCENE_SPRITE]);
+            Scene_RemoveGroup(s, zones[3]);
         }
         place.yaw = 78 + turns;
-        Scene_SetPosed(s, third, other, &place);
-        Scene_Lock(s, SCENE_SPRITE, 3000 + turns);
+        Scene_SetInstanceModel(s, third, other, &place);
+        Scene_LockAsset(s, SCENE_SPRITE, 3000 + turns);
         settle(r, s);
         before = gpu_holds();
-        GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
+        GameCoreScheduler_StartTask(r->scheduler, CreateTask_SceneResend(s));
         settle(r, s);
         CHECK(gpu_holds() == before);
         CHECK(g_gpu.ids[third].place.yaw == 78 + turns);
-        Scene_Remove(s, more);
+        Scene_RemoveInstance(s, more);
     }
     settle(r, s);
-    CHECK(Scene_GetCounts(s).waiting == 0);
+    CHECK(Scene_GetCounts(s).deferred_frees == 0);
     scene_close(s);
 }
 
@@ -2114,12 +2115,12 @@ test_change(struct Rig* r)
         for( int i = 0; i < ZONES; i++ )
             zones[i] = a_zone(r, s, 60, things);
         for( int i = 0; i < SPRITES; i++ )
-            sprites[i] = Scene_Lock(s, SCENE_SPRITE, turn * SPRITES + i);
+            sprites[i] = Scene_LockAsset(s, SCENE_SPRITE, turn * SPRITES + i);
         for( int i = 0; i < ZONES; i++ )
         {
-            Scene_GroupEnd(s, zones[i]);
+            Scene_EndGroup(s, zones[i]);
             start_upload(r, s, zones[i]);
-            Scene_GroupShow(s, zones[i]);
+            Scene_ShowGroup(s, zones[i]);
         }
         run_frames(r, s, turn);
         read_all();
@@ -2128,24 +2129,24 @@ test_change(struct Rig* r)
             g_gpu.ids[id].what = NOTHING;
         g_gpu.in_order_count = 0;
         g_maker = maker;
-        Scene_SetNeeds(s, (struct SceneNeeds){ maker > 0, maker });
-        GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
+        Scene_SetRendererNeeds(s, (struct SceneRendererNeeds){ maker > 0, maker });
+        GameCoreScheduler_StartTask(r->scheduler, CreateTask_SceneResend(s));
         settle(r, s);
         for( int i = 0; i < ZONES; i++ )
         {
             CHECK(g_gpu.ids[zones[i]].shown);
             CHECK(maker == 0 || g_gpu.ids[zones[i]].sent > 0);
-            Scene_GroupDrop(s, zones[i]);
+            Scene_RemoveGroup(s, zones[i]);
         }
         for( int i = 0; i < SPRITES; i++ )
         {
-            CHECK(Scene_Get(s, sprites[i]));
+            CHECK(Scene_GetAsset(s, sprites[i]));
             CHECK((g_gpu.ids[sprites[i]].what == ASSET) == (maker > 0));
-            Scene_Unlock(s, sprites[i]);
+            Scene_UnlockAsset(s, sprites[i]);
         }
         settle(r, s);
         CHECK(g_gpu.in_order_count == 0);
-        CHECK(Scene_GetCounts(s).waiting == 0);
+        CHECK(Scene_GetCounts(s).deferred_frees == 0);
     }
     scene_close(s);
 }
@@ -2167,7 +2168,7 @@ test_nobody_reads(
         THINGS = 20
     };
     struct Scene* const s = scene_open(r, drawn, 0);
-    SceneId const moving = Scene_GroupBegin(s, SCENE_MOVING, NULL);
+    SceneId const moving = Scene_BeginGroup(s, SCENE_GROUP_DYNAMIC, NULL);
     struct ToriDraw_Position place = a_place(0);
     struct ToriDraw_ModelHandle models[WALKERS];
     SceneId walkers[WALKERS];
@@ -2177,34 +2178,34 @@ test_nobody_reads(
     int most_unread = 0;
     uint32_t held;
 
-    Scene_GroupEnd(s, moving);
-    Scene_GroupShow(s, moving);
+    Scene_EndGroup(s, moving);
+    Scene_ShowGroup(s, moving);
     for( int i = 0; i < WALKERS; i++ )
     {
         models[i] = a_model(r, i);
-        walkers[i] = Scene_GroupAdd(s, moving, models[i], &place);
+        walkers[i] = Scene_AddToGroup(s, moving, models[i], &place);
     }
     settle(r, s);
     g_reads_commands = NULL;
     for( int at = 0; at < MINUTE; at++ )
     {
-        int const waiting = Scene_GetCounts(s).waiting;
-        int const unread = CommandBuffer_Unread(&g_commands->buffer);
+        int const waiting = Scene_GetCounts(s).deferred_frees;
+        int const unread = CommandBuffer_CountUnread(&g_commands->buffer);
 
         place.x = 3200 * 128 + at % 1024;
         for( int i = 0; i < WALKERS; i++ )
         {
             if( at % 50 == i % 50 )
                 models[i] = a_model(r, at + i);
-            Scene_SetPosed(s, walkers[i], models[i], &place);
+            Scene_SetInstanceModel(s, walkers[i], models[i], &place);
         }
         if( at % 25 == 0 )
         {
             if( zone )
-                Scene_GroupDrop(s, zone);
+                Scene_RemoveGroup(s, zone);
             zone = a_zone(r, s, THINGS, things);
-            Scene_GroupEnd(s, zone);
-            Scene_GroupShow(s, zone);
+            Scene_EndGroup(s, zone);
+            Scene_ShowGroup(s, zone);
         }
         frame(r, s, 1000);
         most_waiting = waiting > most_waiting ? waiting : most_waiting;
@@ -2215,12 +2216,12 @@ test_nobody_reads(
         "be freed; at its end %d and %d\n",
         most_unread,
         most_waiting,
-        CommandBuffer_Unread(&g_commands->buffer),
-        Scene_GetCounts(s).waiting);
-    CHECK(most_unread <= SCENE_UNREAD_MOST);
+        CommandBuffer_CountUnread(&g_commands->buffer),
+        Scene_GetCounts(s).deferred_frees);
+    CHECK(most_unread <= SCENE_MAX_UNREAD);
     CHECK(most_waiting < 2000);
-    CHECK(CommandBuffer_Unread(&g_commands->buffer) == 1);
-    CHECK(Scene_GetCounts(s).waiting == 0);
+    CHECK(CommandBuffer_CountUnread(&g_commands->buffer) == 1);
+    CHECK(Scene_GetCounts(s).deferred_frees == 0);
 
     /* All is as if it had always read. */
     g_reads_commands = read_all;
@@ -2231,7 +2232,7 @@ test_nobody_reads(
     CHECK(g_gpu.ids[zone].shown);
     CHECK(g_gpu.ids[walkers[7]].place.x == place.x);
     held = gpu_holds();
-    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
+    GameCoreScheduler_StartTask(r->scheduler, CreateTask_SceneResend(s));
     settle(r, s);
     CHECK(gpu_holds() == held);
     scene_close(s);
@@ -2243,42 +2244,42 @@ static void
 test_software(struct Rig* r)
 {
     struct Scene* const s = scene_open(r, BY_SOFTWARE, 0);
-    SceneId const sprite = Scene_Lock(s, SCENE_SPRITE, 0);
-    SceneId const font = Scene_Lock(s, SCENE_FONT, 494);
-    SceneId const model = Scene_Lock(s, SCENE_MODEL, 1000);
+    SceneId const sprite = Scene_LockAsset(s, SCENE_SPRITE, 0);
+    SceneId const font = Scene_LockAsset(s, SCENE_FONT, 494);
+    SceneId const model = Scene_LockAsset(s, SCENE_MODEL, 1000);
     SceneId things[20];
     SceneId const zone = a_zone(r, s, 20, things);
     int count = 0;
 
     settle(r, s);
     /* Filled means in memory, and v3's renderer finds it where it always looks. */
-    CHECK(Scene_Get(s, model));
+    CHECK(Scene_GetAsset(s, model));
     CHECK(
-        Scene_Get(s, sprite)->sprite.frames ==
-        ToriDraw_SceneSpriteGet(Scene_ToriDraw(s), sprite, &count));
-    CHECK(count == Scene_Get(s, sprite)->sprite.count);
-    CHECK(Scene_Get(s, font)->font == ToriDraw_SceneFontGet(Scene_ToriDraw(s), font));
-    Scene_GroupEnd(s, zone);
-    Scene_GroupShow(s, zone);
+        Scene_GetAsset(s, sprite)->sprite.frames ==
+        ToriDraw_SceneSpriteGet(Scene_GetToriDrawScene(s), sprite, &count));
+    CHECK(count == Scene_GetAsset(s, sprite)->sprite.count);
+    CHECK(Scene_GetAsset(s, font)->font == ToriDraw_SceneFontGet(Scene_GetToriDrawScene(s), font));
+    Scene_EndGroup(s, zone);
+    Scene_ShowGroup(s, zone);
     /* It is told at once: there is nothing to wait for. */
     read_all();
     CHECK(g_gpu.ids[zone].shown);
     CHECK(g_gpu.in_order_count == 20);
     start_upload(r, s, zone);
     settle(r, s);
-    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
-    CHECK(Scene_Get(s, sprite));
+    GameCoreScheduler_StartTask(r->scheduler, CreateTask_SceneResend(s));
+    CHECK(Scene_GetAsset(s, sprite));
     settle(r, s);
     CHECK(g_gpu.ids[zone].shown);
-    CHECK(Scene_Get(s, model));
-    Scene_Remove(s, things[2]);
-    Scene_GroupDrop(s, zone);
-    Scene_Unlock(s, sprite);
-    CHECK(!ToriDraw_SceneSpriteHas(Scene_ToriDraw(s), sprite));
+    CHECK(Scene_GetAsset(s, model));
+    Scene_RemoveInstance(s, things[2]);
+    Scene_RemoveGroup(s, zone);
+    Scene_UnlockAsset(s, sprite);
+    CHECK(!ToriDraw_SceneSpriteHas(Scene_GetToriDrawScene(s), sprite));
     read_all();
     CHECK(g_gpu.in_order_count == 0);
     /* No vertices are made for it, and nothing is asked for. */
-    CHECK(Scene_GetCounts(s).bakes == 0);
+    CHECK(Scene_GetCounts(s).vertex_steps == 0);
     CHECK(Scene_GetCounts(s).uploads == 0);
     scene_close(s);
 }
@@ -2287,23 +2288,25 @@ static void
 test_mixer(struct Rig* r)
 {
     struct Scene* const s = scene_open(r, BY_GPU, 0);
-    struct SceneHow how = {
-        .sound = Scene_Lock(s, SCENE_SOUND, 10), .volume = 255, .pan = 8192, .rate = 256
+    struct SceneVoiceSettings how = {
+        .sound = Scene_LockAsset(s, SCENE_SOUND, 10), .volume = 255, .pan = 8192, .rate = 256
     };
 
     settle(r, s);
-    CHECK(Scene_Get(s, how.sound));
+    CHECK(Scene_GetAsset(s, how.sound));
     Scene_PlayVoice(s, 1, &how);
     Scene_PlayVoice(s, 2, &how);
     how.volume = 100;
     Scene_ChangeVoice(s, 2, &how);
     /* The renderer's loss is not the mixer's. */
-    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
+    GameCoreScheduler_StartTask(r->scheduler, CreateTask_SceneResend(s));
     settle(r, s);
-    CHECK(Scene_Get(s, how.sound));
+    CHECK(Scene_GetAsset(s, how.sound));
     Scene_StopVoice(s, 1);
-    Scene_Unlock(s, how.sound);
-    CHECK(Scene_GetCounts(s).waiting == 1); /* the device plays from it until it has read that */
+    Scene_UnlockAsset(s, how.sound);
+    CHECK(
+        Scene_GetCounts(s).deferred_frees ==
+        1); /* the device plays from it until it has read that */
     read_all();
     CHECK(strcmp(g_mix.log, "samples;play 1;play 2;change 2 100;stop 1;removed;") == 0);
     CHECK(strcmp(g_gpu.log, "begin;") == 0);
@@ -2324,26 +2327,26 @@ test_quick(struct Rig* r)
 
     g_longest_told_ns = 0;
     for( int i = 0; i < MANY; i++ )
-        TOLD(ids[i] = Scene_Lock(s, SCENE_MODEL, 100 + i));
+        TOLD(ids[i] = Scene_LockAsset(s, SCENE_MODEL, 100 + i));
     settle(r, s);
     for( int i = 0; i < MANY; i++ )
-        TOLD(ids[i] = Scene_Lock(s, SCENE_MODEL, 100 + i));
+        TOLD(ids[i] = Scene_LockAsset(s, SCENE_MODEL, 100 + i));
     for( int i = 0; i < MANY; i++ )
-        TOLD(Scene_Unlock(s, ids[i]));
+        TOLD(Scene_UnlockAsset(s, ids[i]));
     for( int zones = 0; zones < 20; zones++ )
     {
         SceneId const zone = a_zone(r, s, 300, ids);
 
-        TOLD(Scene_GroupEnd(s, zone));
-        TOLD(Scene_Remove(s, ids[2]));
-        TOLD(Scene_GroupDrop(s, zone));
+        TOLD(Scene_EndGroup(s, zone));
+        TOLD(Scene_RemoveInstance(s, ids[2]));
+        TOLD(Scene_RemoveGroup(s, zone));
     }
     printf(
         "scene: the longest call that a packet makes: %.0f us, %s\n",
         g_longest_told_ns / 1000.0,
         g_longest_told);
     CHECK(g_longest_told_ns < 5000000);
-    CHECK(Scene_GetCounts(s).waiting == 0);
+    CHECK(Scene_GetCounts(s).deferred_frees == 0);
     scene_close(s);
 }
 
@@ -2359,7 +2362,7 @@ main(void)
     ToriMem_Init();
     ToriMem_InstallAll();
     ToriDraw_Init();
-    VertexMakers_Set(k_makers, 3);
+    VertexMakers_SetTable(k_makers, 3);
     disk = RSCache_Dat2DiskNewFromDirectory("cache.osrs243");
     if( !disk )
     {
@@ -2399,11 +2402,11 @@ main(void)
         struct Scene* const s = scene_open(&rig, BY_GPU, 0);
 
         for( int i = 0; i < 60; i++ )
-            Scene_Lock(s, i % KINDS, 20 + i);
+            Scene_LockAsset(s, i % KINDS, 20 + i);
         for( int i = 0; i < 3; i++ )
             frame(&rig, s, 0);
-        CHECK(GameCoreScheduler_Count(rig.scheduler) > 0);
-        GameCoreScheduler_Clear(rig.scheduler);
+        CHECK(GameCoreScheduler_CountTasks(rig.scheduler) > 0);
+        GameCoreScheduler_FreeTasks(rig.scheduler);
         Background_Free(rig.background);
         rig.background = NULL;
         scene_close(s);

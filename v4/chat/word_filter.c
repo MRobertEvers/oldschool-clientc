@@ -1,7 +1,7 @@
 /* Reads the word lists, and runs the passes over a text in the original's order. */
 #include "chat/word_filter.h"
 
-#include "chat/word_filter_own.h"
+#include "chat/word_filter_internal.h"
 #include "mem/torirs_mem.h"
 
 #include <assert.h>

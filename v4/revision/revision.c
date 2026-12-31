@@ -14,7 +14,7 @@
 
 /* The person who starts the client can mend it. */
 static void
-refuse(
+exit_with_error(
     char const* why,
     char const* what)
 {
@@ -43,7 +43,7 @@ use_recorded_cache(
             "the recording is of %d, the manifest's cache is of %d",
             revision,
             manifest->cache_revision);
-        refuse("[cache:boot] has no dir_for_revision", why);
+        exit_with_error("[cache:boot] has no dir_for_revision", why);
     }
     snprintf(
         manifest->cache_dir,
@@ -67,7 +67,7 @@ read_manifest(
     bool is_own;
 
     if( BootManifest_LoadFile(&r->manifest, from->manifest_path) != 0 )
-        refuse("the manifest does not load", from->manifest_path);
+        exit_with_error("the manifest does not load", from->manifest_path);
     if( from->recorded_protocol )
     {
         snprintf(r->manifest.rev_name, sizeof(r->manifest.rev_name), "%s", from->recorded_protocol);
@@ -77,7 +77,8 @@ read_manifest(
     r->cache = RSCache_ProfileForIdentity(
         bm->cache_game, bm->cache_epoch, bm->cache_revision, bm->cache_quirks);
     if( !r->cache.rev )
-        refuse("[cache:boot] names a revision that no table describes", from->manifest_path);
+        exit_with_error(
+            "[cache:boot] names a revision that no table describes", from->manifest_path);
     snprintf(r->protocol, sizeof(r->protocol), "%s", bm->rev_name);
     return is_own;
 }
@@ -94,7 +95,7 @@ Revision_FindFont(
 /* [lowmem] says what the mode does on this revision; ToriRS_LowMem is what the parts that do it
  * read. */
 static void
-settle_lowmem(struct Revision* r)
+apply_lowmem_settings(struct Revision* r)
 {
     struct RevConfigLowmemItem const* const row = &r->profile.lowmem;
     struct ToriRS_LowMem* const to = &r->lowmem;
@@ -152,14 +153,14 @@ check_profile(struct Revision* r)
     char const* const cache = r->manifest.revconfig_cache;
 
     if( RevConfigLoad_UnknownKeys() > 0 )
-        refuse("a RevConfig section does not read the keys named above", cache);
+        exit_with_error("a RevConfig section does not read the keys named above", cache);
     RevConfigProfile_RequireMemory(&r->profile, ui, cache);
     RevConfigProfile_RequireFeatures(&r->profile, ui, cache);
     RevConfigProfile_RequireLowmem(&r->profile, ui, cache);
     RevConfigProfile_RequireFrame(&r->profile);
     if( ToriRS_Features_ActorSpotanimsByName(r->profile.features.actor_spotanims) ==
         TORIRS_ACTOR_SPOTANIMS_UNSTATED )
-        refuse(
+        exit_with_error(
             "[features] actor_spotanims is none that there is",
             r->profile.features.actor_spotanims);
 }
@@ -168,7 +169,7 @@ check_profile(struct Revision* r)
  * Jagex's: a revision derived from his, of the cache and of the protocol. RevConfig says which, and
  * the cache's own stamp has to agree (cache/cache_wide_ids.h). As v3. */
 static void
-settle_packs(struct Revision* r)
+apply_pack_format(struct Revision* r)
 {
     char const* const said = r->profile.features.wide_ids;
     char const* const pack = r->profile.pack_revconfig;
@@ -179,28 +180,28 @@ settle_packs(struct Revision* r)
     char bad[64];
 
     if( said[0] && strcmp(said, "none") != 0 && !RSCache_WideParse(said, &mask, bad, sizeof(bad)) )
-        refuse("[features] wide_ids names what has no wide form", bad);
+        exit_with_error("[features] wide_ids names what has no wide form", bad);
     if( pack[0] && !RSCache_PackStampNameOf(pack, r->pack, sizeof(r->pack)) )
-        refuse("[pack] revconfig is not a pack revconfig's file name", pack);
+        exit_with_error("[pack] revconfig is not a pack revconfig's file name", pack);
     if( !CacheWide_Agree(mask, r->pack, r->manifest.cache_dir, why, sizeof(why)) )
-        refuse("the cache is not the one that RevConfig is for", why);
+        exit_with_error("the cache is not the one that RevConfig is for", why);
     if( mask == 0 )
         return;
     wide = RSCache_RevDerivedClient(base, mask);
     if( !wide )
-        refuse("[features] wide_ids: this revision has no such form", said);
+        exit_with_error("[features] wide_ids: this revision has no such form", said);
     r->cache = RSCache_ProfileFromRev(wide);
     if( !r->protocol[0] )
         return;
     if( strcmp(r->protocol, base->name) != 0 )
-        refuse("[features] wide_ids: this protocol has no such form", r->protocol);
+        exit_with_error("[features] wide_ids: this protocol has no such form", r->protocol);
     snprintf(r->protocol, sizeof(r->protocol), "%s", wide->name);
 }
 
 /* The era's table, then what RevConfig says of the revision, then what the manifest says of the one
  * world. */
 static void
-settle_features(struct Revision* r)
+choose_features(struct Revision* r)
 {
     struct RevConfigFeaturesItem const* const rc = &r->profile.features;
     struct BootManifest const* const bm = &r->manifest;
@@ -211,7 +212,7 @@ settle_features(struct Revision* r)
     struct ToriRS_FeatureTable* const f = &r->features;
 
     if( !table )
-        refuse("[features] era is none that there is", era);
+        exit_with_error("[features] era is none that there is", era);
     *f = *table;
     if( rc->ground_click_nearest[0] )
         f->ground_click_nearest_model =
@@ -219,7 +220,8 @@ settle_features(struct Revision* r)
     if( bm->features_ground_click_nearest >= 0 )
         f->ground_click_nearest_model = bm->features_ground_click_nearest;
     if( f->ground_click_nearest_model < 0 )
-        refuse("[features] ground_click_nearest is none that there is", rc->ground_click_nearest);
+        exit_with_error(
+            "[features] ground_click_nearest is none that there is", rc->ground_click_nearest);
     if( rc->ground_click_unbounded >= 0 )
         f->ground_click_nearest_unbounded = rc->ground_click_unbounded;
     if( bm->features_ground_click_unbounded >= 0 )
@@ -239,7 +241,7 @@ settle_features(struct Revision* r)
     if( bm->features_mover_model >= 0 )
         f->mover_model = bm->features_mover_model;
     if( (int)f->mover_model < 0 )
-        refuse("[features] mover is none that there is", rc->mover);
+        exit_with_error("[features] mover is none that there is", rc->mover);
 
     ToriRS_FeatureFacts_ResolveLight(
         &r->facts,
@@ -249,12 +251,12 @@ settle_features(struct Revision* r)
         bm->player_head_ambient_set,
         bm->player_head_ambient);
     if( !ToriRS_FeatureFacts_SetMouseoverText(&r->facts, rc->mouseover_text) )
-        refuse("[features] mouseover_text is not client or cache", rc->mouseover_text);
+        exit_with_error("[features] mouseover_text is not client or cache", rc->mouseover_text);
 }
 
 /* The frame that the client makes for a cache which has none. */
 static void
-read_frame(struct Revision* r)
+read_gameframe(struct Revision* r)
 {
     enum
     {
@@ -268,9 +270,9 @@ read_frame(struct Revision* r)
         .layout_group = "fixed",
     };
 
-    uibuilder_manifest_init(&r->frame);
+    uibuilder_manifest_init(&r->gameframe);
     if( r->manifest.ui_logic == LOGIC_CS1 )
-        (void)uibuilder_manifest_from_sources(&r->frame, &from);
+        (void)uibuilder_manifest_from_sources(&r->gameframe, &from);
 }
 
 /* The title is a group of its own among RevConfig's components. */
@@ -299,16 +301,16 @@ read_revconfig(struct Revision* r)
 
     RevConfigRefs_Init(&r->refs);
     RevConfigRefs_LoadSources(&r->refs, ui, cache, in_manifest);
-    RS_LoginReplies_Init(&r->words);
-    RS_LoginReplies_LoadSources(&r->words, ui, cache, in_manifest);
+    RS_LoginReplies_Init(&r->texts);
+    RS_LoginReplies_LoadSources(&r->texts, ui, cache, in_manifest);
     RS_Preload_Init(&r->preload);
     RS_Preload_LoadSources(&r->preload, ui, cache, in_manifest);
     RevConfigProfile_Init(&r->profile);
     RevConfigProfile_LoadSources(&r->profile, ui, cache, in_manifest);
     /* After the refs: a role may name an interface by its name. */
-    UITreeRoleLoad_LoadSources(&r->roles, &r->refs, ui, cache, in_manifest);
+    UITreeRoleLoad_LoadSources(&r->component_roles, &r->refs, ui, cache, in_manifest);
     read_title(r);
-    read_frame(r);
+    read_gameframe(r);
 }
 
 struct Revision*
@@ -323,9 +325,9 @@ Revision_Load(struct RevisionSource from)
     read_revconfig(r);
     check_profile(r);
     if( has_own_cache ) /* another is Jagex's, and no pack is in it */
-        settle_packs(r);
-    settle_lowmem(r);
-    settle_features(r);
+        apply_pack_format(r);
+    apply_lowmem_settings(r);
+    choose_features(r);
     return r;
 }
 
@@ -335,10 +337,10 @@ Revision_Free(struct Revision* r)
     if( !r )
         return;
     uibuilder_manifest_free(&r->title);
-    uibuilder_manifest_free(&r->frame);
-    UITree_RoleTableFree(&r->roles);
+    uibuilder_manifest_free(&r->gameframe);
+    UITree_RoleTableFree(&r->component_roles);
     RS_Preload_Free(&r->preload);
-    RS_LoginReplies_Free(&r->words);
+    RS_LoginReplies_Free(&r->texts);
     RevConfigRefs_Free(&r->refs);
     ToriMem_Free(ToriMem_Process(), r);
 }

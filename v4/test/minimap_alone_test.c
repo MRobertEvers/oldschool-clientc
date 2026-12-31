@@ -67,24 +67,24 @@ answer(struct MiniMapRequest const* asked)
         CHECK(asked->height == SIZE * 4);
         g_held = ToriDraw_SpriteNewFromArgbOwned(asked->pixels, asked->width, asked->height);
         g_held_id = g_next++;
-        MiniMap_SetSprite(&g_map, g_held_id);
+        MiniMap_SetImage(&g_map, g_held_id);
         break;
     case MINIMAP_MEASURE_SPRITE:
         CHECK(asked->sprite == BANK || asked->sprite == ALTAR);
         g_measured++;
         MiniMap_SetIconSize(&g_map, g_icons_are_here ? 15 : 0, g_icons_are_here ? 13 : 0);
         break;
-    case MINIMAP_DRAW_PIECE:
+    case MINIMAP_DRAW_COLUMNS:
         g_pieces++;
-        MiniMap_DrawPiece(&g_map, &g_ground);
+        MiniMap_DrawColumns(&g_map, &g_ground);
         break;
-    case MINIMAP_DRAW_THINGS:
+    case MINIMAP_DRAW_LOCS:
         g_things++;
-        MiniMap_FinishPicture(&g_map);
+        MiniMap_FinishImage(&g_map);
         break;
     case MINIMAP_FIND_ICON:
         g_found++;
-        MiniMap_SetIcon(&g_map, asked->id, asked->id == WORD ? 0 : asked->id);
+        MiniMap_SetIconSprite(&g_map, asked->id, asked->id == WORD ? 0 : asked->id);
         break;
     }
 }
@@ -94,7 +94,7 @@ answer_quick(void)
 {
     struct MiniMapRequest asked;
 
-    while( MiniMap_NextRequest(&g_map, &asked) && asked.kind < MINIMAP_DRAW_PIECE )
+    while( MiniMap_NextRequest(&g_map, &asked) && asked.kind < MINIMAP_DRAW_COLUMNS )
         answer(&asked);
 }
 
@@ -118,10 +118,10 @@ picture(void)
         .kind = UITREE_EMIT_MINIMAP, .x = 10, .y = 10, .w = 150, .h = 150
     };
 
-    MiniMap_BeginMarks(&g_map, 16 * 128 + 64, 16 * 128 + 64, 0);
+    MiniMap_BeginDots(&g_map, 16 * 128 + 64, 16 * 128 + 64, 0);
     answer_quick();
-    MiniMap_AddIconMarks(&g_map, 0);
-    MiniMap_FillEntry(&g_map, &entry);
+    MiniMap_AddIconDots(&g_map, 0);
+    MiniMap_FillDrawEntry(&g_map, &entry);
     return entry;
 }
 
@@ -139,24 +139,24 @@ test_picture(void)
     struct MiniMapRequest asked;
     struct UITreeEmitDesc entry;
 
-    MiniMap_Shift(&g_map, 0, 0, SIZE);
+    MiniMap_MoveToMap(&g_map, 0, 0, SIZE);
     MiniMap_AddIcon(&g_map, BANK, 20, 16, 0);
     MiniMap_AddIcon(&g_map, WORD, 12, 16, 0);
     MiniMap_AddIcon(&g_map, BANK, 16, 20, 1);
     MiniMap_AddIcon(&g_map, -1, 1, 1, 0);
     MiniMap_AddIcon(&g_map, ALTAR, 16, 12, 0);
-    MiniMap_BeginPicture(&g_map, &g_ground, 0);
+    MiniMap_BeginImage(&g_map, &g_ground, 0);
     CHECK(MiniMap_NextRequest(&g_map, &asked));
-    CHECK(asked.kind == MINIMAP_DRAW_PIECE);
+    CHECK(asked.kind == MINIMAP_DRAW_COLUMNS);
     CHECK(MiniMap_NextRequest(&g_map, &asked));
-    CHECK(asked.kind == MINIMAP_DRAW_PIECE);
+    CHECK(asked.kind == MINIMAP_DRAW_COLUMNS);
     entry = picture();
     CHECK(entry.scene_id == 0);
     answer_all();
     CHECK(g_pieces == SIZE / 8);
     CHECK(g_things == 1);
     CHECK(g_found == 3);
-    CHECK(g_map.picture == g_held_id);
+    CHECK(g_map.image_sprite == g_held_id);
     CHECK(pixel(3, 3) == 0x305010);
     OK("a picture in %d pieces, and each of three elements is asked for once", g_pieces);
     CHECK(g_measured == 0);
@@ -179,19 +179,19 @@ test_picture(void)
 static void
 test_door(void)
 {
-    struct MiniMapLine const door = { RSCACHE_LOC_SHAPE_WALL_SINGLE_SIDE, 0, true };
-    int const picture_before = g_map.picture;
+    struct MiniMapWall const door = { RSCACHE_LOC_SHAPE_WALL_SINGLE_SIDE, 0, true };
+    int const picture_before = g_map.image_sprite;
     struct MiniMapRequest asked;
 
-    MiniMap_ChangeLine(&g_ground, 5, 6, 0, NULL, &door);
-    CHECK(MiniMap_DrawChanged(&g_map, &g_ground));
-    MiniMap_FinishChanges(&g_ground);
+    MiniMap_ReplaceWall(&g_ground, 5, 6, 0, NULL, &door);
+    CHECK(MiniMap_DrawChangedTiles(&g_map, &g_ground));
+    MiniMap_ClearChangedTiles(&g_ground);
     CHECK(pixel(5, 6) != 0x305010);
-    MiniMap_ChangeLine(&g_ground, 5, 6, 0, &door, NULL);
-    CHECK(MiniMap_DrawChanged(&g_map, &g_ground));
-    MiniMap_FinishChanges(&g_ground);
+    MiniMap_ReplaceWall(&g_ground, 5, 6, 0, &door, NULL);
+    CHECK(MiniMap_DrawChangedTiles(&g_map, &g_ground));
+    MiniMap_ClearChangedTiles(&g_ground);
     CHECK(pixel(5, 6) == 0x305010);
-    CHECK(g_map.picture == picture_before);
+    CHECK(g_map.image_sprite == picture_before);
     CHECK(!MiniMap_NextRequest(&g_map, &asked));
     OK("a door's line comes and goes in the picture that is shown");
 }
@@ -199,31 +199,32 @@ test_door(void)
 static void
 test_another_map(void)
 {
-    int const before = g_map.picture;
+    int const before = g_map.image_sprite;
     struct MiniMapRequest asked;
 
     /* Two maps, one after the other: the first is never whole. */
-    MiniMap_Shift(&g_map, 8, 0, SIZE);
+    MiniMap_MoveToMap(&g_map, 8, 0, SIZE);
     MiniMap_AddIcon(&g_map, ALTAR, 16, 16, 0);
-    MiniMap_BeginPicture(&g_map, &g_ground, 0);
+    MiniMap_BeginImage(&g_map, &g_ground, 0);
     CHECK(MiniMap_NextRequest(&g_map, &asked));
     answer(&asked);
     CHECK(picture().scene_id == before);
     CHECK(picture().minimap_dot_count == 0);
-    MiniMap_Shift(&g_map, 8, 0, SIZE);
-    CHECK(g_map.west == -16);
+    MiniMap_MoveToMap(&g_map, 8, 0, SIZE);
+    CHECK(g_map.image_tile_x == -16);
     MiniMap_AddIcon(&g_map, BANK, 16, 16, 0);
-    MiniMap_BeginPicture(&g_map, &g_ground, 0);
-    MiniMap_SetIcon(&g_map, ALTAR, ALTAR); /* was asked for, and nobody waits for it any more */
+    MiniMap_BeginImage(&g_map, &g_ground, 0);
+    MiniMap_SetIconSprite(
+        &g_map, ALTAR, ALTAR); /* was asked for, and nobody waits for it any more */
     answer_all();
-    CHECK(g_map.picture != before);
-    CHECK(g_map.west == 0);
+    CHECK(g_map.image_sprite != before);
+    CHECK(g_map.image_tile_x == 0);
     CHECK(picture().minimap_dot_count == 1);
     OK("on another map the old picture stays until the new one is whole");
-    MiniMap_Clear(&g_map);
+    MiniMap_Reset(&g_map);
     answer_all();
     CHECK(!g_held);
-    CHECK(!g_map.picture);
+    CHECK(!g_map.image_sprite);
     CHECK(picture().scene_id == 0);
     OK("a session ends: nothing is left of it");
 }
@@ -236,16 +237,16 @@ main(void)
     setvbuf(stdout, NULL, _IOLBF, 0);
     ToriMem_Init();
     before = (long long)ToriMem_LiveTotal();
-    MiniMap_Clear(&g_map);
+    MiniMap_Reset(&g_map);
     g_ground = (struct MiniMapGround){ minimap_new(SIZE, SIZE), g_flags, SIZE };
     for( int x = 0; x < SIZE; x++ )
         for( int z = 0; z < SIZE; z++ )
-            minimap_set_tile_color(g_ground.lines, x, z, 0, 0x305010, MINIMAP_BACKGROUND);
+            minimap_set_tile_color(g_ground.walls, x, z, 0, 0x305010, MINIMAP_BACKGROUND);
     test_picture();
     test_door();
     test_another_map();
     MiniMap_Free(&g_map);
-    minimap_free(g_ground.lines);
+    minimap_free(g_ground.walls);
     CHECK((long long)ToriMem_LiveTotal() == before);
     OK("every byte is given back");
     ToriMem_Shutdown();

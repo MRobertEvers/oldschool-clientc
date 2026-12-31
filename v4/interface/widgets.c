@@ -1,12 +1,12 @@
 #include "interface/widgets.h"
 
-#include "interface/interface_own.h"
+#include "interface/interface_internal.h"
 #include "interface/nodes.h"
 
 #include <assert.h>
 
 int32_t
-Interface_MakeWidget(
+Interface_CreateWidget(
     struct Interface* ui,
     struct UITreeNodeRef parent,
     uint64_t owner,
@@ -32,44 +32,44 @@ Interface_MakeWidget(
 
 /* ---- changed ---- */
 
-static enum InterfaceWidgetAnswer
-changed(bool good)
+static enum InterfaceWidgetResult
+to_widget_result(bool good)
 {
     return good ? WIDGET_CHANGED : WIDGET_FAILED;
 }
 
 /* v3 keeps the changes of so many plugins to one node of the game's. */
-static enum InterfaceWidgetAnswer
-changed_or_full(bool good)
+static enum InterfaceWidgetResult
+to_widget_result_or_full(bool good)
 {
-    return good ? WIDGET_CHANGED : WIDGET_IS_FULL;
+    return good ? WIDGET_CHANGED : WIDGET_TOO_MANY_OWNERS;
 }
 
-static enum InterfaceWidgetAnswer
+static enum InterfaceWidgetResult
 set_anchor(
     struct UITree* tree,
     struct InterfaceWidgetChange const* c)
 {
     if( c->a != UITREE_WIDGET_RELATION_NATIVE && UITree_ResolveRef(tree, c->target) < 0 )
-        return WIDGET_IS_GONE;
+        return WIDGET_NOT_FOUND;
     switch( UITree_WidgetSetAnchor(
         tree, c->node, c->owner, c->target, (enum UITreeWidgetRelation)c->a) )
     {
     case UITREE_WIDGET_ANCHOR_OK:
         return WIDGET_CHANGED;
     case UITREE_WIDGET_ANCHOR_STALE:
-        return WIDGET_IS_GONE;
+        return WIDGET_NOT_FOUND;
     case UITREE_WIDGET_ANCHOR_BLOCKED:
-        return WIDGET_IS_BLOCKED;
+        return WIDGET_NOT_ALLOWED;
     case UITREE_WIDGET_ANCHOR_BUDGET:
-        return WIDGET_IS_FULL;
+        return WIDGET_TOO_MANY_OWNERS;
     default:
-        return WIDGET_IS_WRONG;
+        return WIDGET_BAD_ARGUMENT;
     }
 }
 
-static enum InterfaceWidgetAnswer
-set_picture(
+static enum InterfaceWidgetResult
+set_sprite(
     struct UITree* tree,
     int32_t node,
     struct InterfaceWidgetChange const* c)
@@ -78,8 +78,9 @@ set_picture(
 
     if( UITree_CompPluginOwner(tree, node) == c->owner && type == UIELEM_RS_GRAPHIC )
     {
-        if( c->kind == WIDGET_SET_SIZED_PICTURE )
-            return changed(UITree_WidgetSetGraphic(tree, c->node, c->owner, c->a, c->b, c->c));
+        if( c->kind == WIDGET_SET_SIZED_SPRITE )
+            return to_widget_result(
+                UITree_WidgetSetGraphic(tree, c->node, c->owner, c->a, c->b, c->c));
         if( !UITree_SetGraphicAt(tree, node, c->a, 0) )
             return WIDGET_FAILED;
         (void)UITree_SetNativeIntAt(tree, node, UITREE_NATIVE_IF3, 1);
@@ -88,14 +89,14 @@ set_picture(
     if( UITree_CompPluginOwner(tree, node) ||
         (type != UIELEM_BUILTIN_SPRITE && type != UIELEM_RS_GRAPHIC &&
          type != UIELEM_BUILTIN_COMPASS) )
-        return WIDGET_IS_BLOCKED;
-    if( c->kind == WIDGET_SET_SIZED_PICTURE && (c->b || c->c) )
-        return WIDGET_IS_WRONG;
-    return changed(UITree_WidgetSetArt(tree, c->node, c->owner, c->a));
+        return WIDGET_NOT_ALLOWED;
+    if( c->kind == WIDGET_SET_SIZED_SPRITE && (c->b || c->c) )
+        return WIDGET_BAD_ARGUMENT;
+    return to_widget_result(UITree_WidgetSetArt(tree, c->node, c->owner, c->a));
 }
 
-static enum InterfaceWidgetAnswer
-change_any(
+static enum InterfaceWidgetResult
+change_component(
     struct Interface* ui,
     int32_t node,
     struct InterfaceWidgetChange const* c)
@@ -105,38 +106,39 @@ change_any(
     switch( c->kind )
     {
     case WIDGET_SET_POSITION:
-        return changed(UITree_WidgetSetPosition(tree, c->node, c->owner, c->a, c->b));
+        return to_widget_result(UITree_WidgetSetPosition(tree, c->node, c->owner, c->a, c->b));
     case WIDGET_SET_SIZE:
-        return changed(UITree_WidgetSetSize(tree, c->node, c->owner, c->a, c->b));
+        return to_widget_result(UITree_WidgetSetSize(tree, c->node, c->owner, c->a, c->b));
     case WIDGET_SET_HIDDEN:
-        return changed(UITree_WidgetSetHidden(tree, c->node, c->owner, c->a != 0));
+        return to_widget_result(UITree_WidgetSetHidden(tree, c->node, c->owner, c->a != 0));
     case WIDGET_SET_OUTLINE:
-        return changed(UITree_WidgetSetTextOutline(tree, c->node, c->owner, c->a != 0));
-    case WIDGET_SET_LIFT:
+        return to_widget_result(UITree_WidgetSetTextOutline(tree, c->node, c->owner, c->a != 0));
+    case WIDGET_SET_EXTRA_HEIGHT:
         if( tree->entity_overlay_index < 0 ||
             UITree_CompParent(tree, node) != tree->entity_overlay_index ||
             UITree_CompType(tree, node) != UIELEM_RS_LAYER )
-            return WIDGET_IS_ELSEWHERE;
-        return changed(UITree_WidgetSetProjectionHeight(tree, c->node, c->owner, c->a));
+            return WIDGET_NOT_IN_WORLD_LAYER;
+        return to_widget_result(UITree_WidgetSetProjectionHeight(tree, c->node, c->owner, c->a));
     case WIDGET_SET_OPACITY:
         return UITree_CompPluginOwner(tree, node)
-                   ? changed(UITree_WidgetSetTransparency(tree, c->node, c->owner, 255 - c->a))
-                   : changed_or_full(
+                   ? to_widget_result(
+                         UITree_WidgetSetTransparency(tree, c->node, c->owner, 255 - c->a))
+                   : to_widget_result_or_full(
                          UITree_WidgetSetNativeTransparency(tree, c->node, c->owner, 255 - c->a));
     case WIDGET_SET_ANCHOR:
         return set_anchor(tree, c);
     case WIDGET_RESET:
-        ItemCovers_DropOwner(ui, node, c->owner);
-        return changed(UITree_WidgetReset(tree, c->node, c->owner));
+        ItemCovers_RemoveOwner(ui, node, c->owner);
+        return to_widget_result(UITree_WidgetReset(tree, c->node, c->owner));
     default:
-        assert(c->kind == WIDGET_SET_PICTURE || c->kind == WIDGET_SET_SIZED_PICTURE);
-        return set_picture(tree, node, c);
+        assert(c->kind == WIDGET_SET_SPRITE || c->kind == WIDGET_SET_SIZED_SPRITE);
+        return set_sprite(tree, node, c);
     }
 }
 
 /* Of what this plugin has made. */
-static enum InterfaceWidgetAnswer
-change_own(
+static enum InterfaceWidgetResult
+change_plugin_component(
     struct UITree* tree,
     int32_t node,
     struct InterfaceWidgetChange const* c)
@@ -144,24 +146,25 @@ change_own(
     int const type = UITree_CompType(tree, node);
 
     if( UITree_CompPluginOwner(tree, node) != c->owner )
-        return WIDGET_IS_BLOCKED;
+        return WIDGET_NOT_ALLOWED;
     switch( c->kind )
     {
     case WIDGET_SET_OPERATION:
-        return changed(
+        return to_widget_result(
             UITree_WidgetSetOperation(tree, c->node, c->owner, c->operation, c->a, c->text));
     case WIDGET_REMOVE:
-        return changed(UITree_WidgetRemove(tree, c->node, c->owner));
+        return to_widget_result(UITree_WidgetRemove(tree, c->node, c->owner));
     case WIDGET_SET_CANVAS_POSITION:
-        return changed(UITree_WidgetSetCanvasPosition(tree, c->node, c->owner, c->a, c->b));
+        return to_widget_result(
+            UITree_WidgetSetCanvasPosition(tree, c->node, c->owner, c->a, c->b));
     case WIDGET_MOVE_AFTER:
         if( UITree_ResolveRef(tree, c->target) < 0 )
-            return WIDGET_IS_GONE;
+            return WIDGET_NOT_FOUND;
         return UITree_WidgetMoveAfter(tree, c->node, c->owner, c->target) ? WIDGET_CHANGED
-                                                                          : WIDGET_IS_WRONG;
+                                                                          : WIDGET_BAD_ARGUMENT;
     case WIDGET_SET_RECT:
         if( type != UIELEM_RS_RECT )
-            return WIDGET_IS_BLOCKED;
+            return WIDGET_NOT_ALLOWED;
         (void)UITree_SetColourAt(tree, node, c->a);
         (void)UITree_SetNativeIntAt(tree, node, UITREE_NATIVE_FILL, c->b);
         return WIDGET_CHANGED;
@@ -169,7 +172,7 @@ change_own(
         break;
     }
     if( type != UIELEM_RS_TEXT )
-        return WIDGET_IS_BLOCKED;
+        return WIDGET_NOT_ALLOWED;
     if( c->kind == WIDGET_SET_TEXT )
         (void)UITree_SetTextAt(tree, node, c->text);
     else if( c->kind == WIDGET_SET_TEXT_COLOUR )
@@ -183,8 +186,8 @@ change_own(
 }
 
 /* The one that it shows until now is in no node any more. */
-static enum InterfaceWidgetAnswer
-cover_item(
+static enum InterfaceWidgetResult
+cover_game_item(
     struct Interface* ui,
     int32_t node,
     struct InterfaceWidgetChange const* c)
@@ -194,17 +197,17 @@ cover_item(
     int const icon = c->a < 0 ? -1 : c->c;
 
     if( type != UIELEM_RS_GRAPHIC && type != UIELEM_CC_OBJ )
-        return WIDGET_IS_BLOCKED;
+        return WIDGET_NOT_ALLOWED;
     if( !UITree_WidgetSetNativeObject(
             ui->tree, c->node, c->owner, c->a, c->a < 0 ? 0 : c->b, icon, c->d) )
-        return WIDGET_IS_FULL;
-    ItemCovers_Note(ui, node, c->owner, icon, shown);
+        return WIDGET_TOO_MANY_OWNERS;
+    ItemCovers_AddCover(ui, node, c->owner, icon, shown);
     return WIDGET_CHANGED;
 }
 
 /* Of the game's. */
-static enum InterfaceWidgetAnswer
-change_games(
+static enum InterfaceWidgetResult
+change_game_component(
     struct Interface* ui,
     int32_t node,
     struct InterfaceWidgetChange const* c)
@@ -213,33 +216,36 @@ change_games(
     int const type = UITree_CompType(tree, node);
 
     if( UITree_CompPluginOwner(tree, node) )
-        return WIDGET_IS_BLOCKED;
+        return WIDGET_NOT_ALLOWED;
     switch( c->kind )
     {
-    case WIDGET_SET_GAMES_HIDDEN:
-        return changed_or_full(UITree_WidgetSetNativeHidden(tree, c->node, c->owner, c->a != 0));
+    case WIDGET_SET_GAME_HIDDEN:
+        return to_widget_result_or_full(
+            UITree_WidgetSetNativeHidden(tree, c->node, c->owner, c->a != 0));
     case WIDGET_SET_SCROLL_SIZE:
-        return type != UIELEM_RS_LAYER ? WIDGET_IS_BLOCKED
-                                       : changed(UITree_SetScrollSizeAt(tree, node, c->a, c->b));
+        return type != UIELEM_RS_LAYER
+                   ? WIDGET_NOT_ALLOWED
+                   : to_widget_result(UITree_SetScrollSizeAt(tree, node, c->a, c->b));
     case WIDGET_SET_MASK:
         return type != UIELEM_BUILTIN_MINIMAP && type != UIELEM_BUILTIN_COMPASS &&
                        type != UIELEM_BUILTIN_SPRITE
-                   ? WIDGET_IS_BLOCKED
-                   : changed(UITree_WidgetSetMask(tree, c->node, c->owner, c->a));
-    case WIDGET_SET_GAMES_ITEM:
-        return cover_item(ui, node, c);
+                   ? WIDGET_NOT_ALLOWED
+                   : to_widget_result(UITree_WidgetSetMask(tree, c->node, c->owner, c->a));
+    case WIDGET_SET_GAME_ITEM:
+        return cover_game_item(ui, node, c);
     default:
         break;
     }
     if( type != UIELEM_RS_TEXT )
-        return WIDGET_IS_BLOCKED;
-    if( c->kind == WIDGET_SET_GAMES_TEXT )
-        return changed_or_full(UITree_WidgetSetNativeText(tree, c->node, c->owner, c->text));
-    assert(c->kind == WIDGET_SET_GAMES_TEXT_COLOUR);
-    return changed_or_full(UITree_WidgetSetNativeTextColor(tree, c->node, c->owner, c->a));
+        return WIDGET_NOT_ALLOWED;
+    if( c->kind == WIDGET_SET_GAME_TEXT )
+        return to_widget_result_or_full(
+            UITree_WidgetSetNativeText(tree, c->node, c->owner, c->text));
+    assert(c->kind == WIDGET_SET_GAME_TEXT_COLOUR);
+    return to_widget_result_or_full(UITree_WidgetSetNativeTextColor(tree, c->node, c->owner, c->a));
 }
 
-enum InterfaceWidgetAnswer
+enum InterfaceWidgetResult
 Interface_ChangeWidget(
     struct Interface* ui,
     struct InterfaceWidgetChange const* change)
@@ -250,28 +256,28 @@ Interface_ChangeWidget(
     assert(change->owner);
     assert(change->kind != WIDGET_CHANGE_NONE);
     if( node < 0 )
-        return WIDGET_IS_GONE;
+        return WIDGET_NOT_FOUND;
     if( made_by && made_by != change->owner )
-        return WIDGET_IS_BLOCKED;
-    if( change->kind >= WIDGET_SET_GAMES_HIDDEN )
-        return change_games(ui, node, change);
+        return WIDGET_NOT_ALLOWED;
+    if( change->kind >= WIDGET_SET_GAME_HIDDEN )
+        return change_game_component(ui, node, change);
     if( change->kind >= WIDGET_SET_OPERATION )
-        return change_own(ui->tree, node, change);
-    return change_any(ui, node, change);
+        return change_plugin_component(ui->tree, node, change);
+    return change_component(ui, node, change);
 }
 
 void
-Interface_ResetWidgetsOf(
+Interface_ResetPluginChanges(
     struct Interface* ui,
     uint64_t owner)
 {
     assert(ui);
-    ItemCovers_DropOwner(ui, -1, owner);
+    ItemCovers_RemoveOwner(ui, -1, owner);
     UITree_WidgetResetOwner(ui->tree, owner);
 }
 
 void
-Interface_ForgetPicture(
+Interface_RemoveSpriteEverywhere(
     struct Interface* ui,
     int picture)
 {

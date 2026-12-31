@@ -22,19 +22,19 @@ enum
 /* ---- for the Tasks ---- */
 
 void
-GameCore_DialLogin(
+GameCore_ConnectLogin(
     struct GameCore* core,
     struct SessionAccount* account)
 {
     if( account->user[0] )
-        Session_Dial(core->session, account);
+        Session_Connect(core->session, account);
     else
-        Session_DialAgain(core->session);
+        Session_Reconnect(core->session);
     memset(account, 0, sizeof(*account));
 }
 
 void
-GameCore_AcceptLogin(
+GameCore_CompleteLogin(
     struct GameCore* core,
     struct SessionAccepted const* accepted)
 {
@@ -45,9 +45,9 @@ GameCore_AcceptLogin(
 }
 
 bool
-GameCore_LoginMayDialAgain(struct GameCore const* core)
+GameCore_CanLoginRetry(struct GameCore const* core)
 {
-    return !Session_Reconnecting(core->session);
+    return !Session_IsReconnecting(core->session);
 }
 
 void
@@ -58,8 +58,8 @@ GameCore_PauseLogin(
 {
     assert(seconds >= 0);
     TORIRS_LOG("login: the server wants the client to come again in %d s\n", seconds);
-    Session_GiveUpLogin(core->session);
-    core->login.paused_until = core->steps + (uint64_t)seconds * STEPS_PER_SECOND;
+    Session_AbortLogin(core->session);
+    core->login.paused_until = core->step_count + (uint64_t)seconds * STEPS_PER_SECOND;
     core->login.seconds_shown = left_another_world ? seconds : -1;
 }
 
@@ -67,8 +67,8 @@ bool
 GameCore_IsLoginPaused(struct GameCore* core)
 {
     uint64_t const until = core->login.paused_until;
-    bool const paused = core->steps < until;
-    int const seconds = paused ? (int)((until - core->steps - 1) / STEPS_PER_SECOND) : -1;
+    bool const paused = core->step_count < until;
+    int const seconds = paused ? (int)((until - core->step_count - 1) / STEPS_PER_SECOND) : -1;
 
     if( core->login.seconds_shown != seconds && core->login.seconds_shown >= 0 )
     {
@@ -104,7 +104,7 @@ start_login(
     assert(!core->login.task);
     assert(!Session_IsInGame(core->session));
     core->login.task = create_login_task(core, account);
-    GameCoreScheduler_Start(core->scheduler, core->login.task);
+    GameCoreScheduler_StartTask(core->scheduler, core->login.task);
 }
 
 static void
@@ -144,12 +144,12 @@ GameCore_LogInWithToken(
 
 /* The link of the attempt before is not closed first: the new one takes its place. */
 void
-GameCore_LogInAgain(struct GameCore* core)
+GameCore_RetryLogin(struct GameCore* core)
 {
     struct SessionAccount const same = { .user = "" };
 
     if( core->login.task )
-        GameCoreScheduler_Cancel(core->scheduler, core->login.task);
+        GameCoreScheduler_CancelTask(core->scheduler, core->login.task);
     start_login(core, &same);
 }
 
@@ -158,8 +158,8 @@ GameCore_CancelLogin(struct GameCore* core)
 {
     if( !core->login.task )
         return;
-    GameCoreScheduler_Cancel(core->scheduler, core->login.task);
-    Session_GiveUpLogin(core->session);
+    GameCoreScheduler_CancelTask(core->scheduler, core->login.task);
+    Session_AbortLogin(core->session);
 }
 
 bool
@@ -171,7 +171,7 @@ GameCore_IsLoggingIn(struct GameCore const* core)
 /* ---- */
 
 void
-GameCore_OpenLogin(struct GameCore* core)
+GameCore_InitLogin(struct GameCore* core)
 {
     ToriRS_TriggerOwner_Init(&core->login.server, TORIRS_OWNER_EXTERNAL, "the server");
     ToriRS_Trigger_Init(&core->login.link_event, "bytes, or another state of the link");
@@ -179,7 +179,7 @@ GameCore_OpenLogin(struct GameCore* core)
 }
 
 void
-GameCore_CloseLogin(struct GameCore* core)
+GameCore_DestroyLogin(struct GameCore* core)
 {
     assert(!core->login.task);
     ToriRS_Trigger_Retire(&core->login.link_event);

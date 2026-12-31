@@ -178,7 +178,7 @@ are_the_listeners(
     int count,
     int id)
 {
-    struct UITree const* const tree = Interface_Tree(g_core->interface);
+    struct UITree const* const tree = Interface_GetTree(g_core->interface);
     int at = 0;
 
     for( int i = 0; i < count; i++ )
@@ -202,7 +202,7 @@ test_marks(void)
     int nobody = 0;
     int bad = 0;
 
-    while( GameCore_AddListener(g_core) ) /* nothing is left of before */
+    while( GameCore_CollectDueListeners(g_core) ) /* nothing is left of before */
         take_due();
     for( int varp = 0; varp < 4000; varp++ )
     {
@@ -210,13 +210,13 @@ test_marks(void)
 
         for( int i = 0; i < 10; i++ )
             RS_CS2Host_NotifyVarChanged(g_core->cs2, varp);
-        (void)GameCore_AddListener(g_core);
+        (void)GameCore_CollectDueListeners(g_core);
         take_due();
         due = are_the_listeners(h->var_transmit_hooks, h->var_transmit_hook_count, varp);
         bad += due < 0;
         runs += due > 0 ? due : 0;
         nobody += due == 0;
-        bad += GameCore_AddListener(g_core); /* once */
+        bad += GameCore_CollectDueListeners(g_core); /* once */
     }
     CHECK(
         bad == 0 && runs > 200,
@@ -233,7 +233,7 @@ test_marks(void)
 
         RS_CS2Host_NotifyStatChanged(g_core->cs2, stat);
         RS_CS2Host_NotifyStatChanged(g_core->cs2, stat);
-        (void)GameCore_AddListener(g_core);
+        (void)GameCore_CollectDueListeners(g_core);
         take_due();
         due = are_the_listeners(h->stat_transmit_hooks, h->stat_transmit_hook_count, stat);
         bad += due < 0;
@@ -246,7 +246,7 @@ test_marks(void)
         int due;
 
         RS_CS2Host_NotifyInvChanged(g_core->cs2, inv);
-        (void)GameCore_AddListener(g_core);
+        (void)GameCore_CollectDueListeners(g_core);
         take_due();
         due = are_the_listeners(h->inv_transmit_hooks, h->inv_transmit_hook_count, inv);
         bad += due < 0;
@@ -260,7 +260,7 @@ static void
 test_hidden(void)
 {
     struct RS_CS2Host* const h = g_core->cs2;
-    struct UITree* const tree = Interface_Tree(g_core->interface);
+    struct UITree* const tree = Interface_GetTree(g_core->interface);
     struct RS_CS2TransmitHook const* hook = NULL;
     int component;
     int varp;
@@ -277,14 +277,14 @@ test_hidden(void)
     node = UITree_FindByComponentId(tree, component);
     (void)UITree_SetHideAt(tree, node, 1);
     RS_CS2Host_NotifyVarChanged(g_core->cs2, varp);
-    (void)GameCore_AddListener(g_core);
+    (void)GameCore_CollectDueListeners(g_core);
     take_due();
     for( int i = 0; i < g_call_count; i++ )
         found += g_calls[i].component == component;
     CHECK(found == 0, "one that is hidden does not run");
     (void)UITree_SetHideAt(tree, node, 0);
-    GameCore_RunComponentShown(g_core);
-    (void)GameCore_AddListener(g_core);
+    GameCore_MarkComponentShown(g_core);
+    (void)GameCore_CollectDueListeners(g_core);
     take_due();
     for( int i = 0; i < g_call_count; i++ )
         found += g_calls[i].component == component;
@@ -297,7 +297,7 @@ free_node(
     enum UITreeHookKind kind,
     int skip)
 {
-    struct UITree const* const tree = Interface_Tree(g_core->interface);
+    struct UITree const* const tree = Interface_GetTree(g_core->interface);
 
     for( int child = 0; child < 200; child++ )
     {
@@ -318,7 +318,7 @@ listen_with(
     int script,
     int argument)
 {
-    struct UITree* const tree = Interface_Tree(g_core->interface);
+    struct UITree* const tree = Interface_GetTree(g_core->interface);
 
     CHECK_QUIET(UITree_ApplyRuntimeHook(
         tree, UITree_CompComponentId(tree, node), kind, script, &argument, 1, 0, NULL, 0));
@@ -327,7 +327,7 @@ listen_with(
 static void
 test_order(void)
 {
-    struct UITree* const tree = Interface_Tree(g_core->interface);
+    struct UITree* const tree = Interface_GetTree(g_core->interface);
     int32_t const timer = free_node(UITREE_HOOK_ON_TIMER, 0);
     int32_t const chat = free_node(UITREE_HOOK_ON_CHAT_TRANSMIT, 1);
     int at_timer = -1;
@@ -337,7 +337,7 @@ test_order(void)
     listen_with(chat, UITREE_HOOK_ON_CHAT_TRANSMIT, 12, 1);
     g_core->cs2->chat_transmit_dirty = 1;
     GameCore_BeginListenerCycle(g_core);
-    (void)GameCore_AddListener(g_core);
+    (void)GameCore_CollectDueListeners(g_core);
     /* Another script would do this: it is set anew before its turn. */
     listen_with(timer, UITREE_HOOK_ON_TIMER, 11, 2);
     take_due();
@@ -356,7 +356,7 @@ test_order(void)
     CHECK(g_calls[at_timer].first == 1, "with the arguments that it had when the cycle began");
     listen_with(timer, UITREE_HOOK_ON_TIMER, -1, 0);
     g_core->cs2->chat_transmit_dirty = 1;
-    (void)GameCore_AddListener(g_core);
+    (void)GameCore_CollectDueListeners(g_core);
     listen_with(chat, UITREE_HOOK_ON_CHAT_TRANSMIT, -1, 0);
     take_due();
     CHECK(g_call_count > 0, "and one that is taken off after it was chosen still runs");
@@ -372,14 +372,14 @@ test_gone(void)
     int left = 0;
 
     RS_CS2Host_NotifyVarChanged(g_core->cs2, -1);
-    (void)GameCore_AddListener(g_core);
+    (void)GameCore_CollectDueListeners(g_core);
     take_due();
     for( int i = 0; i < g_call_count; i++ )
         of_it += g_calls[i].component >> 16 == group;
     CHECK(of_it > 0, "the chatbox listens for varps (%d of %d)", of_it, g_call_count);
     RS_CS2Host_NotifyVarChanged(g_core->cs2, -1);
     g_core->cs2->chat_transmit_dirty = 1;
-    (void)GameCore_AddListener(g_core);
+    (void)GameCore_CollectDueListeners(g_core);
     GameCore_CloseInterface(g_core, slot);
     take_due();
     for( int i = 0; i < g_call_count; i++ )
@@ -406,9 +406,9 @@ listening_exec(
     static uint64_t last = UINT64_MAX;
 
     g_asked++;
-    if( g_core->scripts.runs != last && g_ran_count < CALLS_MOST )
+    if( g_core->scripts.run_count != last && g_ran_count < CALLS_MOST )
         g_ran[g_ran_count++] = thread->active_component_id;
-    last = g_core->scripts.runs;
+    last = g_core->scripts.run_count;
     return g_exec(thread, request);
 }
 
@@ -416,7 +416,7 @@ listening_exec(
 static void
 test_slots(void)
 {
-    struct UITree* const tree = Interface_Tree(g_core->interface);
+    struct UITree* const tree = Interface_GetTree(g_core->interface);
     struct UITreeRuntimeScriptHook hook;
     int argv[UITREE_HOOK_ARG_MAX];
     int ids[3];
@@ -438,7 +438,7 @@ test_slots(void)
     g_exec = g_core->scripts.exec;
     g_core->scripts.exec = listening_exec;
     g_ran_count = 0;
-    GameCore_RunSlotsChanged(g_core);
+    GameCore_RunSubChangeHooks(g_core);
     g_core->scripts.exec = g_exec;
     for( int i = 0; i < g_ran_count; i++ )
         for( int k = 0; k < 3; k++ )
@@ -459,7 +459,7 @@ static void
 test_every_interface(void)
 {
     int const slot = COMPONENT(TOP, 16);
-    uint64_t const runs = g_core->scripts.runs;
+    uint64_t const runs = g_core->scripts.run_count;
     uint64_t const began = now_us(NULL);
     uint64_t took;
     int opened = 0;
@@ -470,11 +470,11 @@ test_every_interface(void)
     for( int group = 0; group < GROUPS; group++ )
     {
         if( group == TOP || !GameCore_FindComponentPack(g_core, group) ||
-            UITree_InterfaceParentIsMountedGroup(Interface_Tree(g_core->interface), group) )
+            UITree_InterfaceParentIsMountedGroup(Interface_GetTree(g_core->interface), group) )
             continue;
         GameCore_OpenInterface(g_core, slot, group, 0);
-        GameCore_StepScripts(g_core);
-        Strand_Run(g_core->main);
+        GameCore_PostScriptsStep(g_core);
+        Strand_RunAll(g_core->main_strand);
         opened++;
         CHECK_QUIET(
             Interface_GroupInSlot(g_core->interface, slot) == group ||
@@ -484,10 +484,10 @@ test_every_interface(void)
     g_core->scripts.exec = g_exec;
     took = now_us(NULL) - began;
     CHECK(
-        opened > GROUPS_SEEN && g_core->scripts.runs - runs > 5000,
+        opened > GROUPS_SEEN && g_core->scripts.run_count - runs > 5000,
         "%d interfaces opened one after the other: %llu scripts, %d ops of GameCore, %llu ms",
         opened,
-        (unsigned long long)(g_core->scripts.runs - runs),
+        (unsigned long long)(g_core->scripts.run_count - runs),
         g_asked,
         (unsigned long long)(took / 1000));
 }
@@ -499,8 +499,8 @@ test_forget(void)
 {
     g_core->cs2->chat_transmit_dirty = 1;
     RS_CS2Host_NotifyVarChanged(g_core->cs2, -1);
-    CHECK(GameCore_AddListener(g_core), "something is due");
-    GameCore_ForgetScripts(g_core);
+    CHECK(GameCore_CollectDueListeners(g_core), "something is due");
+    GameCore_ResetScripts(g_core);
     take_due();
     CHECK(g_call_count == 0, "and is not, once the session has ended");
 }
@@ -539,8 +539,9 @@ wakes_itself(void)
     struct RS_CS2Host const* const h = g_core->cs2;
     struct RS_CS2TransmitHook const* hook = h->var_transmit_hooks;
 
-    while( hook->trigger_count == 0 || hook->script_id <= 0 ||
-           UITree_ComponentOrAncestorHidden(Interface_Tree(g_core->interface), hook->component_id) )
+    while(
+        hook->trigger_count == 0 || hook->script_id <= 0 ||
+        UITree_ComponentOrAncestorHidden(Interface_GetTree(g_core->interface), hook->component_id) )
         hook++;
     rewrite(
         hook->script_id,
@@ -561,7 +562,7 @@ walks_again(void)
     for( int i = 0; i < 300; i++ )
     {
         for( int k = 0; k < 3; k++ )
-            UITREE_SCAN_METER(Interface_Tree(g_core->interface));
+            UITREE_SCAN_METER(Interface_GetTree(g_core->interface));
         frame();
     }
 }
@@ -635,13 +636,13 @@ main(void)
     }
     RSCache_Dat2DiskSetProfile(disk, &profile);
     g_px = PlatformX_IO_New();
-    g_host.store = g_px;
+    g_host.v3_io = g_px;
     PlatformX_IO_InitDat2Disk(g_px, disk);
     before = (long long)ToriMem_LiveTotal();
     revision = load_revision("manifests/manifest_osrs243_replay.ini");
     config.revision = revision;
     g_core = GameCore_New(&config, &g_host);
-    while( !g_core->cs2 || GameCoreScheduler_Count(g_core->scheduler) > 0 )
+    while( !g_core->cs2 || GameCoreScheduler_CountTasks(g_core->scheduler) > 0 )
         frame();
     open_gameframe();
     test_marks();

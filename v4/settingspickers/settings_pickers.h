@@ -11,8 +11,8 @@
  *                                               and the
  *                                       keys: what is done on a window is not done to the game
  *     SettingsPickers_TakeChoice                a varp has another value now
- *     SettingsPickers_NextMissingPicture        what it is drawn with, that is not here yet
- *     SettingsPickers_List                      what is to be drawn
+ *     SettingsPickers_NextMissingSprite        what it is drawn with, that is not here yet
+ *     SettingsPickers_GetDrawList                      what is to be drawn
  *
  * It closes by itself when "All settings" is closed. While no window is open it holds nothing.
  */
@@ -45,14 +45,14 @@ SettingsPickers_OpenNumber(
 bool
 SettingsPickers_IsOpen(struct SettingsPickers const* p);
 
-struct SettingsPickersTaken
+struct SettingsPickersInput
 {
     bool pointer; /* and its buttons and wheel: they are a window's in this frame */
     bool keys;
     bool changed; /* what is to be drawn is another */
 };
 
-struct SettingsPickersTaken
+struct SettingsPickersInput
 SettingsPickers_HandleInput(
     struct SettingsPickers* p,
     struct UITree const* tree,
@@ -69,18 +69,18 @@ SettingsPickers_TakeChoice(
  * first; enum ToriRSChromeSkinSlot) that is needed and was not set. -1: none. Without it nothing is
  * drawn there. */
 int
-SettingsPickers_NextMissingPicture(
+SettingsPickers_NextMissingSprite(
     struct SettingsPickers const* p,
     int slot);
 /* `picture`: what the renderer has for it. */
 void
-SettingsPickers_SetPicture(
+SettingsPickers_SetSprite(
     struct SettingsPickers* p,
     int slot,
     int picture);
 /* For v3's walk: good until the next call that changes something. How many. */
 int
-SettingsPickers_List(
+SettingsPickers_GetDrawList(
     struct SettingsPickers const* p,
     struct ToriRSChromePrim const** prims);
 

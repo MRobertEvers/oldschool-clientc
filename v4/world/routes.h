@@ -5,7 +5,7 @@
  * A part of GameWorld: THE WAY of the player to a tile, for a server of 2004: there the client
  * finds it, and sends the corners. A server of today finds it itself.
  *
- *     struct WorldGoal goal = GameWorld_LocGoal(loc, x, z);
+ *     struct WorldGoal goal = GameWorld_MakeLocGoal(loc, x, z);
  *     if( GameWorld_FindRoute(w, &goal, &route) ) ...
  *
  * Whoever asks sends it, and puts the flag at its end. Nobody is moved here: the server says where
@@ -27,7 +27,7 @@ struct WorldRoute
     int const* x;
     int const* z;
     int count;
-    bool is_near; /* it ends beside the tile, which cannot be reached */
+    bool ends_beside; /* it ends beside the tile, which cannot be reached */
 };
 
 struct WorldGoal
@@ -38,28 +38,30 @@ struct WorldGoal
     struct CollisionApproach approach;
 };
 
+/* To walk to this tile, or to the nearest one that can be reached. */
 struct WorldGoal
-GameWorld_GroundGoal(
+GameWorld_MakeGroundGoal(
     int x,
     int z);
-/* The tile itself: an item can lie on a table, and then it is one beside it. */
+/* To walk to an item. `beside`: to a tile next to it, if the item's own cannot be reached (it
+ * lies on a table). */
 struct WorldGoal
-GameWorld_ItemGoal(
+GameWorld_MakeItemGoal(
     int x,
     int z,
     bool beside);
-/* The side from which it is used. */
+/* To walk to the side from which the loc is used. */
 struct WorldGoal
-GameWorld_LocGoal(
+GameWorld_MakeLocGoal(
     struct WorldEntity_Scenery const* loc,
     int x,
     int z);
 struct WorldGoal
-GameWorld_NpcGoal(struct WorldEntity_NPC const* npc);
+GameWorld_MakeNpcGoal(struct WorldEntity_NPC const* npc);
 struct WorldGoal
-GameWorld_PlayerGoal(struct WorldEntity_Player const* player);
+GameWorld_MakePlayerGoal(struct WorldEntity_Player const* player);
 
-/* False: there is no way, or the player is not here. */
+/* The way from the player to the goal. False: there is none, or the player is not on the map. */
 bool
 GameWorld_FindRoute(
     struct GameWorld* w,

@@ -18,18 +18,18 @@ RevisionRules_CacheLimits(struct RevConfigProfile const* profile)
 }
 
 struct GameWorldRules
-RevisionRules_World(struct ToriRS_FeatureTable const* features)
+RevisionRules_MakeWorldRules(struct ToriRS_FeatureTable const* features)
 {
     return (struct GameWorldRules){
         .still_decor_blocks = features->ground_decor_blocks_inactive != 0,
-        .near_ground = features->ground_click_nearest_model,
-        .route_window = features->route_window_tiles,
+        .nearest_tile_rule = features->ground_click_nearest_model,
+        .route_search_size = features->route_window_tiles,
         .features = features,
     };
 }
 
 struct SessionServer
-RevisionRules_Server(
+RevisionRules_MakeSessionServer(
     struct Revision const* r,
     struct GameProtoRevTable const* protocol)
 {
@@ -48,32 +48,33 @@ RevisionRules_Server(
 /* 225 to 254 have two; 289 and 377 have five. Of those between them nothing is known here. */
 /* 225 to 254 */
 #define TWO_CHAT_EFFECTS                                                                           \
-    .words = { "wave:", "scroll:" }, .shown = { OVERLAY_WAVES, OVERLAY_SCROLLS }, .count = 2,      \
-    .sentence_ends = ".!"
+    .prefixes = { "wave:", "scroll:" }, .effects = { OVERLAY_EFFECT_WAVE, OVERLAY_EFFECT_SCROLL }, \
+    .count = 2, .sentence_ends = ".!"
 
-struct OldChatRules const*
-RevisionRules_OldChat(int revision)
+/* Text effects of public chat: two in revisions 225 to 254, five in 289 and 377. */
+struct ChatRules2004 const*
+RevisionRules_GetChatRules2004(int revision)
 {
-    static struct OldChatRules const k_225 = {
+    static struct ChatRules2004 const k_225 = {
         TWO_CHAT_EFFECTS,
         .first_moderator_rank = 2,
         .word_filter = WORD_FILTER_REV_225,
     };
-    static struct OldChatRules const k_245 = {
+    static struct ChatRules2004 const k_245 = {
         TWO_CHAT_EFFECTS,
         .first_moderator_rank = 1,
         .word_filter = WORD_FILTER_REV_245,
     };
-    static struct OldChatRules const k_254 = {
+    static struct ChatRules2004 const k_254 = {
         TWO_CHAT_EFFECTS,
         .first_moderator_rank = 1,
         .word_filter = WORD_FILTER_REV_254,
     };
-    static struct OldChatRules const k_289 = {
-        .words = { "wave:",       "wave2:", "shake:",       "scroll:", "slide:"       },
-        .shown = { OVERLAY_WAVES,
-                  OVERLAY_WAVES_BOTH_WAYS,  OVERLAY_SHAKES,
-                  OVERLAY_SCROLLS,                                     OVERLAY_SLIDES },
+    static struct ChatRules2004 const k_289 = {
+        .prefixes = { "wave:",             "wave2:", "shake:",             "scroll:", "slide:"             },
+        .effects = { OVERLAY_EFFECT_WAVE,
+                     OVERLAY_EFFECT_WAVE2,           OVERLAY_EFFECT_SHAKE,
+                     OVERLAY_EFFECT_SCROLL,                                           OVERLAY_EFFECT_SLIDE },
         .count = 5,
         .sentence_ends = ".!?",
         .first_moderator_rank = 1,

@@ -7,7 +7,7 @@
  * rows of both, of what GameCore hands it; here is what is done with them then:
  *
  *     Menu_NextScriptSubject, _AddScriptRows    the rows of the scripts' own ("Tag", "Mark tile")
- *     Menu_Filter                         which rows the scripts leave in
+ *     Menu_FilterRows                         which rows the scripts leave in
  *     Pointer_OpenMenu, _ChooseRow        it opens, and one of it was chosen
  */
 #include "game/rs_clientop.h"
@@ -57,7 +57,7 @@ Menu_AddScriptRows(
 /* A row goes when a property of it is blocked, or none of them may be added. RS_MINIMENU_MODE_...,
  * by the property (RS_MINIMENU_PROP_...). `shifted`: the key is held, or a script says so. */
 void
-Menu_Filter(
+Menu_FilterRows(
     struct UIMinimenu* menu,
     unsigned char const* block_modes,
     unsigned char const* add_modes,

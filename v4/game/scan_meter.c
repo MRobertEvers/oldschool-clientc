@@ -12,7 +12,7 @@
 #include <stdlib.h>
 
 void
-GameCore_CloseScanMeter(struct GameCore* core)
+GameCore_CheckScanMeter(struct GameCore* core)
 {
 #if defined(NDEBUG)
     bool const stops = core->config.strict_lookups;
@@ -27,8 +27,8 @@ GameCore_CloseScanMeter(struct GameCore* core)
     g_uitree_scan_meter_armed = stops || TORI_TELEM_ON(SCAN_METER);
     if( !core->interface || !g_uitree_scan_meter_armed )
         return;
-    over = Interface_EndMeterFrame(core->interface, &r);
-    core->steady_frames += r.steady && core->picture.world;
+    over = Interface_EndScanMeterFrame(core->interface, &r);
+    core->steady_frames += r.steady && core->picture.world_order;
     if( trace && r.scans > 0 )
         TORI_TELEM_LINE(
             SCAN_METER,
@@ -40,9 +40,9 @@ GameCore_CloseScanMeter(struct GameCore* core)
             r.component_count,
             r.top.site ? r.top.site : "-",
             r.top.scans);
-    if( !over || (!stops && r.top.site == core->worst_lookup) )
+    if( !over || (!stops && r.top.site == core->reported_tree_walk) )
         return;
-    core->worst_lookup = r.top.site; /* said once */
+    core->reported_tree_walk = r.top.site; /* said once */
     TORIRS_ERR(
         "uitree: frames in which nothing changed walk the whole tree %.1f times each; most of all "
         "%s, %u times in %d frames. A lookup asks again for an answer that has not changed: keep "

@@ -14,22 +14,24 @@ struct SoundDevice*
 SoundDevice_Open(void);
 void
 SoundDevice_Close(struct SoundDevice* device);
-/* The largest block that it ever mixes. */
+/* The largest block that it mixes at once. */
 int
-SoundDevice_BlockFrames(struct SoundDevice const* device);
-/* All of them between two blocks: before the next one. */
+SoundDevice_GetBlockFrames(struct SoundDevice const* device);
+/* All of them before the next block. */
 void
-SoundDevice_Submit(
+SoundDevice_SubmitCommands(
     struct SoundDevice* device,
     struct ToriRS_AudioCommand const* commands,
     int count);
+
+/* A sound for the mixer. SDL's keeps no copy: Scene has the samples. */
 void
-SoundDevice_Samples(
+SoundDevice_AddSamples(
     struct SoundDevice* device,
     SceneId id,
     struct ToriDraw_Sound const* data);
 /* Once a frame: a phone's is silent while the app is away. */
 void
-SoundDevice_Frame(struct SoundDevice* device);
+SoundDevice_Update(struct SoundDevice* device);
 
 #endif

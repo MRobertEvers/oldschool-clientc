@@ -7,9 +7,9 @@
  * has them of the real mobile client. What the scripts are told of it, and what is laid out anew,
  * is GameCore's (game/phone_changes.h).
  *
- * WHO IT IS is decided once, by Phone_ChooseClient. All that lays out or scripts follows `mobile`;
- * what is made for a finger follows `fingers`, which a recording of a desktop has too when it is
- * watched on a phone.
+ * WHO IT IS is decided once, by Phone_ChooseClientType. All that lays out or scripts follows
+ * `mobile`; what is made for a finger follows `fingers`, which a recording of a desktop has too
+ * when it is watched on a phone.
  *
  * Fingers come as the mouse: v3's touch policy (src/input/torirs_touch.h) turns them into its
  * buttons, moves and notches before they are on the bus. So clicks and drags have no second path.
@@ -24,7 +24,7 @@ struct Phone
 {
     int client_type; /* as the CLIENTTYPE op has it */
     bool mobile;
-    bool fingers;
+    bool has_touch;
     struct TextInputGate keyboard;        /* v3's: who wants it, how much of the canvas it covers */
     struct UIInk ink;                     /* where a finger set something going */
     struct ToriRS_CmdDeviceStatus status; /* what the platform told last */
@@ -34,10 +34,10 @@ struct Phone
 /* ---- who it is ---- */
 
 /* From the weakest to the strongest. */
-struct ClientFacts
+struct ClientTypeSources
 {
     bool is_phone; /* the platform; --mobile says it too */
-    bool fingers;
+    bool has_touch;
     int revision_type; /* the revision's [features]. Less than 0: it does not say */
     int revision_mobile;
     int manifest_type;   /* 0: it does not say */
@@ -46,10 +46,12 @@ struct ClientFacts
     int recorded_mobile;
 };
 
+/* Decides the client type that scripts and the login block see, and whether this is a mobile
+ * client. */
 void
-Phone_ChooseClient(
+Phone_ChooseClientType(
     struct Phone* p,
-    struct ClientFacts const* facts);
+    struct ClientTypeSources const* facts);
 /* In the login block. */
 int
 Phone_FindLoginPlatform(struct Phone const* p);
@@ -69,22 +71,23 @@ Phone_ComputeCanvasSize(
 
 /* ---- the on-screen keyboard ---- */
 
-/* A script's. */
+/* A script opens or closes the on-screen keyboard. */
 void
 Phone_RequestKeyboard(
     struct Phone* p,
     bool shown);
-/* The player may have put it away himself, which nobody says: so a tap on a field asks once
- * more. */
+/* A tap on a text field asks for the keyboard again: the player may have closed it, and the
+ * platform does not report that. */
 void
 Phone_RepeatKeyboardRequest(struct Phone* p);
-/* True: it is to come up, or to go away. `is_typing`: a field of the client's own is typed into. */
+/* True: the platform is to show or hide the keyboard (`shown`). `is_typing`: one of the client's
+ * own text fields has the focus. */
 bool
 Phone_TakeKeyboardRequest(
     struct Phone* p,
     bool is_typing,
     bool* shown);
-/* It covers so many of the canvas's rows from now on. False: it did before. */
+/* How many canvas rows the on-screen keyboard covers. False: unchanged. */
 bool
 Phone_SetKeyboardHeight(
     struct Phone* p,

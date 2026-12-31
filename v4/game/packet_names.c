@@ -184,7 +184,7 @@ static char const* const k_names[PKT_NAME_COUNT] = {
 };
 
 char const*
-PacketName(int name)
+Packet_GetName(int name)
 {
     assert(name >= 0);
     assert(name < PKT_NAME_COUNT);

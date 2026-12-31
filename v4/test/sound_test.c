@@ -31,7 +31,7 @@
 #include "platform/io.h"
 #include "platform/net_replay.h"
 #include "platform/net_transport.h"
-#include "platform/wire.h"
+#include "platform/transport.h"
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
 #include "sound/sound.h"
@@ -133,14 +133,14 @@ pull(
 #define PlatformSound_Open MadeSound_Open
 #define PlatformSound_Close MadeSound_Close
 #define PlatformSound_ReadCommands MadeSound_ReadCommands
-#define PlatformSound_Frame MadeSound_Frame
+#define PlatformSound_Update MadeSound_Frame
 #define SoundDevice MadeDevice
 #define SoundDevice_Open MadeDevice_Open
 #define SoundDevice_Close MadeDevice_Close
-#define SoundDevice_BlockFrames MadeDevice_BlockFrames
-#define SoundDevice_Submit MadeDevice_Submit
-#define SoundDevice_Samples MadeDevice_Samples
-#define SoundDevice_Frame MadeDevice_Frame
+#define SoundDevice_GetBlockFrames MadeDevice_BlockFrames
+#define SoundDevice_SubmitCommands MadeDevice_Submit
+#define SoundDevice_AddSamples MadeDevice_Samples
+#define SoundDevice_Update MadeDevice_Frame
 #define SDL_InitSubSystem(what) 0
 #define SDL_OpenAudioDevice(name, capture, want, have, changes) made_open(want, have)
 #define SDL_CloseAudioDevice(device) ((void)(device))
@@ -160,7 +160,7 @@ pull(
 #undef PlatformSound_Open
 #undef PlatformSound_Close
 #undef PlatformSound_ReadCommands
-#undef PlatformSound_Frame
+#undef PlatformSound_Update
 #undef SoundDevice
 
 /* ---- under the sanitizers nothing links SDL, so the platform is compiled here without it ---- */
@@ -168,20 +168,20 @@ pull(
 #if defined(__has_feature)
 #if __has_feature(address_sanitizer) || __has_feature(thread_sanitizer)
 #define NO_SDL 1
+#include "platform/cache_download.c"
 #include "platform/config.c"
-#include "platform/fetch.c"
 #include "platform/io.c"
 #include "platform/page_cache.c"
 #define play play_recorded /* sound.c has one */
 #include "platform/net_replay.c"
 #undef play
 #include "platform/renderer.h"
-#include "platform/wire.c"
+#include "platform/transport.c"
 struct Renderer const Renderer_GL3 = { .name = "gl3" };
 struct Renderer const Renderer_Soft = { .name = "soft" };
 struct Renderer const Renderer_Null = { .name = "null" };
 struct Renderer const*
-Renderer_Find(char const* name)
+Renderer_FindByName(char const* name)
 {
     return &Renderer_Null;
 }
@@ -217,7 +217,7 @@ struct Line
     int loops;
 };
 
-struct List
+struct TableList
 {
     struct Line* lines;
     int count;
@@ -225,7 +225,7 @@ struct List
 };
 
 static void
-list_reset(struct List* l)
+list_reset(struct TableList* l)
 {
     if( !l->lines )
     {
@@ -238,7 +238,7 @@ list_reset(struct List* l)
 
 static void
 list_add(
-    struct List* l,
+    struct TableList* l,
     struct Line line)
 {
     CHECK(l->count < LINES);
@@ -310,7 +310,7 @@ static struct Both
     struct MixerCommands* passed_on; /* to the made-up device */
     int cycle;
     bool warm;
-    struct List v4;
+    struct TableList v4;
 
     /* v3 */
     struct RS_Audio audio;
@@ -321,7 +321,7 @@ static struct Both
     int x;
     int z;
     int level;
-    struct List v3;
+    struct TableList v3;
     int samples_other;
     int64_t samples_same;
 
@@ -329,9 +329,9 @@ static struct Both
     bool* known;
 
     /* Counted. */
-    int asked;               /* effects */
-    int dropped;             /* v4: too late, or not in the cache */
-    int late[LATE_MOST + 1]; /* started so many cycles after they were due, by their load */
+    int asked;                     /* effects */
+    int dropped;                   /* v4: too late, or not in the cache */
+    int late[MAX_CYCLES_LATE + 1]; /* started so many cycles after they were due, by their load */
     int near_most;
     int songs;
     int assets_most;
@@ -356,7 +356,7 @@ both_play(
     int effect,
     int loops,
     int delay,
-    struct SoundPlace const* at)
+    struct SoundPosition const* at)
 {
     knows(effect);
     g.asked++;
@@ -364,14 +364,15 @@ both_play(
         fprintf(
             g.trace,
             "%d %d %d %d %d\n",
-            g.core->server_ticks,
+            g.core->server_tick_count,
             effect,
             loops,
             at ? at->radius : 0,
             at != NULL);
-    Sound_Play(s, effect, loops, delay, at);
+    Sound_PlayEffect(s, effect, loops, delay, at);
     if( at )
-        RS_Audio_SynthAt(&g.audio, effect, loops, delay, at->x, at->z, at->radius, at->inner);
+        RS_Audio_SynthAt(
+            &g.audio, effect, loops, delay, at->x, at->z, at->radius, at->full_volume_radius);
     else
         RS_Audio_Synth(&g.audio, effect, loops, delay);
 }
@@ -397,7 +398,7 @@ both_swap(
     int fade_out_ms,
     int fade_in_ms)
 {
-    Sound_SwapSong(s, fade_out_ms, fade_in_ms);
+    Sound_SwapToSecondSong(s, fade_out_ms, fade_in_ms);
     RS_Audio_SongSwap(&g.audio, fade_out_ms, fade_in_ms);
 }
 
@@ -452,7 +453,7 @@ both_volume(
 static void
 both_clear(struct Sound* s)
 {
-    Sound_Clear(s);
+    Sound_Reset(s);
     RS_Audio_StopAll(&g.audio, &g.queue);
 }
 
@@ -493,7 +494,7 @@ both_begin(
     g.z = z;
     g.level = level;
     v3_places();
-    Sound_Begin(s, x, z, level, anew);
+    Sound_BeginStep(s, x, z, level, anew);
 }
 
 static void
@@ -501,44 +502,44 @@ both_near(
     struct Sound* s,
     struct SoundSource const* source)
 {
-    knows(source->hum);
-    for( int i = 0; i < source->other_count; i++ )
-        knows(source->others[i]);
-    Sound_FindNearby(s, source);
+    knows(source->loop_sound);
+    for( int i = 0; i < source->random_sound_count; i++ )
+        knows(source->random_sounds[i]);
+    Sound_AddSource(s, source);
 }
 
-static struct SoundOrder const*
+static struct SoundCommand const*
 both_step(
     struct Sound* s,
     int* count);
 
-#define Sound_Play both_play
+#define Sound_PlayEffect both_play
 #define Sound_PlaySong both_song
-#define Sound_SwapSong both_swap
+#define Sound_SwapToSecondSong both_swap
 #define Sound_StopSong both_stop
 #define Sound_PlayJingle both_jingle
 #define Sound_SetAmbience both_ambience
 #define Sound_SetVolume both_volume
-#define Sound_Clear both_clear
-#define Sound_Begin both_begin
-#define Sound_FindNearby both_near
-#define Sound_Step both_step
+#define Sound_Reset both_clear
+#define Sound_BeginStep both_begin
+#define Sound_AddSource both_near
+#define Sound_EndStep both_step
 #define listen listen_there /* a socket's, under the sanitizers */
 #include "game/scene_loads.h"
 #include "game/sound_changes.c"
 #include "test/run_frame.h"
 #undef listen
-#undef Sound_Play
+#undef Sound_PlayEffect
 #undef Sound_PlaySong
-#undef Sound_SwapSong
+#undef Sound_SwapToSecondSong
 #undef Sound_StopSong
 #undef Sound_PlayJingle
 #undef Sound_SetAmbience
 #undef Sound_SetVolume
-#undef Sound_Clear
-#undef Sound_Begin
-#undef Sound_FindNearby
-#undef Sound_Step
+#undef Sound_Reset
+#undef Sound_BeginStep
+#undef Sound_AddSource
+#undef Sound_EndStep
 
 /* ---- v3's cycle ---- */
 
@@ -618,7 +619,8 @@ v3_load_song(
 
     if( !ToriRS_Music_TakeLoadRequest(player, &song, &source) )
         return;
-    GameCoreScheduler_Start(scheduler, CreateTask_MusicLoad(provider, player, song, (int)source));
+    GameCoreScheduler_StartTask(
+        scheduler, CreateTask_MusicLoad(provider, player, song, (int)source));
     while( player->has_request && player->request_song == song )
     {
         run_frame_alone(scheduler, background, now_us(NULL) + 1000000);
@@ -632,8 +634,8 @@ v3_cycle(void)
     struct SoundClip const* const clips = g.core->sound->clips;
 
     for( int i = 0; i < g.core->sound->clip_count; i++ )
-        if( clips[i].here && clips[i].kind == SOUND_EFFECT )
-            v3_sound(clips[i].id, Scene_Get(g.core->scene, clips[i].asset)->sound);
+        if( clips[i].is_loaded && clips[i].kind == SOUND_EFFECT )
+            v3_sound(clips[i].id, Scene_GetAsset(g.core->scene, clips[i].asset)->sound);
     RS_Audio_Tick(&g.audio, NULL, NULL, g.scene, g.world, g.x, g.z, g.level, &device, &g.queue);
     v3_run_queue();
     ToriDraw_SceneFrameEnd(g.scene);
@@ -656,7 +658,7 @@ cache_id_of(SceneId asset)
 static void
 note_play(struct MixerCommand const* c)
 {
-    struct SceneHow const* const how = &c->u.how;
+    struct SceneVoiceSettings const* const how = &c->u.settings;
 
     if( how->bus != TORIRS_AUDIO_BUS_MUSIC )
         list_add(
@@ -676,7 +678,7 @@ note_play(struct MixerCommand const* c)
 static void
 note_change(struct MixerCommand const* c)
 {
-    struct SceneHow const* const how = &c->u.how;
+    struct SceneVoiceSettings const* const how = &c->u.settings;
 
     if( g.v4.last[c->voice].what )
         list_add(
@@ -690,18 +692,18 @@ read_game(void)
 {
     struct MixerCommand const* c;
 
-    while( (c = MixerCommands_Next(g.written)) )
+    while( (c = MixerCommands_TakeNext(g.written)) )
     {
         struct MixerCommand next = *c;
 
-        if( c->kind == MIXER_PLAY )
+        if( c->kind == MIXER_PLAY_VOICE )
             note_play(c);
-        else if( c->kind == MIXER_CHANGE )
+        else if( c->kind == MIXER_CHANGE_VOICE )
             note_change(c);
         /* The song is mixed, but not heard: its samples are compared in test_songs. */
-        else if( c->kind == MIXER_VOLUME && c->u.volume.bus == TORIRS_AUDIO_BUS_MUSIC )
+        else if( c->kind == MIXER_SET_BUS_VOLUME && c->u.volume.bus == TORIRS_AUDIO_BUS_MUSIC )
             next.u.volume.level = 0;
-        (void)CommandBuffer_Put(&g.passed_on->buffer, &next);
+        (void)CommandBuffer_WriteCommand(&g.passed_on->buffer, &next);
     }
     MadeSound_ReadCommands(g.made);
 }
@@ -714,30 +716,30 @@ count_late(struct Sound* s)
     for( int i = 0; i < s->effect_count; i++ )
     {
         struct SoundEffect const* const e = &s->effects[i];
-        struct SoundClip const* const clip = SoundClip_Find(s, SOUND_EFFECT, e->id);
-        int const delay = e->delay - 1 + (clip && !e->led ? clip->lead : 0);
+        struct SoundClip const* const clip = SoundClip_FindLoaded(s, SOUND_EFFECT, e->id);
+        int const delay = e->delay - 1 + (clip && !e->lead_added ? clip->lead_cycles : 0);
 
-        if( e->delay - 1 < -LATE_MOST )
+        if( e->delay - 1 < -MAX_CYCLES_LATE )
             g.dropped++;
         else if( clip && delay < 0 )
             g.late[-delay - 1]++;
     }
 }
 
-static struct SoundOrder const*
+static struct SoundCommand const*
 both_step(
     struct Sound* s,
     int* count)
 {
     int heard = 0;
 
-    for( int i = 0; i < PLACES_MOST; i++ )
-        heard += s->sites[i].heard;
+    for( int i = 0; i < MAX_SOURCES; i++ )
+        heard += s->sources[i].is_heard;
     g.near_most = heard > g.near_most ? heard : g.near_most;
     g.cycle++;
     v3_cycle();
     count_late(s);
-    return Sound_Step(s, count);
+    return Sound_EndStep(s, count);
 }
 
 /* One cycle of both, mixed: all but the song must be the same, bit for bit. */
@@ -772,8 +774,8 @@ clip_bytes(
     int bytes = 0;
 
     for( int i = 0; i < s->clip_count; i++ )
-        if( s->clips[i].here && s->clips[i].kind == SOUND_EFFECT )
-            bytes += Scene_Get(scene, s->clips[i].asset)->sound->sample_count * 2;
+        if( s->clips[i].is_loaded && s->clips[i].kind == SOUND_EFFECT )
+            bytes += Scene_GetAsset(scene, s->clips[i].asset)->sound->sample_count * 2;
     return bytes;
 }
 
@@ -796,7 +798,8 @@ frame(
     struct NetTransport* wire)
 {
     if( wire )
-        Wire_Poll(wire, GameCore_Network(core), GameCore_CommandBus(core), GameCore_Cycle(core));
+        Transport_PumpNetwork(
+            wire, GameCore_GetNetwork(core), GameCore_CommandBus(core), GameCore_GetCycle(core));
     PlatformIo_PumpCacheDownload(io, 1000);
     run_frame(core, 1, 2);
     g_reads_commands(); /* what the step has written, before the device mixes on */
@@ -814,18 +817,18 @@ warm_up(
     for( int id = 0; id < NO_SUCH_ID; id++ )
         if( g.known[id] )
         {
-            Scene_Lock(core->scene, SCENE_SOUND, id);
+            Scene_LockAsset(core->scene, SCENE_SOUND, id);
             count++;
         }
     do
         frame(core, io, NULL);
     /* The login waits for the recording, which is not connected yet. */
-    while( GameCoreScheduler_Count(core->scheduler) > (GameCore_IsLoggingIn(core) ? 1 : 0) );
+    while( GameCoreScheduler_CountTasks(core->scheduler) > (GameCore_IsLoggingIn(core) ? 1 : 0) );
     for( int id = 0; id < NO_SUCH_ID; id++ )
         if( g.known[id] )
         {
             union SceneData const* const data =
-                Scene_Get(core->scene, Scene_Lock(core->scene, SCENE_SOUND, id));
+                Scene_GetAsset(core->scene, Scene_LockAsset(core->scene, SCENE_SOUND, id));
 
             if( !data )
                 continue;
@@ -857,12 +860,12 @@ play_recording(
     struct GameHost host = { .now_us = now_us };
     int bytes_most = 0;
 
-    CHECK(PlatformConfig_Read(&config, 6, (char**)argv));
+    CHECK(PlatformConfig_ReadCommandLine(&config, 6, (char**)argv));
     io = PlatformIo_New(&config.revision->manifest, false);
     CHECK(io);
     g_platform_io = io;
-    host.store = PlatformIo_Store(io);
-    wire = Wire_New(&config);
+    host.v3_io = PlatformIo_GetV3Io(io);
+    wire = Transport_Open(&config);
     g.written = MixerCommands_New();
     g.passed_on = MixerCommands_New();
     g.made = MadeSound_Open(g.passed_on);
@@ -900,7 +903,7 @@ play_recording(
         Sound_SetVolume(core->sound, bus, FULL);
     if( warm )
         warm_up(core, io);
-    while( !NetReplay_Ended(wire) && core->server_ticks < ticks_most )
+    while( !NetReplay_HasEnded(wire) && core->server_tick_count < ticks_most )
     {
         int bytes;
 
@@ -917,7 +920,7 @@ play_recording(
         "songs; at most %d "
         "places at once, %.1f MB of samples in use, %d sounds in the mixer\n",
         warm ? "warm" : "cold",
-        core->server_ticks,
+        core->server_tick_count,
         g.cycle,
         g.asked,
         g.dropped,
@@ -1018,7 +1021,7 @@ test_recordings(void)
             fclose(g.trace);
         g.trace = NULL;
         printf("     cold: cycles late:");
-        for( int i = 0; i <= LATE_MOST; i++ )
+        for( int i = 0; i <= MAX_CYCLES_LATE; i++ )
             printf(" %d", g.late[i]);
         printf("\n");
         play_recording(path, true, most);
@@ -1040,22 +1043,22 @@ cycle_of(
     bool here,
     unsigned what)
 {
-    struct SoundOrder const* orders;
+    struct SoundCommand const* orders;
     struct SoundClip* clips;
     int count;
     int of_it = 0;
 
-    clips = Sound_Clips(s, &count);
+    clips = Sound_ListClips(s, &count);
     for( int i = 0; i < count; i++ )
         if( clips[i].needed && here )
         {
             clips[i].asset = 100 + clips[i].id;
-            clips[i].here = true;
-            clips[i].length = 20;
+            clips[i].is_loaded = true;
+            clips[i].length_cycles = 20;
         }
-    orders = Sound_Step(s, &count);
+    orders = Sound_EndStep(s, &count);
     for( int i = 0; i < count; i++ )
-        of_it += orders[i].what == what;
+        of_it += orders[i].kind == what;
     return of_it;
 }
 
@@ -1064,7 +1067,7 @@ clip_count(struct Sound* s)
 {
     int count;
     int needed = 0;
-    struct SoundClip const* const clips = Sound_Clips(s, &count);
+    struct SoundClip const* const clips = Sound_ListClips(s, &count);
 
     for( int i = 0; i < count; i++ )
         needed += clips[i].needed;
@@ -1077,13 +1080,13 @@ test_rules(void)
     static struct RS_Soundscapes const none = { 0 };
     struct Sound* s = Sound_New(&none);
     struct SoundSource const fire = {
-        .loc = 5, .x = 10, .z = 10, .size_x = 1, .size_z = 1, .radius = 8, .hum = 7
+        .loc = 5, .x = 10, .z = 10, .size_x = 1, .size_z = 1, .radius = 8, .loop_sound = 7
     };
 
     /* Muted: nothing is asked for. */
-    Sound_Begin(s, 10, 10, 0, true);
-    Sound_FindNearby(s, &fire);
-    Sound_Play(s, 1, 1, 0, NULL);
+    Sound_BeginStep(s, 10, 10, 0, true);
+    Sound_AddSource(s, &fire);
+    Sound_PlayEffect(s, 1, 1, 0, NULL);
     Sound_PlaySong(s, 2, -1, 0, 0);
     Sound_SetAmbience(s, 3, 0);
     CHECK(clip_count(s) == 0);
@@ -1092,74 +1095,74 @@ test_rules(void)
      * was. */
     for( int bus = 0; bus < TORIRS_AUDIO_BUS_COUNT; bus++ )
         Sound_SetVolume(s, bus, FULL);
-    Sound_Begin(s, 10, 10, 0, false);
+    Sound_BeginStep(s, 10, 10, 0, false);
     CHECK(clip_count(s) == 2);
     CHECK(cycle_of(s, true, SOUND_PLAY) == 2);
-    Sound_Clear(s);
-    Sound_Begin(s, 10, 10, 0, false);
+    Sound_Reset(s);
+    Sound_BeginStep(s, 10, 10, 0, false);
     CHECK(cycle_of(s, true, SOUND_STOP) == 2);
-    Sound_Begin(s, 10, 10, 0, false);
+    Sound_BeginStep(s, 10, 10, 0, false);
     CHECK(clip_count(s) == 0);
 
     /* Here in the tenth cycle after its time it is played; in the eleventh no more. */
-    for( int late = LATE_MOST - 1; late <= LATE_MOST; late++ )
+    for( int late = MAX_CYCLES_LATE - 1; late <= MAX_CYCLES_LATE; late++ )
     {
         int played = 0;
 
-        Sound_Play(s, 1 + late, 1, 3, NULL);
+        Sound_PlayEffect(s, 1 + late, 1, 3, NULL);
         for( int i = 0; i < 3 + late; i++ )
         {
-            Sound_Begin(s, 10, 10, 0, false);
+            Sound_BeginStep(s, 10, 10, 0, false);
             CHECK(cycle_of(s, false, SOUND_PLAY) == 0);
         }
         for( int i = 0; i < 2; i++ )
         {
-            Sound_Begin(s, 10, 10, 0, false);
+            Sound_BeginStep(s, 10, 10, 0, false);
             played += cycle_of(s, true, SOUND_PLAY);
         }
-        CHECK(played == (late < LATE_MOST));
+        CHECK(played == (late < MAX_CYCLES_LATE));
     }
     /* Its sound stays locked as long as it plays: 20 cycles, twice, and a block. */
-    Sound_Clear(s);
-    Sound_Play(s, 60, 2, 0, NULL);
-    Sound_Begin(s, 10, 10, 0, false);
+    Sound_Reset(s);
+    Sound_PlayEffect(s, 60, 2, 0, NULL);
+    Sound_BeginStep(s, 10, 10, 0, false);
     CHECK(cycle_of(s, true, SOUND_PLAY) == 1);
-    for( int i = 1; i < 2 * 20 + BLOCK_CYCLES; i++ )
+    for( int i = 1; i < 2 * 20 + MIXER_BLOCK_CYCLES; i++ )
     {
-        Sound_Begin(s, 10, 10, 0, false);
+        Sound_BeginStep(s, 10, 10, 0, false);
         CHECK(clip_count(s) == 1);
         (void)cycle_of(s, true, SOUND_PLAY);
     }
-    Sound_Begin(s, 10, 10, 0, false);
+    Sound_BeginStep(s, 10, 10, 0, false);
     CHECK(clip_count(s) == 0);
     (void)cycle_of(s, true, SOUND_PLAY);
 
     /* No more than the real client keeps. And 0 loops is nothing. */
-    for( int i = 0; i < EFFECTS_MOST + 10; i++ )
-        Sound_Play(s, 70, 1, 0, NULL);
-    Sound_Play(s, 71, 0, 0, NULL);
-    Sound_Begin(s, 10, 10, 0, false);
-    CHECK(cycle_of(s, true, SOUND_PLAY) == EFFECTS_MOST);
+    for( int i = 0; i < MAX_EFFECTS + 10; i++ )
+        Sound_PlayEffect(s, 70, 1, 0, NULL);
+    Sound_PlayEffect(s, 71, 0, 0, NULL);
+    Sound_BeginStep(s, 10, 10, 0, false);
+    CHECK(cycle_of(s, true, SOUND_PLAY) == MAX_EFFECTS);
 
     /* It hums; it is told once when he has taken a step, and not when he stands; it fades as he
      * leaves. */
-    Sound_Clear(s);
-    Sound_Begin(s, 10, 10, 0, true);
-    Sound_FindNearby(s, &fire);
+    Sound_Reset(s);
+    Sound_BeginStep(s, 10, 10, 0, true);
+    Sound_AddSource(s, &fire);
     CHECK(cycle_of(s, true, SOUND_PLAY) == 1);
-    Sound_Begin(s, 12, 10, 0, false);
-    Sound_FindNearby(s, &fire);
+    Sound_BeginStep(s, 12, 10, 0, false);
+    Sound_AddSource(s, &fire);
     CHECK(cycle_of(s, true, SOUND_CHANGE) == 1);
-    Sound_Begin(s, 12, 10, 0, false);
-    Sound_FindNearby(s, &fire);
+    Sound_BeginStep(s, 12, 10, 0, false);
+    Sound_AddSource(s, &fire);
     CHECK(cycle_of(s, true, SOUND_CHANGE) == 0);
-    Sound_Begin(s, 30, 10, 0, false);
-    Sound_FindNearby(s, &fire);
+    Sound_BeginStep(s, 30, 10, 0, false);
+    Sound_AddSource(s, &fire);
     CHECK(cycle_of(s, true, SOUND_CHANGE) == 1);
     Sound_Free(s);
     printf(
         "ok   muted, late, locked while it plays, no more than %d, told when he moves\n",
-        EFFECTS_MOST);
+        MAX_EFFECTS);
 }
 
 /* 2004: one that would be over before the last one is not played, but the last one again is. Every
@@ -1186,16 +1189,16 @@ test_one_effect(void)
     Sound_SetVolume(s, TORIRS_AUDIO_BUS_EFFECTS, FULL);
     for( int one = 1; one >= 0; one-- )
     {
-        Sound_SetOneEffect(s, one != 0);
+        Sound_SetSingleEffectRule(s, one != 0);
         for( size_t i = 0; i < sizeof(k_row) / sizeof(k_row[0]); i++ )
         {
-            Sound_Play(s, k_row[i].id, k_row[i].loops, 0, NULL);
-            Sound_Begin(s, 10, 10, 0, false);
+            Sound_PlayEffect(s, k_row[i].id, k_row[i].loops, 0, NULL);
+            Sound_BeginStep(s, 10, 10, 0, false);
             CHECK(cycle_of(s, true, SOUND_PLAY) == (one ? k_row[i].plays : 1));
         }
         for( int i = 0; i < 100; i++ )
         {
-            Sound_Begin(s, 10, 10, 0, false);
+            Sound_BeginStep(s, 10, 10, 0, false);
             (void)cycle_of(s, true, SOUND_PLAY);
         }
     }
@@ -1223,30 +1226,31 @@ static struct Heard
 old_cycle(struct Sound* s)
 {
     struct Heard heard = { .plays = -1, .volume = -1 };
-    struct SoundOrder const* orders;
+    struct SoundCommand const* orders;
     struct SoundClip* clips;
     int count;
 
-    Sound_Begin(s, 10, 10, 0, false);
-    clips = Sound_Clips(s, &count);
+    Sound_BeginStep(s, 10, 10, 0, false);
+    clips = Sound_ListClips(s, &count);
     for( int i = 0; i < count; i++ )
         if( clips[i].needed )
         {
             clips[i].asset = 100 + clips[i].id;
-            clips[i].here = true;
-            clips[i].length = clips[i].kind == SOUND_SONG ? OLD_SONG_CYCLES : OLD_JINGLE_CYCLES;
+            clips[i].is_loaded = true;
+            clips[i].length_cycles =
+                clips[i].kind == SOUND_SONG ? OLD_SONG_CYCLES : OLD_JINGLE_CYCLES;
         }
-    orders = Sound_Step(s, &count);
+    orders = Sound_EndStep(s, &count);
     for( int i = 0; i < count; i++ )
-        if( orders[i].what == SOUND_PLAY )
+        if( orders[i].kind == SOUND_PLAY )
         {
             CHECK(orders[i].loops == 0);
             CHECK(heard.plays < 0);
             heard.plays = orders[i].asset - 100;
         }
-        else if( orders[i].what == SOUND_STOP )
+        else if( orders[i].kind == SOUND_STOP )
             heard.stops++;
-        else if( orders[i].what == SOUND_CHANGE )
+        else if( orders[i].kind == SOUND_CHANGE )
             heard.volume = orders[i].volume;
     return heard;
 }
@@ -1277,13 +1281,13 @@ test_old_songs(void)
     int const fade = OLD_MUSIC_FADE_DB * 50 / OLD_MUSIC_FADE_DB_PER_SECOND;
     int volume = FULL;
 
-    Sound_UseOldSongs(s, &rules);
-    Sound_SetMusicLevel(s, 0);
+    Sound_UseSongRules2004(s, &rules);
+    Sound_SetMusicLevel2004(s, 0);
     Sound_PlayTitleSong(s, 1);
     CHECK(old_cycle(s).plays == 1);
     old_quiet(s, 50);
     /* The world's song: the title's goes down first. */
-    Sound_PlayOldSong(s, 2);
+    Sound_PlaySong2004(s, 2);
     for( int i = 1; i < fade; i++ )
     {
         heard = old_cycle(s);
@@ -1297,43 +1301,43 @@ test_old_songs(void)
     heard = old_cycle(s);
     CHECK(heard.plays == 2);
     CHECK(heard.stops == 1);
-    Sound_PlayOldSong(s, 2);
+    Sound_PlaySong2004(s, 2);
     old_quiet(s, 600);
     printf(
         "ok   2004: a song goes down for %d cycles before the next; the same again is none\n",
         fade);
 
     /* The LOOP button: silence and the song again, before it is over. */
-    Sound_PlayOldSong(s, 9);
-    Sound_PlayOldSong(s, 2);
-    old_quiet(s, OLD_SONG_CYCLES + BLOCK_CYCLES - 601);
+    Sound_PlaySong2004(s, 9);
+    Sound_PlaySong2004(s, 2);
+    old_quiet(s, OLD_SONG_CYCLES + MIXER_BLOCK_CYCLES - 601);
     CHECK(old_cycle(s).plays == 2);
-    old_quiet(s, OLD_SONG_CYCLES + BLOCK_CYCLES - 1);
+    old_quiet(s, OLD_SONG_CYCLES + MIXER_BLOCK_CYCLES - 1);
     old_quiet(s, 400); /* that was the last time */
     CHECK(clip_count(s) == 0);
     printf("ok   2004: a song that the server repeats is played to its end, and once more\n");
 
     /* A jingle breaks it off, at once; what the server names meanwhile waits. */
-    Sound_PlayOldSong(s, 3);
+    Sound_PlaySong2004(s, 3);
     CHECK(old_cycle(s).plays == 3);
-    Sound_PlayOldJingle(s, 7, 1000);
+    Sound_PlayJingle2004(s, 7, 1000);
     heard = old_cycle(s);
     CHECK(heard.plays == 7);
     CHECK(heard.stops == 1);
-    Sound_PlayOldSong(s, 4);
+    Sound_PlaySong2004(s, 4);
     old_quiet(s, 48);
     CHECK(old_cycle(s).stops == 1); /* the 50th: before its notes are over */
     CHECK(old_cycle(s).plays == 4); /* now it is here */
     printf("ok   2004: a jingle at once, and the song when the packet's time is over\n");
 
-    Sound_SetMusicLevel(s, 4);
+    Sound_SetMusicLevel2004(s, 4);
     CHECK(old_cycle(s).stops == 1);
-    Sound_PlayOldSong(s, 5);
+    Sound_PlaySong2004(s, 5);
     old_quiet(s, 30);
-    Sound_SetMusicLevel(s, 3);
+    Sound_SetMusicLevel2004(s, 3);
     CHECK(s->volume[TORIRS_AUDIO_BUS_MUSIC] == 64); /* 12 dB below 255 */
     CHECK(old_cycle(s).plays == 5);
-    Sound_Clear(s);
+    Sound_Reset(s);
     CHECK(old_cycle(s).stops >= 1); /* and what has ended a moment ago, once more */
     old_quiet(s, 30);
     Sound_Free(s);
@@ -1395,7 +1399,7 @@ rig_frame(
     struct ToriRS_Task* load;
 
     while( s && (load = SceneLoads_CreateNextTask(s, Configs_Provider(r->configs))) )
-        GameCoreScheduler_Start(r->scheduler, load);
+        GameCoreScheduler_StartTask(r->scheduler, load);
     PlatformIo_PumpCacheDownload(r->io, 1000);
     run_frame_alone(r->scheduler, r->background, now_us(NULL) + us);
 }
@@ -1408,7 +1412,7 @@ rig_settle(
     for( int i = 0; i < 3; i++ )
         do
             rig_frame(r, s, 1000000);
-        while( GameCoreScheduler_Count(r->scheduler) > 0 );
+        while( GameCoreScheduler_CountTasks(r->scheduler) > 0 );
 }
 
 static void
@@ -1418,7 +1422,7 @@ rig_open(struct Rig* r)
     struct Startup* const task = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*task));
 
     memset(r, 0, sizeof(*r));
-    CHECK(PlatformConfig_Read(&r->config, 3, (char**)argv));
+    CHECK(PlatformConfig_ReadCommandLine(&r->config, 3, (char**)argv));
     r->io = PlatformIo_New(&r->config.revision->manifest, false);
     CHECK(r->io);
     g_platform_io = r->io;
@@ -1429,20 +1433,20 @@ rig_open(struct Rig* r)
     r->cache_reader = CacheReader_New(
         &r->revision->cache,
         RevisionRules_CacheLimits(&r->revision->profile),
-        GameCoreScheduler_Queue(r->scheduler),
+        GameCoreScheduler_GetTaskQueue(r->scheduler),
         Background_Workers(r->background));
     r->configs = Configs_New(r->cache_reader->provider);
     task->task.vtable = &k_rig_startup;
     task->rig = r;
     PT_INIT(&task->pt);
-    GameCoreScheduler_Start(r->scheduler, &task->task);
+    GameCoreScheduler_StartTask(r->scheduler, &task->task);
     rig_settle(r, NULL);
 }
 
 static void
 rig_close(struct Rig* r)
 {
-    GameCoreScheduler_Clear(r->scheduler);
+    GameCoreScheduler_FreeTasks(r->scheduler);
     Background_Free(r->background);
     r->background = NULL;
     Configs_Free(r->configs);
@@ -1498,8 +1502,8 @@ read_rig(void)
     struct MixerCommand const* c;
 
     MadeSound_ReadCommands(g_reader);
-    while( !g_reader && (c = MixerCommands_Next(g_commands)) )
-        if( c->kind == MIXER_SONG )
+    while( !g_reader && (c = MixerCommands_TakeNext(g_commands)) )
+        if( c->kind == MIXER_ADD_SONG )
             hold_song(c->id, c->u.song);
         else if( c->kind == MIXER_REMOVE )
             let_go(c->id);
@@ -1535,7 +1539,7 @@ scene_open(
     g_reads_commands = read_rig;
     return Scene_New(
         NULL,
-        (struct SceneNeeds){ 0 },
+        (struct SceneRendererNeeds){ 0 },
         g_commands,
         r->revision->profile.memory.model_scratch,
         keep);
@@ -1567,79 +1571,79 @@ test_song_asset(
 
     /* Before the load: an empty id, the same for the same song, and one Load for both locks. The
      * other table's song of that number is another one. */
-    id = Scene_Lock(s, kind, cache_id);
-    CHECK(id > 0 && !Scene_Get(s, id));
-    CHECK(Scene_Lock(s, kind, cache_id) == id);
-    other = Scene_Lock(s, kind == SCENE_SONG ? SCENE_JINGLE : SCENE_SONG, cache_id);
+    id = Scene_LockAsset(s, kind, cache_id);
+    CHECK(id > 0 && !Scene_GetAsset(s, id));
+    CHECK(Scene_LockAsset(s, kind, cache_id) == id);
+    other = Scene_LockAsset(s, kind == SCENE_SONG ? SCENE_JINGLE : SCENE_SONG, cache_id);
     CHECK(other != id);
-    Scene_Unlock(s, other);
+    Scene_UnlockAsset(s, other);
     load = SceneLoads_CreateNextTask(s, Configs_Provider(r->configs));
     CHECK(load);
     CHECK(!SceneLoads_CreateNextTask(s, Configs_Provider(r->configs)));
-    GameCoreScheduler_Start(r->scheduler, load);
+    GameCoreScheduler_StartTask(r->scheduler, load);
     /* While it runs. */
     rig_frame(r, NULL, 0);
-    CHECK(!Scene_Get(s, id));
-    CHECK(Scene_Lock(s, kind, cache_id) == id);
+    CHECK(!Scene_GetAsset(s, id));
+    CHECK(Scene_LockAsset(s, kind, cache_id) == id);
     CHECK(!SceneLoads_CreateNextTask(s, Configs_Provider(r->configs)));
     expect("", 0, 0);
     rig_settle(r, s);
     /* After it. */
-    CHECK(Scene_Get(s, id));
+    CHECK(Scene_GetAsset(s, id));
     read_rig();
-    CHECK(Scene_Get(s, id)->song == g_song[id]);
-    CHECK(Scene_Lock(s, kind, cache_id) == id);
+    CHECK(Scene_GetAsset(s, id)->song == g_song[id]);
+    CHECK(Scene_LockAsset(s, kind, cache_id) == id);
     CHECK(!SceneLoads_CreateNextTask(s, Configs_Provider(r->configs)));
     expect("song %d;", id, 0);
     /* The renderer's loss is not the mixer's: it is told nothing again, and has the song still. */
-    GameCoreScheduler_Start(r->scheduler, CreateTask_SceneResend(s));
+    GameCoreScheduler_StartTask(r->scheduler, CreateTask_SceneResend(s));
     rig_settle(r, s);
-    CHECK(Scene_Get(s, id)->song == g_song[id]);
+    CHECK(Scene_GetAsset(s, id)->song == g_song[id]);
     expect("", 0, 0);
     /* Four locks. The last unlock takes it from the mixer first, and then frees it. */
     for( int i = 0; i < 3; i++ )
-        Scene_Unlock(s, id);
-    CHECK(Scene_Get(s, id));
+        Scene_UnlockAsset(s, id);
+    CHECK(Scene_GetAsset(s, id));
     expect("", 0, 0);
-    Scene_Unlock(s, id);
+    Scene_UnlockAsset(s, id);
     expect("removed %d;", id, 0);
 
     /* Unlocked while it loads, sooner and later: it is loaded first, and goes. */
     for( int turns = 1; turns < 8; turns++ )
     {
-        id = Scene_Lock(s, kind, cache_id);
+        id = Scene_LockAsset(s, kind, cache_id);
         for( int i = 0; i < turns; i++ )
             rig_frame(r, s, 0);
-        Scene_Unlock(s, id);
+        Scene_UnlockAsset(s, id);
         rig_settle(r, s);
         CHECK(!g_song[id]);
         expect("song %d;removed %d;", id, id);
     }
     /* Unlocked and locked again: it stays. */
-    id = Scene_Lock(s, kind, cache_id);
+    id = Scene_LockAsset(s, kind, cache_id);
     rig_frame(r, s, 0);
-    Scene_Unlock(s, id);
-    CHECK(Scene_Lock(s, kind, cache_id) == id);
+    Scene_UnlockAsset(s, id);
+    CHECK(Scene_LockAsset(s, kind, cache_id) == id);
     rig_settle(r, s);
-    CHECK(Scene_Get(s, id));
+    CHECK(Scene_GetAsset(s, id));
     expect("song %d;", id, 0);
     /* What the cache has not stays empty, and is not asked for again. */
-    other = Scene_Lock(s, kind, NO_SUCH_ID);
+    other = Scene_LockAsset(s, kind, NO_SUCH_ID);
     rig_settle(r, s);
-    CHECK(!Scene_Get(s, other));
-    Scene_Unlock(s, other);
-    CHECK(Scene_Lock(s, kind, NO_SUCH_ID) == other);
+    CHECK(!Scene_GetAsset(s, other));
+    Scene_UnlockAsset(s, other);
+    CHECK(Scene_LockAsset(s, kind, NO_SUCH_ID) == other);
     CHECK(!SceneLoads_CreateNextTask(s, Configs_Provider(r->configs)));
     expect("", 0, 0);
     scene_close(s);
 
     /* Within the budget it stays, and is here at once. */
     s = scene_open(r, false, 64u << 20);
-    id = Scene_Lock(s, kind, cache_id);
+    id = Scene_LockAsset(s, kind, cache_id);
     rig_settle(r, s);
-    Scene_Unlock(s, id);
-    CHECK(Scene_Lock(s, kind, cache_id) == id);
-    CHECK(Scene_Get(s, id));
+    Scene_UnlockAsset(s, id);
+    CHECK(Scene_LockAsset(s, kind, cache_id) == id);
+    CHECK(Scene_GetAsset(s, id));
     expect("song %d;", id, 0);
     scene_close(s);
 }
@@ -1675,11 +1679,11 @@ test_song_dropped(void)
 
         rig_open(&other);
         s = scene_open(&other, false, 0);
-        Scene_Lock(s, SCENE_SONG, 76);
-        Scene_Lock(s, SCENE_JINGLE, 77);
+        Scene_LockAsset(s, SCENE_SONG, 76);
+        Scene_LockAsset(s, SCENE_JINGLE, 77);
         for( int i = 0; i < turns; i++ )
             rig_frame(&other, s, 0);
-        GameCoreScheduler_Clear(other.scheduler);
+        GameCoreScheduler_FreeTasks(other.scheduler);
         Background_Free(other.background);
         other.background = NULL;
         scene_close(s);
@@ -1736,32 +1740,32 @@ test_thread(struct Rig* r)
     for( int round = 0; round < 6; round++ )
     {
         SceneId const song =
-            Scene_Lock(s, round % 2 ? SCENE_JINGLE : SCENE_SONG, round % 2 ? 152 : 76);
-        SceneId const sound = Scene_Lock(s, SCENE_SOUND, 2000 + round);
-        struct SceneHow how = { .bus = TORIRS_AUDIO_BUS_MUSIC,
-                                .volume = 255,
-                                .pan = 8192,
-                                .rate = 256,
-                                .loop_count = -1,
-                                .sound = song,
-                                .fade_ms = 100 };
+            Scene_LockAsset(s, round % 2 ? SCENE_JINGLE : SCENE_SONG, round % 2 ? 152 : 76);
+        SceneId const sound = Scene_LockAsset(s, SCENE_SOUND, 2000 + round);
+        struct SceneVoiceSettings how = { .bus = TORIRS_AUDIO_BUS_MUSIC,
+                                          .volume = 255,
+                                          .pan = 8192,
+                                          .rate = 256,
+                                          .loop_count = -1,
+                                          .sound = song,
+                                          .fade_ms = 100 };
         int32_t* notes;
         uint64_t began;
 
         rig_settle(r, s);
-        CHECK(Scene_Get(s, song) && Scene_Get(s, sound));
-        notes = Scene_Get(s, song)->song->synth.accumulator;
+        CHECK(Scene_GetAsset(s, song) && Scene_GetAsset(s, sound));
+        notes = Scene_GetAsset(s, song)->song->synth.accumulator;
         CHECK(notes);
         Scene_PlayVoice(s, ++voice, &how);
         for( int i = 0; i < 300; i++ )
         {
-            struct SceneHow const effect = { .bus = i % 2 ? TORIRS_AUDIO_BUS_EFFECTS
-                                                          : TORIRS_AUDIO_BUS_AREA,
-                                             .volume = 1 + i % 255,
-                                             .pan = i * 50,
-                                             .rate = 256,
-                                             .loop_count = i % 3 - 1,
-                                             .sound = sound };
+            struct SceneVoiceSettings const effect = { .bus = i % 2 ? TORIRS_AUDIO_BUS_EFFECTS
+                                                                    : TORIRS_AUDIO_BUS_AREA,
+                                                       .volume = 1 + i % 255,
+                                                       .pan = i * 50,
+                                                       .rate = 256,
+                                                       .loop_count = i % 3 - 1,
+                                                       .sound = sound };
 
             Scene_PlayVoice(s, ++voice, &effect);
             Scene_ChangeVoice(s, voice - i % 7, &effect);
@@ -1771,10 +1775,10 @@ test_thread(struct Rig* r)
             read_rig();
             usleep(100);
         }
-        CHECK(Scene_Get(s, song)->song->synth.accumulator == notes);
+        CHECK(Scene_GetAsset(s, song)->song->synth.accumulator == notes);
         began = now_us(NULL);
-        Scene_Unlock(s, song); /* it plays still */
-        Scene_Unlock(s, sound);
+        Scene_UnlockAsset(s, song); /* it plays still */
+        Scene_UnlockAsset(s, sound);
         read_rig();
         longest = now_us(NULL) - began > longest ? now_us(NULL) - began : longest;
     }
@@ -1786,13 +1790,13 @@ test_thread(struct Rig* r)
     g_threaded = false;
     CHECK(g_touches > 2000);
     CHECK(sum > 0);
-    CHECK(made->device->blocks > 100);
+    CHECK(made->device->block_count > 100);
     printf(
         "ok   a thread mixed %d blocks meanwhile, the longest %.2f ms; to take away a song that "
         "plays, and a sound: "
         "%.2f ms at most\n",
-        made->device->blocks,
-        (double)made->device->longest / 1000000.0,
+        made->device->block_count,
+        (double)made->device->longest_block / 1000000.0,
         (double)longest / 1000.0);
     scene_close(s);
 }
@@ -1812,18 +1816,22 @@ test_sdl(struct Rig* r)
     CHECK(sound);
     CHECK(strcmp(SDL_GetCurrentAudioDriver(), "dummy") == 0);
     s = Scene_New(
-        NULL, (struct SceneNeeds){ 0 }, commands, r->revision->profile.memory.model_scratch, 0);
-    song = Scene_Lock(s, SCENE_SONG, 76);
+        NULL,
+        (struct SceneRendererNeeds){ 0 },
+        commands,
+        r->revision->profile.memory.model_scratch,
+        0);
+    song = Scene_LockAsset(s, SCENE_SONG, 76);
     rig_settle(r, s);
     Scene_PlayVoice(
         s,
         1,
-        &(struct SceneHow){ .bus = TORIRS_AUDIO_BUS_MUSIC,
-                            .volume = 255,
-                            .pan = 8192,
-                            .rate = 256,
-                            .loop_count = -1,
-                            .sound = song });
+        &(struct SceneVoiceSettings){ .bus = TORIRS_AUDIO_BUS_MUSIC,
+                                      .volume = 255,
+                                      .pan = 8192,
+                                      .rate = 256,
+                                      .loop_count = -1,
+                                      .sound = song });
     for( int i = 0; i < 10; i++ )
     {
         usleep(
@@ -1831,10 +1839,11 @@ test_sdl(struct Rig* r)
         Scene_ChangeVoice(
             s,
             1,
-            &(struct SceneHow){ .bus = TORIRS_AUDIO_BUS_MUSIC, .volume = 200 + i, .pan = 8192 });
+            &(struct SceneVoiceSettings){
+                .bus = TORIRS_AUDIO_BUS_MUSIC, .volume = 200 + i, .pan = 8192 });
         PlatformSound_ReadCommands(sound);
     }
-    CHECK(Scene_Get(s, song)->song->synth.stats.notes_started > 0);
+    CHECK(Scene_GetAsset(s, song)->song->synth.stats.notes_started > 0);
     PlatformSound_Close(sound);
     SceneLoads_FreeScene(s);
     MixerCommands_Free(commands);
@@ -1965,14 +1974,14 @@ play_v4(
     for( int i = 0; i < count; i++ )
     {
         if( steps[i].what == SONG && steps[i].second >= 0 )
-            Scene_Lock(scene, SCENE_SONG, steps[i].second);
+            Scene_LockAsset(scene, SCENE_SONG, steps[i].second);
         if( steps[i].what == SONG || steps[i].what == JINGLE )
-            Scene_Lock(scene, steps[i].what == SONG ? SCENE_SONG : SCENE_JINGLE, steps[i].id);
+            Scene_LockAsset(scene, steps[i].what == SONG ? SCENE_SONG : SCENE_JINGLE, steps[i].id);
     }
     rig_settle(r, scene);
     for( int cycle = 0; cycle < cycles; cycle++ )
     {
-        struct SoundOrder const* orders;
+        struct SoundCommand const* orders;
         int order_count;
 
         for( int i = 0; i < count; i++ )
@@ -1988,16 +1997,16 @@ play_v4(
             else if( steps[i].cycle == cycle && steps[i].what == STOP )
                 Sound_StopSong(core.sound, steps[i].fade_out_ms);
             else if( steps[i].cycle == cycle )
-                Sound_SwapSong(core.sound, steps[i].fade_out_ms, steps[i].fade_in_ms);
-        Sound_Begin(core.sound, 0, 0, 0, false);
-        settle_clips(&core);
-        orders = Sound_Step(core.sound, &order_count);
+                Sound_SwapToSecondSong(core.sound, steps[i].fade_out_ms, steps[i].fade_in_ms);
+        Sound_BeginStep(core.sound, 0, 0, 0, false);
+        update_clips(&core);
+        orders = Sound_EndStep(core.sound, &order_count);
         for( int i = 0; i < order_count; i++ )
         {
-            for( int k = 0; orders[i].what == SOUND_PLAY && k < core.sound->clip_count; k++ )
+            for( int k = 0; orders[i].kind == SOUND_PLAY && k < core.sound->clip_count; k++ )
                 if( core.sound->clips[k].asset == orders[i].asset )
                     tape_begins(t, core.sound->clips[k].id);
-            carry_out(&core, &orders[i]);
+            send_sound_command(&core, &orders[i]);
         }
         read_rig();
         pull(t->samples + t->frames * 2, CYCLE_FRAMES);
@@ -2162,7 +2171,7 @@ test_song_loads(void)
     s = scene_open(&rig, false, 0);
     for( size_t i = 0; i < sizeof(ids) / sizeof(ids[0]); i++ )
     {
-        SceneId const id = Scene_Lock(s, SCENE_SONG, ids[i]);
+        SceneId const id = Scene_LockAsset(s, SCENE_SONG, ids[i]);
         uint32_t most = 0;
         uint64_t all = 0;
         int frames = 0;
@@ -2171,12 +2180,12 @@ test_song_loads(void)
         {
             rig_frame(&rig, s, 0);
             frames++;
-            all += GameCoreScheduler_FirstTurnsUs(rig.scheduler);
-            most = GameCoreScheduler_FirstTurnsUs(rig.scheduler) > most
-                       ? GameCoreScheduler_FirstTurnsUs(rig.scheduler)
+            all += GameCoreScheduler_GuaranteedTurnsUs(rig.scheduler);
+            most = GameCoreScheduler_GuaranteedTurnsUs(rig.scheduler) > most
+                       ? GameCoreScheduler_GuaranteedTurnsUs(rig.scheduler)
                        : most;
-        } while( GameCoreScheduler_Count(rig.scheduler) > 0 );
-        if( Scene_Get(s, id) )
+        } while( GameCoreScheduler_CountTasks(rig.scheduler) > 0 );
+        if( Scene_GetAsset(s, id) )
             printf(
                 "     song %d: %.1f ms of work in %d frames of one turn for each Task, the longest "
                 "%.2f ms; "
@@ -2185,12 +2194,12 @@ test_song_loads(void)
                 (double)all / 1000.0,
                 frames,
                 most / 1000.0,
-                Scene_Get(s, id)->song->bank.sample_bytes / 1024,
-                Scene_Get(s, id)->song->song->midi_size / 1024,
+                Scene_GetAsset(s, id)->song->bank.sample_bytes / 1024,
+                Scene_GetAsset(s, id)->song->song->midi_size / 1024,
                 (int)(sizeof(struct ToriRS_MusicPlayer) / 1024));
         longest = most > longest ? most : longest;
         over += most > 1000;
-        Scene_Unlock(s, id);
+        Scene_UnlockAsset(s, id);
     }
     printf(
         "     the longest frame of a song's load %.2f ms; %d of %zu had one over 1 ms\n",

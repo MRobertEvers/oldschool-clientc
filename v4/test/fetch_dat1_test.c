@@ -1,9 +1,9 @@
 /*
- * The cache of a server of 2004: `make -C v4 test-fetch_dat1`. A server in here gives a whole one
- * to a client that has nothing. It says little at a time, mixes the pieces of several files, cuts
- * the connection and stays away, has something not, and packs its content anew.
+ * The cache of a server of 2004: `make -C v4 test-download_dat1`. A server in here gives a whole
+ * one to a client that has nothing. It says little at a time, mixes the pieces of several files,
+ * cuts the connection and stays away, has something not, and packs its content anew.
  *
- *     1  FetchDat1 alone: every file is the disk's, in whatever order it comes
+ *     1  CacheDownloadDat1 alone: every file is the disk's, in whatever order it comes
  *     2  the game's startup from it, and once more with answers that come late and not in their
  *        order (test/run_frame.h): what it has read is the same, and it asked for the same
  *
@@ -17,8 +17,8 @@
 #include "io/io_item.h"
 #include "mem/torirs_mem.h"
 #include "mem/torirs_mem_libs.h"
+#include "platform/cache_download_dat1.h"
 #include "platform/config.h"
-#include "platform/fetch_dat1.h"
 #include "platform/platform_window.h"
 #include "platform/platform_x.h"
 #include "test/old_cache.h"
@@ -58,7 +58,7 @@ enum
 
 /* ---- the disk, as it lies there ---- */
 
-struct Bytes
+struct ByteBuffer
 {
     uint8_t* data;
     int size; /* 0: there is none */
@@ -85,14 +85,14 @@ open_disk(void)
     }
 }
 
-static struct Bytes
+static struct ByteBuffer
 stored(
     int table,
     int file)
 {
     uint8_t row[6];
     uint8_t sector[520];
-    struct Bytes b = { 0 };
+    struct ByteBuffer b = { 0 };
     long at;
 
     if( fseek(g_index[table], file * 6L, SEEK_SET) != 0 || fread(row, 1, 6, g_index[table]) != 6 )
@@ -100,7 +100,7 @@ stored(
     b.size = row[0] << 16 | row[1] << 8 | row[2];
     at = row[3] << 16 | row[4] << 8 | row[5];
     if( b.size == 0 || at == 0 )
-        return (struct Bytes){ 0 };
+        return (struct ByteBuffer){ 0 };
     b.data = malloc((size_t)b.size);
     for( int got = 0; got < b.size; )
     {
@@ -140,7 +140,7 @@ static struct
         int table;
         int file;
         int at;
-        struct Bytes is;
+        struct ByteBuffer is;
     } asked[WAITING]; /* and not said whole */
     int asked_count;
 
@@ -175,7 +175,7 @@ sum_of(int archive)
 {
     if( g_s.true_sums )
     {
-        struct Bytes const b = stored(0, archive);
+        struct ByteBuffer const b = stored(0, archive);
         int const sum = (int)RSCache_Crc32Buffer(b.data, (size_t)b.size);
 
         free(b.data);
@@ -238,7 +238,7 @@ answer_web(struct Line* l)
     };
     char path[64] = "";
     char head[96];
-    struct Bytes b = { 0 };
+    struct ByteBuffer b = { 0 };
     uint8_t sums[ARCHIVES * 4];
 
     l->ends = true;
@@ -257,7 +257,7 @@ answer_web(struct Line* l)
             b = stored(0, i);
     }
     if( strcmp(path, "crc") == 0 )
-        b = (struct Bytes){ memcpy(malloc(sizeof(sums)), sums, sizeof(sums)), sizeof(sums) };
+        b = (struct ByteBuffer){ memcpy(malloc(sizeof(sums)), sums, sizeof(sums)), sizeof(sums) };
     snprintf(
         head,
         sizeof(head),
@@ -295,7 +295,7 @@ hear_files(struct Line* l)
         g_s.asked[g_s.asked_count].file = file;
         g_s.asked[g_s.asked_count].at = 0;
         g_s.asked[g_s.asked_count].is = table == g_s.missing_table && file == g_s.missing_file
-                                            ? (struct Bytes){ 0 }
+                                            ? (struct ByteBuffer){ 0 }
                                             : stored(table, file);
         g_s.asked_count++;
         g_s.files_asked++;
@@ -444,7 +444,7 @@ start_server(void)
     g_s.files.socket = -1;
 }
 
-/* ---- FetchDat1 alone ---- */
+/* ---- CacheDownloadDat1 alone ---- */
 
 static struct ToriRS_IOItem
 read_of(
@@ -489,26 +489,26 @@ check_answer(
 
 static char const* g_keep_in = ""; /* a directory of the test's own */
 
-static struct FetchDat1*
+static struct CacheDownloadDat1*
 new_client(void)
 {
-    return FetchDat1_New(&(struct FetchDat1From){ .host = "127.0.0.1",
-                                                  .game_port = g_s.port[1],
-                                                  .web_port = g_s.port[0],
-                                                  .keep_in = g_keep_in });
+    return CacheDownloadDat1_New(&(struct CacheDownloadDat1Source){ .host = "127.0.0.1",
+                                                                    .game_port = g_s.port[1],
+                                                                    .web_port = g_s.port[0],
+                                                                    .keep_in = g_keep_in });
 }
 
 static void
 wait_for(
-    struct FetchDat1* f,
+    struct CacheDownloadDat1* f,
     struct ToriRS_IOItem* item)
 {
     uint64_t const until = PlatformWindow_Ticks64() + 40000;
 
-    while( !FetchDat1_AnswerItem(f, item) )
+    while( !CacheDownloadDat1_AnswerRead(f, item) )
     {
         serve();
-        FetchDat1_PumpDownload(f);
+        CacheDownloadDat1_PumpNetwork(f);
         CHECK(PlatformWindow_Ticks64() < until);
     }
 }
@@ -535,7 +535,7 @@ test_files(void)
         int file;
         bool has;
     } reads[SOME];
-    struct FetchDat1* const f = new_client();
+    struct CacheDownloadDat1* const f = new_client();
     uint64_t const until = PlatformWindow_Ticks64() + 60000;
     int count = 0;
     int left;
@@ -547,7 +547,7 @@ test_files(void)
         for( int i = 0; i < SOME / 4; i++ )
         {
             int const file = i * file_count(table) / (SOME / 4);
-            struct Bytes const b = stored(table, file);
+            struct ByteBuffer const b = stored(table, file);
             bool twice = false;
 
             for( int k = 0; k < count; k++ )
@@ -564,19 +564,19 @@ test_files(void)
     {
         int const i = (int)dice((uint32_t)count);
 
-        if( !reads[i].has && FetchDat1_AnswerItem(f, &reads[i].item) )
+        if( !reads[i].has && CacheDownloadDat1_AnswerRead(f, &reads[i].item) )
         {
             check_answer(&reads[i].item, reads[i].table, reads[i].file);
             reads[i].has = true;
             left--;
         }
         serve();
-        FetchDat1_PumpDownload(f);
+        CacheDownloadDat1_PumpNetwork(f);
         CHECK(PlatformWindow_Ticks64() < until);
     }
     CHECK(g_s.cuts > 0);
     CHECK(g_s.most_asked == AT_ONCE);
-    FetchDat1_Free(f);
+    CacheDownloadDat1_Free(f);
     printf(
         "ok   %d files, some pieces twice, %d cuts, never more than %d asked for\n",
         count,
@@ -589,7 +589,7 @@ test_files(void)
 static void
 test_archives(void)
 {
-    struct FetchDat1* const f = new_client();
+    struct CacheDownloadDat1* const f = new_client();
 
     for( int i = 1; i < ARCHIVES; i++ )
     {
@@ -604,16 +604,16 @@ test_archives(void)
     {
         struct ToriRS_IOItem item = read_of(0, i, 0);
 
-        CHECK(FetchDat1_AnswerItem(f, &item));
+        CHECK(CacheDownloadDat1_AnswerRead(f, &item));
         check_answer(&item, 0, i);
         CHECK(g_s.got[i] == 0);
     }
-    FetchDat1_Free(f);
+    CacheDownloadDat1_Free(f);
     printf("ok   the archives, each once\n");
 }
 
 static void
-check_sums(struct FetchDat1* f)
+check_sums(struct CacheDownloadDat1* f)
 {
     struct ToriRS_IOItem item = read_of(0, 0, 0);
     struct RSCache_Dat1DiskArchive* is;
@@ -635,7 +635,7 @@ check_sums(struct FetchDat1* f)
 static void
 test_new_sums(void)
 {
-    struct FetchDat1* const f = new_client();
+    struct CacheDownloadDat1* const f = new_client();
     struct ToriRS_IOItem item = read_of(0, 1, 0);
 
     check_sums(f);
@@ -644,14 +644,14 @@ test_new_sums(void)
     check_answer(&item, 0, 1);
     g_s.sum_of_sums++;
     check_sums(f);
-    FetchDat1_Free(f);
+    CacheDownloadDat1_Free(f);
     printf("ok   sums that change\n");
 }
 
 static void
 test_maps_and_missing(void)
 {
-    struct FetchDat1* const f = new_client();
+    struct CacheDownloadDat1* const f = new_client();
     struct ToriRS_IOItem ground = read_of(4, 50 << 8 | 50, TORIRS_IO_CACHE_DAT1_MAP_TERRAIN);
     struct ToriRS_IOItem locs = read_of(4, 50 << 8 | 50, TORIRS_IO_CACHE_DAT1_MAP_SCENERY);
     struct ToriRS_IOItem nowhere = read_of(4, 1 << 8 | 1, TORIRS_IO_CACHE_DAT1_MAP_TERRAIN);
@@ -674,7 +674,7 @@ test_maps_and_missing(void)
     wait_for(f, &gone);
     CHECK(!gone.data && gone.error_code != 0);
     g_s.missing_table = -1;
-    FetchDat1_Free(f);
+    CacheDownloadDat1_Free(f);
     printf("ok   maps by their square, and what is not there\n");
 }
 
@@ -690,7 +690,7 @@ enum
 static int
 read_some(void)
 {
-    struct FetchDat1* const f = new_client();
+    struct CacheDownloadDat1* const f = new_client();
 
     memset(g_s.got, 0, sizeof(g_s.got));
     g_s.files_asked = 0;
@@ -709,7 +709,7 @@ read_some(void)
         wait_for(f, &item);
         check_answer(&item, table, i);
     }
-    FetchDat1_Free(f);
+    CacheDownloadDat1_Free(f);
     return g_s.files_asked;
 }
 
@@ -854,14 +854,14 @@ start_game(
     g_pumps = pump;
     g_late_answer_count = 0;
     g_s.files_asked = 0;
-    CHECK(PlatformConfig_Read(&g_config, 5, argv));
+    CHECK(PlatformConfig_ReadCommandLine(&g_config, 5, argv));
     g_px = PlatformX_Open(&g_config);
     CHECK(g_px);
     core = GameCore_New(&g_config.game, PlatformX_GetHost(g_px));
     while( core->starting )
     {
         uint64_t const began = PlatformX_CollectInput(
-            g_px, GameCore_CommandBus(core), GameCore_Network(core), GameCore_Cycle(core));
+            g_px, GameCore_CommandBus(core), GameCore_GetNetwork(core), GameCore_GetCycle(core));
 
         serve();
         run_frame(core, began, began + 20000);
@@ -870,7 +870,7 @@ start_game(
     }
     is.files_asked = g_s.files_asked;
     for( int place = 0; place < 20000; place++ )
-        is.components += Configs_ComponentNumber(core->configs, place) >> 16;
+        is.components += Configs_TranslateComponentId(core->configs, place) >> 16;
     for( int id = 0; id < 1000; id++ )
         is.sequences += Configs_Seq(core->configs, id)->info.frame_count * (id + 1);
     free_game(core);

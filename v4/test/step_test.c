@@ -87,7 +87,7 @@ settle(struct GameCore* core)
 {
     uint64_t at = g_now;
 
-    while( GameCoreScheduler_Count(core->scheduler) > 0 || GameCore_Picture(core) )
+    while( GameCoreScheduler_CountTasks(core->scheduler) > 0 || GameCore_GetPicture(core) )
     {
         frame(core, at);
         at += 20000;
@@ -131,9 +131,9 @@ says_step(
     g_now += (uint64_t)self->lasts_us;
     strncat(g_log, &self->what, 1);
     if( self->then )
-        Strand_Post(self->core->main, says(self->core, self->then, 0, 0, 0));
+        Strand_PostTask(self->core->main_strand, says(self->core, self->then, 0, 0, 0));
     if( self->percent )
-        GameCore_SetLoading(self->core, self->percent);
+        GameCore_SetLoadingPercent(self->core, self->percent);
     PT_END(&self->pt);
 }
 
@@ -173,10 +173,10 @@ steps_of(
     struct GameCore* core,
     uint64_t at_us)
 {
-    uint64_t const before = core->steps;
+    uint64_t const before = core->step_count;
 
     frame(core, at_us);
-    return (int)(core->steps - before);
+    return (int)(core->step_count - before);
 }
 
 static void
@@ -188,7 +188,7 @@ test_steps(void)
     int n;
 
     frame(core, at);
-    CHECK(core->steps == 0, "the first frame has no time behind it");
+    CHECK(core->step_count == 0, "the first frame has no time behind it");
     CHECK(steps_of(core, at += 20000) == 1, "20 ms: one step");
     CHECK(steps_of(core, at += 7000) == 0, "7 ms: none");
     CHECK(steps_of(core, at += 13000) == 1, "13 more: one");
@@ -213,7 +213,7 @@ test_between(void)
     uint64_t longest = 0;
     int pictures = 0;
 
-    core->config.most_fps = 20;
+    core->config.max_fps = 20;
     frame(core, at);
     for( pictures = 0; pictures < 100; pictures++ )
     {
@@ -225,24 +225,25 @@ test_between(void)
         while( GameCore_NextStepUs(core) + 3000 < next )
         {
             uint64_t const step = GameCore_NextStepUs(core);
-            uint64_t const steps = core->steps;
+            uint64_t const steps = core->step_count;
 
             longest = step - before > longest ? step - before : longest;
             before = step;
             g_now = step;
-            GameCore_StepLongFrame(core, step);
-            CHECK(core->steps == steps + 1, "one step at a time");
+            GameCore_RunStepsBetweenFrames(core, step);
+            CHECK(core->step_count == steps + 1, "one step at a time");
         }
         longest = next - before > longest ? next - before : longest;
         at = next;
     }
-    CHECK(core->steps >= 248 && core->steps <= 250, "5 s: %d steps", (int)core->steps);
+    CHECK(
+        core->step_count >= 248 && core->step_count <= 250, "5 s: %d steps", (int)core->step_count);
     CHECK(longest <= 20000, "never %d us without a look at the server", (int)longest);
     CHECK(
-        core->timing.long_frame_steps > 100,
+        core->timing.steps_between_frames > 100,
         "%u of them between two pictures",
-        core->timing.long_frame_steps);
-    core->config.most_fps = 50;
+        core->timing.steps_between_frames);
+    core->config.max_fps = 50;
     frame(core, at);
     CHECK(GameCore_NextStepUs(core) == UINT64_MAX, "50 pictures a second: each step has its own");
     free_game(core);
@@ -255,8 +256,8 @@ test_order(void)
     uint64_t at = settle(core);
 
     g_log[0] = '\0';
-    Strand_Post(core->main, says(core, 'a', 'b', 0, 0));
-    GameCoreScheduler_Start(core->scheduler, says(core, 'c', 'd', 40, 0));
+    Strand_PostTask(core->main_strand, says(core, 'a', 'b', 0, 0));
+    GameCoreScheduler_StartTask(core->scheduler, says(core, 'c', 'd', 40, 0));
     g_now = at;
     run_step(core, at, at + 20000);
     CHECK(
@@ -265,7 +266,7 @@ test_order(void)
         "strand: %s",
         g_log);
     CHECK(
-        GameCore_Picture(core) && GameCore_Picture(core)->loading_percent == 40,
+        GameCore_GetPicture(core) && GameCore_GetPicture(core)->loading_percent == 40,
         "and what it changed is in this picture");
     end_frame(core, at + 20000);
 
@@ -274,17 +275,17 @@ test_order(void)
     g_log[0] = '\0';
     for( int i = 0; i < 2; i++, at += 40000 )
     {
-        GameCoreScheduler_Start(core->scheduler, says(core, 'x', 0, 0, 30000));
+        GameCoreScheduler_StartTask(core->scheduler, says(core, 'x', 0, 0, 30000));
         frame(core, at);
     }
     CHECK(strcmp(g_log, "xx") == 0, "pieces of 30 ms have their turns: %s", g_log);
     CHECK(
-        core->timing.late == 2 && core->timing.longest_us == 30000,
+        core->timing.late_frames == 2 && core->timing.longest_frame_us == 30000,
         "and those frames are counted: %u late, %llu us",
-        core->timing.late,
-        (unsigned long long)core->timing.longest_us);
+        core->timing.late_frames,
+        (unsigned long long)core->timing.longest_frame_us);
     g_log[0] = '\0';
-    GameCoreScheduler_Start(core->scheduler, says(core, 'y', 0, 0, 30000));
+    GameCoreScheduler_StartTask(core->scheduler, says(core, 'y', 0, 0, 30000));
     frame(core, at); /* in which it says what its piece is */
     g_now = at += 20000;
     run_step(core, at, at + 20000);
@@ -315,19 +316,19 @@ test_picture(void)
         int percent;
 
         frame(core, at);
-        if( !core->starting && !GameCore_Picture(core) )
+        if( !core->starting && !GameCore_GetPicture(core) )
         {
             last = -1; /* the full bar stands until the title is there */
             break;
         }
-        if( !GameCore_Picture(core) )
+        if( !GameCore_GetPicture(core) )
             CHECK(false, "startup: a picture in every frame");
-        percent = GameCore_Picture(core)->loading_percent;
+        percent = GameCore_GetPicture(core)->loading_percent;
         if( percent >= 0 && percent < last )
             CHECK(false, "startup: the bar goes back from %d to %d", last, percent);
         values += percent > last;
         last = percent;
-        words = GameCore_Picture(core)->loading_words;
+        words = GameCore_GetPicture(core)->loading_text;
         for( int i = 0; i < 3 && percent >= 0 && words; i++ )
             said[i] |= strncmp(words, k_words[i], strlen(k_words[i])) == 0;
     }
@@ -344,26 +345,26 @@ test_picture(void)
         "startup: %d frames, a picture in each; the bar goes on %d times, never back, and is gone",
         frames,
         values);
-    CHECK(!core->starting && core->steps > 0, "and the game goes on");
+    CHECK(!core->starting && core->step_count > 0, "and the game goes on");
     CHECK(has_rules_of_revision(core), "by the rules of its revision, the camera's too");
     /* The title screen is there after some more. */
-    for( int i = 0; i < 100 && (!Title_IsShown(&core->title) || GameCore_Picture(core));
+    for( int i = 0; i < 100 && (!Title_IsShown(&core->title) || GameCore_GetPicture(core));
          i++, at += 20000 )
         frame(core, at);
     CHECK(Title_IsShown(&core->title), "the title is there");
     CHECK(core->title_fire, "its fires burn: a picture every 35 ms");
-    GameCore_PutOutTitleFire(core);
+    GameCore_FreeTitleFire(core);
     frame(core, at += 20000);
     frame(core, at += 20000);
-    CHECK(!GameCore_Picture(core), "with nothing new to draw");
+    CHECK(!GameCore_GetPicture(core), "with nothing new to draw");
     at += 20000;
     CmdBus_Push(GameCore_CommandBus(core), TORIRS_CMD_WINDOW_RESIZE, &size, sizeof(size));
     frame(core, at);
     CHECK(
-        GameCore_Picture(core) && GameCore_Picture(core)->width == 800,
+        GameCore_GetPicture(core) && GameCore_GetPicture(core)->width == 800,
         "the window has another size: a picture");
     frame(core, at + 20000);
-    CHECK(!GameCore_Picture(core), "nothing has changed: none");
+    CHECK(!GameCore_GetPicture(core), "nothing has changed: none");
     free_game(core);
 }
 
@@ -381,7 +382,7 @@ locked_run(
     g_log[0] = '\0';
     g_clock_reads = 0;
     for( int i = 0; i < 9; i++ )
-        GameCoreScheduler_Start(core->scheduler, says(core, (char)('1' + i), 'm', 0, 7000));
+        GameCoreScheduler_StartTask(core->scheduler, says(core, (char)('1' + i), 'm', 0, 7000));
     for( int i = 0; i < 30; i++, at += frame_us )
     {
         size_t const used = strlen(out);
@@ -392,8 +393,8 @@ locked_run(
             size - used,
             "%s/%llu/%d ",
             g_log,
-            (unsigned long long)core->steps,
-            GameCore_Picture(core) ? GameCore_Picture(core)->loading_percent : -2);
+            (unsigned long long)core->step_count,
+            GameCore_GetPicture(core) ? GameCore_GetPicture(core)->loading_percent : -2);
         g_log[0] = '\0';
     }
     free_game(core);
@@ -432,7 +433,7 @@ main(void)
         return 1;
     RSCache_Dat2DiskSetProfile(disk, &profile);
     g_px = PlatformX_IO_New();
-    g_host.store = g_px;
+    g_host.v3_io = g_px;
     PlatformX_IO_InitDat2Disk(g_px, disk);
     before = (long long)ToriMem_LiveTotal();
     g_revision = load_revision("manifests/manifest_osrs243_replay.ini");

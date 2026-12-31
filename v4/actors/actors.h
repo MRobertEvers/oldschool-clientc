@@ -10,8 +10,8 @@
  *
  *     Actors_BeginNpcs(a, w, rules, view, ops, count);
  *     while( Actors_NextQuestion(a, &question) )     what the cache and the varps say of a type
- *         Actors_Answer(a, &answer);
- *     Actors_Apply(a);                               World is as the packet says
+ *         Actors_SetAnswer(a, &answer);
+ *     Actors_ApplyPacket(a);                               World is as the packet says
  *     while( Actors_NextNote(a, &note) )             what somebody else may want to know
  *         ...
  *
@@ -60,7 +60,7 @@ struct ActorQuestion
 struct ActorAnswer
 {
     int shown;                   /* -1: he is not to be seen */
-    struct RS_EntityNpcType npc; /* its strings are read by Actors_Apply */
+    struct RS_EntityNpcType npc; /* its strings are read by Actors_ApplyPacket */
     int duration;
     int policy; /* v3's WORLD_HITMARK_POLICY_* */
 };
@@ -98,7 +98,7 @@ Actors_New(void);
 void
 Actors_Free(struct Actors* a); /* NULL is fine */
 
-/* `ops` are read until Actors_Apply is through. */
+/* `ops` are read until Actors_ApplyPacket is through. */
 void
 Actors_BeginPlayers(
     struct Actors* a,
@@ -120,11 +120,11 @@ Actors_NextQuestion(
     struct ActorQuestion* out);
 /* To the last one that was asked. */
 void
-Actors_Answer(
+Actors_SetAnswer(
     struct Actors* a,
     struct ActorAnswer const* answer);
 void
-Actors_Apply(struct Actors* a);
+Actors_ApplyPacket(struct Actors* a);
 /* What it points at is good until the next one is taken. False: that was all. */
 bool
 Actors_NextNote(

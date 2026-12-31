@@ -54,30 +54,30 @@ static uint64_t g_late; /* cycles */
 static bool g_in_game;
 /* Read already, and not told. Not the map alone: every model and sprite that is wanted meanwhile
  * is late too. */
-#define LATE_MOST 16384
+#define MAX_CYCLES_LATE 16384
 static struct
 {
     int number;
     uint64_t due;
-} g_told_later[LATE_MOST];
+} g_told_later[MAX_CYCLES_LATE];
 static int g_later;
 static int g_late_reads;
 
 static void
 pump(struct IoQueue* io)
 {
-    static struct ToriRS_IOItem* asked[LATE_MOST];
+    static struct ToriRS_IOItem* asked[MAX_CYCLES_LATE];
     int count = 0;
 
-    for( struct ToriRS_IOItem* item = NULL; (item = IoQueue_Next(io, item)); )
+    for( struct ToriRS_IOItem* item = NULL; (item = IoQueue_NextRequest(io, item)); )
     {
-        CHECK(count < LATE_MOST);
+        CHECK(count < MAX_CYCLES_LATE);
         asked[count++] = item;
     }
     PlatformX_PumpIO(g_px, io);
     for( int i = 0; g_late > 0 && g_in_game && i < count; i++ )
     {
-        CHECK(g_later < LATE_MOST);
+        CHECK(g_later < MAX_CYCLES_LATE);
         asked[i]->pending = 1 + g_late_reads++;
         g_told_later[g_later].number = asked[i]->pending;
         g_told_later[g_later++].due = g_cycle + g_late;
@@ -94,8 +94,9 @@ tell_reads(void)
 
     for( int i = 0; i < g_later; i++ )
     {
-        struct ToriRS_IOItem* const item =
-            g_told_later[i].due > g_cycle ? NULL : IoQueue_Find(g_io, g_told_later[i].number);
+        struct ToriRS_IOItem* const item = g_told_later[i].due > g_cycle
+                                               ? NULL
+                                               : IoQueue_FindRequest(g_io, g_told_later[i].number);
 
         if( g_told_later[i].due > g_cycle )
             g_told_later[kept++] = g_told_later[i];
@@ -342,7 +343,7 @@ static bool
 is_whole(struct GameWorld const* w)
 {
     for( int view = 0; view < WORLDVIEW_MAX; view++ )
-        if( WorldviewRegistry_IsLive(&w->views, view) && GameWorld_RequestedMap(w, view) )
+        if( WorldviewRegistry_IsLive(&w->views, view) && GameWorld_GetRequestedMap(w, view) )
             return false;
     return true;
 }
@@ -352,7 +353,7 @@ see(struct GameCore* core)
 {
     struct GameWorld const* const w = core->world;
     struct Digest digest = { 0 };
-    struct Tick t = { .cycle = core->steps, .whole = is_whole(w) };
+    struct Tick t = { .cycle = core->step_count, .whole = is_whole(w) };
 
     if( !t.whole )
         return t;
@@ -378,15 +379,15 @@ see(struct GameCore* core)
 
 static int
 count_look(
-    struct Looks const* looks,
+    struct EntityModels const* looks,
     int entity)
 {
-    return entity > 0 && Looks_Find(looks, entity) ? 1 : 0;
+    return entity > 0 && EntityModels_FindModel(looks, entity) ? 1 : 0;
 }
 
 static int
 count_worn(
-    struct Looks const* looks,
+    struct EntityModels const* looks,
     struct WorldEntityFacet_EntitySpotanims const* worn)
 {
     int count = 0;
@@ -400,7 +401,7 @@ count_worn(
 static void
 check_looks(struct GameWorld const* w)
 {
-    struct Looks const* const looks = &w->looks;
+    struct EntityModels const* const looks = &w->entity_models;
     int count = 0;
 
 #define COUNT(pool, type) EACH(pool, type, it) count += count_look(looks, it->element_id);
@@ -470,7 +471,8 @@ count_unwanted(
     for( int view = 0; view < WORLDVIEW_MAX; view++ )
     {
         /* One that has ended has none: so has a boat that has sunk, and then nothing is wanted. */
-        uint64_t const now = core->world_windows[view] ? core->maps.views[view].number + 1 : 0;
+        uint64_t const now =
+            core->map_tasks[view] ? core->map_loading.views[view].request_number + 1 : 0;
 
         count += was[view] && now && was[view] != now;
         was[view] = now;
@@ -484,7 +486,7 @@ deck_is_late(struct GameCore const* core)
 {
     for( int view = 1; view < WORLDVIEW_MAX; view++ )
         if( WorldviewRegistry_IsLive(&core->world->views, view) &&
-            GameWorld_RequestedMap(core->world, view) )
+            GameWorld_GetRequestedMap(core->world, view) )
             return true;
     return false;
 }
@@ -496,19 +498,19 @@ leave(
     struct GameCore* core,
     uint64_t now)
 {
-    GameCore_ClearWorld(core);
+    GameCore_ResetWorld(core);
     /* Longer while sprites and models come, that may ask for more when they are read. */
     for( uint64_t i = 0; i < g_late + 100 || (g_later > 0 && i < 100 * (g_late + 100));
          i++, now += 20000 )
     {
-        g_cycle = core->steps;
+        g_cycle = core->step_count;
         tell_reads();
         run_frame(core, now, now + 20000);
         CHECK(!GameWorld_HasMap(core->world, WORLDVIEW_ROOT));
-        CHECK(!GameWorld_RequestedMap(core->world, WORLDVIEW_ROOT));
+        CHECK(!GameWorld_GetRequestedMap(core->world, WORLDVIEW_ROOT));
     }
     CHECK(g_later == 0);
-    CHECK(core->world->looks.used == 0);
+    CHECK(core->world->entity_models.used == 0);
 }
 
 enum Ending
@@ -536,13 +538,13 @@ play(
     uint64_t began = 0;
     intptr_t bytes = ToriMem_Scene()->live_bytes;
 
-    CHECK(PlatformConfig_Read(&config, (int)(sizeof(argv) / sizeof(argv[0])), argv));
+    CHECK(PlatformConfig_ReadCommandLine(&config, (int)(sizeof(argv) / sizeof(argv[0])), argv));
     px = PlatformX_Open(&config);
     CHECK(px);
     g_px = px;
     host = (struct GameHost){ .now_us = PlatformX_GetHost(px)->now_us,
                               .user = PlatformX_GetHost(px)->user,
-                              .store = PlatformX_GetHost(px)->store };
+                              .v3_io = PlatformX_GetHost(px)->v3_io };
     g_late = late;
     g_later = 0;
     g_late_reads = 0;
@@ -551,13 +553,13 @@ play(
     while( PlatformX_IsRunning(px) )
     {
         began = PlatformX_CollectInput(
-            px, GameCore_CommandBus(core), GameCore_Network(core), GameCore_Cycle(core));
-        g_cycle = core->steps;
+            px, GameCore_CommandBus(core), GameCore_GetNetwork(core), GameCore_GetCycle(core));
+        g_cycle = core->step_count;
         g_in_game = Session_IsInGame(core->session);
         tell_reads();
         run_step(core, began, began + 20000);
         /* All that came in this cycle is done in it. */
-        CHECK(Strand_Count(core->main) == 0);
+        CHECK(Strand_CountTasks(core->main_strand) == 0);
         if( GameCore_ServerTickCount(core) > run.count )
         {
             if( ++run.count >= run.cap )
@@ -574,14 +576,15 @@ play(
             check_looks(core->world);
         }
         run.waited += !is_whole(core->world);
-        run.kept_most =
-            core->maps.packet_count > run.kept_most ? core->maps.packet_count : run.kept_most;
+        run.kept_most = core->map_loading.packet_count > run.kept_most
+                            ? core->map_loading.packet_count
+                            : run.kept_most;
         run.unwanted += count_unwanted(core, was);
         end_frame(core, began + 20000);
         if( g_later > 0 && (ending == SINKS_AT_A_LATE_DECK
                                 ? deck_is_late(core)
                                 : ending != ENDS_WITH_THE_RECORDING &&
-                                      GameWorld_RequestedMap(core->world, WORLDVIEW_ROOT)) )
+                                      GameWorld_GetRequestedMap(core->world, WORLDVIEW_ROOT)) )
             break;
     }
     run.late_reads = g_late_reads;

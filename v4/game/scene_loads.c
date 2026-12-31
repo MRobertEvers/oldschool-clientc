@@ -86,24 +86,24 @@ static bool
 needs_skeletal_curves(struct Task_SceneLoad const* self)
 {
     struct ToriDraw_Animation const* const animation =
-        ToriDraw_SceneAnimationGet(Scene_ToriDraw(self->scene), self->request.cache_id);
+        ToriDraw_SceneAnimationGet(Scene_GetToriDrawScene(self->scene), self->request.cache_id);
 
     return animation && animation->is_skeletal;
 }
 
 /* v3's loader of the curves takes what they are listed in from its App's table of loads. */
 static bool
-has_curves_listing(struct Task_SceneLoad const* self)
+has_curves_table(struct Task_SceneLoad const* self)
 {
     return dat2_buildcache_reference_table_has(
         (struct Dat2BuildCache*)self->records, RSCACHE_DAT2_TABLE_ANIMAYAS);
 }
 
 static void
-keep_curves_listing(struct Task_SceneLoad* self)
+store_curves_table(struct Task_SceneLoad* self)
 {
     struct RSCache_ReferenceTable* const listing =
-        has_curves_listing(self) ? NULL : StoreRead_TakeListing(&self->read);
+        has_curves_table(self) ? NULL : StoreRead_TakeListing(&self->read);
 
     if( listing )
         dat2_buildcache_reference_table_add(
@@ -120,13 +120,13 @@ fill_scene_asset(struct Task_SceneLoad* self)
     if( !self->request.recipe && !is_song(self) )
         self->is_made = SceneLoads_ConvertAsset(
             self->records,
-            Scene_ToriDraw(self->scene),
+            Scene_GetToriDrawScene(self->scene),
             self->request.kind,
             self->request.cache_id,
             &self->made);
     if( !self->is_made )
         return false;
-    is_filled = Scene_FillAsset(self->scene, self->request.id, &self->made);
+    is_filled = Scene_SetAssetData(self->scene, self->request.id, &self->made);
     self->made.song = NULL;
     return !is_filled;
 }
@@ -143,7 +143,7 @@ load_step(
     if( self->request.recipe )
         TASK_AWAIT_TASK(
             self,
-            CreateTask_BuildBody(
+            CreateTask_BuildModel(
                 self->scene, records, &self->request, &self->made, &self->is_made));
     else if( is_song(self) )
     {
@@ -158,17 +158,18 @@ load_step(
     {
         TASK_AWAIT_TASK_IF(
             self,
-            CreateTask_SequenceLoad(records, Scene_ToriDraw(self->scene), self->request.cache_id));
-        if( needs_skeletal_curves(self) && !has_curves_listing(self) )
+            CreateTask_SequenceLoad(
+                records, Scene_GetToriDrawScene(self->scene), self->request.cache_id));
+        if( needs_skeletal_curves(self) && !has_curves_table(self) )
         {
             TASK_AWAIT_STORE_LISTING(self, records, &self->read, RSCACHE_DAT2_TABLE_ANIMAYAS);
-            keep_curves_listing(self);
+            store_curves_table(self);
         }
-        if( needs_skeletal_curves(self) && has_curves_listing(self) )
+        if( needs_skeletal_curves(self) && has_curves_table(self) )
             TASK_AWAIT_TASK_IF(
                 self,
                 CreateTask_SkeletalLoad(
-                    records, Scene_ToriDraw(self->scene), self->request.cache_id));
+                    records, Scene_GetToriDrawScene(self->scene), self->request.cache_id));
     }
     else
         do /* again when the store was trimmed before this one's turn */

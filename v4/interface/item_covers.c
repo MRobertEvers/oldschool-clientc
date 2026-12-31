@@ -1,5 +1,5 @@
-/* Which icons are hidden under a plugin's (interface_own.h, struct ItemCovers). */
-#include "interface/interface_own.h"
+/* Which icons are hidden under a plugin's (interface_internal.h, struct ItemCovers). */
+#include "interface/interface_internal.h"
 #include "mem/torirs_mem.h"
 
 #include <assert.h>
@@ -7,7 +7,7 @@
 
 /* 0: none. */
 static int
-first_row(
+find_first_row(
     struct ItemCovers const* covers,
     int32_t node)
 {
@@ -16,12 +16,12 @@ first_row(
 }
 
 void
-ItemCovers_DropNode(
+ItemCovers_RemoveNode(
     struct Interface* ui,
     int32_t node)
 {
-    struct ItemCovers* const covers = &ui->covers;
-    int next = first_row(covers, node);
+    struct ItemCovers* const covers = &ui->item_covers;
+    int next = find_first_row(covers, node);
 
     if( !next )
         return;
@@ -37,12 +37,12 @@ ItemCovers_DropNode(
 }
 
 static void
-drop_one(
+remove_cover(
     struct ItemCovers* covers,
     int32_t node,
     uint64_t owner)
 {
-    int* link = first_row(covers, node) ? &covers->first[node] : NULL;
+    int* link = find_first_row(covers, node) ? &covers->first[node] : NULL;
 
     while( link && *link )
     {
@@ -61,33 +61,33 @@ drop_one(
 }
 
 void
-ItemCovers_DropOwner(
+ItemCovers_RemoveOwner(
     struct Interface* ui,
     int32_t node,
     uint64_t owner)
 {
-    struct ItemCovers* const covers = &ui->covers;
+    struct ItemCovers* const covers = &ui->item_covers;
 
     assert(owner);
     if( node >= 0 )
-        drop_one(covers, node, owner);
+        remove_cover(covers, node, owner);
     else
         for( int i = 0; i < covers->count; i++ )
             if( covers->rows[i].owner == owner )
-                drop_one(covers, covers->rows[i].node.index, owner);
+                remove_cover(covers, covers->rows[i].node.index, owner);
 }
 
 void
-ItemCovers_DropGone(struct Interface* ui)
+ItemCovers_RemoveStale(struct Interface* ui)
 {
-    for( int i = 0; i < ui->covers.count; i++ )
-        if( ui->covers.rows[i].node.incarnation &&
-            UITree_ResolveRef(ui->tree, ui->covers.rows[i].node) < 0 )
-            ItemCovers_DropNode(ui, ui->covers.rows[i].node.index);
+    for( int i = 0; i < ui->item_covers.count; i++ )
+        if( ui->item_covers.rows[i].node.incarnation &&
+            UITree_ResolveRef(ui->tree, ui->item_covers.rows[i].node) < 0 )
+            ItemCovers_RemoveNode(ui, ui->item_covers.rows[i].node.index);
 }
 
 static int
-new_row(struct ItemCovers* covers)
+allocate_row(struct ItemCovers* covers)
 {
     int const row = covers->free;
 
@@ -107,7 +107,7 @@ new_row(struct ItemCovers* covers)
 }
 
 static void
-make_room(
+reserve_nodes(
     struct ItemCovers* covers,
     int places)
 {
@@ -124,21 +124,21 @@ make_room(
 }
 
 void
-ItemCovers_Note(
+ItemCovers_AddCover(
     struct Interface* ui,
     int32_t node,
     uint64_t owner,
     int icon,
     int shown)
 {
-    struct ItemCovers* const covers = &ui->covers;
+    struct ItemCovers* const covers = &ui->item_covers;
     struct UITreeNodeRef const ref = UITree_RefAt(ui->tree, node);
-    int row = first_row(covers, node);
+    int row = find_first_row(covers, node);
 
     assert(owner);
     if( row && covers->rows[row - 1].node.incarnation != ref.incarnation )
     {
-        ItemCovers_DropNode(ui, node); /* another node was there */
+        ItemCovers_RemoveNode(ui, node); /* another node was there */
         row = 0;
     }
     if( row )
@@ -147,8 +147,8 @@ ItemCovers_Note(
         row = covers->rows[row - 1].next;
     if( !row )
     {
-        make_room(covers, (int)ui->tree->component_capacity);
-        row = new_row(covers);
+        reserve_nodes(covers, (int)ui->tree->component_capacity);
+        row = allocate_row(covers);
         covers->rows[row - 1] = (struct ItemCover){ ref, owner, icon, shown, covers->first[node] };
         covers->first[node] = row;
     }

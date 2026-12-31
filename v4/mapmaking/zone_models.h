@@ -9,8 +9,8 @@
 
 struct ToriDraw_Scene;
 
-/* The next model in the bytes; kind NONE: that one has none. The caller's. What many share is kept
- * in the stores of `scene`. */
+/* Reads the next model of a zone. Kind NONE: the loc has no model. The caller owns it; what
+ * several models share is kept in the stores of `scene`. */
 struct ToriDraw_ModelHandle
 ZoneModels_ReadNext(
     struct ToriDraw_WireIn* in,

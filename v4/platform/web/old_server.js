@@ -1,5 +1,5 @@
 /*
- * A server of 2004 (LostCity's): where its files are for a page. The desktop's is fetch_dat1.c.
+ * A server of 2004 (LostCity's): where its files are for a page. The desktop's is cache_download_dat1.c.
  *
  *     the archives (the title, the types, the interfaces ...) by HTTP, from its web port. A page may
  *     only read them there if it comes from there too, so they are asked for beside the page, under

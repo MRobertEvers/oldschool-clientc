@@ -26,17 +26,18 @@ struct RendererRun
     struct Renderer const* renderer; /* NULL: none runs */
     void* self;                      /* its own */
     struct SceneCommands* commands;  /* GameHost.renderer_commands: Scene writes, this reads */
-    uint32_t begin; /* the last SCENE_BEGIN that it has read. 0: none yet, so whatever comes before
-                       one is not for it */
-    struct Renderer const* usual; /* "Default" in the settings */
-    bool named;                   /* on the command line: a saved choice is not followed */
-    bool low_memory;              /* PlatformConfig */
-    bool gives_up; /* it has failed, and is changed for the software renderer at the next switch */
-    int refused; /* the choice that could not be had. It is not tried again until there is another.
-                    0: none */
+    uint32_t reset_number; /* the last SCENE_RESET that it has read. 0: none yet, so whatever comes
+                       before one is not for it */
+    struct Renderer const* default_renderer; /* "Default" in the settings */
+    bool is_forced;  /* on the command line: a saved choice is not followed */
+    bool low_memory; /* PlatformConfig */
+    bool
+        has_failed; /* it has failed, and is changed for the software renderer at the next switch */
+    int rejected_choice; /* the choice that could not be had. It is not tried again until there is
+                    another. 0: none */
 };
 
-/* Opens `window` too. False: there is no picture on this machine at all. */
+/* Opens the window and starts the first renderer. False: this machine can show no picture. */
 bool
 RendererRun_Open(
     struct RendererRun* run,
@@ -49,36 +50,36 @@ RendererRun_Close(struct RendererRun* run); /* nothing runs: fine */
  * uploads and before a picture, and also when nothing is drawn. */
 void
 RendererRun_ReadCommands(struct RendererRun* run);
-/* False: it knows nothing of the scene yet. Until then only a loading picture can be drawn. */
+/* It has read SCENE_RESET. Before that only a loading screen can be drawn. */
 bool
-RendererRun_KnowsScene(struct RendererRun const* run);
-/* Does the uploads that are in the queue. */
+RendererRun_HasScene(struct RendererRun const* run);
+/* Carries out the upload requests in the queue. */
 void
 RendererRun_DoUploads(
     struct RendererRun* run,
     struct IoQueue* io);
 
-/* Between two frames: the player's choice (device option 36: 0, the usual one; else v3's
- * ToriRS_RendererKind + 1; -1, none yet), and one that has lost its GPU is started anew. True:
- * another one runs now, which knows nothing of the scene yet. */
+/* Between two frames: starts the renderer of this choice (device option 36: 0 default, else v3's
+ * ToriRS_RendererKind + 1, -1 none yet), or starts one again that has lost its GPU. True: another
+ * one runs now, and knows nothing of the scene. */
 bool
-RendererRun_Switch(
+RendererRun_ApplyChoice(
     struct RendererRun* run,
     int choice,
     int width,
     int height);
-/* The one that runs has failed, though it may not know: the software renderer takes its place at
- * the next RendererRun_Switch, as if the choice could not be had. */
+/* The page or a check has found that this renderer does not work: the software renderer replaces
+ * it at the next RendererRun_ApplyChoice. */
 void
-RendererRun_GiveUp(struct RendererRun* run);
-/* What the game has to know of it. */
+RendererRun_MarkFailed(struct RendererRun* run);
+/* What the game has to know of the renderer. */
 void
-RendererRun_FillFeatures(
+RendererRun_GetFeatures(
     struct RendererRun const* run,
     struct RendererFeatures* out);
 
 /* NULL: this system has none of that name. */
 struct Renderer const*
-Renderer_Find(char const* name);
+Renderer_FindByName(char const* name);
 
 #endif

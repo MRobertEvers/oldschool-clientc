@@ -11,8 +11,8 @@
 #include "game/rs_attack_option.h"
 #include "game/rs_cs2_host.h"
 #include "game/world_changes.h"
-#include "interface/cells.h"
 #include "interface/interface.h"
+#include "interface/item_cells.h"
 #include "interface/nodes.h"
 #include "mem/torirs_mem_libs.h"
 #include "painters/painters.h"
@@ -67,7 +67,7 @@ point_at(
     int y)
 {
     LibToriRS_Input_PushMouseMove(core->device.input, x, y);
-    GameCore_Pick(core);
+    GameCore_PickUnderPointer(core);
 }
 
 static unsigned long long
@@ -90,8 +90,8 @@ far_of(
     int x,
     int z)
 {
-    int const dx = x - (core->picture.frame.cam_x >> 7);
-    int const dz = z - (core->picture.frame.cam_z >> 7);
+    int const dx = x - (core->picture.v3_frame.cam_x >> 7);
+    int const dz = z - (core->picture.v3_frame.cam_z >> 7);
 
     return dx * dx + dz * dz;
 }
@@ -111,7 +111,7 @@ check_picks(
     struct GameCore* core,
     struct Counts* counts)
 {
-    struct Picked const* const picked = &core->pointer.picked;
+    struct PointerPicks const* const picked = &core->pointer.picked;
     struct World_Picked const* ground = NULL;
     int view;
 
@@ -158,7 +158,7 @@ check_picks(
 static void
 test_picks(struct GameCore* core)
 {
-    struct UITreeEmitDesc const view = core->picture.view;
+    struct UITreeEmitDesc const view = core->picture.world_entry;
     unsigned long long const locs = sum_of_locs(core);
     struct Counts counts = { 0 };
     uint64_t took = 0;
@@ -205,8 +205,8 @@ by_number(
 static void
 test_no_order(struct GameCore* core)
 {
-    struct UITreeEmitDesc const view = core->picture.view;
-    struct PaintersBuffer* const list = core->listed;
+    struct UITreeEmitDesc const view = core->picture.world_entry;
+    struct PaintersBuffer* const list = core->world_paint_order;
     int compared = 0;
 
     for( int y = view.y + 5; y < view.y + view.h; y += STRIDE * 3 )
@@ -229,9 +229,9 @@ test_no_order(struct GameCore* core)
                 list->commands[i] = list->commands[list->command_count - 1 - i];
                 list->commands[list->command_count - 1 - i] = one;
             }
-            core->features.renderer.tests_depth = true;
+            core->features.renderer.has_depth_test = true;
             point_at(core, x, y);
-            core->features.renderer.tests_depth = false;
+            core->features.renderer.has_depth_test = false;
             for( int i = 0; i < list->command_count / 2; i++ )
             {
                 struct PaintersElementCommand const one = list->commands[i];
@@ -288,7 +288,7 @@ find_ground(
     int* x,
     int* y)
 {
-    struct UITreeEmitDesc const view = core->picture.view;
+    struct UITreeEmitDesc const view = core->picture.world_entry;
 
     for( *y = view.y + view.h / 2; *y < view.y + view.h; *y += STRIDE )
         for( *x = view.x + 20; *x < view.x + view.w; *x += STRIDE )
@@ -452,7 +452,7 @@ test_unseen_item(
 {
     struct World* const world = core->world->root;
     struct PktObjAdd const item = { .obj_id = 526, .count = 1 };
-    struct Picked const* const picked = &core->pointer.picked;
+    struct PointerPicks const* const picked = &core->pointer.picked;
     int before = 0;
     int after = 0;
     int x;
@@ -466,7 +466,7 @@ test_unseen_item(
         (struct GameWorldTile){ .view = WORLDVIEW_ROOT,
                                 .x = world->_base_tile_x + picked->tile.hover_tile_x,
                                 .z = world->_base_tile_z + picked->tile.hover_tile_z,
-                                .level = GameWorld_PlayerFloor(core->world) },
+                                .level = GameWorld_GetPlayerLevel(core->world) },
         &item,
         0);
     point_at(core, x, y);
@@ -481,7 +481,7 @@ test_unseen_item(
 static unsigned long long
 sum_of_interface(struct GameCore* core)
 {
-    struct UITreeEmitBuffer const* const list = core->picture.interface;
+    struct UITreeEmitBuffer const* const list = core->picture.interface_list;
     unsigned long long sum = 14695981039346656037ull;
 
     CHECK(list);
@@ -506,7 +506,7 @@ says(
     struct GameCore const* core,
     char const* words)
 {
-    struct UITreeEmitBuffer const* const list = core->picture.interface;
+    struct UITreeEmitBuffer const* const list = core->picture.interface_list;
 
     for( int i = 0; list && i < list->count; i++ )
         if( list->cmds[i].kind == UITREE_EMIT_TEXT && list->cmds[i].text &&
@@ -523,7 +523,7 @@ test_hover_text(
     struct GameCore* core,
     struct Server* server)
 {
-    struct UITreeEmitDesc const view = core->picture.view;
+    struct UITreeEmitDesc const view = core->picture.world_entry;
     struct RS_ClientOpState const* const told = &core->cs2->tables->clientop;
     char words[64];
     int x = 0;
@@ -628,7 +628,7 @@ test_attack_options(struct GameCore* core)
 {
     static char const* const attack[5] = { "", "Attack", "", "", "" };
     struct World* const world = core->world->root;
-    struct UITreeEmitDesc const view = core->picture.view;
+    struct UITreeEmitDesc const view = core->picture.world_entry;
     struct UIMinimenu const* const menu = &core->pointer.left_click;
     int const of_npcs = varp_with_code(core, 22);
     int const of_players = varp_with_code(core, 18);
@@ -670,7 +670,7 @@ test_attack_options(struct GameCore* core)
             (attack_at > walk_at) ==
             (option == RS_ATTACK_OPTION_LEFTCLICK || option == RS_ATTACK_OPTION_DEPENDS));
     }
-    GameCore_ForgetPlayerOps(core);
+    GameCore_ResetPlayerOps(core);
     CHECK(core->player_ops.npc_attack_option == RS_ATTACK_OPTION_HIDDEN);
     GameCore_SetVarp(core, of_npcs, 3);
     GameCore_SetVarp(core, of_npcs, 0);
@@ -685,7 +685,7 @@ test_click_by_number(
     struct GameCore* core,
     struct Server* server)
 {
-    struct UITree const* const tree = Interface_Tree(core->interface);
+    struct UITree const* const tree = Interface_GetTree(core->interface);
     struct UIMinimenuOption row = {
         .action = REVCONFIG_MINIMENU_IF_BUTTON,
         .pick = { .kind = UI_MINIMENU_PICK_UI, .has_node_identity = 1, .allow_plugin_hidden = 1 }
@@ -696,20 +696,20 @@ test_click_by_number(
     for( int32_t i = 0; i < (int32_t)tree->component_count && node < 0; i++ )
         if( !UITree_CompFreed(tree, i) && UITree_CompComponentId(tree, i) >= 0 &&
             !UITree_CompDynamic(tree, i) && Interface_IsNodeShown(core->interface, i) &&
-            (Interface_Events(core->interface, UITree_CompComponentId(tree, i)) & (1u << 1)) )
+            (Interface_GetEvents(core->interface, UITree_CompComponentId(tree, i)) & (1u << 1)) )
             node = i;
     CHECK(node >= 0);
     row.pick.id = UITree_CompComponentId(tree, node);
     row.pick.node_index = node;
     row.pick.node_incarnation = Interface_NodeRef(core->interface, node).incarnation;
-    CHECK(Interface_IsMenuRowValid(core->interface, &core->tree_asks, &row.pick));
+    CHECK(Interface_IsMenuOptionValid(core->interface, &core->tree_host, &row.pick));
     frame(core, server);
     sent = server->sent_in_game;
-    GameCore_RunMenuRow(core, &row, 0, 0);
+    GameCore_RunMenuOption(core, &row, 0, 0);
     frame(core, server);
     CHECK(server->sent_in_game - sent >= 9); /* IF_BUTTONX */
     row.pick.has_native_events = 1;          /* a menu that was opened when he might do nothing */
-    CHECK(!Interface_IsMenuRowValid(core->interface, &core->tree_asks, &row.pick));
+    CHECK(!Interface_IsMenuOptionValid(core->interface, &core->tree_host, &row.pick));
     OK("a component that is clicked by its number");
 }
 
@@ -717,7 +717,7 @@ test_click_by_number(
 static int32_t
 find_item(struct GameCore* core)
 {
-    struct UITree const* const tree = Interface_Tree(core->interface);
+    struct UITree const* const tree = Interface_GetTree(core->interface);
 
     for( int32_t i = 0; i < (int32_t)tree->component_count; i++ )
     {
@@ -731,7 +731,7 @@ find_item(struct GameCore* core)
             UITree_CompItemId(tree, i) > 0 && Interface_IsNodeShown(core->interface, i) &&
             UITree_NodeDrawnBounds(tree, i, &x, &y, &width, &height) &&
             Interface_FindItemAt(
-                core->interface, &core->tree_asks, x + width / 2, y + height / 2, &cell) &&
+                core->interface, &core->tree_host, x + width / 2, y + height / 2, &cell) &&
             cell.node_index == i )
         {
             GameCore_SetComponentEvents(
@@ -753,7 +753,7 @@ test_stale_menu(
     struct GameCore* core,
     struct Server* server)
 {
-    struct UITree const* const tree = Interface_Tree(core->interface);
+    struct UITree const* const tree = Interface_GetTree(core->interface);
     struct UIMinimenu const* const menu = &core->pointer.interaction.minimenu;
     int32_t const node = find_item(core);
     int obj;
@@ -784,7 +784,7 @@ test_held_item_goes(
     struct GameCore* core,
     struct Server* server)
 {
-    struct UITree const* const tree = Interface_Tree(core->interface);
+    struct UITree const* const tree = Interface_GetTree(core->interface);
     int32_t const node = find_item(core);
     int obj;
     int x;
@@ -860,10 +860,10 @@ test_lost_link(
     link_status(server, TORIRS_NET_STATUS_DISCONNECTED);
     for( int i = 0; i < 3; i++ )
         frame(core, server);
-    CHECK(Session_Reconnecting(core->session));
+    CHECK(Session_IsReconnecting(core->session));
     for( int i = 0; i < 200 && !Session_IsInGame(core->session); i++ )
     {
-        CHECK(core->picture.world);
+        CHECK(core->picture.world_order);
         CHECK(GameWorld_LocalPlayer(core->world));
         seen++;
         frame(core, server);
@@ -922,7 +922,7 @@ test_idle(
     CHECK(server->connects == connects);
     CHECK(Title_IsOpen(&core->title));
     OK("he was away: logged out, and not dialled again");
-    CHECK(core->sky_wanted == 0);
+    CHECK(core->requested_sky == 0);
     OK("the sky of the last session is gone");
 }
 
@@ -954,7 +954,7 @@ main(void)
     RSCache_Dat2DiskSetProfile(disk, &profile);
     g_px = PlatformX_IO_New();
     PlatformX_IO_InitDat2Disk(g_px, disk);
-    host.store = g_px;
+    host.v3_io = g_px;
     revision = load_revision(MANIFEST);
     config.revision = revision;
     core = GameCore_New(&config, &host);
@@ -968,8 +968,8 @@ main(void)
         for( int i = 0; i < 30; i++ )
             frame(core, &server);
     }
-    CHECK(core->picture.world);
-    CHECK(core->picture.view.kind == UITREE_EMIT_WORLD);
+    CHECK(core->picture.world_order);
+    CHECK(core->picture.world_entry.kind == UITREE_EMIT_WORLD);
     test_hover_text(core, &server);
     test_picks(core);
     test_no_order(core);

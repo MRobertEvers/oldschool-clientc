@@ -21,7 +21,7 @@ enum
 
 /* Where the strip of that side begins, in the picture. */
 static int
-strip_x(
+get_strip_x(
     struct ToriRS_SpriteFrame const* behind,
     int side)
 {
@@ -40,7 +40,7 @@ copy_strip(
 {
     size_t const row = TORIRS_FLAME_W * sizeof(uint32_t);
     uint32_t* const strip = ToriMem_Alloc(ToriMem_Ui(), row * (size_t)height);
-    int const x = strip_x(behind, side);
+    int const x = get_strip_x(behind, side);
 
     assert(strip);
     for( int y = 0; y < height; y++ )
@@ -52,7 +52,7 @@ copy_strip(
 }
 
 void
-GameCore_LightTitleFire(
+GameCore_CreateTitleFire(
     struct GameCore* core,
     struct ToriRS_SpriteFrame const* behind,
     struct ToriRS_Sprite const* runes)
@@ -80,16 +80,16 @@ GameCore_LightTitleFire(
 }
 
 void
-GameCore_PutOutTitleFire(struct GameCore* core)
+GameCore_FreeTitleFire(struct GameCore* core)
 {
     if( !core->title_fire )
         return;
-    for( int side = 0; side < TITLE_FIRES; side++ )
+    for( int side = 0; side < TITLE_FIRE_COUNT; side++ )
     {
-        SceneId const picture = Title_SwapFire(&core->title, side, 0);
+        SceneId const picture = Title_SetFireSprite(&core->title, side, 0);
 
         if( picture )
-            Scene_Unlock(core->scene, picture);
+            Scene_UnlockAsset(core->scene, picture);
     }
     TitleFlames_Free(core->title_fire);
     ToriMem_Free(ToriMem_Ui(), core->title_fire);
@@ -98,7 +98,7 @@ GameCore_PutOutTitleFire(struct GameCore* core)
 
 /* One picture more of that side, in place of the last. */
 static void
-show(
+update_fire_sprite(
     struct GameCore* core,
     int side)
 {
@@ -109,13 +109,13 @@ show(
 
     assert(pixels);
     memcpy(pixels, TitleFlames_Pixels(fire, (enum TitleFlameSide)side), bytes);
-    was = Title_SwapFire(
+    was = Title_SetFireSprite(
         &core->title,
         side,
-        Scene_LockMade(
+        Scene_AddLockedSprite(
             core->scene, ToriDraw_SpriteNewFromArgbOwned(pixels, fire->width, fire->height)));
     if( was )
-        Scene_Unlock(core->scene, was);
+        Scene_UnlockAsset(core->scene, was);
 }
 
 void
@@ -127,8 +127,8 @@ GameCore_StepTitleFire(struct GameCore* core)
     if( !fire || !Title_IsShown(&core->title) )
         return;
     /* Where each stands the title's components say, once they were drawn. */
-    for( int side = 0; side < TITLE_FIRES; side++ )
-        if( (place = Title_FirePlace(&core->title, side)) )
+    for( int side = 0; side < TITLE_FIRE_COUNT; side++ )
+        if( (place = Title_GetFire(&core->title, side)) )
         {
             TitleFlames_SetGeometry(
                 fire,
@@ -141,8 +141,8 @@ GameCore_StepTitleFire(struct GameCore* core)
         }
     if( !TitleFlames_Advance(fire, STEP_MS) )
         return;
-    for( int side = 0; side < TITLE_FIRES; side++ )
-        if( Title_FirePlace(&core->title, side) )
-            show(core, side);
-    core->seen_changed = true;
+    for( int side = 0; side < TITLE_FIRE_COUNT; side++ )
+        if( Title_GetFire(&core->title, side) )
+            update_fire_sprite(core, side);
+    core->picture_dirty = true;
 }

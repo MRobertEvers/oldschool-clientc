@@ -16,8 +16,8 @@
 #include "engine/dat2/dat2_group_cache.h"
 #include "engine/store_read.h"
 #include "engine/world_builder/world_builder.h"
-#include "game/background.h"
 #include "game/core.h"
+#include "game/worker_and_library.h"
 #include "game/world_changes.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
@@ -46,7 +46,7 @@ struct Task_CacheChange
 };
 
 static void
-change_free(struct ToriRS_Task* task)
+cache_change_free(struct ToriRS_Task* task)
 {
     struct Task_CacheChange* const self = (struct Task_CacheChange*)task;
 
@@ -60,7 +60,7 @@ change_free(struct ToriRS_Task* task)
 }
 
 static struct Task_CacheChange*
-new_change(
+new_cache_change_task(
     struct GameCore* core,
     struct ToriRS_TaskVTable const* does)
 {
@@ -104,7 +104,7 @@ changes_world_map(struct Task_CacheChange const* self)
 }
 
 static enum ToriRS_TaskStep
-put_step(
+apply_cache_change_step(
     struct ToriRS_Task* task,
     struct ToriRS_Pass* pass)
 {
@@ -127,9 +127,9 @@ put_step(
     }
     WorldBuilder_SharedModelsForget();
     if( changes_map(self) )
-        GameCore_RebuildMap(core);
+        GameCore_ReloadMap(core);
     if( changes_world_map(self) )
-        GameCore_CloseWorldMap(core);
+        GameCore_FreeWorldMap(core);
     TORIRS_LOG(
         "cache: table %d has %d groups anew; %d were let go of, the rest change at the next "
         "login\n",
@@ -139,13 +139,14 @@ put_step(
     return TORIRS_STEP_DONE;
 }
 
-static struct ToriRS_TaskVTable const k_put = { .step = put_step, .free = change_free };
+static struct ToriRS_TaskVTable const k_put = { .step = apply_cache_change_step,
+                                                .free = cache_change_free };
 
 /* ---- before it ---- */
 
 /* The kinds that v3 lets go of. */
 static bool
-is_kept_group(
+is_cached_config_group(
     int table,
     int group)
 {
@@ -155,7 +156,7 @@ is_kept_group(
 }
 
 static enum ToriRS_TaskStep
-wait_step(
+fetch_cache_change_step(
     struct ToriRS_Task* task,
     struct ToriRS_Pass* pass)
 {
@@ -165,13 +166,13 @@ wait_step(
 
     PT_BEGIN(&self->pt);
     self->check.changed_table = self->table;
-    IoQueue_PutOwn(pass->door, &self->ask, IO_CHECK_CACHE, &self->check);
+    IoQueue_PutV4Request(pass->door, &self->ask, IO_CHECK_CACHE, &self->check);
     TASK_AWAIT_READ(self, &self->ask);
     ToriRS_IO_ClearItem(&self->ask.item);
     /* What was read before this is not used for what is asked for after it. */
     TaskWorkers_CacheChanged(Background_Workers(core->background));
     for( self->at = 0; self->at < self->count; self->at++ )
-        if( is_kept_group(self->table, self->groups[self->at]) )
+        if( is_cached_config_group(self->table, self->groups[self->at]) )
         {
             TASK_AWAIT_STORE(
                 self,
@@ -180,18 +181,19 @@ wait_step(
                 TaskArchiveBytes_Key(self->table, self->groups[self->at]));
             self->fresh[self->at] = StoreRead_KeepDat2(&self->read);
         }
-    put = new_change(core, &k_put);
+    put = new_cache_change_task(core, &k_put);
     put->table = self->table;
     put->count = self->count;
     put->groups = self->groups;
     put->fresh = self->fresh;
     self->groups = NULL;
     self->fresh = NULL;
-    Strand_Post(core->main, &put->task);
+    Strand_PostTask(core->main_strand, &put->task);
     PT_END(&self->pt);
 }
 
-static struct ToriRS_TaskVTable const k_wait = { .step = wait_step, .free = change_free };
+static struct ToriRS_TaskVTable const k_wait = { .step = fetch_cache_change_step,
+                                                 .free = cache_change_free };
 
 void
 GameCore_HandleCacheChange(
@@ -208,7 +210,7 @@ GameCore_HandleCacheChange(
         TORIRS_ERR("cache: a CACHE_INVALIDATE of %d bytes is not one\n", frame->length);
         return;
     }
-    self = new_change(core, &k_wait);
+    self = new_cache_change_task(core, &k_wait);
     self->table = table;
     self->count = count;
     self->groups = ToriMem_Calloc(ToriMem_Assets(), (size_t)count + 1, sizeof(*self->groups));
@@ -217,5 +219,5 @@ GameCore_HandleCacheChange(
     assert(self->fresh);
     for( int i = 0; i < count; i++ )
         self->groups[i] = torirs_control_invalidate_archive(frame, i);
-    GameCoreScheduler_Start(core->scheduler, &self->task);
+    GameCoreScheduler_StartTask(core->scheduler, &self->task);
 }

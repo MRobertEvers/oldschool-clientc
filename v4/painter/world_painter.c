@@ -15,11 +15,11 @@
 
 /* The highest level that is drawn. */
 static int
-top_level(
+find_top_level(
     struct World const* world,
     struct WorldPainterView const* view)
 {
-    struct ToriDraw_Position const* const eye = &view->still.pos;
+    struct ToriDraw_Position const* const eye = &view->steady_eye.pos;
     int const level = view->player_level;
     int const x = view->player_x >> 7;
     int const z = view->player_z >> 7;
@@ -27,11 +27,11 @@ top_level(
     int const eye_z = eye->z >> 7;
     int const size = world->_scene_size;
 
-    if( !view->has_player || view->aboard )
+    if( !view->has_player || view->is_on_boat )
         return 3;
     if( view->hides_roofs )
         return level;
-    if( view->by_server )
+    if( view->is_cutscene )
     {
         if( eye_x < 0 || eye_z < 0 || eye_x >= size || eye_z >= size )
             return level;
@@ -42,14 +42,14 @@ top_level(
     }
     if( World_TileFlagGet(world, x, z, level) & REMOVES_ROOF )
         return level;
-    return view->still.camera.pitch < LOOKS_THROUGH_BELOW
+    return view->steady_eye.camera.pitch < LOOKS_THROUGH_BELOW
                ? World_RoofLevelAlongLine(world, level, eye_x, eye_z, x, z)
                : 3;
 }
 
 /* The rows of tiles that the view's frustum meets. */
 static void
-set_frustum(
+limit_to_frustum(
     struct World const* world,
     struct Painter* grid,
     struct WorldPainterView const* view)
@@ -82,7 +82,7 @@ set_frustum(
 
 /* The eye may be past the map's edge. */
 static int
-nearest_tile(
+clamp_to_map(
     struct World const* world,
     int fine)
 {
@@ -92,38 +92,38 @@ nearest_tile(
 }
 
 void
-WorldPainter_Paint(
+WorldPainter_BuildPaintOrder(
     struct World* world,
     struct WorldPaint* on,
-    struct Looks* looks,
+    struct EntityModels* looks,
     struct WorldPainterView const* view,
     struct PaintersBuffer* list)
 {
     struct WorldPictureCamera const* const eye = &view->eye;
     struct Painter* const grid = on->painter;
     struct SceneOccluders* const occluders = painter_get_occluders(grid);
-    int const x = nearest_tile(world, eye->pos.x);
-    int const z = nearest_tile(world, eye->pos.z);
-    int const top = top_level(world, view);
-    struct Put const put = {
+    int const x = clamp_to_map(world, eye->pos.x);
+    int const z = clamp_to_map(world, eye->pos.z);
+    int const top = find_top_level(world, view);
+    struct PainterPass const put = {
         .world = world,
         .actors = world,
         .grid = grid,
-        .looks = looks,
+        .entity_models = looks,
         .level = view->has_player ? view->player_level : 0,
-        .picture = view,
+        .view_settings = view,
     };
 
     assert(looks);
     assert(list);
-    WorldPainter_PutEntities(&put);
+    WorldPainter_AddEntities(&put);
     if( view->boats )
         WorldPainter_AttachDecks(&put, eye->pos.x, eye->pos.z);
     painter_set_camera_angles(grid, eye->camera.pitch, eye->camera.yaw);
     painter_set_level_mask(grid, (uint8_t)((1 << (top + 1)) - 1));
     painter_set_draw_distance(grid, view->distance);
     painter_set_draw_center(grid, -1, -1); /* the eye's tile */
-    set_frustum(world, grid, view);
+    limit_to_frustum(world, grid, view);
     if( occluders )
         scene_occluders_select_for_camera(
             occluders,
@@ -136,10 +136,10 @@ WorldPainter_Paint(
             NULL,
             eye->camera.pitch,
             eye->camera.yaw);
-    if( view->depth )
+    if( view->has_depth_test )
         painter_collect_visible_depth(grid, list, x, z, 0);
     else
         painter_paint_bucket(grid, list, x, z, 0);
-    if( !view->depth && view->boats )
-        WorldPainter_SortWater(view->boats, list);
+    if( !view->has_depth_test && view->boats )
+        WorldPainter_SortWaterBeforeBoats(view->boats, list);
 }

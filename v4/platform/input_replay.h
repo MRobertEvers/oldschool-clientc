@@ -24,22 +24,24 @@ InputReplay_Open(
     int phase_ms);
 void
 InputReplay_Close(struct InputReplay* p); /* NULL is fine */
-/* The next frame's records, unless `holds`: the client is not ready for the first one. Returns when
- * it began, in microseconds. */
+/* Puts the input of the next recorded frame onto the bus, and returns when that frame began.
+ * `holds`: the loading bar is shown, and no recorded frame is played. */
 uint64_t
-InputReplay_NextFrame(
+InputReplay_PlayFrame(
     struct InputReplay* p,
     struct ToriRS_CmdBus* bus,
     struct ToriRS_Network* network,
     bool holds);
-/* --live: of the file only what the player did, by this machine's clock, in a session with a server
- * that is really there. What is due goes onto the bus. */
+/* --live: only the player's input, by this machine's clock, with a real server. Puts what is due
+ * onto the bus. */
 void
 InputReplay_PushInput(
     struct InputReplay* p,
     struct ToriRS_CmdBus* bus,
     uint64_t now_us);
+
+/* The file has ended. */
 bool
-InputReplay_IsOver(struct InputReplay const* p);
+InputReplay_HasEnded(struct InputReplay const* p);
 
 #endif

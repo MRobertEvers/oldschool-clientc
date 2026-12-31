@@ -6,12 +6,12 @@
  * is that and nothing else, so that nobody else needs v3's builder. Here are KIND_WORLD's answers,
  * for whoever reads them (worldbuilder/), and its row of the table (platform/worker_kinds.c).
  *
- * THE REGION, one part: struct MadeRegion; the locs by zone and, for each zone and one further,
+ * THE REGION, one part: struct BuiltRegion; the locs by zone and, for each zone and one further,
  * where its first is; the multilocs; and World's half and the grid's as v3 writes them
  * (World_WireScenePut with its provenance, painter_wire_put). A loc is known by its number: its
  * place in World's pool, and its element in the grid.
  *
- * A ZONE, one part: struct MadeZone, WorldBuilder_ZonePut's bytes, and if they are wanted the
+ * A ZONE, one part: struct BuiltZone, WorldBuilder_ZonePut's bytes, and if they are wanted the
  * vertices of its models, one after the other, but for those of locs that play a sequence.
  */
 #include "engine/world_builder/world_builder.h"
@@ -21,17 +21,18 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-struct MadeLoc
+struct BuiltLoc
 {
     struct ToriDraw_Position place; /* counted from the world's corner */
-    uint32_t name; /* what it is and where in its zone: the same in every map that has it */
+    uint32_t
+        placement_hash; /* what it is and where in its zone: the same in every map that has it */
     int32_t number;
     int32_t sequence; /* that it plays: no model of it is made. -1: none */
     int32_t second;   /* of two that have the same loc and tile: of a wall round a corner, its other
                        * half */
 };
 
-struct MadeRegion
+struct BuiltRegion
 {
     struct WorldZoneFacts facts;
     int32_t zone_x; /* the window: World_ResetScene's */
@@ -42,12 +43,12 @@ struct MadeRegion
     int32_t multiloc_count;
     int32_t bytes_size;
     TaskOffset zone_first; /* int32_t, side * side + 1 */
-    TaskOffset locs;       /* struct MadeLoc */
+    TaskOffset locs;       /* struct BuiltLoc */
     TaskOffset multilocs;  /* struct RS_LocChange: those that varps choose, hidden ones too */
     TaskOffset bytes;
 };
 
-struct MadeZone
+struct BuiltZone
 {
     struct WorldZoneFacts facts; /* what the zones that were made since lacked is in them */
     uint64_t content;            /* the same number, the same models in the same places */
@@ -62,9 +63,9 @@ struct MadeZone
 struct WorldKindState
 {
     struct TaskWorldState to_region; /* v3's */
-    bool begun;                      /* the zone */
-    bool asked;                      /* for the models of the next of its locs */
-    int next;                        /* of its locs */
+    bool zone_begun;                 /* the zone */
+    bool models_requested;           /* for the models of the next of its locs */
+    int next_loc;                    /* of its locs */
 };
 
 enum ToriRS_TaskStep

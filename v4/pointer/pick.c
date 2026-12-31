@@ -1,6 +1,6 @@
 #include "pointer/pick.h"
 
-#include "painter/drawn_map.h"
+#include "painter/painter_map.h"
 #include "painter/world_painter.h"
 #include "render/torirs_render.h"
 #include "scene/scene.h"
@@ -14,7 +14,7 @@
 #include <assert.h>
 #include <string.h>
 
-struct Found
+struct PickCandidates
 {
     struct ToriRS_PickHits hits;
     int locs[TORIRS_PICK_HITS_MAX];
@@ -31,26 +31,26 @@ is_moving(struct PaintersElementCommand const* command)
 /* What moves: the look that the Painter met. Who wears a graphic is hit by it. `*box`: v3's rule
  * for players, items and small npcs, which are hard to hit: anywhere in the box round them. */
 static int
-find_look_entity(
+find_moving_entity(
     struct GameWorld* world,
     int number,
     int* loc_at,
     bool* box)
 {
-    struct WorldLook const* const look = Looks_ByNumber(&world->looks, number);
+    struct EntityModel const* const look = EntityModels_FindByNumber(&world->entity_models, number);
 
-    *box = look->of == LOOK_OF_PLAYER || look->of == LOOK_OF_ITEM;
-    if( look->of == LOOK_OF_PLAYER )
-        return GameWorld_GetPlayer(world, look->at)->element_id;
-    if( look->of == LOOK_OF_NPC )
+    *box = look->kind == ENTITY_MODEL_PLAYER || look->kind == ENTITY_MODEL_ITEM;
+    if( look->kind == ENTITY_MODEL_PLAYER )
+        return GameWorld_GetPlayer(world, look->pool_index)->element_id;
+    if( look->kind == ENTITY_MODEL_NPC )
     {
-        struct WorldEntity_NPC const* const npc = GameWorld_GetNpc(world, look->at);
+        struct WorldEntity_NPC const* const npc = GameWorld_GetNpc(world, look->pool_index);
 
         *box = npc->size == 1;
         return npc->element_id;
     }
-    if( look->of == LOOK_OF_LOC )
-        *loc_at = look->at;
+    if( look->kind == ENTITY_MODEL_LOC )
+        *loc_at = look->pool_index;
     return look->entity;
 }
 
@@ -94,7 +94,7 @@ hit_test_command(
     struct PaintersElementCommand const* command,
     int view,
     int const point[2],
-    struct Found* found)
+    struct PickCandidates* found)
 {
     struct ToriRS_PickHits* const hits = &found->hits;
     bool const ground = command->_bf_kind != PNTR_CMD_ELEMENT;
@@ -107,17 +107,17 @@ hit_test_command(
     int loc = -1;
 
     if( command->_element_id <= 0 || hits->count == TORIRS_PICK_HITS_MAX ||
-        !Scene_FindThing(seen->scene, command->_element_id, &model.model, &model.position) )
+        !Scene_FindInstance(seen->scene, command->_element_id, &model.model, &model.position) )
         return;
     if( view != WORLDVIEW_ROOT )
-        model.position = PictureDeck_Place(&seen->decks[view], &model.position);
+        model.position = PictureDeck_TransformPosition(&seen->decks[view], &model.position);
     if( is_moving(command) )
         hit.element_id =
-            find_look_entity(world, command->_entity._bf_entity, &loc, &model.pick_aabb);
+            find_moving_entity(world, command->_entity._bf_entity, &loc, &model.pick_aabb);
     model.position.x -= seen->eye_x;
     model.position.y -= seen->eye_y;
     model.position.z -= seen->eye_z;
-    if( !is_hit(Scene_ToriDraw(seen->scene), seen->world, &model, point) )
+    if( !is_hit(Scene_GetToriDrawScene(seen->scene), seen->world, &model, point) )
         return;
     if( ground )
     {
@@ -130,7 +130,7 @@ hit_test_command(
     }
     else if( !is_moving(command) )
         /* What stands still is in the list by its SceneId, and the map knows whose that is. */
-        loc = DrawnMap_LocOf(seen->drawn[view], command->_element_id);
+        loc = PainterMap_FindLoc(seen->drawn[view], command->_element_id);
     if( loc >= 0 )
         hit.element_id = make_loc_place_id(loc);
     else if( !ground && !is_moving(command) )
@@ -147,7 +147,7 @@ hit_test_command(
 
 /* The list of a renderer that tests depth has no order: the farthest first. */
 static void
-sort_far_to_near(struct Found* found)
+sort_far_to_near(struct PickCandidates* found)
 {
     for( int i = 1; i < found->hits.count; i++ )
         for( int j = i; j > 0 && found->far[j - 1] < found->far[j]; j-- )
@@ -170,9 +170,9 @@ hit_test_draw_list(
     struct GameWorld* world,
     struct PickView const* seen,
     int const point[2],
-    struct Found* found)
+    struct PickCandidates* found)
 {
-    struct ToriDraw_Scene* const scene = Scene_ToriDraw(seen->scene);
+    struct ToriDraw_Scene* const scene = Scene_GetToriDrawScene(seen->scene);
     int view = WORLDVIEW_ROOT;
 
     ToriDraw_ScenePrepareProjectionCamera(scene, &seen->world->camera);
@@ -192,7 +192,7 @@ hit_test_draw_list(
 
 struct WorldEntity_Scenery const*
 Picked_FindLoc(
-    struct Picked const* picked,
+    struct PointerPicks const* picked,
     struct GameWorld* world,
     int entity,
     int* view)
@@ -216,7 +216,7 @@ Picked_FindLoc(
 
 void
 Picked_UseLocPlaces(
-    struct Picked const* picked,
+    struct PointerPicks const* picked,
     struct GameWorld* world)
 {
     for( int i = 0; i < picked->set.count; i++ )
@@ -235,7 +235,7 @@ Picked_UseLocPlaces(
 
 void
 Picked_RestoreLocIds(
-    struct Picked const* picked,
+    struct PointerPicks const* picked,
     struct GameWorld* world)
 {
     for( int i = 0; i < picked->set.count; i++ )
@@ -256,9 +256,9 @@ Picked_RestoreLocIds(
  * floor. */
 static void
 classify_hits(
-    struct Picked* picked,
+    struct PointerPicks* picked,
     struct GameWorld* world,
-    struct Found const* found)
+    struct PickCandidates const* found)
 {
     struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(world);
 
@@ -276,7 +276,7 @@ classify_hits(
         &world->boats,
         Wevs_AboardView(&world->boats),
         &found->hits,
-        me ? GameWorld_PlayerFloor(world) : -1,
+        me ? GameWorld_GetPlayerLevel(world) : -1,
         &picked->set,
         &picked->tile);
     for( int i = 0; i < picked->set.count; i++ )
@@ -298,7 +298,7 @@ classify_hits(
  * nearest. */
 static void
 add_items_without_model(
-    struct Picked* picked,
+    struct PointerPicks* picked,
     struct GameWorld* world)
 {
     struct ToriRS_PickResult const* const tile = &picked->tile;
@@ -309,11 +309,12 @@ add_items_without_model(
         return;
     for( int at = -1; (item = GameWorld_NextItem(map, &at)); )
     {
-        struct WorldLook const* const look = Looks_Find(&world->looks, item->element_id);
+        struct EntityModel const* const look =
+            EntityModels_FindModel(&world->entity_models, item->element_id);
 
         if( item->grid_position.x == tile->hover_tile_x &&
             item->grid_position.z == tile->hover_tile_z &&
-            item->grid_position.level == GameWorld_PlayerFloor(world) && !(look && look->thing) )
+            item->grid_position.level == GameWorld_GetPlayerLevel(world) && !(look && look->thing) )
             World_PickSetAdd(
                 &picked->set,
                 item->element_id,
@@ -326,7 +327,7 @@ add_items_without_model(
 }
 
 void
-Picked_Clear(struct Picked* picked)
+Picked_Clear(struct PointerPicks* picked)
 {
     assert(picked);
     World_PickSetReset(&picked->set);
@@ -335,14 +336,14 @@ Picked_Clear(struct Picked* picked)
 
 void
 Picked_HitTest(
-    struct Picked* picked,
+    struct PointerPicks* picked,
     struct GameWorld* world,
     struct PickView const* view,
     int x,
     int y)
 {
     int const point[2] = { x, y };
-    struct Found found;
+    struct PickCandidates found;
 
     assert(picked);
     assert(world);
@@ -358,7 +359,7 @@ Picked_HitTest(
 
 void
 Picked_ReplaceMenuLocIds(
-    struct Picked const* picked,
+    struct PointerPicks const* picked,
     struct UIMinimenu* menu)
 {
     assert(picked);

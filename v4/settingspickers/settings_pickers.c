@@ -13,14 +13,14 @@
 enum
 {
     /* A window has at most four things in it. */
-    WIDGETS_MOST = 32,
-    PRIMS_MOST = 1024,
+    MAX_WIDGETS = 32,
+    MAX_PRIMS = 1024,
     /* One frame's: a drag over the colours gives one, "Done" another. */
-    CHOICES_MOST = 8,
+    MAX_CHOICES = 8,
 };
 
 /* What is there while a window is open. */
-struct Windows
+struct PickerWindows
 {
     struct ToriRSChrome ui;
     struct UISettingsPickers v3;
@@ -30,18 +30,18 @@ struct Windows
 
 struct SettingsPickers
 {
-    struct Windows* windows;                     /* NULL: none is open */
-    int pictures[TORIRS_CHROME_SKIN_SLOT_COUNT]; /* 0: not set */
+    struct PickerWindows* windows;              /* NULL: none is open */
+    int sprites[TORIRS_CHROME_SKIN_SLOT_COUNT]; /* 0: not set */
     struct
     {
         int varp;
         int value;
-    } choices[CHOICES_MOST];
+    } choices[MAX_CHOICES];
     int choice_count;
 };
 
 static void*
-allocate(
+allocate_block(
     size_t bytes,
     void* user)
 {
@@ -50,7 +50,7 @@ allocate(
 }
 
 static void
-give_back(
+release(
     void* block,
     void* user)
 {
@@ -88,18 +88,18 @@ SettingsPickers_Free(struct SettingsPickers* p)
 }
 
 /* As v3 makes the windows of its canvas (app_debug_overlay_init), at the interface's own size. */
-static struct Windows*
+static struct PickerWindows*
 open_windows(struct SettingsPickers* p)
 {
-    struct Windows* const windows = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*windows));
+    struct PickerWindows* const windows = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*windows));
     struct ToriRSChromeSkin_Sprite const* const body =
         ToriRSChromeSkin_ForSlot(TORIRS_CHROME_SKIN_PANEL_BODY);
 
     assert(windows);
     assert(!p->windows);
-    ToriRSChrome_SetStorage(&windows->ui, allocate, give_back, NULL);
+    ToriRSChrome_SetStorage(&windows->ui, allocate_block, release, NULL);
     ToriRSChrome_Init(&windows->ui);
-    ToriRSChrome_SetCapacity(&windows->ui, WIDGETS_MOST, PRIMS_MOST);
+    ToriRSChrome_SetCapacity(&windows->ui, MAX_WIDGETS, MAX_PRIMS);
     for( int i = 0; i < TORIRS_CHROME_SKIN_SLOT_COUNT && i < ToriRSChromeSkin_Count(); i++ )
         ToriRSChrome_SetSkinAvailable(&windows->ui, i, 1);
     if( body )
@@ -108,7 +108,7 @@ open_windows(struct SettingsPickers* p)
         windows->ui.skin_tile_h = body->h;
     }
     UISettingsPickers_Init(&windows->v3, &windows->ui);
-    windows->prims = ToriMem_Calloc(ToriMem_Ui(), PRIMS_MOST, sizeof(*windows->prims));
+    windows->prims = ToriMem_Calloc(ToriMem_Ui(), MAX_PRIMS, sizeof(*windows->prims));
     assert(windows->prims);
     return p->windows = windows;
 }
@@ -116,22 +116,22 @@ open_windows(struct SettingsPickers* p)
 /* ---- what is drawn ---- */
 
 static void
-put_pictures(struct SettingsPickers* p)
+assign_sprites(struct SettingsPickers* p)
 {
-    struct Windows* const windows = p->windows;
+    struct PickerWindows* const windows = p->windows;
 
     for( int i = 0; i < windows->prim_count; i++ )
         if( windows->prims[i].kind == TORIRS_CHROME_PRIM_SPRITE )
-            windows->prims[i].sprite_scene_id = p->pictures[windows->prims[i].sprite_slot];
+            windows->prims[i].sprite_scene_id = p->sprites[windows->prims[i].sprite_slot];
 }
 
 /* `anew`: v3 has built its list already. False: it is as it was. */
 static bool
-take_list(
+update_draw_list(
     struct SettingsPickers* p,
     bool anew)
 {
-    struct Windows* const windows = p->windows;
+    struct PickerWindows* const windows = p->windows;
     struct ToriRSChromePrim const* prims;
 
     ToriRSChrome_SetSurface(&windows->ui, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
@@ -139,14 +139,14 @@ take_list(
         return false;
     ToriRSChrome_DamageClear(&windows->ui);
     prims = ToriRSChrome_Prims(&windows->ui, &windows->prim_count);
-    assert(windows->prim_count <= PRIMS_MOST);
+    assert(windows->prim_count <= MAX_PRIMS);
     memcpy(windows->prims, prims, (size_t)windows->prim_count * sizeof(*prims));
-    put_pictures(p);
+    assign_sprites(p);
     return true;
 }
 
 int
-SettingsPickers_NextMissingPicture(
+SettingsPickers_NextMissingSprite(
     struct SettingsPickers const* p,
     int slot)
 {
@@ -158,14 +158,14 @@ SettingsPickers_NextMissingPicture(
         struct ToriRSChromePrim const* const prim = &p->windows->prims[i];
 
         if( prim->kind == TORIRS_CHROME_PRIM_SPRITE && prim->sprite_slot > slot &&
-            !p->pictures[prim->sprite_slot] && (next < 0 || prim->sprite_slot < next) )
+            !p->sprites[prim->sprite_slot] && (next < 0 || prim->sprite_slot < next) )
             next = prim->sprite_slot;
     }
     return next;
 }
 
 void
-SettingsPickers_SetPicture(
+SettingsPickers_SetSprite(
     struct SettingsPickers* p,
     int slot,
     int picture)
@@ -174,13 +174,13 @@ SettingsPickers_SetPicture(
     assert(slot >= 0);
     assert(slot < TORIRS_CHROME_SKIN_SLOT_COUNT);
     assert(picture > 0);
-    p->pictures[slot] = picture;
+    p->sprites[slot] = picture;
     if( p->windows )
-        put_pictures(p);
+        assign_sprites(p);
 }
 
 int
-SettingsPickers_List(
+SettingsPickers_GetDrawList(
     struct SettingsPickers const* p,
     struct ToriRSChromePrim const** prims)
 {
@@ -198,7 +198,7 @@ SettingsPickers_OpenColour(
     struct UITree const* tree,
     struct RS_CS2SettingsColourRequest const* request)
 {
-    struct Windows* windows;
+    struct PickerWindows* windows;
 
     assert(p);
     assert(tree);
@@ -206,7 +206,7 @@ SettingsPickers_OpenColour(
     windows = p->windows ? p->windows : open_windows(p);
     UISettingsPickers_OpenColour(&windows->v3, &windows->ui, tree, request);
     if( SettingsPickers_IsOpen(p) )
-        (void)take_list(p, true);
+        (void)update_draw_list(p, true);
     else
         close_windows(p);
 }
@@ -217,7 +217,7 @@ SettingsPickers_OpenNumber(
     struct UITree const* tree,
     struct RS_CS2SettingsNumberRequest const* request)
 {
-    struct Windows* windows;
+    struct PickerWindows* windows;
 
     assert(p);
     assert(tree);
@@ -225,7 +225,7 @@ SettingsPickers_OpenNumber(
     windows = p->windows ? p->windows : open_windows(p);
     UISettingsPickers_OpenNumber(&windows->v3, &windows->ui, tree, request);
     if( SettingsPickers_IsOpen(p) )
-        (void)take_list(p, true);
+        (void)update_draw_list(p, true);
     else
         close_windows(p);
 }
@@ -241,7 +241,7 @@ SettingsPickers_IsOpen(struct SettingsPickers const* p)
 /* ---- the hands ---- */
 
 static bool
-is_held_from_before(
+was_pressed_earlier(
     struct LibToriRS_Input const* input,
     enum LibToriRS_MouseButton button)
 {
@@ -252,7 +252,7 @@ is_held_from_before(
 /* True: it is on a window, or was pressed there and is not let go yet. A drag that began in the
  * game (the camera, an item) stays the game's to its end. */
 static bool
-give_pointer(
+handle_pointer(
     struct ToriRSChrome* ui,
     struct LibToriRS_Input const* input)
 {
@@ -263,7 +263,7 @@ give_pointer(
     bool taken;
 
     if( !has_drag &&
-        (is_held_from_before(input, TORIRSM_LEFT) || is_held_from_before(input, TORIRSM_MIDDLE)) )
+        (was_pressed_earlier(input, TORIRSM_LEFT) || was_pressed_earlier(input, TORIRSM_MIDDLE)) )
         return false;
     taken = ToriRSChrome_WantsPointer(ui, x, y) != 0;
     (void)ToriRSChrome_MouseMove(ui, x, y);
@@ -279,7 +279,7 @@ give_pointer(
 
 /* By the real client's number for the key, of those that a number is typed with. */
 static int
-edit_of(int key)
+to_edit_key(int key)
 {
     switch( key )
     {
@@ -306,7 +306,7 @@ edit_of(int key)
 
 /* True: something is being typed into, so all the keys are its. */
 static bool
-give_keys(
+handle_keys(
     struct ToriRSChrome* ui,
     struct LibToriRS_Input const* input)
 {
@@ -315,7 +315,7 @@ give_keys(
     for( int i = 0; typed && i < input->key_event_count; i++ )
     {
         struct LibToriRS_KeyEvent const* const key = &input->key_events[i];
-        int const edit = edit_of(key->key_typed);
+        int const edit = to_edit_key(key->key_typed);
 
         if( key->key_pressed >= 32 && key->key_pressed < 127 )
             (void)ToriRSChrome_KeyChar(ui, key->key_pressed);
@@ -327,7 +327,7 @@ give_keys(
 
 /* v3's way to say it. It is kept until it is taken. */
 static void
-note_choice(
+add_choice(
     void* user,
     int varp,
     int value)
@@ -336,20 +336,20 @@ note_choice(
 
     if( p->choice_count > 0 && p->choices[p->choice_count - 1].varp == varp )
         p->choice_count--; /* Enter, and then "Done": the last word counts */
-    assert(p->choice_count < CHOICES_MOST);
+    assert(p->choice_count < MAX_CHOICES);
     p->choices[p->choice_count].varp = varp;
     p->choices[p->choice_count++].value = value;
 }
 
-struct SettingsPickersTaken
+struct SettingsPickersInput
 SettingsPickers_HandleInput(
     struct SettingsPickers* p,
     struct UITree const* tree,
     struct LibToriRS_Input const* input,
     uint64_t now_ms)
 {
-    struct SettingsPickersTaken taken = { 0 };
-    struct Windows* const windows = p->windows;
+    struct SettingsPickersInput taken = { 0 };
+    struct PickerWindows* const windows = p->windows;
 
     assert(p);
     assert(tree);
@@ -357,15 +357,15 @@ SettingsPickers_HandleInput(
     if( !windows )
         return taken;
     ToriRSChrome_Tick(&windows->ui, (int64_t)now_ms);
-    taken.pointer = give_pointer(&windows->ui, input);
-    taken.keys = give_keys(&windows->ui, input);
+    taken.pointer = handle_pointer(&windows->ui, input);
+    taken.keys = handle_keys(&windows->ui, input);
     /* Each has the list built if something was pressed in its window, and says so. */
     taken.changed =
-        UISettingsPickers_ColourTick(&windows->v3, &windows->ui, tree, note_choice, p) != 0;
+        UISettingsPickers_ColourTick(&windows->v3, &windows->ui, tree, add_choice, p) != 0;
     taken.changed |=
-        UISettingsPickers_NumberTick(&windows->v3, &windows->ui, tree, note_choice, p) != 0;
+        UISettingsPickers_NumberTick(&windows->v3, &windows->ui, tree, add_choice, p) != 0;
     if( SettingsPickers_IsOpen(p) )
-        taken.changed |= take_list(p, taken.changed);
+        taken.changed |= update_draw_list(p, taken.changed);
     else
         close_windows(p);
     return taken;

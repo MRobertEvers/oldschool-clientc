@@ -19,21 +19,21 @@
 
 /* A tile of the map in use, and the ground at its middle. The camera moves with the map when
  * another comes. */
-struct Tile
+struct CameraTile
 {
     int x;
     int z;
-    int ground;
+    int ground_height;
 };
 
 static int
-tile_middle(int tile)
+tile_center(int tile)
 {
     return tile * 128 + 64;
 }
 
 static int
-ground_at(
+get_ground_height(
     struct GameCore* core,
     int x,
     int z)
@@ -41,31 +41,31 @@ ground_at(
     if( !GameWorld_HasMap(core->world, WORLDVIEW_ROOT) )
         return 0;
     return Ground_GetHeight(
-        GameWorld_GetRootMap(core->world), x, z, GameWorld_PlayerFloor(core->world));
+        GameWorld_GetRootMap(core->world), x, z, GameWorld_GetPlayerLevel(core->world));
 }
 
 /* `absolute`: else it counts from the map that the server speaks of. */
-static struct Tile
-tile_of(
+static struct CameraTile
+to_map_tile(
     struct GameCore* core,
     bool absolute,
     int x,
     int z)
 {
     struct RS_SceneFrame frame;
-    struct Tile at;
+    struct CameraTile at;
 
     GameWorld_FillSceneFrame(core->world, WORLDVIEW_ROOT, &frame);
     at.x = absolute ? RS_SceneFrame_AbsToDrawnX(&frame, x) : RS_SceneFrame_WireToDrawnX(&frame, x);
     at.z = absolute ? RS_SceneFrame_AbsToDrawnZ(&frame, z) : RS_SceneFrame_WireToDrawnZ(&frame, z);
-    at.ground = ground_at(core, tile_middle(at.x), tile_middle(at.z));
+    at.ground_height = get_ground_height(core, tile_center(at.x), tile_center(at.z));
     return at;
 }
 
 /* ---- the camera ---- */
 
 /* Where to, and how. */
-struct Timed
+struct CameraMovement
 {
     int height;
     bool relative; /* `height`: to where it is now */
@@ -74,10 +74,10 @@ struct Timed
 };
 
 static void
-move_in(
+start_camera_move(
     struct GameCore* core,
-    struct Tile at,
-    struct Timed how,
+    struct CameraTile at,
+    struct CameraMovement how,
     bool ignores_ground)
 {
     struct GameCamera* const camera = &core->camera;
@@ -88,11 +88,11 @@ move_in(
     if( ignores_ground )
     {
         from = camera->eye.y;
-        to = (how.relative ? from : at.ground) - how.height;
+        to = (how.relative ? from : at.ground_height) - how.height;
     }
     else
     {
-        from = ground_at(core, camera->eye.x, camera->eye.z) - camera->eye.y;
+        from = get_ground_height(core, camera->eye.x, camera->eye.z) - camera->eye.y;
         to = CamScript_MoveHeightFor(&camera->server, how.height, how.relative);
     }
     CamScript_MoveCycles(
@@ -100,8 +100,8 @@ move_in(
         camera->eye.x,
         camera->eye.z,
         from,
-        tile_middle(at.x),
-        tile_middle(at.z),
+        tile_center(at.x),
+        tile_center(at.z),
         to,
         ignores_ground,
         GameWorld_GetRootMap(core->world)->cycle,
@@ -110,24 +110,24 @@ move_in(
 }
 
 static void
-turn_to_tile(
+start_camera_turn_to_tile(
     struct GameCore* core,
-    struct Tile at,
-    struct Timed how)
+    struct CameraTile at,
+    struct CameraMovement how)
 {
     struct GameCamera* const camera = &core->camera;
-    struct WorldCameraLimits const limits = GameCore_CameraLimits(core);
+    struct WorldCameraLimits const limits = GameCore_GetCameraLimits(core);
     int const up = CamScript_LookHeightFor(&camera->server, how.height, how.relative);
-    double const dx = tile_middle(at.x) - camera->eye.x;
-    double const dz = tile_middle(at.z) - camera->eye.z;
-    double const dy = at.ground - up - camera->eye.y;
+    double const dx = tile_center(at.x) - camera->eye.x;
+    double const dz = tile_center(at.z) - camera->eye.z;
+    double const dy = at.ground_height - up - camera->eye.y;
     int const pitch = (int)(atan2(dy, (double)(int)sqrt(dx * dx + dz * dz)) * 325.949) & 0x7ff;
 
     CamScript_RotateCycles(
         &camera->server,
-        camera->still.pitch,
+        camera->steady.pitch,
         WorldCameraLimits_ClampPitch(&limits, pitch),
-        camera->still.yaw,
+        camera->steady.yaw,
         (int)(atan2(dx, dz) * -325.949) & 0x7ff,
         up,
         GameWorld_GetRootMap(core->world)->cycle,
@@ -137,14 +137,14 @@ turn_to_tile(
 
 /* `by`: else to. An axis that is to turn by 0, or to less than 0, goes on with what it does. */
 static void
-turn_axes(
+start_camera_rotation(
     struct GameCore* core,
     struct PktCamRotate const* p,
     bool by)
 {
     struct CamScript* const server = &core->camera.server;
-    struct ToriDraw_Camera const* const still = &core->camera.still;
-    struct WorldCameraLimits const limits = GameCore_CameraLimits(core);
+    struct ToriDraw_Camera const* const still = &core->camera.steady;
+    struct WorldCameraLimits const limits = GameCore_GetCameraLimits(core);
     int const cycle = GameWorld_GetRootMap(core->world)->cycle;
 
     if( by && p->yaw != 0 )
@@ -163,7 +163,7 @@ turn_axes(
 }
 
 static bool
-timed_packet(
+handle_timed_camera_packet(
     struct GameCore* core,
     struct RevPacket const* packet)
 {
@@ -172,34 +172,36 @@ timed_packet(
     struct PktCamRotateToCoordinate const* const turn = &packet->_cam_rotateto_coordinate;
     struct PktCamLookAtCycles const* const look = &packet->_cam_lookat_cycles;
     struct CamScript* const server = &core->camera.server;
-    struct Tile at;
+    struct CameraTile at;
 
     switch( packet->packet_type )
     {
     case PKT_NAME_CAM_MOVETO_CYCLES:
-        move_in(
+        start_camera_move(
             core,
-            tile_of(core, move->absolute, move->x, move->z),
-            (struct Timed){ move->height, move->height_relative, move->cycles, move->easing },
+            to_map_tile(core, move->absolute, move->x, move->z),
+            (struct CameraMovement){
+                move->height, move->height_relative, move->cycles, move->easing },
             move->ignore_terrain);
         return true;
     case PKT_NAME_CAM_MOVETO_ARC: /* not straight, but through the middle of a tile */
-        move_in(
+        start_camera_move(
             core,
-            tile_of(core, arc->absolute, arc->x, arc->z),
-            (struct Timed){ arc->height, arc->height_relative, arc->cycles, arc->easing },
+            to_map_tile(core, arc->absolute, arc->x, arc->z),
+            (struct CameraMovement){ arc->height, arc->height_relative, arc->cycles, arc->easing },
             arc->ignore_terrain);
-        at = tile_of(core, arc->absolute, arc->via_x, arc->via_z);
-        CamScript_MoveArc(server, tile_middle(at.x), tile_middle(at.z));
+        at = to_map_tile(core, arc->absolute, arc->via_x, arc->via_z);
+        CamScript_MoveArc(server, tile_center(at.x), tile_center(at.z));
         return true;
     case PKT_NAME_CAM_ROTATETO_COORDINATE:
-        turn_to_tile(
+        start_camera_turn_to_tile(
             core,
-            tile_of(core, turn->absolute, turn->x, turn->z),
-            (struct Timed){ turn->height, turn->height_relative, turn->cycles, turn->easing });
+            to_map_tile(core, turn->absolute, turn->x, turn->z),
+            (struct CameraMovement){
+                turn->height, turn->height_relative, turn->cycles, turn->easing });
         return true;
     case PKT_NAME_CAM_LOOKAT_CYCLES:
-        at = tile_of(core, true, look->x, look->z);
+        at = to_map_tile(core, true, look->x, look->z);
         CamScript_LookCycles(
             server,
             at.x,
@@ -211,10 +213,10 @@ timed_packet(
             look->easing);
         return true;
     case PKT_NAME_CAM_ROTATEBY:
-        turn_axes(core, &packet->_cam_rotate, true);
+        start_camera_rotation(core, &packet->_cam_rotate, true);
         return true;
     case PKT_NAME_CAM_ROTATETO:
-        turn_axes(core, &packet->_cam_rotate, false);
+        start_camera_rotation(core, &packet->_cam_rotate, false);
         return true;
     default:
         return false;
@@ -222,7 +224,7 @@ timed_packet(
 }
 
 static bool
-camera_packet(
+handle_camera_packet(
     struct GameCore* core,
     struct RevPacket const* packet)
 {
@@ -232,23 +234,27 @@ camera_packet(
     struct GameCamera* const camera = &core->camera;
     struct CamScript* const script = &camera->server;
     struct WorldCameraLimits limits;
-    struct Tile at;
+    struct CameraTile at;
 
     switch( packet->packet_type )
     {
     case PKT_NAME_CAM_MOVETO:
-        at = tile_of(core, move->absolute, move->local_x, move->local_z);
+        at = to_map_tile(core, move->absolute, move->local_x, move->local_z);
         if( CamScript_MoveTo(script, at.x, at.z, move->height, move->rate, move->rate2) )
-            camera->eye = (struct ToriDraw_Position){ .x = tile_middle(at.x),
-                                                      .y = at.ground - move->height,
-                                                      .z = tile_middle(at.z) };
+            camera->eye = (struct ToriDraw_Position){ .x = tile_center(at.x),
+                                                      .y = at.ground_height - move->height,
+                                                      .z = tile_center(at.z) };
         return true;
     case PKT_NAME_CAM_LOOKAT:
-        at = tile_of(core, look->absolute, look->local_x, look->local_z);
-        limits = GameCore_CameraLimits(core);
+        at = to_map_tile(core, look->absolute, look->local_x, look->local_z);
+        limits = GameCore_GetCameraLimits(core);
         if( CamScript_LookAt(script, at.x, at.z, look->height, look->rate, look->rate2) )
             GameCamera_LookAt(
-                camera, &limits, tile_middle(at.x), at.ground - look->height, tile_middle(at.z));
+                camera,
+                &limits,
+                tile_center(at.x),
+                at.ground_height - look->height,
+                tile_center(at.z));
         return true;
     case PKT_NAME_CAM_SHAKE:
         /* The server's word: an axis that there is not does not shake. */
@@ -271,8 +277,8 @@ camera_packet(
         CamScript_SetMode(script, packet->_int_value.value);
         return true;
     case PKT_NAME_ZBUF:
-        core->with_depth = packet->_zbuf.enabled != 0;
-        core->seen_changed = true;
+        core->has_depth_test = packet->_zbuf.enabled != 0;
+        core->picture_dirty = true;
         return true;
     case PKT_NAME_CAM_SKYBOX:
         GameCore_SetSky(core, packet->_int_value.value);
@@ -281,7 +287,7 @@ camera_packet(
         CamScript_OculusSync(script, packet->_int_value.value);
         return true;
     default:
-        return timed_packet(core, packet);
+        return handle_timed_camera_packet(core, packet);
     }
 }
 
@@ -290,7 +296,7 @@ camera_packet(
 /* Of a view of the world, or (-2) of all that have none of their own. A boat that is not here yet
  * takes them as it comes. */
 static void
-interaction_modes(
+set_interaction_modes(
     struct GameCore* core,
     struct PktInteractionMode const* p,
     bool reset)
@@ -329,11 +335,11 @@ interaction_modes(
 /* ---- all ---- */
 
 static void
-map_flag(
+set_map_flag(
     struct GameCore* core,
     struct PktSetMapFlag const* p)
 {
-    struct Tile const at = tile_of(core, p->absolute, p->x, p->z);
+    struct CameraTile const at = to_map_tile(core, p->absolute, p->x, p->z);
     int x;
     int z;
     int const deck =
@@ -362,20 +368,20 @@ GameCore_HandleCameraPacket(
     case PKT_NAME_MINIMAP_TOGGLE:
         if( MinimapView_SetToggleState(&core->minimap.view, packet->_minimap_toggle.state) )
             UITree_HostInputsChanged(
-                &core->tree_asks, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_WORLD));
+                &core->tree_host, UITREE_HOST_INPUT_BIT(UITREE_HOST_INPUT_WORLD));
         return true;
     case PKT_NAME_SET_HEATMAP_ENABLED:
-        WorldMap_SetHeat(&core->world_map, packet->_int_value.value != 0);
+        WorldMap_SetHeatmapOn(&core->world_map, packet->_int_value.value != 0);
         return true;
     case PKT_NAME_UNSET_MAP_FLAG:
-        map_flag(core, &packet->_set_map_flag);
+        set_map_flag(core, &packet->_set_map_flag);
         return true;
     case PKT_NAME_HINT_ARROW:
         RS_HintArrow_Set(&core->overlays.hint, hint->type, hint->id, hint->z, hint->height);
         return true;
     case PKT_NAME_SET_INTERACTION_MODE:
     case PKT_NAME_RESET_INTERACTION_MODE:
-        interaction_modes(
+        set_interaction_modes(
             core,
             &packet->_interaction_mode,
             packet->packet_type == PKT_NAME_RESET_INTERACTION_MODE);
@@ -390,6 +396,6 @@ GameCore_HandleCameraPacket(
         core->hidden_ops.obj = packet->_hide_ops.hidden != 0;
         return true;
     default:
-        return camera_packet(core, packet);
+        return handle_camera_packet(core, packet);
     }
 }

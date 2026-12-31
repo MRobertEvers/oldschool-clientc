@@ -117,10 +117,10 @@ test_save(struct Plugins* p)
     uint64_t now = 1;
 
     CHECK(PluginHost_ConfigDirty(p->host));
-    while( !Plugins_SaveDue(p, now) )
+    while( !Plugins_TakeSaveDue(p, now) )
         CHECK(++now < 1000);
     CHECK(now > 50);
-    CHECK(!Plugins_SaveDue(p, now + 1000));
+    CHECK(!Plugins_TakeSaveDue(p, now + 1000));
     CHECK(Plugins_FilePath(p, "seen", "book.txt", path, sizeof(path)));
     CHECK(strncmp(path, "somewhere/", 10) == 0 && strstr(path, "/seen/book.txt"));
     printf("ok   its settings are to be written after %d cycles\n", (int)now);
@@ -129,13 +129,13 @@ test_save(struct Plugins* p)
 static void
 test_notes(struct Plugins* p)
 {
-    for( int i = 0; i < PLUGIN_LOC_ANIMS + 5; i++ )
-        Plugins_NoteLocAnim(p, &(struct ToriRS_LocAnimSnapshot){ .seq_id = i });
-    CHECK(p->loc_anim_count == PLUGIN_LOC_ANIMS);
+    for( int i = 0; i < PLUGIN_MAX_LOC_ANIMS + 5; i++ )
+        Plugins_AddLocAnim(p, &(struct ToriRS_LocAnimSnapshot){ .seq_id = i });
+    CHECK(p->loc_anim_count == PLUGIN_MAX_LOC_ANIMS);
     CHECK(p->loc_anims[0].seq_id == 5);
     for( int i = 0; i < 100; i++ )
-        Plugins_AddMark(p, &(struct PluginMark){ .x = i });
-    CHECK(p->mark_count == 100 && p->marks[99].x == 99);
+        Plugins_AddGroundMark(p, &(struct PluginGroundMark){ .x = i });
+    CHECK(p->ground_mark_count == 100 && p->ground_marks[99].x == 99);
     printf("ok   the last animations of locs, and marks\n");
 }
 
@@ -144,13 +144,13 @@ test_drawing(struct Plugins* p)
 {
     static int const xs[4] = { 0, 10, 10, 0 };
     static int const ys[4] = { 0, 0, 10, 10 };
-    struct PluginDrawing* const d = &p->over_all;
+    struct PluginDrawing* const d = &p->drawn_over_all;
 
-    CHECK(PluginDrawing_Line(d, 5, 9, 1, 2, 0x123456, 3) == 1);
+    CHECK(PluginDrawing_AddLine(d, 5, 9, 1, 2, 0x123456, 3) == 1);
     CHECK(d->items[0].x == 1 && d->items[0].y == 2 && d->items[0].w == 4 && d->items[0].h == 7);
-    CHECK(PluginDrawing_Rect(d, 1, 2, 3, 4, 0x123456, 200) == 1);
-    CHECK(PluginDrawing_Rect(d, 1, 2, 3, 4, 0x123456, 0) == 4); /* its border: lines */
-    CHECK(PluginDrawing_Polygon(d, xs, ys, 4, 1, 255, 2, 1) == 6 + 4);
+    CHECK(PluginDrawing_AddRect(d, 1, 2, 3, 4, 0x123456, 200) == 1);
+    CHECK(PluginDrawing_AddRect(d, 1, 2, 3, 4, 0x123456, 0) == 4); /* its border: lines */
+    CHECK(PluginDrawing_AddPolygon(d, xs, ys, 4, 1, 255, 2, 1) == 6 + 4);
     CHECK(d->count == 1 + 1 + 4 + 6 + 4);
     printf("ok   lines, rectangles and polygons\n");
 }

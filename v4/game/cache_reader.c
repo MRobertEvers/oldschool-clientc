@@ -106,7 +106,7 @@ CreateTask_ReadConfigs(
 }
 
 void
-CacheReader_GiveTablesToConfigs(
+CacheReader_SetConfigsTables(
     struct CacheReader* reader,
     struct Configs* configs)
 {

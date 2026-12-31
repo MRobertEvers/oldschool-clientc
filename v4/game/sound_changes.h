@@ -21,7 +21,7 @@ struct World_SeqInfo;
 
 /* At the end of startup, after Scene is there. */
 void
-GameCore_OpenSound(struct GameCore* core);
+GameCore_CreateSound(struct GameCore* core);
 /* False: not one of these. (A sound of a zone is the zone's: packets_world.c.) */
 bool
 GameCore_HandleSoundPacket(
@@ -37,16 +37,16 @@ GameCore_PlaySound(
     int effect,
     int loops,
     int delay);
-struct SoundAt
+struct SoundRange
 {
     int radius; /* tiles, as in struct PktSoundArea. 0: not said */
-    int inner;
+    int full_volume_radius;
 };
 void
 GameCore_PlaySoundAt(
     struct GameCore* core,
     struct GameWorldTile at,
-    struct SoundAt how,
+    struct SoundRange how,
     int effect,
     int loops,
     int delay);
@@ -95,7 +95,8 @@ GameCore_SetVolumes(
  * (RS_CS2Host_SyncAudioVarp). After such a change, and before a script's own sound. */
 void
 GameCore_ApplyVolumeSettings(struct GameCore* core);
-/* A frame of a sequence that sounds has begun, there: fine units of the view's map. */
+/* A frame of an animation with sounds has begun at this position: plays one of them, chosen by
+ * weight. */
 void
 GameCore_PlaySequenceSound(
     struct GameCore* core,
@@ -107,7 +108,7 @@ GameCore_PlaySequenceSound(
 /* What stands on this tile of the map in use is another loc now, `type` as it is shown; NULL:
  * nothing. */
 void
-GameCore_SetLocSound(
+GameCore_ReplaceLocSound(
     struct GameCore* core,
     int x,
     int z,
@@ -122,10 +123,11 @@ GameCore_StopAllSound(struct GameCore* core);
 void
 GameCore_StepSound(struct GameCore* core);
 
-/* loc_looks.c: the frame of a sequence after so many cycles. `over`: it plays all of it again and
- * again, as a graphic does; else, as a loc does, only its end; -1: it has none, and is over. */
+/* loc_model_changes.c: the frame of a sequence after so many cycles. `over`: it plays all of it
+ * again and again, as a graphic does; else, as a loc does, only its end; -1: it has none, and is
+ * over. */
 int
-GameCore_SequenceFrameAt(
+GameCore_CalculateSequenceFrame(
     struct World_SeqInfo const* seq,
     uint64_t cycles,
     bool over);

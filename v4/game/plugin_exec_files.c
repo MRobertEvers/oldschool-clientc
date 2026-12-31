@@ -26,47 +26,47 @@ typedef void (*TellScript)(
     int size);
 
 /* Whom an answer is for. `data` is given away with it; NULL: there is no such file. */
-struct FileAnswer
+struct PluginFileResult
 {
     enum
     {
-        ANSWER_ASSET,
-        ANSWER_SCRIPT,
-        ANSWER_FILES,
-        ANSWER_CAPTURE
+        PLUGIN_FILE_ASSET,
+        PLUGIN_FILE_SCRIPT,
+        PLUGIN_FILE_LIST,
+        PLUGIN_FILE_CAPTURE
     } kind;
     int serial;
     char plugin[TORIRS_PLUGIN_NAME_MAX];
     char name[TORIRS_IOITEM_MAX_PATH];
-    TellScript tell;
-    void* tell_user;
+    TellScript callback;
+    void* callback_user;
     void* data; /* ToriMem_Net */
     int size;
 };
 
-struct Task_PluginAnswer
+struct Task_PluginFileResult
 {
     struct ToriRS_Task task;
     struct GameCore* core;
-    struct FileAnswer answer;
+    struct PluginFileResult answer;
 };
 
 static enum ToriRS_TaskStep
-answer_step(
+plugin_file_result_step(
     struct ToriRS_Task* task,
     struct ToriRS_Pass* pass)
 {
-    struct Task_PluginAnswer* const self = (struct Task_PluginAnswer*)task;
+    struct Task_PluginFileResult* const self = (struct Task_PluginFileResult*)task;
     struct ToriRS_PluginHost* const host = self->core->plugins->host;
-    struct FileAnswer const a = self->answer;
+    struct PluginFileResult const a = self->answer;
 
     (void)pass;
     self->answer.data = NULL;
-    if( a.kind == ANSWER_ASSET )
+    if( a.kind == PLUGIN_FILE_ASSET )
         PluginHost_AssetDeliver(host, a.plugin, a.name, a.data, a.size);
-    else if( a.kind == ANSWER_SCRIPT )
-        a.tell(a.tell_user, a.serial, a.name, a.data, a.size);
-    else if( a.kind == ANSWER_FILES )
+    else if( a.kind == PLUGIN_FILE_SCRIPT )
+        a.callback(a.callback_user, a.serial, a.name, a.data, a.size);
+    else if( a.kind == PLUGIN_FILE_LIST )
         PluginHost_FilesDeliver(host, a.serial, a.data, a.size);
     else
         PluginHost_CaptureDeliver(host, a.serial, a.data, a.size);
@@ -74,26 +74,27 @@ answer_step(
 }
 
 static void
-answer_free(struct ToriRS_Task* task)
+plugin_file_result_free(struct ToriRS_Task* task)
 {
-    ToriMem_Free(ToriMem_Net(), ((struct Task_PluginAnswer*)task)->answer.data);
+    ToriMem_Free(ToriMem_Net(), ((struct Task_PluginFileResult*)task)->answer.data);
     ToriMem_Free(ToriMem_Plugins(), task);
 }
 
 static void
-give_answer(
+post_file_result(
     struct GameCore* core,
-    struct FileAnswer const* answer)
+    struct PluginFileResult const* answer)
 {
-    static struct ToriRS_TaskVTable const k_answer = { .step = answer_step, .free = answer_free };
-    struct Task_PluginAnswer* const self = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*self));
+    static struct ToriRS_TaskVTable const k_answer = { .step = plugin_file_result_step,
+                                                       .free = plugin_file_result_free };
+    struct Task_PluginFileResult* const self = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*self));
 
     assert(self);
     self->task.vtable = &k_answer;
     snprintf(self->task.name, sizeof(self->task.name), "PluginAnswer");
     self->core = core;
     self->answer = *answer;
-    Strand_Post(core->main, &self->task);
+    Strand_PostTask(core->main_strand, &self->task);
 }
 
 /* Reads `file`, one of the player's own; and if it is not there `script`, one that is shipped.
@@ -104,14 +105,14 @@ struct Task_PluginRead
     struct ToriRS_IOAsk ask;
     struct pt pt;
     struct GameCore* core;
-    struct FileAnswer answer;
+    struct PluginFileResult answer;
     char file[TORIRS_IOITEM_MAX_PATH];
     char script[TORIRS_IOITEM_MAX_PATH];
 };
 
 /* What was read is the answer's from here on. */
 static void
-take(struct Task_PluginRead* self)
+take_read_data(struct Task_PluginRead* self)
 {
     struct ToriRS_IOItem* const item = &self->ask.item;
 
@@ -126,7 +127,7 @@ take(struct Task_PluginRead* self)
 }
 
 static enum ToriRS_TaskStep
-read_step(
+plugin_read_step(
     struct ToriRS_Task* task,
     struct ToriRS_Pass* pass)
 {
@@ -137,33 +138,34 @@ read_step(
     {
         ToriRS_IO_QueueFileRead(pass->door, &self->ask, self->file);
         TASK_AWAIT_READ(self, &self->ask);
-        take(self);
+        take_read_data(self);
     }
     if( !self->answer.data && self->script[0] )
     {
         ToriRS_IO_QueueScript(pass->door, &self->ask, self->script);
         TASK_AWAIT_READ(self, &self->ask);
-        take(self);
+        take_read_data(self);
     }
-    if( !self->answer.data && self->answer.kind == ANSWER_ASSET )
+    if( !self->answer.data && self->answer.kind == PLUGIN_FILE_ASSET )
         TORIRS_LOG("plugins: %s has no file %s\n", self->answer.plugin, self->answer.name);
-    give_answer(self->core, &self->answer);
+    post_file_result(self->core, &self->answer);
     PT_END(&self->pt);
 }
 
 static void
-read_free(struct ToriRS_Task* task)
+plugin_read_free(struct ToriRS_Task* task)
 {
     ToriRS_IO_Drop(&((struct Task_PluginRead*)task)->ask, task->completed);
     ToriMem_Free(ToriMem_Plugins(), task);
 }
 
 static struct Task_PluginRead*
-new_read(
+new_plugin_read(
     struct GameCore* core,
-    struct FileAnswer const* answer)
+    struct PluginFileResult const* answer)
 {
-    static struct ToriRS_TaskVTable const k_read = { .step = read_step, .free = read_free };
+    static struct ToriRS_TaskVTable const k_read = { .step = plugin_read_step,
+                                                     .free = plugin_read_free };
     struct Task_PluginRead* const self = ToriMem_Calloc(ToriMem_Plugins(), 1, sizeof(*self));
 
     assert(self);
@@ -184,16 +186,16 @@ asset_read(
     char const* name)
 {
     struct GameCore* const core = user;
-    struct FileAnswer answer = { .kind = ANSWER_ASSET };
+    struct PluginFileResult answer = { .kind = PLUGIN_FILE_ASSET };
     struct Task_PluginRead* read;
 
     snprintf(answer.plugin, sizeof(answer.plugin), "%s", plugin);
     snprintf(answer.name, sizeof(answer.name), "%s", name);
-    read = new_read(core, &answer);
+    read = new_plugin_read(core, &answer);
     (void)Plugins_FilePath(core->plugins, plugin, name, read->file, sizeof(read->file));
     snprintf(
         read->script, sizeof(read->script), "%s/%s/%s", PLUGIN_ASSET_SHIPPED_DIR, plugin, name);
-    GameCoreScheduler_Start(core->scheduler, &read->task);
+    GameCoreScheduler_StartTask(core->scheduler, &read->task);
     return 1;
 }
 
@@ -206,15 +208,15 @@ script_read(
     void* tell_user)
 {
     struct GameCore* const core = user;
-    struct FileAnswer answer = {
-        .kind = ANSWER_SCRIPT, .serial = serial, .tell = tell, .tell_user = tell_user
+    struct PluginFileResult answer = {
+        .kind = PLUGIN_FILE_SCRIPT, .serial = serial, .callback = tell, .callback_user = tell_user
     };
     struct Task_PluginRead* read;
 
     snprintf(answer.name, sizeof(answer.name), "%s", path);
-    read = new_read(core, &answer);
+    read = new_plugin_read(core, &answer);
     snprintf(read->script, sizeof(read->script), "%s", path);
-    GameCoreScheduler_Start(core->scheduler, &read->task);
+    GameCoreScheduler_StartTask(core->scheduler, &read->task);
     return 1;
 }
 
@@ -225,11 +227,11 @@ capture_read(
     char const* path)
 {
     struct GameCore* const core = user;
-    struct FileAnswer const answer = { .kind = ANSWER_CAPTURE, .serial = serial };
-    struct Task_PluginRead* const read = new_read(core, &answer);
+    struct PluginFileResult const answer = { .kind = PLUGIN_FILE_CAPTURE, .serial = serial };
+    struct Task_PluginRead* const read = new_plugin_read(core, &answer);
 
     snprintf(read->file, sizeof(read->file), "%s", path);
-    GameCoreScheduler_Start(core->scheduler, &read->task);
+    GameCoreScheduler_StartTask(core->scheduler, &read->task);
     return 1;
 }
 
@@ -246,13 +248,13 @@ asset_write(
 
     if( !Plugins_FilePath(core->plugins, plugin, name, path, sizeof(path)) )
         return 0;
-    Strand_Post(core->saves, CreateTask_PluginAssetWrite(path, data, size));
+    Strand_PostTask(core->save_strand, CreateTask_PluginAssetWrite(path, data, size));
     return 1;
 }
 
 /* v3's Task: the platform's list of files, its folder chooser ... */
 static void
-files_answered(
+handle_files_result(
     void* core,
     int serial,
     char const* path,
@@ -260,9 +262,10 @@ files_answered(
     int size)
 {
     (void)path;
-    give_answer(
+    post_file_result(
         core,
-        &(struct FileAnswer){ .kind = ANSWER_FILES, .serial = serial, .data = data, .size = size });
+        &(struct PluginFileResult){
+            .kind = PLUGIN_FILE_LIST, .serial = serial, .data = data, .size = size });
 }
 
 static int
@@ -273,9 +276,9 @@ files_request(
     char const* body,
     int size)
 {
-    GameCoreScheduler_Start(
+    GameCoreScheduler_StartTask(
         ((struct GameCore*)user)->scheduler,
-        CreateTask_PluginFiles(verb, body, size, serial, files_answered, user));
+        CreateTask_PluginFiles(verb, body, size, serial, handle_files_result, user));
     return 1;
 }
 
@@ -283,7 +286,7 @@ files_request(
 
 /* `folder` "": the plugin's own. */
 static bool
-shot_path(
+make_screenshot_path(
     struct GameCore* core,
     char const* plugin,
     char const* folder,
@@ -312,7 +315,7 @@ shot_path(
 }
 
 static int
-screenshot(
+request_screenshot(
     void* user,
     char const* plugin,
     char const* folder,
@@ -324,16 +327,22 @@ screenshot(
     struct Plugins* const p = core->plugins;
 
     out_path[0] = '\0';
-    if( p->shot_count == PLUGIN_SHOTS )
+    if( p->screenshot_count == PLUGIN_MAX_SCREENSHOTS )
         return 0;
-    if( !p->shots )
-        p->shots = ToriMem_Calloc(ToriMem_Plugins(), PLUGIN_SHOTS, sizeof(*p->shots));
-    assert(p->shots);
-    if( !shot_path(
-            core, plugin, folder, name, p->shots[p->shot_count].path, sizeof(p->shots->path)) )
+    if( !p->screenshots )
+        p->screenshots =
+            ToriMem_Calloc(ToriMem_Plugins(), PLUGIN_MAX_SCREENSHOTS, sizeof(*p->screenshots));
+    assert(p->screenshots);
+    if( !make_screenshot_path(
+            core,
+            plugin,
+            folder,
+            name,
+            p->screenshots[p->screenshot_count].path,
+            sizeof(p->screenshots->path)) )
         return 0;
-    snprintf(out_path, (size_t)size, "%s", p->shots[p->shot_count++].path);
-    core->seen_changed = true;
+    snprintf(out_path, (size_t)size, "%s", p->screenshots[p->screenshot_count++].path);
+    core->picture_dirty = true;
     return 1;
 }
 
@@ -348,7 +357,7 @@ capture_root(
     size_t length;
 
     out[0] = '\0';
-    if( !shot_path(core, plugin, folder, "", out, size) )
+    if( !make_screenshot_path(core, plugin, folder, "", out, size) )
         return PLUGIN_CAPTURE_STORE_NONE;
     length = strlen(out);
     while( length > 1 && out[length - 1] == '/' )
@@ -366,7 +375,7 @@ open_url(
     if( core->plugins->open_url[0] )
         return TORIRS_RESULT_CONFLICT;
     snprintf(core->plugins->open_url, sizeof(core->plugins->open_url), "%s", url);
-    core->seen_changed = true;
+    core->picture_dirty = true;
     return TORIRS_RESULT_OK;
 }
 
@@ -377,13 +386,13 @@ GameCore_CollectPluginRequests(struct GameCore* core)
     struct Plugins* const p = core->plugins;
     static char url[sizeof(p->open_url)]; /* good to the next picture */
 
-    picture->shot_count = 0;
+    picture->screenshot_count = 0;
     picture->open_url = NULL;
     if( !p )
         return;
-    picture->shots = p->shots;
-    picture->shot_count = p->shot_count;
-    p->shot_count = 0;
+    picture->screenshots = p->screenshots;
+    picture->screenshot_count = p->screenshot_count;
+    p->screenshot_count = 0;
     if( !p->open_url[0] )
         return;
     memcpy(url, p->open_url, sizeof(url));
@@ -399,7 +408,7 @@ PluginExec_Files(struct ToriRS_PluginEngine* t)
     t->script_read = script_read;
     t->capture_read = capture_read;
     t->files_request = files_request;
-    t->screenshot = screenshot;
+    t->screenshot = request_screenshot;
     t->capture_root = capture_root;
     t->open_url = open_url;
 }

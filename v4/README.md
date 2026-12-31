@@ -17,7 +17,7 @@ It is this, once a frame, on every platform (`platform/main.c`; `game/game_core.
 
     while( GameCore_Step(core, io, ...) )
         PlatformX_PumpIO(px, io);
-    PlatformX_Present(px, GameCore_Picture(core));
+    PlatformX_PresentPicture(px, GameCore_GetPicture(core));
     /* Tasks until the next frame, in the same shape: while( GameCore_RunUntilDeadline(core, io, ...) ) ... */
     PlatformX_WaitUntil(px, next_frame);
 
@@ -56,7 +56,7 @@ picture is made, with what has come by then.
    called by anyone.
    What a module has inside is its own. The interface's components are v3's tree, and GameCore asks and
    changes them through `interface/*.h`, never by a `UITree_` function; only v3's own code that wants all
-   of the tree is handed it (`Interface_Tree`).
+   of the tree is handed it (`Interface_GetTree`).
    Of v3 it names only the parts that are its own (`tools/boundaries.py`, checked): not by an
    include, not by a `struct X;`. What it needs of somebody else's, GameCore hands it as plain
    values or in a small struct in the module's own words (`struct CameraRules`).
@@ -74,7 +74,7 @@ picture is made, with what has come by then.
    massive violation of the entire philosophy of the cooperative multitasking design. IO is only done by
    the game by putting the request into the IO Queue, and if it needs to resolve that now, it should yield
    up to the platform, let the platform pump, then continue.") What v3 has no kind for is a kind of v4's own
-   in the same queue (`enum IoOwnKind`): there is no second way.
+   in the same queue (`enum IoV4Kind`): there is no second way.
    **Whoever writes a Task or the scheduler thinks of the browser.** There no request is answered before
    everything has returned to the page's event loop; answers come frames later and not in their order, and
    the loop cannot sleep. So nothing may count on an answer when the platform has had its turn

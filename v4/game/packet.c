@@ -26,12 +26,12 @@ struct Task_Packet
 void
 GameCore_EndServerTick(struct GameCore* core)
 {
-    core->server_ticks++;
-    GameCore_TellPluginsTick(core);
+    core->server_tick_count++;
+    GameCore_NotifyPluginsTick(core);
 }
 
 static bool
-session_packet(
+handle_session_packet(
     struct GameCore* core,
     struct RevPacket const* packet)
 {
@@ -43,15 +43,15 @@ session_packet(
     case PKT_NAME_LOGOUT:
     case PKT_NAME_LOGOUT_WITHREASON:
     case PKT_NAME_LOGOUT_TRANSFER:
-        Session_ServerLogout(core->session, packet);
-        GameCore_SessionEvents(core);
+        Session_HandleLogoutPacket(core->session, packet);
+        GameCore_HandleSessionEvents(core);
         return true;
     case PKT_NAME_SEND_PING:
         SESSION_SEND(
             core->session,
             net_out_send_ping_reply(
                 net->rev,
-                net->random_out,
+                net->opcode_cipher,
                 buf,
                 sizeof(buf),
                 packet->_send_ping.value1,
@@ -81,17 +81,17 @@ packet_step(
     struct Task_Packet* const self = (struct Task_Packet*)task;
 
     PT_BEGIN(&self->pt);
-    GameCore_NumberComponents(self->core, &self->packet);
+    GameCore_TranslatePacketComponents(self->core, &self->packet);
     if( !GameCore_HandleWorldPacket(self->core, &self->packet) &&
         !GameCore_HandleSoundPacket(self->core, &self->packet) &&
         !GameCore_HandleCameraPacket(self->core, &self->packet) &&
-        !session_packet(self->core, &self->packet) &&
+        !handle_session_packet(self->core, &self->packet) &&
         !GameCore_HandleDataPacket(self->core, &self->packet) &&
         !GameCore_HandleInterfacePacket(self->core, &self->packet) &&
-        !GameCore_HandleFramePacket(self->core, &self->packet) &&
+        !GameCore_HandleGameframePacket(self->core, &self->packet) &&
         !GameCore_HandleScriptPacket(self->core, &self->packet) )
-        if( self->core->packets_untaken[self->packet.packet_type]++ == 0 )
-            TORIRS_ERR("packets: nobody takes %s\n", PacketName(self->packet.packet_type));
+        if( self->core->unhandled_packets[self->packet.packet_type]++ == 0 )
+            TORIRS_ERR("packets: nobody takes %s\n", Packet_GetName(self->packet.packet_type));
     PT_END(&self->pt);
 }
 
@@ -117,7 +117,7 @@ CreateTask_Packet(
     assert(core);
     assert(packet);
     self->task.vtable = &k_packet;
-    snprintf(self->task.name, sizeof(self->task.name), "%s", PacketName(packet->packet_type));
+    snprintf(self->task.name, sizeof(self->task.name), "%s", Packet_GetName(packet->packet_type));
     self->core = core;
     self->packet = *packet;
     memset(packet, 0, sizeof(*packet));
@@ -126,14 +126,14 @@ CreateTask_Packet(
 }
 
 void
-GameCore_PrintPacketNames(struct GameCore const* core)
+GameCore_PrintUnhandledPackets(struct GameCore const* core)
 {
     assert(core);
     for( int name = 0; name < PKT_NAME_COUNT; name++ )
-        if( core->packets_untaken[name] > 0 )
+        if( core->unhandled_packets[name] > 0 )
             TORI_TELEM_LINE(
                 EXIT_DUMP,
                 "packets: nobody took %u of %s\n",
-                core->packets_untaken[name],
-                PacketName(name));
+                core->unhandled_packets[name],
+                Packet_GetName(name));
 }

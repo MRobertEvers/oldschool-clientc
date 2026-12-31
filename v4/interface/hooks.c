@@ -1,6 +1,6 @@
 #include "interface/hooks.h"
 
-#include "interface/interface_own.h"
+#include "interface/interface_internal.h"
 #include "interface/nodes.h"
 #include "mem/torirs_mem.h"
 
@@ -34,7 +34,7 @@ Interface_FindHook(
 }
 
 static bool
-is_listening(
+has_hook(
     struct Interface const* ui,
     int32_t node,
     enum UITreeHookKind kind)
@@ -43,7 +43,7 @@ is_listening(
 }
 
 static bool
-is_due(
+is_visible_to_scripts(
     struct Interface const* ui,
     int32_t node)
 {
@@ -63,7 +63,8 @@ Interface_NextListener(
     if( node < 0 )
         UITREE_SCAN_METER(tree);
     for( node++; node < (int32_t)tree->component_count; node++ )
-        if( !UITree_CompFreed(tree, node) && is_listening(ui, node, kind) && is_due(ui, node) )
+        if( !UITree_CompFreed(tree, node) && has_hook(ui, node, kind) &&
+            is_visible_to_scripts(ui, node) )
             return node;
     return -1;
 }
@@ -81,7 +82,7 @@ Interface_NextTimer(
     {
         int32_t const node = nodes[(*at)++];
 
-        if( is_due(ui, node) )
+        if( is_visible_to_scripts(ui, node) )
             return node;
     }
     return -1;
@@ -92,11 +93,11 @@ Interface_ListResizeListeners(
     struct Interface const* ui,
     struct InterfaceResized* listeners)
 {
-    struct UITreeResizeHookSnapshot of[INTERFACE_LISTEN_MOST];
+    struct UITreeResizeHookSnapshot of[INTERFACE_MAX_RESIZE_LISTENERS];
 
     assert(ui);
     assert(listeners);
-    listeners->count = UITree_SnapshotResizeHooks(ui->tree, of, INTERFACE_LISTEN_MOST);
+    listeners->count = UITree_SnapshotResizeHooks(ui->tree, of, INTERFACE_MAX_RESIZE_LISTENERS);
     for( int i = 0; i < listeners->count; i++ )
         listeners->components[i] = of[i].component_id;
 }
@@ -114,17 +115,17 @@ struct SlotListeners
 };
 
 static void
-note(
+add_listener(
     struct SlotListeners* to,
     int32_t node)
 {
-    if( is_listening(to->ui, node, UITREE_HOOK_ON_SUB_CHANGE) )
+    if( has_hook(to->ui, node, UITREE_HOOK_ON_SUB_CHANGE) )
         to->found[to->count++] = UITree_RefAt(to->ui->tree, node);
 }
 
 /* What scripts made in it, each behind what they made in that. */
 static void
-note_made(
+add_dynamic_listeners(
     struct SlotListeners* to,
     int32_t node)
 {
@@ -134,8 +135,8 @@ note_made(
          in = UITree_CompNextSibling(tree, in) )
         if( UITree_CompDynamic(tree, in) )
         {
-            note_made(to, in);
-            note(to, in);
+            add_dynamic_listeners(to, in);
+            add_listener(to, in);
         }
 }
 
@@ -143,7 +144,7 @@ note_made(
  * file has them, which is by their numbers, and of each what scripts made in it, then what is open
  * in it, then itself. */
 static void
-note_group(
+add_group_listeners(
     struct SlotListeners* to,
     int group)
 {
@@ -158,16 +159,16 @@ note_group(
         node = Interface_FindNode(to->ui, component);
         if( node < 0 )
             continue;
-        note_made(to, node);
+        add_dynamic_listeners(to, node);
         inside = Interface_GroupInSlot(to->ui, component);
         if( inside >= 0 )
-            note_group(to, inside);
-        note(to, node);
+            add_group_listeners(to, inside);
+        add_listener(to, node);
     }
 }
 
 static int
-by_number(
+compare_ints(
     void const* a,
     void const* b)
 {
@@ -211,8 +212,8 @@ Interface_ListSlotListeners(
         if( node >= 0 )
             to.components[to.component_count++] = UITree_CompComponentId(tree, node);
     }
-    qsort(to.components, (size_t)to.component_count, sizeof(*to.components), by_number);
-    note_group(&to, ui->top);
+    qsort(to.components, (size_t)to.component_count, sizeof(*to.components), compare_ints);
+    add_group_listeners(&to, ui->top);
     ToriMem_Free(ToriMem_Ui(), to.components);
     assert(to.count <= hooks->count);
     return to.count;

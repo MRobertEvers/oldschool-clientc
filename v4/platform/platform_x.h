@@ -22,50 +22,50 @@ struct ToriRS_Network;
 /* NULL: no cache, no window, no renderer; it has said which. `config` outlives it. */
 struct PlatformX*
 PlatformX_Open(struct PlatformConfig const* config);
-/* The renderer and the sound device end: before the game is gone, for they read what is Scene's. */
+/* Before the game is freed: renderer and sound device read what belongs to Scene. */
 void
-PlatformX_EndOutput(struct PlatformX* px);
-/* After the game is gone, which has the host to its end. */
+PlatformX_StopRendererAndSound(struct PlatformX* px);
+/* After the game was freed, which uses the host until then. */
 void
 PlatformX_Close(struct PlatformX* px); /* NULL is fine */
 struct GameHost const*
 PlatformX_GetHost(struct PlatformX const* px);
 
-/* Once a frame: what it is now, when that is not what the game was told last; else NULL. For
- * GameCore_SetFeatures. */
+/* Once a frame: the platform's features if they have changed since the last call, for
+ * GameCore_SetFeatures; else NULL. */
 struct PlatformFeatures const*
 PlatformX_TakeChangedFeatures(struct PlatformX* px);
 
-/* False: the window was closed, the frames asked for are done, or the recording is. */
+/* False: the window was closed, all requested frames are done, or the recording has ended. */
 bool
 PlatformX_IsRunning(struct PlatformX const* px);
 
-/* Between two frames: the renderer that the player wants (GameCore_ChosenRenderer). True: another
- * one runs from here on, and has to be told everything: GameCore_ResendToRenderer. */
+/* Between two frames: the renderer that the player has chosen (GameCore_GetRendererChoice), or a
+ * new start of one that lost its GPU. True: another one runs, and GameCore_ResendToRenderer has to
+ * follow. */
 bool
 PlatformX_SwitchRenderer(
     struct PlatformX* px,
     int choice);
 
-/* The renderer that runs has failed: from the next frame on the software renderer draws, until the
- * player chooses another. */
+/* From the next frame on the software renderer draws, until the player chooses another. */
 void
-PlatformX_GiveUpRenderer(struct PlatformX* px);
+PlatformX_MarkRendererFailed(struct PlatformX* px);
 
-/* The clock of its deadlines. */
+/* The clock of all its deadlines. */
 uint64_t
 PlatformX_NowUs(struct PlatformX const* px);
 
-/* Does what is in the queue (scheduler/io_queue.h), as far as it can now, and returns: the files,
- * and what goes onto the GPU. Before that, PlatformX_ReadCommands. */
+/* Does what is in the queue (scheduler/io_queue.h) as far as it can without waiting: files,
+ * network, uploads to the GPU. Runs PlatformX_ReadCommands first. */
 void
 PlatformX_PumpIO(
     struct PlatformX* px,
     struct IoQueue* io);
 
-/* Input and what came over the wire go onto the bus; what the client has to send, out. `network`
- * NULL: the game has no session, and nothing is sent or received. `cycle`: the client's, which a
- * replay plays by. Returns when the frame began. */
+/* Puts input and received bytes onto the bus, and sends what the client has to send. `network`
+ * NULL: the game has no session. `cycle`: the client's, for a replay. Returns when the frame
+ * began. */
 uint64_t
 PlatformX_CollectInput(
     struct PlatformX* px,
@@ -73,11 +73,11 @@ PlatformX_CollectInput(
     struct ToriRS_Network* network,
     uint64_t cycle);
 
-/* What the game has written for the renderer and the mixer (scene/commands.h): after each of its
- * steps. PlatformX_PumpIO and PlatformX_Present do it too. */
+/* Passes what the game has written for the renderer and the mixer (scene/commands.h) to them.
+ * After each step; PlatformX_PumpIO and PlatformX_PresentPicture do it too. */
 void
 PlatformX_ReadCommands(struct PlatformX* px);
-/* What is shown now. False: there is nothing to read. */
+/* The pixels of the last picture. False: there is nothing to read. */
 bool
 PlatformX_ReadPicture(
     struct PlatformX const* px,
@@ -85,13 +85,13 @@ PlatformX_ReadPicture(
     int width,
     int height);
 
-/* NULL: the last picture stands. */
+/* Draws the picture. NULL: the last one stays on the screen. */
 void
-PlatformX_Present(
+PlatformX_PresentPicture(
     struct PlatformX* px,
     struct Picture const* picture);
 
-/* What is asked at a point of the picture before a finger there turns the camera. */
+/* Asked at each touch: a finger on the interface does not turn the camera. */
 void
 PlatformX_SetTouchHitTest(
     struct PlatformX* px,
@@ -106,44 +106,45 @@ void
 PlatformX_DrawPluginWindow(
     struct PlatformX* px,
     struct PluginWindowContent const* shown);
-/* In this machine's browser. */
+/* Opens the address in the system's browser. A hidden or frame-locked run only logs it. */
 void
 PlatformX_OpenPage(
     struct PlatformX* px,
     char const* url);
-/* Bytes, by this process. 0: it is not known. */
+/* Bytes that this process uses. 0: unknown. */
 uint64_t
-PlatformX_MemoryUsed(void);
+PlatformX_MeasureMemory(void);
 void
 PlatformX_ShowKeyboard(
     struct PlatformX* px,
     bool shown);
-/* Of a phone, since it was last asked: how long the app was away, or slept; and whether the glass,
- * which goes with that, is back and the renderer has to be told everything again. */
+/* How long the computer slept, or the app was in the background, since the last call. */
 uint64_t
 PlatformX_TakeSleptMs(struct PlatformX* px);
-bool
-PlatformX_TakeResumed(struct PlatformX* px);
 
-/* From here on no wait, and few pictures: the clock jumps to the next frame. To begin late in a
+/* True once after the app's window came back: the renderer has missed commands, and
+ * GameCore_ResendToRenderer has to follow. */
+bool
+PlatformX_TakeNeedsResend(struct PlatformX* px);
+
+/* Without waiting and with few pictures: the clock jumps from frame to frame. To start late in a
  * recording. */
 void
 PlatformX_SetFastForward(
     struct PlatformX* px,
     bool hurries);
 
-/* A millisecond, and then PlatformX_PumpIO: what has come in it is an answer. False: the next frame
- * is too near, or this run has no clock. In a hurry too: whoever is waited for has the machine's
- * time, and is not skipped over. */
+/* Sleeps 1 ms, then PlatformX_PumpIO: used while Tasks wait only for IO. False: the next frame
+ * is too near, or the run is frame-locked. Also in fast forward, where the IO still needs real
+ * time. */
 bool
-PlatformX_SleepBriefly(
+PlatformX_SleepAndPump(
     struct PlatformX* px,
     struct IoQueue* io,
     uint64_t when_us);
 
-/* Sleeps until then, if that is before the next picture's time by more than a moment; and what the
- * server has sent until then is on the bus. False: it is not, or this run hurries. For the steps
- * that are due before the next picture. */
+/* Sleeps until a game step is due that lies before the next frame, and puts what the server has
+ * sent onto the bus. False: none is, or the run is in fast forward. */
 bool
 PlatformX_WaitForStep(
     struct PlatformX* px,
@@ -153,12 +154,12 @@ PlatformX_WaitForStep(
     uint64_t when_us,
     uint64_t next_us);
 
-/* Its work is over, and the next one is to begin then. */
+/* The frame's work is over; the next one begins at `next_us`. Reports, telemetry, sound. */
 void
-PlatformX_EndFrame(
+PlatformX_FinishFrame(
     struct PlatformX* px,
     uint64_t next_us);
-/* That, and sleep. Not in a frame-locked run, which goes straight on. */
+/* PlatformX_FinishFrame, then sleeps until `when_us`. A frame-locked run does not sleep. */
 void
 PlatformX_WaitUntil(
     struct PlatformX* px,

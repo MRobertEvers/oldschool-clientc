@@ -18,8 +18,8 @@
  *                for the disk. In: struct ReadKindIn. No answer but its end.
  *
  * There is one thread, one channel for all kinds (v3's TASKS), and one that starts them: the
- * TaskWorkers of game/background.c. The other channel is the status page's (v3's MONITOR), when it
- * comes.
+ * TaskWorkers of game/worker_and_library.c. The other channel is the status page's (v3's MONITOR),
+ * when it comes.
  */
 #include "task/kinds/task_kinds.h"
 

@@ -7,7 +7,7 @@
 
 /* The work of the frame that began at `begin_us` is over now. */
 void
-FrameReport_Add(
+FrameReport_AddFrame(
     uint64_t begin_us,
     uint64_t end_us,
     bool drew);

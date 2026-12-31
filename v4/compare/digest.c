@@ -61,7 +61,7 @@ fnv_str(
 /* An item's hash spread over 64 bits, so a sum of them is an order-free set
  * hash in which two different items do not cancel. */
 static uint64_t
-mix(uint64_t x)
+scramble_hash(uint64_t x)
 {
     x += 0x9e3779b97f4a7c15ull;
     x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ull;
@@ -184,7 +184,7 @@ Digest_Invs(
                     inv->slots[s].obj_id,
                     inv->slots[s].obj_count);
         }
-        sum += mix(h);
+        sum += scramble_hash(h);
     }
     return sum;
 }
@@ -251,7 +251,7 @@ Digest_Cs2(
 /* Where a node is: a component's id, or for a node that a script made its parent's place and its
  * index there. Its own id would only count what was made before it, headbars and labels too. */
 static uint64_t
-place(
+hash_node_place(
     struct UITree const* t,
     uint32_t i)
 {
@@ -259,11 +259,12 @@ place(
 
     if( !UITree_CompDynamic(t, i) || parent < 0 || (uint32_t)parent >= t->component_count )
         return (uint64_t)(int64_t)UITree_CompComponentId(t, i);
-    return mix(fnv_int(place(t, (uint32_t)parent), UITree_CompDynamicChildIndex(t, i)));
+    return scramble_hash(
+        fnv_int(hash_node_place(t, (uint32_t)parent), UITree_CompDynamicChildIndex(t, i)));
 }
 
 static void
-dump_place(
+dump_node_place(
     struct UITree const* t,
     uint32_t i,
     FILE* dump)
@@ -272,7 +273,7 @@ dump_place(
 
     if( UITree_CompDynamic(t, i) && parent >= 0 && (uint32_t)parent < t->component_count )
     {
-        dump_place(t, (uint32_t)parent, dump);
+        dump_node_place(t, (uint32_t)parent, dump);
         fprintf(dump, "[%d]", UITree_CompDynamicChildIndex(t, i));
     }
     else
@@ -285,7 +286,7 @@ dump_place(
 
 /* Nobody has it open: it hangs under a root that is mount-hidden. */
 static bool
-is_shut(
+is_not_open(
     struct UITree const* t,
     uint32_t i)
 {
@@ -296,7 +297,7 @@ is_shut(
 
 /* The slots, but those of an interface that is not open itself, or not there. */
 static uint64_t
-open_hash(
+hash_open_slots(
     struct UITree const* t,
     FILE* dump)
 {
@@ -307,10 +308,10 @@ open_hash(
         struct UITreeInterfaceParent const* const at = &t->interface_parents[i];
         int32_t const slot = UITree_FindByComponentId(t, at->container_uid);
 
-        if( slot < 0 || is_shut(t, (uint32_t)slot) )
+        if( slot < 0 || is_not_open(t, (uint32_t)slot) )
             continue;
-        sum +=
-            mix(fnv_int(fnv_int(fnv_int(FNV_OFFSET, at->container_uid), at->group_id), at->type));
+        sum += scramble_hash(
+            fnv_int(fnv_int(fnv_int(FNV_OFFSET, at->container_uid), at->group_id), at->type));
         if( dump )
             fprintf(
                 dump,
@@ -333,7 +334,7 @@ dump_component(
     FILE* dump)
 {
     fputs(shut ? "uishut " : "ui ", dump);
-    dump_place(t, i, dump);
+    dump_node_place(t, i, dump);
     if( !UITree_CompDynamic(t, i) )
         fprintf(dump, " parent=%d:%d", parent_id >> 16, parent_id & 0xffff);
     fprintf(
@@ -388,7 +389,7 @@ dump_component(
 
 /* What the server and the scripts set of one node. `parent`: how its parent is named. */
 static uint64_t
-component_hash(
+hash_component(
     struct UITree const* tree,
     uint32_t i,
     int64_t parent)
@@ -488,14 +489,15 @@ Digest_Ui(
          * whose ids are handed out as they are made. */
         if( (UITree_CompDynamic(tree, i) ? parent_id : UITree_CompComponentId(tree, i)) >> 16 == 0 )
             continue;
-        h = component_hash(tree, i, parent_id);
-        sum += mix(h);
+        h = hash_component(tree, i, parent_id);
+        sum += scramble_hash(h);
         /* The same, but for a node in a node that a script made. */
         if( parent_id >= 0 && UITree_CompDynamic(tree, (uint32_t)UITree_CompParent(tree, i)) )
-            h = component_hash(tree, i, (int64_t)place(tree, (uint32_t)UITree_CompParent(tree, i)));
-        shut = is_shut(tree, i);
+            h = hash_component(
+                tree, i, (int64_t)hash_node_place(tree, (uint32_t)UITree_CompParent(tree, i)));
+        shut = is_not_open(tree, i);
         left_out += shut;
-        places += shut ? 0 : mix(h);
+        places += shut ? 0 : scramble_hash(h);
         if( dump )
             dump_component(tree, i, parent_id, h, shut, dump);
     }
@@ -504,7 +506,7 @@ Digest_Ui(
             dump,
             "uishut: %d nodes of interfaces that are not open are left out of uiplace\n",
             left_out);
-    *out_places = places + open_hash(tree, dump);
+    *out_places = places + hash_open_slots(tree, dump);
     return sum;
 }
 
@@ -556,7 +558,7 @@ Digest_Players(
                 p->gender,
                 p->transmog_npc_id,
                 (unsigned long long)h);
-        sum += mix(h);
+        sum += scramble_hash(h);
     }
     if( dump )
         fprintf(dump, "player local %d\n", es->local_pid);
@@ -718,7 +720,7 @@ Digest_Zones(
                 latest->new_angle,
                 latest->new_shape,
                 rec->old_type);
-        sum += mix(h);
+        sum += scramble_hash(h);
     }
     pool = &world->entities.obj_stack;
     for( int i = World_EntityPoolHead(pool); i >= 0; i = World_EntityPoolNext(pool, i) )
@@ -742,7 +744,7 @@ Digest_Zones(
                 s->grid_position.level,
                 s->obj_id,
                 s->count);
-        sum += mix(h);
+        sum += scramble_hash(h);
     }
     return sum;
 }

@@ -38,8 +38,8 @@ struct AttachedLoc
     int until;
 };
 
-/* ---- they come: their place (entities.h). Tiles of the map in use; the server's number is still
- * to be said ---- */
+/* ---- they come: their place (add_entities.h). Tiles of the map in use; the server's number is
+ * still to be said ---- */
 
 int
 GameWorld_AddPlayer(

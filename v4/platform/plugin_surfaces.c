@@ -10,7 +10,7 @@
 #if defined(TORIRS_CHROME_NATIVE_AVAILABLE)
 /* The surfaces have the display's pixels, also where the game's canvas has fewer. */
 static int
-in_its_pixels(
+to_surface_pixels(
     struct PlatformWindow const* window,
     int width)
 {
@@ -22,15 +22,15 @@ in_its_pixels(
 }
 
 static int
-rail_width(struct PlatformWindow const* window)
+measure_rail_width(struct PlatformWindow const* window)
 {
-    return in_its_pixels(window, PlatformWindow_ChromeRailWidth(window));
+    return to_surface_pixels(window, PlatformWindow_ChromeRailWidth(window));
 }
 
 static int
-page_width(struct PlatformWindow const* window)
+measure_page_width(struct PlatformWindow const* window)
 {
-    return in_its_pixels(window, PlatformWindow_ChromePageWidth(window));
+    return to_surface_pixels(window, PlatformWindow_ChromePageWidth(window));
 }
 
 struct PluginWindow*
@@ -42,8 +42,8 @@ PluginWindow_OpenSurfaces(struct PlatformWindow* window)
         .rail_open = PlatformWindow_ChromeRailOpen,
         .page_open = PlatformWindow_ChromeOpen,
         .page_close = PlatformWindow_ChromeClose,
-        .rail_width = rail_width,
-        .page_width = page_width,
+        .rail_width = measure_rail_width,
+        .page_width = measure_page_width,
     };
     struct ToriRSChromeExec const surfaces = ToriRSChromeExec_Native(&of);
 

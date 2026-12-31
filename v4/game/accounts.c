@@ -30,12 +30,12 @@ GameCore_OpenAccounts(struct GameCore* core)
 
 /* On the strand, so that two saves are written in the order in which they were posted. */
 static void
-save_accounts(struct GameCore* core)
+post_accounts_save(struct GameCore* core)
 {
     struct RS_TitleAccounts const* const a = core->accounts;
 
     if( a->path )
-        Strand_Post(core->saves, CreateTask_AccountsSave(&a->device, a->path));
+        Strand_PostTask(core->save_strand, CreateTask_AccountsSave(&a->device, a->path));
 }
 
 /* From the list alone. True: it was in it. */
@@ -78,7 +78,7 @@ get_revision_string(
     struct GameCore const* core,
     char const* name)
 {
-    return RS_LoginReplies_String(&core->revision->words, name);
+    return RS_LoginReplies_String(&core->revision->texts, name);
 }
 
 /* ---- a sign-in ---- */
@@ -93,7 +93,7 @@ struct Task_Account
 };
 
 static void
-free_account_task(struct ToriRS_Task* task)
+account_task_free(struct ToriRS_Task* task)
 {
     ToriMem_Free(ToriMem_Process(), task);
 }
@@ -125,13 +125,13 @@ save_refresh_token(struct GameCore* core)
     if( !in->new_refresh_token[0] || !in->name[0] )
         return false;
     RS_Accounts_Remember(&core->accounts->device, in->name, in->new_refresh_token);
-    save_accounts(core);
+    post_accounts_save(core);
     update_title_accounts(core, in->name);
     return true;
 }
 
 void
-GameCore_SaveLastToken(struct GameCore* core)
+GameCore_SavePendingToken(struct GameCore* core)
 {
     if( GameCore_IsSigningIn(core) )
         (void)save_refresh_token(core);
@@ -146,7 +146,7 @@ login_with_one_time_token(struct GameCore* core)
     {
         RS_SiteSession_Add(&a->site, a->signin.name);
         if( forget_account(core, a->signin.name) )
-            save_accounts(core);
+            post_accounts_save(core);
         update_title_accounts(core, NULL);
     }
     GameCore_LogInWithToken(core, a->signin.name, a->signin.otl);
@@ -162,25 +162,25 @@ handle_refused_sign_in(struct GameCore* core)
     TORIRS_LOG("login: account server refused the sign-in: %s\n", in->error);
     if( !in->refresh_refused )
     {
-        Title_Say(title, -1, in->error, NULL, NULL);
+        Title_ShowMessage(title, -1, in->error, NULL, NULL);
         return;
     }
     if( forget_account(core, in->username) )
-        save_accounts(core);
+        post_accounts_save(core);
     update_title_accounts(core, NULL);
     if( RS_SiteSession_Find(&core->accounts->site, in->username) >= 0 )
     {
         /* It was linked to the site's login since: that one plays it. */
-        Title_Say(title, -1, in->error, NULL, NULL);
+        Title_ShowMessage(title, -1, in->error, NULL, NULL);
         return;
     }
     Title_SetFields(title, in->username, NULL);
-    Title_Say(
+    Title_ShowMessage(
         title, RS_TITLE_LOGIN_FORM, "Your session has expired.", "Please log in again.", NULL);
 }
 
 static enum ToriRS_TaskStep
-run_sign_in(
+sign_in_step(
     struct ToriRS_Task* task,
     struct ToriRS_Pass* pass)
 {
@@ -214,8 +214,8 @@ start_sign_in(
     char const* name,
     char const* secret)
 {
-    static struct ToriRS_TaskVTable const k_sign_in = { .step = run_sign_in,
-                                                        .free = free_account_task };
+    static struct ToriRS_TaskVTable const k_sign_in = { .step = sign_in_step,
+                                                        .free = account_task_free };
     struct RS_AccountSignIn* const in = &core->accounts->signin;
 
     assert(secret || grant == RS_ACCOUNT_SIGNIN_SITE);
@@ -226,8 +226,8 @@ start_sign_in(
     else if( grant != RS_ACCOUNT_SIGNIN_SITE )
         snprintf(in->password, sizeof(in->password), "%s", secret);
     Title_SetFields(&core->title, NULL, NULL); /* the password is cleared */
-    Title_Say(&core->title, -1, get_revision_string(core, "connecting"), NULL, NULL);
-    Strand_Post(core->startup, create_account_task(core, &k_sign_in, "SignIn"));
+    Title_ShowMessage(&core->title, -1, get_revision_string(core, "connecting"), NULL, NULL);
+    Strand_PostTask(core->startup_strand, create_account_task(core, &k_sign_in, "SignIn"));
 }
 
 bool
@@ -256,7 +256,7 @@ submit_login_form(
     else
     {
         snprintf(question, sizeof(question), "Link %s to %s?", name, site->user);
-        Title_Say(
+        Title_ShowMessage(
             &core->title,
             RS_TITLE_LINK_PROMPT,
             question,
@@ -312,10 +312,10 @@ GameCore_HandleAccountRequest(
         if( core->accounts->device.count > 0 )
         {
             RS_Accounts_Init(&core->accounts->device);
-            save_accounts(core);
+            post_accounts_save(core);
         }
         update_title_accounts(core, NULL);
-        Title_Say(&core->title, -1, NULL, NULL, NULL);
+        Title_ShowMessage(&core->title, -1, NULL, NULL, NULL);
         break;
     default:
         assert(!"the player's");
@@ -324,7 +324,7 @@ GameCore_HandleAccountRequest(
 }
 
 static enum ToriRS_TaskStep
-run_load_accounts(
+load_accounts_step(
     struct ToriRS_Task* task,
     struct ToriRS_Pass* pass)
 {
@@ -344,7 +344,7 @@ run_load_accounts(
     if( core->config.user && core->config.user[0] )
     {
         Title_SetFields(&core->title, core->config.user, NULL);
-        Title_Say(&core->title, RS_TITLE_LOGIN_FORM, NULL, NULL, NULL);
+        Title_ShowMessage(&core->title, RS_TITLE_LOGIN_FORM, NULL, NULL, NULL);
         submit_login_form(core, core->config.user, core->config.password);
         core->config.user = NULL;
     }
@@ -356,7 +356,7 @@ run_load_accounts(
         for( int i = 0; i < a->site.count; i++ )
             forgot |= forget_account(core, a->site.players[i]);
         if( forgot )
-            save_accounts(core);
+            post_accounts_save(core);
         update_title_accounts(core, NULL);
     }
     PT_END(&self->pt);
@@ -365,8 +365,8 @@ run_load_accounts(
 struct ToriRS_Task*
 CreateTask_LoadAccounts(struct GameCore* core)
 {
-    static struct ToriRS_TaskVTable const k_load_accounts = { .step = run_load_accounts,
-                                                              .free = free_account_task };
+    static struct ToriRS_TaskVTable const k_load_accounts = { .step = load_accounts_step,
+                                                              .free = account_task_free };
 
     assert(core->accounts);
     return create_account_task(core, &k_load_accounts, "LoadAccounts");

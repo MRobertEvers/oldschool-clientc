@@ -19,7 +19,7 @@
 
 /* A script chose the frame's layout. The server lays the interfaces out by it. */
 static void
-tell_layout(struct GameCore* core)
+send_window_mode(struct GameCore* core)
 {
     struct RS_CS2Host* const host = core->cs2;
 
@@ -30,7 +30,7 @@ tell_layout(struct GameCore* core)
         core->session,
         net_out_window_status(
             net->rev,
-            net->random_out,
+            net->opcode_cipher,
             buf,
             sizeof(buf),
             host->client_layout_mode,
@@ -41,11 +41,11 @@ tell_layout(struct GameCore* core)
 /* A desktop's, by the player's settings (v3: App_ClientScaleSettings). `core->cs2` NULL: they are
  * not read yet, and nothing is laid out but the loading bar. */
 static struct Canvas
-fit_window(struct GameCore* core)
+calculate_desktop_canvas(struct GameCore* core)
 {
     struct RS_CS2Host const* const host = core->cs2;
     struct RevConfigFrameItem const* const frame = &core->revision->profile.frame;
-    struct CanvasAsk ask = {
+    struct CanvasConstraints ask = {
         .window_width = core->window_width,
         .window_height = core->window_height,
         .density_percent =
@@ -53,13 +53,13 @@ fit_window(struct GameCore* core)
         .frame_width = 1,
         .frame_height = 1,
         .percent = 100,
-        .counts_points = core->features.scales_points,
+        .percent_of_points = core->features.percent_of_points,
     };
     int high_dpi;
     int filter;
 
     if( !host || !core->interface )
-        return Canvas_Fit(&ask);
+        return Canvas_CalculateSize(&ask);
     high_dpi = RS_CS2Host_GetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_HIGH_DPI);
     filter = RS_CS2Host_GetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_OUTPUT_FILTER);
     ask.frame_width = frame->canvas_w;
@@ -68,22 +68,22 @@ fit_window(struct GameCore* core)
     ask.fixed = host->window_mode == CS2VM_WINDOW_MODE_FIXED;
     ask.percent = RS_CS2Host_UiScalePercent(host);
     if( high_dpi != RS_CS2_HIGH_DPI_AUTO )
-        ask.counts_points = high_dpi == RS_CS2_HIGH_DPI_WINDOW_POINTS;
+        ask.percent_of_points = high_dpi == RS_CS2_HIGH_DPI_WINDOW_POINTS;
     ask.fit = (enum ClientScaleFit)RS_CS2Host_GetOption(
         host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_CLIENT_FIT);
     ask.filter = (enum ClientScaleFilter)(
         filter == RS_CS2_OUTPUT_FILTER_SAME_AS_INTERFACE ? RS_CS2Host_UiScaleMode(host)
                                                          : filter - 1);
-    ask.most_width =
+    ask.max_width =
         RS_CS2Host_GetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MAX_PIXEL_WIDTH);
-    ask.most_height =
+    ask.max_height =
         RS_CS2Host_GetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MAX_PIXEL_HEIGHT);
-    return Canvas_Fit(&ask);
+    return Canvas_CalculateSize(&ask);
 }
 
 /* The renderer and the window are told with the next picture. */
 static void
-show_canvas(
+set_picture_canvas(
     struct GameCore* core,
     struct Canvas const* canvas,
     int interface_filter)
@@ -100,11 +100,11 @@ show_canvas(
     picture->window_width = canvas->window_width;
     picture->window_height = canvas->window_height;
     picture->interface_filter = interface_filter;
-    core->seen_changed = true;
+    core->picture_dirty = true;
 }
 
 void
-GameCore_FitCanvas(struct GameCore* core)
+GameCore_UpdateCanvas(struct GameCore* core)
 {
     /* A phone's picture fills the glass, and no setting changes that. */
     struct Canvas canvas = { 0 };
@@ -112,8 +112,8 @@ GameCore_FitCanvas(struct GameCore* core)
     assert(core);
     if( !core->interface )
         return;
-    core->picture.fixed = core->cs2->window_mode == CS2VM_WINDOW_MODE_FIXED;
-    if( core->phone.mobile && !core->picture.fixed )
+    core->picture.window_is_fixed = core->cs2->window_mode == CS2VM_WINDOW_MODE_FIXED;
+    if( core->phone.mobile && !core->picture.window_is_fixed )
         Phone_ComputeCanvasSize(
             core->window_width,
             core->window_height,
@@ -122,20 +122,20 @@ GameCore_FitCanvas(struct GameCore* core)
             &canvas.width,
             &canvas.height);
     else
-        canvas = fit_window(core);
-    show_canvas(core, &canvas, RS_CS2Host_UiScaleMode(core->cs2));
+        canvas = calculate_desktop_canvas(core);
+    set_picture_canvas(core, &canvas, RS_CS2Host_UiScaleMode(core->cs2));
     if( canvas.width != core->config.canvas_width || canvas.height != core->config.canvas_height )
     {
         core->config.canvas_width = canvas.width;
         core->config.canvas_height = canvas.height;
         GameCore_ResizeInterface(core);
-        core->seen_changed = true;
+        core->picture_dirty = true;
     }
-    tell_layout(core);
+    send_window_mode(core);
 }
 
 void
-GameCore_SetWindow(
+GameCore_SetWindowSize(
     struct GameCore* core,
     int width,
     int height)
@@ -150,12 +150,12 @@ GameCore_SetWindow(
         struct Canvas canvas = { .width = width, .height = height };
 
         if( !core->features.is_phone )
-            canvas = fit_window(core);
+            canvas = calculate_desktop_canvas(core);
         canvas.window_width = canvas.window_height = 0;
-        show_canvas(core, &canvas, 0);
+        set_picture_canvas(core, &canvas, 0);
         core->config.canvas_width = canvas.width;
         core->config.canvas_height = canvas.height;
-        core->seen_changed = true;
+        core->picture_dirty = true;
     }
-    GameCore_FitCanvas(core);
+    GameCore_UpdateCanvas(core);
 }

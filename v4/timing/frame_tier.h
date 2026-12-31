@@ -44,27 +44,27 @@ struct FrameTierSettings
 struct FrameTier
 {
     int tier; /* an index into fps[] */
-    uint32_t last_us[FRAME_TIER_WINDOW_MAX];
-    int last_count;
-    int last_at;
-    int too_slow;
-    int idle;
-    int room;
-    int since;
+    uint32_t recent_us[FRAME_TIER_WINDOW_MAX];
+    int recent_count;
+    int recent_next;
+    int slow_frames;
+    int idle_frames;
+    int spare_frames;
+    int frames_in_tier;
     int climb_wait;
     bool climbed;
 };
 
 struct FrameTierSettings
-FrameTier_Defaults(void); /* 50/30/12, 11, 50, 4, 10, 40, 20, 25 */
+FrameTier_GetDefaultSettings(void); /* 50/30/12, 11, 50, 4, 10, 40, 20, 25 */
 void
 FrameTier_Init(
     struct FrameTier* t,
     struct FrameTierSettings const* settings);
-/* After each frame. `own_us`: its game and picture. `visits_us`: what its
- * visits to Tasks took. Returns the tier of the next frame. */
+/* Records what the last frame cost and returns the tier of the next one. `own_us`: game and
+ * drawing. `visits_us`: the guaranteed first turns of the Tasks. */
 int
-FrameTier_Next(
+FrameTier_AddFrame(
     struct FrameTier* t,
     struct FrameTierSettings const* settings,
     uint32_t own_us,

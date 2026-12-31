@@ -11,8 +11,8 @@
 
 struct InputReplay
 {
-    FILE* from;
-    FILE* sent;
+    FILE* input_file;
+    FILE* sent_file;
     uint64_t now_ms;
     uint64_t began_ms; /* InputReplay_PushInput: when it was 0 */
     int phase_ms;
@@ -30,15 +30,15 @@ InputReplay_Open(
 
     assert(p);
     assert(path);
-    p->from = CmdReplay_Open(path);
-    p->sent = sent_path ? fopen(sent_path, "wb") : NULL;
-    if( p->from && (p->sent || !sent_path) )
+    p->input_file = CmdReplay_Open(path);
+    p->sent_file = sent_path ? fopen(sent_path, "wb") : NULL;
+    if( p->input_file && (p->sent_file || !sent_path) )
     {
         p->phase_ms = phase_ms;
         p->now_ms = 1;
         return p;
     }
-    TORIRS_ERR("torirs4: %s does not open\n", p->from ? sent_path : path);
+    TORIRS_ERR("torirs4: %s does not open\n", p->input_file ? sent_path : path);
     InputReplay_Close(p);
     return NULL;
 }
@@ -48,15 +48,15 @@ InputReplay_Close(struct InputReplay* p)
 {
     if( !p )
         return;
-    if( p->from )
-        fclose(p->from);
-    if( p->sent )
-        fclose(p->sent);
+    if( p->input_file )
+        fclose(p->input_file);
+    if( p->sent_file )
+        fclose(p->sent_file);
     ToriMem_Free(ToriMem_Process(), p);
 }
 
 static void
-take_sent(
+record_sent_bytes(
     struct InputReplay* p,
     struct ToriRS_Network* network)
 {
@@ -64,12 +64,12 @@ take_sent(
     uint8_t bytes[TORIRS_CMD_MAX_PAYLOAD];
 
     while( CmdRing_Pop(&network->out, &header, bytes) )
-        if( header.type == TORIRS_NET_OUT_SEND_DATA && p->sent )
-            (void)fwrite(bytes, 1, header.length, p->sent);
+        if( header.type == TORIRS_NET_OUT_SEND_DATA && p->sent_file )
+            (void)fwrite(bytes, 1, header.length, p->sent_file);
 }
 
 uint64_t
-InputReplay_NextFrame(
+InputReplay_PlayFrame(
     struct InputReplay* p,
     struct ToriRS_CmdBus* bus,
     struct ToriRS_Network* network,
@@ -77,9 +77,9 @@ InputReplay_NextFrame(
 {
     assert(p);
     assert(network);
-    take_sent(p, network);
+    record_sent_bytes(p, network);
     if( !holds )
-        p->ended = !CmdReplay_PumpFrame(p->from, bus, &p->now_ms);
+        p->ended = !CmdReplay_PumpFrame(p->input_file, bus, &p->now_ms);
     if( network->state != TORIRS_NET_DISCONNECTED && p->now_ms > 1 &&
         network->conn_status == TORIRS_NET_STATUS_CONNECTED )
         p->shift_ms = (uint64_t)p->phase_ms;
@@ -101,8 +101,8 @@ InputReplay_PushInput(
         p->began_ms = now_us / 1000u;
     while( !p->ended && p->began_ms + p->now_ms <= now_us / 1000u )
     {
-        if( fread(&header, sizeof(header), 1, p->from) != 1 ||
-            fread(payload, 1, header.length, p->from) != header.length )
+        if( fread(&header, sizeof(header), 1, p->input_file) != 1 ||
+            fread(payload, 1, header.length, p->input_file) != header.length )
         {
             p->ended = true;
             return;
@@ -118,7 +118,7 @@ InputReplay_PushInput(
 }
 
 bool
-InputReplay_IsOver(struct InputReplay const* p)
+InputReplay_HasEnded(struct InputReplay const* p)
 {
     assert(p);
     return p->ended;

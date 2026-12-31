@@ -1,6 +1,6 @@
 #include "interface/layers.h"
 
-#include "interface/interface_own.h"
+#include "interface/interface_internal.h"
 #include "interface/nodes.h"
 
 #include <assert.h>
@@ -11,7 +11,7 @@ enum
 };
 
 void
-Interface_MakeWorldLayers(struct Interface* ui)
+Interface_AddWorldLayer(struct Interface* ui)
 {
     /* v3's: its walk draws it, with all that is in it, right over the world. */
     int32_t const node = UITree_Push(
@@ -28,7 +28,7 @@ Interface_MakeWorldLayers(struct Interface* ui)
 }
 
 bool
-Interface_PlaceWorldLayers(
+Interface_SetWorldLayerBox(
     struct Interface* ui,
     int x,
     int y,
@@ -46,8 +46,9 @@ Interface_PlaceWorldLayers(
     return true;
 }
 
-struct InterfaceLayer
-Interface_FindLayer(
+/* A layer in that box: its size, and whether it has something in it. */
+struct EntityLayer
+Interface_GetEntityLayer(
     struct Interface const* ui,
     int component)
 {
@@ -55,19 +56,19 @@ Interface_FindLayer(
     struct UITreeElemPosition const* box;
 
     if( node < 0 )
-        return (struct InterfaceLayer){ .node = -1 };
+        return (struct EntityLayer){ .node = -1 };
     box = UITree_CompPosition(ui->tree, node);
-    return (struct InterfaceLayer){
+    return (struct EntityLayer){
         .node = node,
         .is_filled = UITree_CompFirstChild(ui->tree, node) >= 0,
         .width = box->width,
         .height = box->height,
-        .lift = UITree_WidgetProjectionHeight(ui->tree, node),
+        .extra_height = UITree_WidgetProjectionHeight(ui->tree, node),
     };
 }
 
 void
-Interface_PlaceLayer(
+Interface_MoveEntityLayer(
     struct Interface* ui,
     int32_t layer,
     int x,
@@ -81,7 +82,7 @@ Interface_PlaceLayer(
 }
 
 void
-Interface_HideLayer(
+Interface_HideEntityLayer(
     struct Interface* ui,
     int32_t layer)
 {
@@ -90,7 +91,7 @@ Interface_HideLayer(
 }
 
 int32_t
-Interface_NextItemLabel(
+Interface_NextGroundItemLabel(
     struct Interface const* ui,
     int32_t layer,
     int32_t label)

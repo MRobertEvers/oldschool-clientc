@@ -13,10 +13,10 @@
 
 struct Renderer;
 
-/* This build's row. Not in it, for they are this machine's or this run's: the thread that runs, the
- * renderer, the sound, the display. */
+/* The features of this build. The caller adds what depends on the machine or the run: background
+ * thread, renderer, sound, display. */
 struct PlatformFeatures
-Features_OfThisBuild(void);
+Features_GetBuildDefaults(void);
 
 /* What the platform alone asks of it. */
 struct PlatformMachine
@@ -25,12 +25,12 @@ struct PlatformMachine
     enum ToriRS_RendererLane lane;   /* v3's name for this system, where a renderer is chosen */
     /* Woken up so late, a frame counts from when it was to begin: else each would push all later
      * ones back, and 50 a second would be 48. */
-    uint32_t late_wake_us;
+    uint32_t max_wake_delay_us;
     /* A window here always has all the display's pixels, and the player says what is made of them.
      * In a browser it has them if the manifest asks for it: there they cost a phone too much. */
-    bool all_pixels;
+    bool has_full_pixel_density;
 };
 struct PlatformMachine
-Features_OfThisMachine(void);
+Features_GetMachineDefaults(void);
 
 #endif

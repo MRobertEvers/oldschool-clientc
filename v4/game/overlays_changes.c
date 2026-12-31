@@ -4,8 +4,8 @@
 #include "configs/configs.h"
 #include "engine/torirs_types.h"
 #include "game/core.h"
-#include "game/old_letters.h"
 #include "game/paint.h"
+#include "game/private_messages_2004.h"
 #include "game/revision_rules.h"
 #include "game/rs_chat.h"
 #include "game/rs_cs2_host.h"
@@ -13,7 +13,7 @@
 #include "game/rs_healthbar.h"
 #include "game/rs_hitsplat.h"
 #include "game/world_changes.h"
-#include "interface/frame.h"
+#include "interface/gameframe.h"
 #include "interface/interface.h"
 #include "interface/layers.h"
 #include "render/torirs_world_projection.h"
@@ -33,24 +33,25 @@ enum
 {
     /* The reference's own, whatever the picture is drawn with. */
     NEAR_PLANE = 50,
-    OVER_HEAD = 15,
-    UNDER_FEET = 15,
-    HEIGHT_OF_NOTHING = 200,  /* an actor whose model is not here */
-    PRAYERS = 24,             /* frames of "headicons_prayer" */
-    PRAYER_ICONS_GROUP = 440, /* what an npc's type calls that sprite */
+    ABOVE_HEAD = 15,
+    BELOW_FEET = 15,
+    DEFAULT_ACTOR_HEIGHT = 200, /* an actor whose model is not here */
+    PRAYERS = 24,               /* frames of "headicons_prayer" */
+    PRAYER_ICONS_GROUP = 440,   /* what an npc's type calls that sprite */
     ARROW_LIFT = 28,
     BLINK = 10,
-    OLD_BAR_REST = 100, /* of the 400 cycles that a blow counts, the bar is not shown in these */
-    OLD_ICONS = 8,
-    OLD_ARROW = 2, /* a frame of "headicons" */
-    OLD_ARROW_PLAYER = 7
+    BAR_HIDDEN_CYCLES_2004 =
+        100, /* of the 400 cycles that a blow counts, the bar is not shown in these */
+    ICON_COUNT_2004 = 8,
+    ARROW_FRAME_2004 = 2, /* a frame of "headicons" */
+    ARROW_FRAME_PLAYER_2004 = 7
 };
 
 /* ---- where ---- */
 
 /* `up`: over `ground`. */
 static struct OverlayPoint
-point_at(
+project_point(
     struct GameCore const* core,
     struct WorldPictureCamera const* eye,
     int x,
@@ -58,29 +59,29 @@ point_at(
     int ground,
     int up)
 {
-    struct UITreeEmitDesc const* const view = &core->picture.view;
+    struct UITreeEmitDesc const* const view = &core->picture.world_entry;
     struct OverlayPoint at = { 0 };
 
     /* The outermost tiles have no ground. */
-    at.is = x >= 128 && z >= 128 &&
-            ToriRS_WorldProjectPoint(
-                &eye->camera,
-                &eye->pos,
-                view->x,
-                view->y,
-                view->w,
-                view->h,
-                NEAR_PLANE,
-                x,
-                ground - up,
-                z,
-                &at.x,
-                &at.y) != 0;
+    at.is_visible = x >= 128 && z >= 128 &&
+                    ToriRS_WorldProjectPoint(
+                        &eye->camera,
+                        &eye->pos,
+                        view->x,
+                        view->y,
+                        view->w,
+                        view->h,
+                        NEAR_PLANE,
+                        x,
+                        ground - up,
+                        z,
+                        &at.x,
+                        &at.y) != 0;
     return at;
 }
 
 static struct WorldEntity_NPC const*
-npc_at(
+get_npc(
     struct GameCore const* core,
     int at)
 {
@@ -88,7 +89,7 @@ npc_at(
 }
 
 static struct WorldEntity_Player const*
-player_at(
+get_player(
     struct GameCore const* core,
     int at)
 {
@@ -97,40 +98,40 @@ player_at(
 
 /* As he stands in this picture. */
 static int
-model_height(
+get_model_height(
     struct GameCore* core,
     int entity,
-    enum LookOf of,
+    enum EntityModelKind of,
     int at)
 {
-    struct WorldLook* const look = Looks_Find(&core->world->looks, entity);
+    struct EntityModel* const look = EntityModels_FindModel(&core->world->entity_models, entity);
     struct ToriDraw_Model const* model = NULL;
     int height = 0;
 
     if( look )
     {
         /* The Painter may not have met him yet. */
-        look->of = of;
-        look->at = at;
-        look->worn = -1;
-        look->view = of == LOOK_OF_NPC ? npc_at(core, at)->view_placement.view_id
-                                       : player_at(core, at)->view_placement.view_id;
+        look->kind = of;
+        look->pool_index = at;
+        look->spotanim_slot = -1;
+        look->view = of == ENTITY_MODEL_NPC ? get_npc(core, at)->view_placement.view_id
+                                            : get_player(core, at)->view_placement.view_id;
         model = GameCore_PoseEntity(core, look);
     }
     for( int i = 0; model && i < model->vertex_count; i++ )
         height = -(int)model->vertices_y[i] > height ? -(int)model->vertices_y[i] : height;
-    return height > 0 ? height : HEIGHT_OF_NOTHING;
+    return height > 0 ? height : DEFAULT_ACTOR_HEIGHT;
 }
 
 /* ---- what one shows ---- */
 
 static struct OverlaySprite
-sprite_of(
+get_overlay_sprite(
     struct GameCore* core,
     SceneId id,
     int frame)
 {
-    union SceneData const* const data = id ? Scene_Get(core->scene, id) : NULL;
+    union SceneData const* const data = id ? Scene_GetAsset(core->scene, id) : NULL;
 
     return (struct OverlaySprite){
         id, frame, data && frame < data->sprite.count ? data->sprite.frames[frame] : NULL
@@ -138,36 +139,36 @@ sprite_of(
 }
 
 static bool
-is_late(struct OverlaySprite const* sprite)
+is_sprite_loading(struct OverlaySprite const* sprite)
 {
     return sprite->id && !sprite->art;
 }
 
 static struct OverlayFont
-font_of(
+get_overlay_font(
     struct GameCore* core,
     char const* name)
 {
     int const font = Revision_FindFont(core->revision, name);
     int const id = font >= 0 ? GameCore_LoadFont(core, font) : 0;
-    union SceneData const* const data = id ? Scene_Get(core->scene, id) : NULL;
+    union SceneData const* const data = id ? Scene_GetAsset(core->scene, id) : NULL;
 
     return (struct OverlayFont){ id, data ? data->font : NULL };
 }
 
 static bool
-shows_anything(struct OverlayActor const* a)
+has_any_overlay(struct OverlayActor const* a)
 {
-    bool any = a->bar.type || a->health_most > 0 || a->said || a->name || a->icon_count > 0;
+    bool any = a->bar.type || a->health_max > 0 || a->speech || a->name || a->icon_count > 0;
 
     for( int i = 0; i < OVERLAY_HITS; i++ )
-        any |= a->hits[i].is;
+        any |= a->hits[i].is_set;
     return any;
 }
 
 /* The same for a player and an npc. */
 static void
-look_at_combat(
+fill_combat(
     struct GameCore* core,
     struct WorldEntityFacet_Combat const* combat,
     struct OverlayActor* a)
@@ -183,16 +184,16 @@ look_at_combat(
 
         a->bar = (struct OverlayBar){
             .type = type,
-            .front = sprite_of(core, GameCore_LoadGraphic(core, type->front_sprite), 0),
-            .back = sprite_of(core, GameCore_LoadGraphic(core, type->back_sprite), 0),
-            .elapsed = cycle - combat->healthbar_start_cycle,
-            .before = combat->healthbar_held_fill,
-            .from = combat->healthbar_start_fill,
-            .to = combat->healthbar_end_fill,
+            .front = get_overlay_sprite(core, GameCore_LoadSprite(core, type->front_sprite), 0),
+            .back = get_overlay_sprite(core, GameCore_LoadSprite(core, type->back_sprite), 0),
+            .cycles_since_hit = cycle - combat->healthbar_start_cycle,
+            .old_fill = combat->healthbar_held_fill,
+            .start_fill = combat->healthbar_start_fill,
+            .end_fill = combat->healthbar_end_fill,
             .cycles = combat->healthbar_duration,
         };
         /* Its first time: it comes a picture later, and is no green and red box until then. */
-        if( is_late(&a->bar.front) || is_late(&a->bar.back) )
+        if( is_sprite_loading(&a->bar.front) || is_sprite_loading(&a->bar.back) )
             a->bar.type = NULL;
     }
     for( int i = 0; i < WORLD_ENTITY_DAMAGE_SLOTS; i++ )
@@ -205,10 +206,10 @@ look_at_combat(
         type = RS_Hitsplats_ResolveType(types, &core->varps, combat->damage_types[i]);
         if( type < 0 )
             continue;
-        a->hits[i].sprite =
-            sprite_of(core, GameCore_LoadGraphic(core, RS_Hitsplats_SpriteFor(types, type)), 0);
-        a->hits[i].is = !is_late(&a->hits[i].sprite);
-        a->hits[i].text_down = RS_Hitsplats_TextOffsetYFor(types, type);
+        a->hits[i].sprite = get_overlay_sprite(
+            core, GameCore_LoadSprite(core, RS_Hitsplats_SpriteFor(types, type)), 0);
+        a->hits[i].is_set = !is_sprite_loading(&a->hits[i].sprite);
+        a->hits[i].text_offset_y = RS_Hitsplats_TextOffsetYFor(types, type);
         a->hits[i].damage = combat->damage_values[i];
     }
 }
@@ -216,52 +217,52 @@ look_at_combat(
 /* All the art of 2004 is in one sprite for each sort, and what the server names is a frame of it.
  * A cache of today has types, that name sprites. */
 static bool
-is_of_2004(struct GameCore* core)
+has_overlays_2004(struct GameCore* core)
 {
-    return GameCore_ClientSprite(core, STATIC_SPRITE_HITMARKS) != 0;
+    return GameCore_GetClientSprite(core, STATIC_SPRITE_HITMARKS) != 0;
 }
 
 static void
-look_at_old_combat(
+fill_combat_2004(
     struct GameCore* core,
     struct WorldEntityFacet_Combat const* combat,
     struct OverlayActor* a)
 {
     int const cycle = GameWorld_GetRootMap(core->world)->cycle;
-    SceneId const marks = GameCore_ClientSprite(core, STATIC_SPRITE_HITMARKS);
+    SceneId const marks = GameCore_GetClientSprite(core, STATIC_SPRITE_HITMARKS);
 
-    if( combat->combat_cycle > cycle + OLD_BAR_REST )
+    if( combat->combat_cycle > cycle + BAR_HIDDEN_CYCLES_2004 )
     {
         a->health = combat->health;
-        a->health_most = combat->total_health;
+        a->health_max = combat->total_health;
     }
     for( int i = 0; i < WORLD_ENTITY_DAMAGE_SLOTS; i++ )
     {
         if( combat->damage_cycles[i] <= cycle )
             continue;
-        a->hits[i].is = true;
-        a->hits[i].sprite = sprite_of(core, marks, combat->damage_types[i]);
+        a->hits[i].is_set = true;
+        a->hits[i].sprite = get_overlay_sprite(core, marks, combat->damage_types[i]);
         a->hits[i].damage = combat->damage_values[i];
     }
 }
 
 /* A bit for each. */
 static void
-look_at_old_icons(
+fill_icons_2004(
     struct GameCore* core,
     struct WorldEntity_Player const* player,
     struct OverlayActor* a)
 {
-    SceneId const icons = GameCore_ClientSprite(core, STATIC_SPRITE_HEADICONS);
+    SceneId const icons = GameCore_GetClientSprite(core, STATIC_SPRITE_HEADICONS);
 
-    for( int i = 0; i < OLD_ICONS; i++ )
+    for( int i = 0; i < ICON_COUNT_2004; i++ )
         if( player->headicon >> i & 1 )
-            a->icons[a->icon_count++] = sprite_of(core, icons, i);
+            a->icons[a->icon_count++] = get_overlay_sprite(core, icons, i);
 }
 
 /* He has turned off what others say, or has it of his friends alone. */
 static bool
-hears(
+is_chat_allowed(
     struct GameCore const* core,
     char const* name)
 {
@@ -271,29 +272,29 @@ hears(
 }
 
 static void
-look_at_speech(
+fill_speech(
     struct GameCore* core,
     struct WorldEntityFacet_Chat const* chat,
     struct OverlayActor* a)
 {
-    struct OldChatRules const* effects;
+    struct ChatRules2004 const* effects;
 
     if( chat->timer <= 0 || chat->text == MOVER_TEXT_NONE )
         return;
-    a->said = GameWorld_GetOverheadText(core->world, chat);
-    a->said_colour = RS_Chat_EffectColourArgb(
+    a->speech = GameWorld_GetOverheadText(core->world, chat);
+    a->speech_colour = RS_Chat_EffectColourArgb(
         chat->colour, chat->timer, GameWorld_GetRootMap(core->world)->cycle);
-    if( !Interface_HasFrame(core->interface) )
+    if( !Interface_HasGameframe(core->interface) )
         return;
-    effects = RevisionRules_OldChat(core->protocol->number);
-    a->said_left = chat->timer;
+    effects = RevisionRules_GetChatRules2004(core->protocol->number);
+    a->speech_cycles_left = chat->timer;
     if( chat->effect > 0 && chat->effect <= effects->count )
-        a->said_effect = effects->shown[chat->effect - 1];
+        a->speech_effect = effects->effects[chat->effect - 1];
 }
 
 /* `level`: his own, of a deck. */
 static void
-place(
+set_overlay_points(
     struct GameCore* core,
     struct WorldPictureCamera const* eye,
     struct OverlayActor* a,
@@ -308,21 +309,21 @@ place(
     int z = (int)at->z;
     int const ground =
         on->view_id != WORLDVIEW_ROOT
-            ? GameWorld_GroundAt(w, on->view_id, x, z, level, true)
-            : Ground_GetHeightUnderSquare(w->root, x, z, GameWorld_PlayerFloor(w), square);
+            ? GameWorld_GroundHeightAt(w, on->view_id, x, z, level, true)
+            : Ground_GetHeightUnderSquare(w->root, x, z, GameWorld_GetPlayerLevel(w), square);
 
-    GameWorld_DeckToMap(w, on->view_id, &x, &z);
+    GameWorld_DeckToRootPosition(w, on->view_id, &x, &z);
 
-    a->over = point_at(core, eye, x, z, ground, height + OVER_HEAD);
-    a->head = point_at(core, eye, x, z, ground, height);
-    a->middle = point_at(core, eye, x, z, ground, height / 2);
+    a->above_head = project_point(core, eye, x, z, ground, height + ABOVE_HEAD);
+    a->head = project_point(core, eye, x, z, ground, height);
+    a->middle = project_point(core, eye, x, z, ground, height / 2);
 }
 
 /* ---- npcs ---- */
 
 /* The server's, or those of its type. An old cache states the frame alone. */
 static void
-look_at_npc_icons(
+fill_npc_icons(
     struct GameCore* core,
     struct WorldEntity_NPC const* npc,
     struct ToriRS_Npctype const* type,
@@ -337,43 +338,43 @@ look_at_npc_icons(
         if( frame < 0 || (npc->headicon_custom && group < 0) )
             continue;
         group = group < 0 ? PRAYER_ICONS_GROUP : group;
-        a->icons[i] = sprite_of(
+        a->icons[i] = get_overlay_sprite(
             core,
             group == PRAYER_ICONS_GROUP
-                ? GameCore_ClientSprite(core, STATIC_SPRITE_HEADICONS_PRAYER)
-                : GameCore_LoadGraphic(core, group),
+                ? GameCore_GetClientSprite(core, STATIC_SPRITE_HEADICONS_PRAYER)
+                : GameCore_LoadSprite(core, group),
             frame);
         a->icon_count = i + 1;
     }
 }
 
 static int
-npc_height(
+get_npc_height(
     struct GameCore* core,
     int at,
     struct ToriRS_Npctype const* type)
 {
-    struct WorldEntity_NPC const* const npc = npc_at(core, at);
+    struct WorldEntity_NPC const* const npc = get_npc(core, at);
 
     return (type->height >= 0 ? type->height
-                              : model_height(core, npc->element_id, LOOK_OF_NPC, at)) +
-           GameCore_SequenceHeight(core, &npc->animation);
+                              : get_model_height(core, npc->element_id, ENTITY_MODEL_NPC, at)) +
+           GameCore_GetSequenceHeight(core, &npc->animation);
 }
 
 static int
-player_height(
+get_player_height(
     struct GameCore* core,
     int at)
 {
-    struct WorldEntity_Player const* const player = player_at(core, at);
+    struct WorldEntity_Player const* const player = get_player(core, at);
 
-    return model_height(core, player->element_id, LOOK_OF_PLAYER, at) +
-           GameCore_SequenceHeight(core, &player->animation);
+    return get_model_height(core, player->element_id, ENTITY_MODEL_PLAYER, at) +
+           GameCore_GetSequenceHeight(core, &player->animation);
 }
 
 /* Whoever is on a boat that lies flat, or is not drawn, is not seen. */
 static bool
-is_seen(
+is_actor_visible(
     struct GameCore const* core,
     struct WorldEntityFacet_ViewPlacement const* where)
 {
@@ -384,53 +385,53 @@ is_seen(
 }
 
 static void
-place_npc(
+set_npc_overlay_points(
     struct GameCore* core,
     struct WorldPictureCamera const* eye,
     struct OverlayActor* a,
     int at,
     struct ToriRS_Npctype const* type)
 {
-    struct WorldEntity_NPC const* const npc = npc_at(core, at);
+    struct WorldEntity_NPC const* const npc = get_npc(core, at);
     int const view = npc->view_placement.view_id;
 
-    place(
+    set_overlay_points(
         core,
         eye,
         a,
         &npc->view_placement,
         &npc->draw_position,
-        view != WORLDVIEW_ROOT ? GameWorld_DeckLevel(core->world, view) : 0,
-        npc_height(core, at, type),
+        view != WORLDVIEW_ROOT ? GameWorld_GetDeckLevel(core->world, view) : 0,
+        get_npc_height(core, at, type),
         type->footprint_size);
 }
 
 static void
-place_player(
+set_player_overlay_points(
     struct GameCore* core,
     struct WorldPictureCamera const* eye,
     struct OverlayActor* a,
     int at)
 {
-    struct WorldEntity_Player const* const player = player_at(core, at);
+    struct WorldEntity_Player const* const player = get_player(core, at);
 
-    place(
+    set_overlay_points(
         core,
         eye,
         a,
         &player->view_placement,
         &player->draw_position,
         player->grid_position.level,
-        player_height(core, at),
+        get_player_height(core, at),
         0);
 }
 
 static void
-put_npcs(
+add_npc_overlays(
     struct GameCore* core,
     struct WorldPictureCamera const* eye)
 {
-    bool const old = is_of_2004(core);
+    bool const old = has_overlays_2004(core);
     struct WorldEntity_NPC const* npc;
 
     for( int i = -1; (npc = GameWorld_NextNpc(core->world, &i)); )
@@ -438,20 +439,20 @@ put_npcs(
         struct ToriRS_Npctype const* const type = Configs_Npc(core->configs, npc->npc_id);
         struct OverlayActor a = { 0 };
 
-        if( npc->multinpc_hidden || !is_seen(core, &npc->view_placement) )
+        if( npc->multinpc_hidden || !is_actor_visible(core, &npc->view_placement) )
             continue;
-        look_at_speech(core, &npc->chat, &a);
+        fill_speech(core, &npc->chat, &a);
         if( old )
-            look_at_old_combat(core, &npc->combat, &a);
+            fill_combat_2004(core, &npc->combat, &a);
         else
         {
-            look_at_combat(core, &npc->combat, &a);
-            look_at_npc_icons(core, npc, type, &a);
+            fill_combat(core, &npc->combat, &a);
+            fill_npc_icons(core, npc, type, &a);
         }
-        if( !shows_anything(&a) )
+        if( !has_any_overlay(&a) )
             continue;
-        place_npc(core, eye, &a, i, type);
-        (void)(old ? Overlays_AddOldActor : Overlays_AddActor)(&core->overlays, &a);
+        set_npc_overlay_points(core, eye, &a, i, type);
+        (void)(old ? Overlays_AddActor2004 : Overlays_AddActor)(&core->overlays, &a);
     }
 }
 
@@ -459,7 +460,7 @@ put_npcs(
 
 /* The setting "player names", as a script handed it over. The cache's own scripts draw none. */
 static bool
-name_is_shown(
+is_name_visible(
     struct GameCore* core,
     struct WorldEntity_Player const* player,
     char const* name)
@@ -489,28 +490,28 @@ name_is_shown(
 
 /* The skull, then a prayer for each bit, from below. */
 static void
-look_at_player_icons(
+fill_player_icons(
     struct GameCore* core,
     struct WorldEntity_Player const* player,
     struct OverlayActor* a)
 {
     if( player->skull_icon >= 0 )
-        a->icons[a->icon_count++] = sprite_of(
-            core, GameCore_ClientSprite(core, STATIC_SPRITE_HEADICONS_PK), player->skull_icon);
+        a->icons[a->icon_count++] = get_overlay_sprite(
+            core, GameCore_GetClientSprite(core, STATIC_SPRITE_HEADICONS_PK), player->skull_icon);
     for( int i = 0; i < PRAYERS; i++ )
         if( player->headicon >> i & 1 )
-            a->icons[a->icon_count++] =
-                sprite_of(core, GameCore_ClientSprite(core, STATIC_SPRITE_HEADICONS_PRAYER), i);
+            a->icons[a->icon_count++] = get_overlay_sprite(
+                core, GameCore_GetClientSprite(core, STATIC_SPRITE_HEADICONS_PRAYER), i);
 }
 
 /* Returns the lift of the one whom the arrow points at. */
 static int
-put_players(
+add_player_overlays(
     struct GameCore* core,
     struct WorldPictureCamera const* eye)
 {
     struct RS_HintArrow const* const hint = &core->overlays.hint;
-    bool const old = is_of_2004(core);
+    bool const old = has_overlays_2004(core);
     struct WorldEntity_Player const* player;
     int lift = 0;
 
@@ -519,21 +520,21 @@ put_players(
         char const* const name = GameWorld_GetPlayerName(core->world, player);
         bool const hinted =
             hint->type == RS_HINT_ARROW_PLAYER && player->server_pid == hint->target;
-        struct OverlayActor a = { .player = true, .hidden = player->hidden };
+        struct OverlayActor a = { .is_player = true, .is_hidden_staff = player->hidden };
         int over;
 
-        if( !is_seen(core, &player->view_placement) )
+        if( !is_actor_visible(core, &player->view_placement) )
             continue;
-        if( !old || hears(core, name) )
-            look_at_speech(core, &player->chat, &a);
-        (old ? look_at_old_combat : look_at_combat)(core, &player->combat, &a);
-        (old ? look_at_old_icons : look_at_player_icons)(core, player, &a);
-        if( name_is_shown(core, player, name) )
+        if( !old || is_chat_allowed(core, name) )
+            fill_speech(core, &player->chat, &a);
+        (old ? fill_combat_2004 : fill_combat)(core, &player->combat, &a);
+        (old ? fill_icons_2004 : fill_player_icons)(core, player, &a);
+        if( is_name_visible(core, player, name) )
             a.name = name;
-        if( !shows_anything(&a) && !hinted )
+        if( !has_any_overlay(&a) && !hinted )
             continue;
-        place_player(core, eye, &a, i);
-        over = (old ? Overlays_AddOldActor : Overlays_AddActor)(&core->overlays, &a);
+        set_player_overlay_points(core, eye, &a, i);
+        over = (old ? Overlays_AddActor2004 : Overlays_AddActor)(&core->overlays, &a);
         lift = hinted ? over : lift;
     }
     return lift;
@@ -542,21 +543,21 @@ put_players(
 /* ---- the hint arrow ---- */
 
 static void
-put_arrow(
+add_hint_arrow(
     struct GameCore* core,
     struct WorldPictureCamera const* eye,
     int player_lift)
 {
     struct World const* const world = GameWorld_GetRootMap(core->world);
     struct RS_HintArrow const* const hint = &core->overlays.hint;
-    bool const old = is_of_2004(core);
+    bool const old = has_overlays_2004(core);
     bool const at_player = hint->type == RS_HINT_ARROW_PLAYER;
     SceneId const arrows =
         !hint->type ? 0
-                    : GameCore_ClientSprite(
+                    : GameCore_GetClientSprite(
                           core, old ? STATIC_SPRITE_HEADICONS : STATIC_SPRITE_HEADICONS_HINT);
-    int const frame = !old ? at_player : at_player ? OLD_ARROW_PLAYER : OLD_ARROW;
-    struct OverlaySprite const arrow = sprite_of(core, arrows, frame);
+    int const frame = !old ? at_player : at_player ? ARROW_FRAME_PLAYER_2004 : ARROW_FRAME_2004;
+    struct OverlaySprite const arrow = get_overlay_sprite(core, arrows, frame);
     struct WorldEntity_NPC const* npc;
     struct WorldEntity_Player const* player;
     struct OverlayActor a = { 0 };
@@ -569,15 +570,18 @@ put_arrow(
         at = GameWorld_FindPlayerIndex(core->world, hint->target);
         if( at < 0 )
             return;
-        player = player_at(core, at);
-        if( player->hidden || !is_seen(core, &player->view_placement) )
+        player = get_player(core, at);
+        if( player->hidden || !is_actor_visible(core, &player->view_placement) )
             return;
-        place_player(core, eye, &a, at);
+        set_player_overlay_points(core, eye, &a, at);
         Overlays_AddArrow(
-            &core->overlays, &a.over, &arrow, (old ? 0 : arrow.art->trim_height) + player_lift);
+            &core->overlays,
+            &a.above_head,
+            &arrow,
+            (old ? 0 : arrow.art->trim_height) + player_lift);
         return;
     }
-    if( core->steps % (2 * BLINK) >= BLINK )
+    if( core->step_count % (2 * BLINK) >= BLINK )
         return;
     if( hint->type == RS_HINT_ARROW_NPC )
     {
@@ -586,11 +590,11 @@ put_arrow(
         at = GameWorld_FindNpcIndex(core->world, hint->target);
         if( at < 0 )
             return;
-        npc = npc_at(core, at);
-        if( npc->multinpc_hidden || !is_seen(core, &npc->view_placement) )
+        npc = get_npc(core, at);
+        if( npc->multinpc_hidden || !is_actor_visible(core, &npc->view_placement) )
             return;
         type = Configs_Npc(core->configs, npc->npc_id);
-        place_npc(core, eye, &a, at, type);
+        set_npc_overlay_points(core, eye, &a, at, type);
     }
     else if( hint->type == RS_HINT_ARROW_COORD )
     {
@@ -598,21 +602,21 @@ put_arrow(
         int const z = RS_HintArrow_CoordFineZ(hint, world->_base_tile_z);
 
         if( x >= 128 && z >= 128 && x < world->_scene_size * 128 && z < world->_scene_size * 128 )
-            a.over = point_at(
+            a.above_head = project_point(
                 core,
                 eye,
                 x,
                 z,
-                Ground_GetHeight(world, x, z, GameWorld_PlayerFloor(core->world)),
+                Ground_GetHeight(world, x, z, GameWorld_GetPlayerLevel(core->world)),
                 hint->height * 2);
     }
-    Overlays_AddArrow(&core->overlays, &a.over, &arrow, ARROW_LIFT);
+    Overlays_AddArrow(&core->overlays, &a.above_head, &arrow, ARROW_LIFT);
 }
 
 /* ---- the picture ---- */
 
 int
-GameCore_AnswerTreeOverlays(
+GameCore_AnswerTreeOverlaysRequest(
     struct GameCore* core,
     struct UITreeHostRequest* request)
 {
@@ -641,33 +645,34 @@ GameCore_BindOverlaysEntry(
 void
 GameCore_PaintOverlays(struct GameCore* core)
 {
-    struct UITreeEmitDesc const* const view = &core->picture.view;
-    struct UITreeEmitDesc* const entry = core->picture.interface ? core->entries.overlays : NULL;
+    struct UITreeEmitDesc const* const view = &core->picture.world_entry;
+    struct UITreeEmitDesc* const entry =
+        core->picture.interface_list ? core->entries.overlays : NULL;
     struct WorldPictureCamera eye;
-    struct OverlaysLook look;
+    struct OverlaysSettings look;
 
     if( !entry )
         return;
     entry->entity_overlay_count = 0;
-    if( view->kind != UITREE_EMIT_WORLD || !core->picture.world )
+    if( view->kind != UITREE_EMIT_WORLD || !core->picture.world_order )
         return;
-    eye = GameCore_PictureCamera(core);
-    look = (struct OverlaysLook){ .view_x = view->x,
-                                  .view_y = view->y,
-                                  .view_width = view->w,
-                                  .view_height = view->h,
-                                  .cycle = GameWorld_GetRootMap(core->world)->cycle,
-                                  .plain_speech = core->client_varps.plain_speech,
-                                  .small = font_of(core, "p11"),
-                                  .bold = font_of(core, "b12") };
+    eye = GameCore_GetPictureCamera(core);
+    look = (struct OverlaysSettings){ .view_x = view->x,
+                                      .view_y = view->y,
+                                      .view_width = view->w,
+                                      .view_height = view->h,
+                                      .cycle = GameWorld_GetRootMap(core->world)->cycle,
+                                      .plain_speech = core->client_varps.plain_speech,
+                                      .small = get_overlay_font(core, "p11"),
+                                      .bold = get_overlay_font(core, "b12") };
     if( core->cs2->client.draw_player_names )
-        look.names = font_of(core, "p12");
-    Overlays_Begin(&core->overlays, &look);
-    put_npcs(core, &eye);
-    put_arrow(core, &eye, put_players(core, &eye));
-    Overlays_End(&core->overlays);
-    GameCore_PaintLetters(core);
-    GameCore_PluginsPaintWorld(core);
+        look.names = get_overlay_font(core, "p12");
+    Overlays_BeginFrame(&core->overlays, &look);
+    add_npc_overlays(core, &eye);
+    add_hint_arrow(core, &eye, add_player_overlays(core, &eye));
+    Overlays_EndFrame(&core->overlays);
+    GameCore_PaintPrivateMessages(core);
+    GameCore_PaintPluginsOverWorld(core);
     GameCore_DrawTapText(core);
     entry->entity_overlays = core->overlays.items;
     entry->entity_overlay_count = core->overlays.count;
@@ -677,13 +682,13 @@ GameCore_PaintOverlays(struct GameCore* core)
 /* ---- the layers of scripts ---- */
 
 void
-GameCore_OpenOverlays(struct GameCore* core)
+GameCore_AddWorldLayer(struct GameCore* core)
 {
-    Interface_MakeWorldLayers(core->interface);
+    Interface_AddWorldLayer(core->interface);
 }
 
 /* Fine units of the big map, and the ground there. */
-struct Anchor
+struct LayerAnchor
 {
     int x;
     int z;
@@ -693,46 +698,46 @@ struct Anchor
 };
 
 static void
-anchor_actor(
+set_actor_anchor(
     struct GameCore* core,
     struct WorldEntityFacet_ViewPlacement const* on,
     struct WorldEntityFacet_DrawPosition const* at,
     int level,
-    struct Anchor* out)
+    struct LayerAnchor* out)
 {
     struct GameWorld* const w = core->world;
 
     out->x = (int)at->x;
     out->z = (int)at->z;
-    out->seen &= is_seen(core, on);
+    out->seen &= is_actor_visible(core, on);
     if( !out->seen )
         return;
-    out->ground = GameWorld_GroundAt(
+    out->ground = GameWorld_GroundHeightAt(
         w,
         on->view_id,
         out->x,
         out->z,
-        on->view_id != WORLDVIEW_ROOT ? level : GameWorld_PlayerFloor(w),
+        on->view_id != WORLDVIEW_ROOT ? level : GameWorld_GetPlayerLevel(w),
         true);
-    GameWorld_DeckToMap(w, on->view_id, &out->x, &out->z);
+    GameWorld_DeckToRootPosition(w, on->view_id, &out->x, &out->z);
 }
 
 /* Where it hangs. False: that is nowhere any more, and the script is not told. */
 static bool
-anchor_of(
+find_layer_anchor(
     struct GameCore* core,
     struct RS_Overlay const* over,
     bool shows,
-    struct Anchor* out)
+    struct LayerAnchor* out)
 {
     struct World const* const world = GameWorld_GetRootMap(core->world);
-    int const floor = GameWorld_PlayerFloor(core->world);
+    int const floor = GameWorld_GetPlayerLevel(core->world);
     struct WorldEntity_NPC const* npc;
     struct WorldEntity_Player const* player;
     int level;
     int at;
 
-    *out = (struct Anchor){ .seen = shows };
+    *out = (struct LayerAnchor){ .seen = shows };
     if( over->anchor == RS_OVERLAY_ANCHOR_STATIC )
     {
         if( !Ground_FindTile(world, over->coord, &out->x, &out->z, &level) )
@@ -748,43 +753,43 @@ anchor_of(
         at = GameWorld_FindNpcIndex(core->world, over->uid);
         if( at < 0 )
             return false;
-        npc = npc_at(core, at);
+        npc = get_npc(core, at);
         level = npc->view_placement.view_id != WORLDVIEW_ROOT
-                    ? GameWorld_DeckLevel(core->world, npc->view_placement.view_id)
+                    ? GameWorld_GetDeckLevel(core->world, npc->view_placement.view_id)
                     : 0;
-        anchor_actor(core, &npc->view_placement, &npc->draw_position, level, out);
+        set_actor_anchor(core, &npc->view_placement, &npc->draw_position, level, out);
         if( out->seen )
-            out->height = model_height(core, npc->element_id, LOOK_OF_NPC, at);
+            out->height = get_model_height(core, npc->element_id, ENTITY_MODEL_NPC, at);
         return true;
     }
     at = GameWorld_FindPlayerIndex(core->world, over->uid);
     if( at < 0 )
         return false;
-    player = player_at(core, at);
-    anchor_actor(
+    player = get_player(core, at);
+    set_actor_anchor(
         core, &player->view_placement, &player->draw_position, player->grid_position.level, out);
     if( out->seen )
-        out->height = model_height(core, player->element_id, LOOK_OF_PLAYER, at);
+        out->height = get_model_height(core, player->element_id, ENTITY_MODEL_PLAYER, at);
     return true;
 }
 
 static void
-place_layer(
+place_script_layer(
     struct GameCore* core,
     struct WorldPictureCamera const* eye,
     struct RS_Overlay const* over,
-    struct InterfaceLayer const* layer,
-    struct Anchor const* on)
+    struct EntityLayer const* layer,
+    struct LayerAnchor const* on)
 {
-    struct UITreeEmitDesc const* const view = &core->picture.view;
+    struct UITreeEmitDesc const* const view = &core->picture.world_entry;
     int const width = layer->width;
     int const height = layer->height;
     struct OverlayPoint const top =
-        point_at(core, eye, on->x, on->z, on->ground, on->height + layer->lift);
+        project_point(core, eye, on->x, on->z, on->ground, on->height + layer->extra_height);
     struct OverlayPoint const middle =
-        point_at(core, eye, on->x, on->z, on->ground, on->height / 2 + layer->lift);
+        project_point(core, eye, on->x, on->z, on->ground, on->height / 2 + layer->extra_height);
     struct OverlayPoint const foot =
-        point_at(core, eye, on->x, on->z, on->ground, layer->lift - UNDER_FEET);
+        project_point(core, eye, on->x, on->z, on->ground, layer->extra_height - BELOW_FEET);
     int left = middle.x - width / 2;
     int up = middle.y - height / 2;
     bool on_canvas;
@@ -799,43 +804,43 @@ place_layer(
         left = foot.x - width / 2;
         up = foot.y;
     }
-    on_canvas = top.is && middle.is && foot.is &&
+    on_canvas = top.is_visible && middle.is_visible && foot.is_visible &&
                 (width <= 0 || height <= 0 ||
                  (left + width > 0 && up + height > 0 && left < core->config.canvas_width &&
                   up < core->config.canvas_height));
     if( on_canvas )
-        Interface_PlaceLayer(core->interface, layer->node, left - view->x, up - view->y);
+        Interface_MoveEntityLayer(core->interface, layer->node, left - view->x, up - view->y);
     else
-        Interface_HideLayer(core->interface, layer->node);
+        Interface_HideEntityLayer(core->interface, layer->node);
 }
 
 void
 GameCore_PlaceScriptLayers(struct GameCore* core)
 {
-    struct UITreeEmitDesc const* const view = &core->picture.view;
+    struct UITreeEmitDesc const* const view = &core->picture.world_entry;
     struct RS_CS2Host* const host = core->cs2;
     struct WorldPictureCamera eye;
 
     if( !core->interface || !host || view->w <= 0 ||
         !GameWorld_HasMap(core->world, WORLDVIEW_ROOT) )
         return;
-    if( !Interface_PlaceWorldLayers(core->interface, view->x, view->y, view->w, view->h) )
+    if( !Interface_SetWorldLayerBox(core->interface, view->x, view->y, view->w, view->h) )
         return;
-    eye = GameCore_PictureCamera(core);
+    eye = GameCore_GetPictureCamera(core);
     for( int i = 0; i < RS_OVERLAY_MAX; i++ )
     {
         struct RS_Overlay const* const over = RS_OverlayGet(&host->tables->overlay, i);
-        struct InterfaceLayer layer;
-        struct Anchor on;
+        struct EntityLayer layer;
+        struct LayerAnchor on;
 
         if( !over )
             continue;
-        layer = Interface_FindLayer(core->interface, over->component_id);
-        if( !anchor_of(core, over, layer.is_filled, &on) )
+        layer = Interface_GetEntityLayer(core->interface, over->component_id);
+        if( !find_layer_anchor(core, over, layer.is_filled, &on) )
             RS_CS2Host_OverlayReap(host, i);
         else if( on.seen )
-            place_layer(core, &eye, over, &layer, &on);
+            place_script_layer(core, &eye, over, &layer, &on);
         else if( layer.is_filled )
-            Interface_HideLayer(core->interface, layer.node);
+            Interface_HideEntityLayer(core->interface, layer.node);
     }
 }

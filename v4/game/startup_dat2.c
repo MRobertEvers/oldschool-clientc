@@ -15,7 +15,7 @@
 #include <stdio.h>
 
 static struct Dat2ResidentTable const*
-table_of(
+get_resident_table(
     struct GameCore const* core,
     enum RSCache_Dat2Table table)
 {
@@ -23,24 +23,24 @@ table_of(
 }
 
 static struct Dat2ResidentTable const*
-fonts_of(struct GameCore const* core)
+get_font_table(struct GameCore const* core)
 {
-    return table_of(core, RSCACHE_DAT2_TABLE_FONTS);
+    return get_resident_table(core, RSCACHE_DAT2_TABLE_FONTS);
 }
 
 /* All interface files and all scripts. */
 int
-GameCore_Dat2InterfacesPercent(struct GameCore const* core)
+GameCore_GetDat2InterfacesPercent(struct GameCore const* core)
 {
     struct Dat2ResidentTable const* interfaces;
     struct Dat2ResidentTable const* scripts;
 
-    if( core->startup_rest > 0 )
+    if( core->final_startup_percent > 0 )
         return 100;
     if( core->cache_reader->configs_percent < 100 )
         return 0;
-    interfaces = table_of(core, RSCACHE_DAT2_TABLE_INTERFACES);
-    scripts = table_of(core, RSCACHE_DAT2_TABLE_CLIENTSCRIPT);
+    interfaces = get_resident_table(core, RSCACHE_DAT2_TABLE_INTERFACES);
+    scripts = get_resident_table(core, RSCACHE_DAT2_TABLE_CLIENTSCRIPT);
     if( !interfaces || !scripts )
         return 0;
     return (interfaces->held_groups + scripts->held_groups) * 100 /
@@ -49,11 +49,11 @@ GameCore_Dat2InterfacesPercent(struct GameCore const* core)
 
 /* NULL: the cache has none by this number, or it is here. */
 static struct ToriRS_Task*
-load_font(
+create_font_load(
     struct GameCore const* core,
     int id)
 {
-    return Dat2Resident_Has(fonts_of(core), id)
+    return Dat2Resident_Has(get_font_table(core), id)
                ? CreateTask_Dat2FontLoad(Configs_Provider(core->configs), id)
                : NULL;
 }
@@ -68,7 +68,7 @@ struct Task_ReadDat2
 };
 
 static enum ToriRS_TaskStep
-read_step(
+startup_dat2_step(
     struct ToriRS_Task* task,
     struct ToriRS_Pass* pass)
 {
@@ -84,25 +84,25 @@ read_step(
     /* And the fonts. Without one v3 unpacks its widths anew each time that a script measures a
      * text: 7 ms of the login's one GameCore_Step. */
     self->held = ToriMem_LiveTotal();
-    core->startup_rest = 1;
-    for( int font = 0; font < fonts_of(core)->id_count; font++ )
-        (void)Task_Spawn(task, load_font(core, font), &self->fonts);
+    core->final_startup_percent = 1;
+    for( int font = 0; font < get_font_table(core)->id_count; font++ )
+        (void)Task_Spawn(task, create_font_load(core, font), &self->fonts);
     TASK_AWAIT_TASKS(self, self->fonts);
     TORI_TELEM_LINE(
         MEM,
         "startup: %d fonts hold %.0f KB\n",
-        fonts_of(core)->held_groups,
+        get_font_table(core)->held_groups,
         (double)(ToriMem_LiveTotal() - self->held) / 1024.0);
     /* The world map's areas, which scripts ask about, and its icons and picture (v3: a script that
      * opens it may list them at once). */
-    core->startup_rest = STARTUP_FONTS_HERE;
+    core->final_startup_percent = STARTUP_FONTS_LOADED;
     TASK_AWAIT_TASK_IF(self, CreateTask_WorldMapAreasLoad(Configs_Provider(core->configs)));
     TASK_AWAIT_TASK_IF(self, CreateTask_WorldMapLoad(Configs_Provider(core->configs)));
     PT_END(&self->pt);
 }
 
 static void
-read_free(struct ToriRS_Task* task)
+startup_dat2_free(struct ToriRS_Task* task)
 {
     ToriMem_Free(ToriMem_Process(), task);
 }
@@ -110,7 +110,8 @@ read_free(struct ToriRS_Task* task)
 struct ToriRS_Task*
 CreateTask_ReadDat2(struct GameCore* core)
 {
-    static struct ToriRS_TaskVTable const k_read = { .step = read_step, .free = read_free };
+    static struct ToriRS_TaskVTable const k_read = { .step = startup_dat2_step,
+                                                     .free = startup_dat2_free };
     struct Task_ReadDat2* const self = ToriMem_Calloc(ToriMem_Process(), 1, sizeof(*self));
 
     assert(self);

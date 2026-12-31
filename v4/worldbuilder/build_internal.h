@@ -11,31 +11,31 @@
 
 struct RegionBuild
 {
-    struct TaskParcel* made;
+    struct TaskParcel* parcel;
     struct World* world; /* its own, until it is put in; then the live one, which has its map now */
     struct World* old_map;
     bool installed;
     struct WorldZoneFacts facts;
 
     /* ---- while it is read ---- */
-    bool begun;
-    struct World_WireReader of_world;
-    uint32_t world_left;         /* of the reader's units */
-    struct ToriDraw_WireIn grid; /* the bytes behind the World's */
+    bool reading_begun;
+    struct World_WireReader world_reader;
+    uint32_t world_units_left;           /* of the reader's units */
+    struct ToriDraw_WireIn painter_grid; /* the bytes behind the World's */
 
     /* ---- the zone that is being read ---- */
     int zone;
-    struct TaskParcel* zone_made;
-    struct ToriDraw_WireIn in;
+    struct TaskParcel* zone_parcel;
+    struct ToriDraw_WireIn zone_reader;
     int next_loc;
     int next_tile;
     int next_model;
 };
 
-static inline struct MadeRegion const*
-RegionBuild_Head(struct RegionBuild const* b)
+static inline struct BuiltRegion const*
+RegionBuild_GetHeader(struct RegionBuild const* b)
 {
-    return TASK_PARCEL_READ_ROOT(b->made, struct MadeRegion);
+    return TASK_PARCEL_READ_ROOT(b->parcel, struct BuiltRegion);
 }
 
 #endif

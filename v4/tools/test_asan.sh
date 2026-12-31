@@ -23,7 +23,7 @@ cc -c "$obj/clock.c" -o "$obj/clock.o"
 targets=; for t in "$@"; do targets="$targets $obj/test/$t"; done
 # Of the platform only what touches no machine: that window, the renderers' vertices, the table of the thread's work, and
 # the account server.
-case " $mods " in *" game "*) some='$(ROOT)/v4/platform/plugin_window.c $(ROOT)/v4/platform/vertices.c $(ROOT)/v4/platform/worker_kinds.c $(ROOT)/v4/platform/read_kind.c $(ROOT)/v4/platform/account_server.c $(ROOT)/v4/platform/http_post.c';; *) some=;; esac
+case " $mods " in *" game "*) some='$(ROOT)/v4/platform/plugin_window.c $(ROOT)/v4/platform/vertex_makers.c $(ROOT)/v4/platform/worker_kinds.c $(ROOT)/v4/platform/read_kind.c $(ROOT)/v4/platform/account_server.c $(ROOT)/v4/platform/http_post.c';; *) some=;; esac
 make -C v4 -s -j4 B="${B:-asan}" MODS="$mods" PLATFORM_SRCS="$some" OPT="-O1 -g -fsanitize=$san" LIBS="$obj/clock.o -lpthread -lm -lz" $targets
 # The arenas' lock would order the two threads, and hide what is not ordered.
 [ "$san" = thread ] && export TORIRS_ARENAS=0

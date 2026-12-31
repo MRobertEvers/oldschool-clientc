@@ -6,10 +6,11 @@
  * stand. Each is made on the background thread, or as if it were (mapmaking/world_kind.h), and read
  * here from its bytes, a few models at a time, in any order:
  *
- *     RegionBuild_ZoneBegin(b, zone, made);
- *     while( (count = RegionBuild_ZoneNext(b, drawn, things)) >= 0 ) ... each into a group of Scene
+ *     RegionBuild_BeginZone(b, zone, made);
+ *     while( (count = RegionBuild_NextZoneModels(b, drawn, things)) >= 0 ) ... each into a group of
+ *     Scene
  *
- * Which of them the map before had already is asked by name (RegionBuild_LocName).
+ * Which of them the map before had already is asked by name (RegionBuild_GetLocHash).
  */
 #include "engine/world_builder/world_builder.h"
 #include "toridraw_types.h"
@@ -23,52 +24,55 @@ struct ToriDraw_Scene;
 enum
 {
     /* Of one piece. */
-    ZONE_PIECE = 32,
+    ZONE_MODELS_PER_STEP = 32,
     ZONE_TILES = 8 * 8 * 4 /* level * 64 + z * 8 + x */
 };
 
-struct ZoneThing
+struct ZoneModel
 {
     int loc;                           /* where it is among the zone's locs, or -1 */
     int tile;                          /* or which of its tiles it is the ground of */
     struct ToriDraw_ModelHandle model; /* the caller's */
     struct ToriDraw_Position place;    /* counted from the world's corner */
-    void const* baked; /* its vertices for the renderer, whose format they are; good until the next
-                        * RegionBuild_ZoneBegin. NULL: there are none */
+    void const* vertices; /* its vertices for the renderer, whose format they are; good until the
+                           * next RegionBuild_BeginZone. NULL: there are none */
 };
 
 /* ---- its locs ---- */
 
-/* How many, and the first one's: RegionBuild_LocOf(b, zone, 0). */
+/* How many, and the first one's: RegionBuild_GetLocPoolIndex(b, zone, 0). */
 int
-RegionBuild_LocCount(
+RegionBuild_CountLocs(
     struct RegionBuild const* b,
     int zone);
-/* Its place in World's pool as the map was made. */
+/* The place of loc number `at` of this zone in World's pool. */
 int
-RegionBuild_LocOf(
+RegionBuild_GetLocPoolIndex(
     struct RegionBuild const* b,
     int zone,
     int at);
+
+/* Identifies loc number `at` of this zone across maps (BuiltLoc::placement_hash). */
 uint32_t
-RegionBuild_LocName(
+RegionBuild_GetLocHash(
     struct RegionBuild const* b,
     int zone,
     int at);
-struct MovingLoc
+struct AnimatedLoc
 {
     int sequence;
     bool second; /* of two that have the same loc and tile: of a wall round a corner, its other half
                   */
     struct ToriDraw_Position place;
 };
-/* It plays a sequence: no model comes for it here. */
+/* The loc plays an animation, so its model does not come with the zone: which animation, and
+ * where. False: it does not. */
 bool
-RegionBuild_IsLocAnimated(
+RegionBuild_GetAnimatedLoc(
     struct RegionBuild const* b,
     int zone,
     int at,
-    struct MovingLoc* out);
+    struct AnimatedLoc* out);
 
 /* ---- the zones of the map before ---- */
 
@@ -76,8 +80,8 @@ RegionBuild_IsLocAnimated(
  * then. */
 struct WorldZoneFacts const*
 RegionBuild_GetZoneFacts(struct RegionBuild const* b);
-/* The zone (of the world) was made of the same squares by the same rules in the map with these
- * facts. Whether nothing of it was missing then, v3's builder says (WorldZoneFacts_Same). */
+/* Whether the zone at `x`, `z` of the world was made of the same map squares by the same rules
+ * as in the map with the facts `before`. `whole`: and nothing of it was missing. */
 bool
 RegionBuild_IsSameZone(
     struct RegionBuild const* b,
@@ -87,22 +91,22 @@ RegionBuild_IsSameZone(
 
 /* ---- made ---- */
 
-/* Takes `made`. */
+/* Starts reading a zone that the worker has built. Takes `made`. */
 void
-RegionBuild_ZoneBegin(
+RegionBuild_BeginZone(
     struct RegionBuild* b,
     int zone,
     struct TaskParcel* made);
-/* Of that zone: another one of the same place, made for another map, with the same number is the
- * same, model by model (Scene_SetContent). */
+/* A number for the contents of the zone being read: a zone of another map with the same number
+ * has the same models (Scene_SetGroupHash). */
 uint64_t
-RegionBuild_ZoneContent(struct RegionBuild const* b);
-/* The next few. What many locs share of their models is kept in the stores of `drawn`. 0 is some
- * that draw nothing; -1: that was all. */
+RegionBuild_GetZoneHash(struct RegionBuild const* b);
+/* The next few models of the zone. What many locs share is kept in the stores of `drawn`. 0:
+ * these have none; -1: that was all. */
 int
-RegionBuild_ZoneNext(
+RegionBuild_NextZoneModels(
     struct RegionBuild* b,
     struct ToriDraw_Scene* drawn,
-    struct ZoneThing out[ZONE_PIECE]);
+    struct ZoneModel out[ZONE_MODELS_PER_STEP]);
 
 #endif

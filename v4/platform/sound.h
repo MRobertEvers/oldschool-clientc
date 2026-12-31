@@ -19,18 +19,17 @@
 struct PlatformSound;
 struct MixerCommands;
 
-/* NULL: this machine has no device; the client is silent, and loads no sound. `commands` outlives
- * it. */
+/* NULL: there is no sound device; nothing is played or loaded. `commands` has to outlive it. */
 struct PlatformSound*
 PlatformSound_Open(struct MixerCommands* commands);
-/* Before what it plays is freed. */
+/* Before the sounds are freed that it plays. */
 void
 PlatformSound_Close(struct PlatformSound* sound); /* NULL is fine */
 /* Does all that is in the buffer: after each step of the game. NULL is fine. */
 void
 PlatformSound_ReadCommands(struct PlatformSound* sound);
-/* Once a frame: a phone is silent while the app is away. NULL is fine. */
+/* Once a frame: a phone is silent while the app is in the background. NULL is allowed. */
 void
-PlatformSound_Frame(struct PlatformSound* sound);
+PlatformSound_Update(struct PlatformSound* sound);
 
 #endif

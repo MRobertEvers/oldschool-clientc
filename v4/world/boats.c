@@ -2,14 +2,14 @@
 #include "game/rs_scene_frame.h"
 #include "log/torirs_log.h"
 #include "world/game_world.h"
-#include "world/world_own.h"
+#include "world/world_internal.h"
 
 #include <assert.h>
 
 #define DECK_ZONES_MOST 13 /* along a side: PKT_MAP_REBUILD_ZONES */
 
 int
-GameWorld_AddDeck(
+GameWorld_AddDeckView(
     struct GameWorld* w,
     int id,
     int size_x,
@@ -37,7 +37,7 @@ GameWorld_AddDeck(
 
 /* Back on the map, where the boat has him. */
 static void
-step_off(
+leave_deck(
     struct GameWorld* w,
     struct WorldEntityFacet_ViewPlacement* at,
     int* out_x,
@@ -77,15 +77,15 @@ GameWorld_RemoveBoat(
 
         if( p->view_placement.home_view != view )
             continue;
-        step_off(w, &p->view_placement, &x, &z);
+        leave_deck(w, &p->view_placement, &x, &z);
         World_PlayerPathJump(w->root, i, true, x, z);
     }
     Wevs_AboardViewGone(&w->boats, view);
     Wevs_Despawn(&w->boats, view);
-    GameWorld_DropTimedLocs(w, view);
-    GameWorld_EndView(w, view);
-    GameWorld_EventsRead(w, w->views.views[view].world);
-    GameWorld_EndLocLooks(w, w->views.views[view].world);
+    GameWorld_ClearHiddenLocs(w, view);
+    GameWorld_FreeView(w, view);
+    GameWorld_ClearEvents(w, w->views.views[view].world);
+    GameWorld_DropLocModels(w, w->views.views[view].world);
     WorldviewRegistry_Release(&w->views, view);
 }
 
@@ -122,7 +122,7 @@ GameWorld_AssignActorsToDecks(struct GameWorld* w)
 }
 
 int
-GameWorld_DeckLevel(
+GameWorld_GetDeckLevel(
     struct GameWorld const* w,
     int view)
 {
@@ -135,7 +135,7 @@ GameWorld_DeckLevel(
 }
 
 void
-GameWorld_DeckBox(
+GameWorld_GetDeckBounds(
     struct GameWorld const* w,
     int view,
     struct WevDeckBox* out)
@@ -150,7 +150,7 @@ GameWorld_DeckBox(
 }
 
 void
-GameWorld_DeckToMap(
+GameWorld_DeckToRootPosition(
     struct GameWorld const* w,
     int view,
     int* x,
@@ -160,13 +160,13 @@ GameWorld_DeckToMap(
 
     for( ; view != WORLDVIEW_ROOT; view = w->boats.wevs[view].parent_view_id )
     {
-        GameWorld_DeckBox(w, view, &box);
+        GameWorld_GetDeckBounds(w, view, &box);
         Wev_ParentFromDeck(&box, *x, *z, x, z);
     }
 }
 
 int
-GameWorld_GroundAt(
+GameWorld_GroundHeightAt(
     struct GameWorld const* w,
     int view,
     int x,
@@ -182,7 +182,7 @@ GameWorld_GroundAt(
 }
 
 int
-GameWorld_DeckOfActor(
+GameWorld_FindActorDeck(
     struct GameWorld const* w,
     int x,
     int z)

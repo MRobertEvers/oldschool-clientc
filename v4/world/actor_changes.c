@@ -14,7 +14,7 @@ GameWorld_AddPlayer(
     struct WorldEntityFacet_IdleAnimations const* walks)
 {
     struct WorldEntity_Player const* const me = GameWorld_LocalPlayer(w);
-    int const at = World_PlayerSpawn(w->root, GameWorld_NewId(w), level, x, z, *walks);
+    int const at = World_PlayerSpawn(w->root, GameWorld_NewEntityId(w), level, x, z, *walks);
     struct WorldEntity_Player* const player = World_EntityPoolAt(&w->root->entities.player, at);
 
     player->server_pid = -1;
@@ -40,7 +40,8 @@ GameWorld_AddNpc(
     int size,
     struct WorldEntityFacet_IdleAnimations const* walks)
 {
-    int const at = World_NpcSpawn(w->root, GameWorld_NewId(w), type, level, x, z, size, *walks);
+    int const at =
+        World_NpcSpawn(w->root, GameWorld_NewEntityId(w), type, level, x, z, size, *walks);
 
     if( outer >= 0 )
         ((struct WorldEntity_NPC*)World_EntityPoolAt(&w->root->entities.npc, at))->base_npc_id =
@@ -237,7 +238,7 @@ GameWorld_NextGraphicWithoutEntityId(
         /* Another graphic is another entity: the old one is not to be seen until the new one is
          * there. */
         if( it->element_id > 0 )
-            Looks_Remove(&w->looks, it->element_id);
+            EntityModels_RemoveModel(&w->entity_models, it->element_id);
         it->element_id = -1;
         it->element_spotanim_id = it->id;
         if( it->id < 0 )
@@ -259,7 +260,7 @@ GameWorld_AssignGraphicEntityId(
     struct WorldEntityFacet_EntitySpotanim* const it =
         &get_attached_graphics(w, npc, at)->items[worn];
 
-    it->element_id = GameWorld_NewId(w);
+    it->element_id = GameWorld_NewEntityId(w);
     (void)World_SeqSpotanim(w->root, it->id); /* asked for now, not when it is due */
     return it->element_id;
 }

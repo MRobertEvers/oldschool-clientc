@@ -3,7 +3,7 @@
 
 /*
  * A part of GameWorld: WHAT LIES ON THE GROUND. The level is the one that is walked. An item is
- * named by its place on its map (entities.h: GameWorld_GetItem).
+ * named by its place on its map (add_entities.h: GameWorld_GetItem).
  */
 #include "world/game_world.h"
 
@@ -55,7 +55,7 @@ GameWorld_SetItemOps(
     char const actions[5][32]);
 /* How the server wants this one to look. NULL: as its type. */
 void
-GameWorld_CustomiseItem(
+GameWorld_SetItemAppearance(
     struct GameWorld* w,
     int view,
     int item,

@@ -25,7 +25,7 @@ read_npc(
         return;
     click->kind = WORLD_CLICK_NPC;
     click->what = npc->server_slot;
-    click->goal = GameWorld_NpcGoal(npc);
+    click->goal = GameWorld_MakeNpcGoal(npc);
 }
 
 static void
@@ -40,7 +40,7 @@ read_player(
         return;
     click->kind = WORLD_CLICK_PLAYER;
     click->what = player->server_pid;
-    click->goal = GameWorld_PlayerGoal(player);
+    click->goal = GameWorld_MakePlayerGoal(player);
 }
 
 /* A loc and an item have their type and their tile in the row. */
@@ -69,7 +69,7 @@ read_loc(
         return;
     click->kind = WORLD_CLICK_LOC;
     read_tile(pick, click);
-    click->goal = GameWorld_LocGoal(loc, pick->tertiary_id, pick->quaternary_id);
+    click->goal = GameWorld_MakeLocGoal(loc, pick->tertiary_id, pick->quaternary_id);
 }
 
 struct WorldClick
@@ -81,7 +81,7 @@ Pointer_ResolveWorldRow(
 {
     struct UITargetSelect const* const armed = &p->armed;
     struct World const* const map = GameWorld_GetMap(world, pick->view_id);
-    struct WorldClick click = { .armed = armed->obj.active || armed->target.active,
+    struct WorldClick click = { .uses_selection = armed->obj.active || armed->target.active,
                                 .is_on_deck = pick->view_id != WORLDVIEW_ROOT };
 
     assert(p);
@@ -89,10 +89,10 @@ Pointer_ResolveWorldRow(
     click.map_x = map->_base_tile_x;
     click.map_z = map->_base_tile_z;
     if( armed->obj.active )
-        click.with =
+        click.selection =
             (struct InterfaceCell){ armed->obj.component_id, armed->obj.slot, armed->obj.obj_id };
     else if( armed->target.active )
-        click.with = Interface_FindItemCell(ui, armed->target.component_id);
+        click.selection = Interface_FindItemCell(ui, armed->target.component_id);
     if( pick->kind == UI_MINIMENU_PICK_NPC )
         read_npc(world, pick, &click);
     else if( pick->kind == UI_MINIMENU_PICK_PLAYER )
@@ -103,8 +103,8 @@ Pointer_ResolveWorldRow(
     {
         click.kind = WORLD_CLICK_ITEM;
         read_tile(pick, &click);
-        click.goal = GameWorld_ItemGoal(pick->tertiary_id, pick->quaternary_id, false);
-        click.beside = GameWorld_ItemGoal(pick->tertiary_id, pick->quaternary_id, true);
+        click.goal = GameWorld_MakeItemGoal(pick->tertiary_id, pick->quaternary_id, false);
+        click.beside = GameWorld_MakeItemGoal(pick->tertiary_id, pick->quaternary_id, true);
     }
     else if( pick->kind == UI_MINIMENU_PICK_TERRAIN && pick->secondary_id >= 0 )
     {

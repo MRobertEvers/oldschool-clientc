@@ -72,7 +72,7 @@ answer_questions(void)
         }
         else
             a.duration = 100;
-        Actors_Answer(g_actors, &a);
+        Actors_SetAnswer(g_actors, &a);
     }
 }
 
@@ -83,7 +83,7 @@ apply_npc_info(
 {
     Actors_BeginNpcs(g_actors, g_world, &g_rules, WORLDVIEW_ROOT, ops, count);
     answer_questions();
-    Actors_Apply(g_actors);
+    Actors_ApplyPacket(g_actors);
 }
 
 static struct ActorNote
@@ -220,7 +220,7 @@ test_player_notes(void)
 
     Actors_BeginPlayers(g_actors, g_world, &g_rules, ops, COUNT(ops));
     answer_questions();
-    Actors_Apply(g_actors);
+    Actors_ApplyPacket(g_actors);
     note = read_note(PLAYER_CHAT_LINE);
     CHECK(note.number == LOCAL_PID);
     CHECK(strcmp(note.text, "one") == 0);
@@ -254,7 +254,7 @@ main(void)
                 collision_map_new(ToriMem_Scene(), MAP_SIZE, MAP_SIZE);
     g_world->root->load_complete = true;
     g_world->sync.local_pid = LOCAL_PID;
-    index = World_PlayerSpawn(g_world->root, GameWorld_NewId(g_world), 0, 10, 10, stances);
+    index = World_PlayerSpawn(g_world->root, GameWorld_NewEntityId(g_world), 0, 10, 10, stances);
     RS_EntitySync_RegisterPlayer(&g_world->sync, LOCAL_PID, 1, index);
     g_rules = (struct ActorsRules){ .rev = GameProtoRev_ByName("osrs243"), .friends = &g_friends };
     g_actors = Actors_New();

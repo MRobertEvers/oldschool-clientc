@@ -11,9 +11,9 @@
 enum
 {
     NO_MODEL,
-    OF_ITS_OWN,
+    UNSHARED_MODEL,
     SHARED,
-    LENT_FACES
+    SHARED_FACES
 };
 #define KEY_BITS (((int64_t)1 << 40) - 1)
 #define GENERATION ((int64_t)1 << 40)
@@ -21,7 +21,7 @@ enum
 /* The bytes of something shared: they follow, or stand where the zone named it first (v3's
  * world_zone_shared). */
 static struct ToriDraw_WireIn
-shared_bytes(
+read_shared_bytes(
     struct ToriDraw_WireIn* in,
     int32_t* size)
 {
@@ -58,14 +58,14 @@ ZoneModels_ReadNext(
     int32_t size;
     int how;
 
-    (void)ToriDraw_WireGetI32(in); /* the sequence: RegionBuild_IsLocAnimated */
+    (void)ToriDraw_WireGetI32(in); /* the sequence: RegionBuild_GetAnimatedLoc */
     how = ToriDraw_WireGetI32(in);
     if( how == NO_MODEL )
         return model;
-    if( how == OF_ITS_OWN )
+    if( how == UNSHARED_MODEL )
         return ToriDraw_ModelHandleOwned(ToriDraw_WireModelGet(in));
     key = (ToriDraw_WireGetI64(in) & KEY_BITS) | GENERATION;
-    shared = shared_bytes(in, &size);
+    shared = read_shared_bytes(in, &size);
     if( how == SHARED )
     {
         model = ToriDraw_SharedModelStoreAcquire(models, key);
@@ -74,13 +74,13 @@ ZoneModels_ReadNext(
                    : ToriDraw_SharedModelStorePublish(
                          models, key, ToriDraw_ModelHandleOwned(ToriDraw_WireModelGet(&shared)));
     }
-    assert(how == LENT_FACES);
+    assert(how == SHARED_FACES);
     if( !ToriDraw_SharedFacesStoreHasTemplate(faces, key) )
         ToriDraw_WireSharedFacesGet(&shared, faces, key);
     name = (uint64_t)ToriDraw_WireGetI64(in);
     if( name )
     {
-        shared = shared_bytes(in, &size);
+        shared = read_shared_bytes(in, &size);
         lit = ToriDraw_WireLitColoursGet(&shared, (size_t)size, colours, name, GENERATION);
     }
     return ToriDraw_WireLentGet(in, faces, key, lit);

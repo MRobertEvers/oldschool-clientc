@@ -13,7 +13,7 @@
  * map is wanted, and the packets that wait for it. It makes, loads and draws nothing: for that it
  * asks, and GameCore answers. Of a zone it knows its number (x + z * side), of a packet the zone.
  *
- *     MapLoading_WantMap(m, view, &window, step);
+ *     MapLoading_RequestMap(m, view, &window, step);
  *     while( MapLoading_NextRequest(m, view, player, most, &request) )
  *         do what it asks, and answer with the function that stands beside its kind
  *
@@ -45,8 +45,8 @@ struct MapWindow
     int base_x; /* the south-west one */
     int base_z;
     int side;
-    int middle_x; /* where the player is when it is wanted */
-    int middle_z;
+    int center_x; /* where the player is when it is wanted */
+    int center_z;
 };
 
 struct MapPlayer
@@ -62,14 +62,15 @@ struct MapPlayer
 
 enum MapRequestKind
 {
-    MAP_MAKE_REGION, /* MapLoading_SetRegionMade */
-    /* `zone` and those behind it, `side` in all: MapLoading_KeepZone for each that the old map
+    MAP_BUILD_REGION, /* MapLoading_SetRegionBuilt */
+    /* `zone` and those behind it, `side` in all: MapLoading_ReuseZone for each that the old map
      * shows, if the new one has the same there. */
     MAP_COMPARE_ZONES,
-    MAP_INSTALL,   /* MapLoading_SetInstalled */
-    MAP_MAKE_ZONE, /* MapLoading_SetZoneMade */
-    MAP_SHOW_ZONE, /* the one that was made, instead of what is shown there. No answer */
-    MAP_NEAR_SHOWN /* nothing: the zones round the player are shown from now on. For the log */
+    MAP_INSTALL,          /* MapLoading_SetInstalled */
+    MAP_BUILD_ZONE,       /* MapLoading_SetZoneBuilt */
+    MAP_SHOW_ZONE,        /* the one that was made, instead of what is shown there. No answer */
+    MAP_PLAYER_AREA_SHOWN /* nothing: the zones round the player are shown from now on. For the log
+                           */
 };
 
 struct MapRequest
@@ -82,19 +83,19 @@ struct MapRequest
 /* A zone of a map. */
 struct MapZone
 {
-    uint8_t shown; /* enum MapZoneShown */
-    uint8_t made;  /* enum MapZoneMade */
+    uint8_t shown;       /* enum MapZoneShown */
+    uint8_t build_state; /* enum MapZoneBuildState */
     /* On which sides what is shown was the last zone of its map: a bit for each. */
     uint8_t edges;
 };
 
 /* A packet's place, and since when it waits. */
-struct MapPacketPlace
+struct MapPacketTarget
 {
     int view;
     int zone_x;
     int zone_z;
-    bool ends_with_map; /* it is about something that no other map has */
+    bool is_for_this_map_only; /* it is about something that no other map has */
     uint64_t cycle;
 };
 
@@ -103,30 +104,30 @@ struct MapView
     /* The map in use. `zones` NULL: nothing of one is shown. */
     struct MapWindow window;
     struct MapZone* zones;
-    uint64_t in_use; /* its number */
-    bool was_near;   /* the zones round the player have been shown: from then on what is not there
-                        yet is empty */
-    /* The one that is wanted. `is_wanted` until it is installed, whether it is being loaded or
+    uint64_t current_number;    /* its number */
+    bool player_area_was_shown; /* the zones round the player have been shown: from then on what is
+                      not there yet is empty */
+    /* The one that is wanted. `is_requested` until it is installed, whether it is being loaded or
      * not. */
-    bool is_wanted;
-    struct MapWindow wanted;
-    struct MapZone* wanted_zones; /* once its region is made */
+    bool is_requested;
+    struct MapWindow requested;
+    struct MapZone* requested_zones; /* once its region is made */
     /* ---- while it is loaded ---- */
     int stage; /* enum MapStage */
-    uint64_t number;
-    uint64_t wanted_at;
-    int next;        /* zone to compare, or to look at for MAP_SHOW_ZONE */
-    int asked;       /* zones that are being made */
-    bool seams_made; /* all that wait for each other */
-    bool near_shown; /* since then: he may have walked on to what is not shown yet */
+    uint64_t request_number;
+    uint64_t requested_step;
+    int next_zone;          /* zone to compare, or to look at for MAP_SHOW_ZONE */
+    int zones_building;     /* zones that are being made */
+    bool edges_built;       /* all that wait for each other */
+    bool player_area_shown; /* since then: he may have walked on to what is not shown yet */
 };
 
 struct MapLoading
 {
     struct MapView views[MAP_VIEWS_MAX];
-    uint64_t maps; /* so many were wanted */
+    uint64_t map_count; /* so many were wanted */
     /* In the order in which they came. */
-    struct MapPacketPlace* packets;
+    struct MapPacketTarget* packets;
     uint8_t* packet_bytes;
     size_t packet_size;
     int packet_count;
@@ -136,32 +137,32 @@ struct MapLoading
 enum MapZoneShown
 {
     MAP_ZONE_NOT_SHOWN,
-    MAP_ZONE_SHOWS_OLD, /* as the map before had it, until its own is made */
+    MAP_ZONE_SHOWS_OLD_MAP, /* as the map before had it, until its own is made */
     MAP_ZONE_SHOWN
 };
 
-enum MapZoneMade
+enum MapZoneBuildState
 {
-    MAP_ZONE_NOT_ASKED,
-    MAP_ZONE_ASKED,
-    MAP_ZONE_MADE /* and not shown yet */
+    MAP_ZONE_NOT_REQUESTED,
+    MAP_ZONE_REQUESTED,
+    MAP_ZONE_BUILT /* and not shown yet */
 };
 
-/* `packet_size`: of the bytes that MapLoading_KeepPacket is given. */
+/* `packet_size`: of the bytes that MapLoading_DeferPacket is given. */
 void
 MapLoading_Init(
     struct MapLoading* m,
     size_t packet_size);
-/* As after MapLoading_Init: nothing is wanted, shown or waits. Nothing may be being loaded. */
+/* Back to the state after MapLoading_Init. Nothing may be loading. */
 void
-MapLoading_Clear(struct MapLoading* m);
+MapLoading_Reset(struct MapLoading* m);
 
 /* ---- a map ---- */
 
-/* `step`: now, in steps of 20 ms. Packets for what is not in it are forgotten. None may be being
- * loaded for this view. */
+/* The server has sent a new map for this view, at step `step` (20 ms each). Drops deferred
+ * packets for zones that it does not have. Nothing may be loading for this view. */
 void
-MapLoading_WantMap(
+MapLoading_RequestMap(
     struct MapLoading* m,
     int view,
     struct MapWindow const* window,
@@ -170,19 +171,19 @@ void
 MapLoading_StopLoading(
     struct MapLoading* m,
     int view);
-/* Nothing of the view's map is shown any more. */
+/* No zone of the view's map is shown any more. */
 void
-MapLoading_ForgetZones(
+MapLoading_ClearZones(
     struct MapLoading* m,
     int view);
-/* The view is gone: its map, the wanted one, and the packets. */
+/* The view was removed: its maps and deferred packets go. */
 void
-MapLoading_ForgetView(
+MapLoading_RemoveView(
     struct MapLoading* m,
     int view);
 
-/* False: nothing, until one of the answers comes. `zones_most`: so many are made at the same
- * time. */
+/* The next thing GameCore has to do for this view's map. `zones_most`: how many zones may be
+ * built at once. False: nothing until something is answered. */
 bool
 MapLoading_NextRequest(
     struct MapLoading* m,
@@ -192,13 +193,13 @@ MapLoading_NextRequest(
     struct MapRequest* request);
 
 void
-MapLoading_SetRegionMade(
+MapLoading_SetRegionBuilt(
     struct MapLoading* m,
     int view);
-/* Of the wanted map: what the old one shows there is good for it. `all`: nothing is different and
- * nothing was missing. Else it is made again. */
+/* What the old map shows in this zone of the requested map fits. `all`: exactly, and nothing was
+ * missing; else the zone is built again but the old one is shown until then. */
 void
-MapLoading_KeepZone(
+MapLoading_ReuseZone(
     struct MapLoading* m,
     int view,
     int zone,
@@ -208,34 +209,34 @@ MapLoading_SetInstalled(
     struct MapLoading* m,
     int view);
 void
-MapLoading_SetZoneMade(
+MapLoading_SetZoneBuilt(
     struct MapLoading* m,
     int view,
     int zone);
 
-/* Of the map in use. */
+/* Whether the zone of the current map is visible. */
 bool
 MapLoading_IsZoneShown(
     struct MapLoading const* m,
     int view,
     int zone);
-/* There is nothing of the map in use to be seen yet: the zones round the player are not shown, and
+/* Nothing of the current map can be seen yet: the zones around the player are not shown, and
  * never were. */
 bool
-MapLoading_IsNearAwaited(
+MapLoading_IsPlayerAreaPending(
     struct MapLoading const* m,
     int view,
     struct MapPlayer player);
-/* The wanted map would begin like that now: not all of what is round the player is shown. */
+/* If the requested map were installed now, zones around the player would be missing. */
 bool
-MapLoading_WillAwaitNear(
+MapLoading_WouldPlayerAreaBePending(
     struct MapLoading const* m,
     int view,
     struct MapPlayer player);
-/* A map is being loaded for more than `most_ms`, and the zones round the player have not been
- * shown since. */
+/* The map has been loading for more than `most_ms`, and the zones around the player are still
+ * missing. */
 bool
-MapLoading_IsNearLate(
+MapLoading_IsPlayerAreaLate(
     struct MapLoading const* m,
     int view,
     struct MapPlayer player,
@@ -255,46 +256,52 @@ struct LateMap
     int seconds;
     bool is_installed;
 };
+
+/* Goes over the maps that have been loading for ten seconds in this step, for the log. */
 bool
 MapLoading_NextLateMap(
     struct MapLoading const* m,
     uint64_t step,
     struct LateMap* late);
 
-/* ---- packets that wait: waiting_packets.c ---- */
+/* ---- packets that wait: deferred_packets.c ---- */
 
-/* One waits for this zone: so what comes after it waits too. */
+/* A packet for this zone waits already, so later ones for it have to wait too. */
 bool
-MapLoading_HasPacketFor(
+MapLoading_HasDeferredPacket(
     struct MapLoading const* m,
     int view,
     int zone_x,
     int zone_z);
-/* A map is wanted for the view. If it does not have the zone, the packet is forgotten. `packet` is
- * copied. */
+/* Keeps a copy of the packet until the requested map is installed. Dropped if that map does not
+ * have the zone. */
 void
-MapLoading_KeepPacket(
+MapLoading_DeferPacket(
     struct MapLoading* m,
-    struct MapPacketPlace const* place,
+    struct MapPacketTarget const* place,
     void const* packet);
 /* The map is installed: what waited for it, in the order in which it came. All of them are taken:
  *
  *     struct MapPacket packet = { 0 };
- *     while( MapLoading_TakePacket(m, view, &packet) ) ... */
+ *     while( MapLoading_TakeDeferredPacket(m, view, &packet) ) ... */
 struct MapPacket
 {
     int next;
     uint64_t cycle;    /* when it came */
     void const* bytes; /* good until the next call */
 };
+
+/* The view's deferred packets in the order in which they came, once the map is installed.
+ * `packet` starts zeroed. False: no more, and all are removed. */
 bool
-MapLoading_TakePacket(
+MapLoading_TakeDeferredPacket(
     struct MapLoading* m,
     int view,
     struct MapPacket* packet);
-/* Of the view: those that the wanted map has no place for, or all if none is wanted. */
+/* Drops the view's deferred packets for zones outside of the requested map, or all if none is
+ * requested. */
 void
-MapLoading_DropPackets(
+MapLoading_DropOutsidePackets(
     struct MapLoading* m,
     int view);
 

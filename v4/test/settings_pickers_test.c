@@ -57,7 +57,7 @@ find_words(
     int* y)
 {
     struct ToriRSChromePrim const* prims;
-    int const count = SettingsPickers_List(r->core->settings_pickers, &prims);
+    int const count = SettingsPickers_GetDrawList(r->core->settings_pickers, &prims);
 
     for( int i = 0; i < count; i++ )
         if( prims[i].kind == TORIRS_CHROME_PRIM_TEXT && strcmp(prims[i].text, words) == 0 )

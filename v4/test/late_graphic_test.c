@@ -92,17 +92,18 @@ worn(void)
 static bool
 is_drawn(struct WorldEntityFacet_EntitySpotanim const* graphic)
 {
-    struct WorldLook const* const look = Looks_Find(&g_core->world->looks, graphic->element_id);
+    struct EntityModel const* const look =
+        EntityModels_FindModel(&g_core->world->entity_models, graphic->element_id);
     struct ToriDraw_ModelHandle model;
     struct ToriDraw_Position place;
 
-    return look && look->thing && Scene_FindThing(g_core->scene, look->thing, &model, &place);
+    return look && look->thing && Scene_FindInstance(g_core->scene, look->thing, &model, &place);
 }
 
 static void
 put(int graphic)
 {
-    GameCore_SetActorGraphic(
+    GameCore_SetActorSpotanim(
         g_core,
         false,
         &(struct PktEntitySpotanimSpecific){
@@ -194,7 +195,7 @@ main(void)
     RSCache_Dat2DiskSetProfile(disk, &profile);
     g_px = PlatformX_IO_New();
     PlatformX_IO_InitDat2Disk(g_px, disk);
-    host.store = g_px;
+    host.v3_io = g_px;
     revision = load_revision(MANIFEST);
     config.revision = revision;
     g_core = GameCore_New(&config, &host);
@@ -208,7 +209,7 @@ main(void)
         for( int i = 0; i < 30; i++ )
             frame();
     }
-    CHECK(g_core->picture.world);
+    CHECK(g_core->picture.world_order);
     CHECK(GameWorld_LocalPlayer(g_core->world));
     test_late();
     test_without_files();

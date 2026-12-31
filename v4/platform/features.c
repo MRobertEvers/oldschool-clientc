@@ -13,13 +13,13 @@ enum
 static struct PlatformFeatures const k_chart[ROWS] = {
     [DESKTOP] = { .density_percent = 100 },
     [ANDROID] = { .is_phone = true,
-                 .fingers = true,
-                 .screen_keyboard = true,
+                 .has_touch = true,
+                 .has_screen_keyboard = true,
                  .density_percent = 100 },
 };
 
 struct PlatformFeatures
-Features_OfThisBuild(void)
+Features_GetBuildDefaults(void)
 {
 #if defined(TORIRS_PLATFORM_ANDROID)
     return k_chart[ANDROID];
@@ -29,7 +29,7 @@ Features_OfThisBuild(void)
 }
 
 struct PlatformMachine
-Features_OfThisMachine(void)
+Features_GetMachineDefaults(void)
 {
     return (struct PlatformMachine){
 #if defined(TORIRS_PLATFORM_ANDROID)
@@ -39,7 +39,7 @@ Features_OfThisMachine(void)
         .renderer = &Renderer_GL3,
         .lane = TORIRS_RENDERER_LANE_DESKTOP,
 #endif
-        .late_wake_us = 5000,
-        .all_pixels = true,
+        .max_wake_delay_us = 5000,
+        .has_full_pixel_density = true,
     };
 }

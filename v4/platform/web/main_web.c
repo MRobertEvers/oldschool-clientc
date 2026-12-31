@@ -63,7 +63,7 @@ WebClient_Bus(void)
 
 /* A recording, before --replay-from. */
 static bool
-is_hurrying(void)
+is_fast_forward(void)
 {
     return g_client.config.recording &&
            GameCore_ServerTickCount(g_client.loop.core) < g_client.config.replay_from;
@@ -80,7 +80,7 @@ main(
     ToriTelemetry_SetClock(PlatformWindow_TicksUs);
     ToriMem_Init();
     ToriMem_InstallAll();
-    if( PlatformConfig_Read(&g_client.config, argc, argv) )
+    if( PlatformConfig_ReadCommandLine(&g_client.config, argc, argv) )
         px = PlatformX_Open(&g_client.config);
     if( !px )
         return 1;
@@ -90,54 +90,54 @@ main(
         return 1;
     }
     FrameLoop_Open(&g_client.loop, px, &g_client.config);
-    PlatformX_SetFastForward(px, is_hurrying());
-    BrowserPage_TellRenderer(PlatformX_GetHost(px)->features.renderer.keeps_zones);
+    PlatformX_SetFastForward(px, is_fast_forward());
+    BrowserPage_TellRenderer(PlatformX_GetHost(px)->features.renderer.keeps_static_vertices);
     return 0;
 }
 
 /* In a frame that is longer than 20 ms the game steps between two pictures. When the next step is
  * due, or the frame ends. */
 static uint64_t
-do_due_step(uint64_t now)
+run_due_step(uint64_t now)
 {
     struct FrameLoop* const loop = &g_client.loop;
     struct GameCore* const core = loop->core;
     uint64_t const step = GameCore_NextStepUs(core);
 
-    if( step >= loop->next_us )
-        return loop->next_us;
+    if( step >= loop->next_frame_us )
+        return loop->next_frame_us;
     if( step > now )
         return step;
     if( PlatformX_WaitForStep( /* it is due: there is nothing to wait for */
             loop->px,
             GameCore_CommandBus(core),
-            GameCore_Network(core),
-            GameCore_Cycle(core),
+            GameCore_GetNetwork(core),
+            GameCore_GetCycle(core),
             step,
-            loop->next_us) )
-        GameCore_StepLongFrame(core, step);
-    return loop->next_us;
+            loop->next_frame_us) )
+        GameCore_RunStepsBetweenFrames(core, step);
+    return loop->next_frame_us;
 }
 
 /* A pump and a round of Tasks, until then at most. */
 static int
-run_round(uint64_t most_us)
+run_tasks(uint64_t most_us)
 {
     struct FrameLoop* const loop = &g_client.loop;
     uint64_t const now = PlatformX_NowUs(loop->px);
     uint64_t until;
     bool is_short;
 
-    if( now >= loop->next_us )
+    if( now >= loop->next_frame_us )
         return TURN_WHEN_CALLED; /* a frame is due */
-    until = do_due_step(now);
+    until = run_due_step(now);
     is_short = most_us < until - now;
     PlatformX_PumpIO(loop->px, loop->io);
     FrameLoop_RunTasks(loop, is_short ? now + most_us : until);
     /* What did not fit into a short one has the rest of the frame. */
-    if( is_short && GameCore_WhyTasksStopped(loop->core) != TASKS_HAVE_NOTHING_TO_DO )
+    if( is_short && GameCore_GetTasksStopReason(loop->core) != TASKS_IDLE )
         return TURN_NOW;
-    return until < loop->next_us ? (int)((until - now) / 1000u) + 1 : TURN_WHEN_CALLED;
+    return until < loop->next_frame_us ? (int)((until - now) / 1000u) + 1 : TURN_WHEN_CALLED;
 }
 
 /* The two halves of a frame are the module's own functions, though no page calls them: else all
@@ -146,46 +146,47 @@ run_round(uint64_t most_us)
 EMSCRIPTEN_KEEPALIVE void
 WebClient_Step(void)
 {
-    FrameLoop_Step(&g_client.loop);
+    FrameLoop_RunStep(&g_client.loop);
 }
 
 /* `is_seen`: false for a hidden page. */
 EMSCRIPTEN_KEEPALIVE void
 WebClient_Draw(bool is_seen)
 {
-    FrameLoop_Draw(&g_client.loop, is_seen);
+    FrameLoop_DrawFrame(&g_client.loop, is_seen);
 }
 
 static int
 run_frame(bool is_seen)
 {
     struct FrameLoop* const loop = &g_client.loop;
-    bool const hurries = is_hurrying();
+    bool const hurries = is_fast_forward();
 
     if( !PlatformX_IsRunning(loop->px) )
         return CLIENT_ENDED;
-    FrameLoop_Begin(loop);
+    FrameLoop_BeginFrame(loop);
     PlatformX_SetFastForward(loop->px, hurries);
-    if( loop->changed )
-        BrowserPage_TellRenderer(loop->changed->renderer.keeps_zones);
+    if( loop->changed_features )
+        BrowserPage_TellRenderer(loop->changed_features->renderer.keeps_static_vertices);
     WebClient_Step();
     WebClient_Draw(is_seen);
     if( hurries ) /* the rest of the frame is left out: its Tasks have their time before */
     {
         PlatformX_PumpIO(loop->px, loop->io);
-        FrameLoop_RunTasks(loop, loop->next_us);
+        FrameLoop_RunTasks(loop, loop->next_frame_us);
     }
-    PlatformX_EndFrame(loop->px, loop->next_us);
+    PlatformX_FinishFrame(loop->px, loop->next_frame_us);
     if( !hurries )
-        return run_round(FIRST_ROUND_US);
+        return run_tasks(FIRST_ROUND_US);
     /* Not away from what is being read for it: a desktop has that before its next frame. */
-    return GameCore_WhyTasksStopped(loop->core) == TASKS_WAIT_OUTSIDE ? TURN_WHEN_CALLED : TURN_NOW;
+    return GameCore_GetTasksStopReason(loop->core) == TASKS_WAIT_FOR_IO ? TURN_WHEN_CALLED
+                                                                        : TURN_NOW;
 }
 
 EMSCRIPTEN_KEEPALIVE int
 WebClient_Frame(bool is_seen)
 {
-    if( PlatformX_NowUs(g_client.loop.px) + EARLY_US < g_client.loop.next_us )
+    if( PlatformX_NowUs(g_client.loop.px) + EARLY_US < g_client.loop.next_frame_us )
         return NO_FRAME;
     return run_frame(is_seen);
 }
@@ -193,7 +194,7 @@ WebClient_Frame(bool is_seen)
 EMSCRIPTEN_KEEPALIVE int
 WebClient_Turn(void)
 {
-    return is_hurrying() ? run_frame(true) : run_round(UINT64_MAX);
+    return is_fast_forward() ? run_frame(true) : run_tasks(UINT64_MAX);
 }
 
 /* It was in the world, in this session. */
@@ -207,7 +208,7 @@ WebClient_HasPlayed(void)
 EMSCRIPTEN_KEEPALIVE void
 WebClient_GiveUpRenderer(void)
 {
-    PlatformX_GiveUpRenderer(g_client.loop.px);
+    PlatformX_MarkRendererFailed(g_client.loop.px);
 }
 
 /* Bytes that are in use of the heap, which itself never shrinks. */

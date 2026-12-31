@@ -41,7 +41,7 @@ enum
 };
 
 /* One end's words: what the network put out. */
-struct Said
+struct FeatureSource
 {
     int dialled;
     int closed;
@@ -57,7 +57,7 @@ struct Rig
     struct ToriRS_Network v3; /* it logs in as well */
     bool v3_follows;
     int32_t seed[2]; /* the client's own */
-    struct Said said;
+    struct FeatureSource said;
     int32_t server_seed[2];
     struct Isaac* to_client;
     int logins;
@@ -117,7 +117,7 @@ open_rig(
     memcpy(R.table.jag_checksum, checksums, sizeof(checksums)); /* v3 is told the same */
     R.core->scheduler = GameCoreScheduler_New(GameHost_ForScheduler(&host), true);
     R.core->background = Background_New(R.core->scheduler, host.worker, true);
-    GameCore_OpenLogin(R.core);
+    GameCore_InitLogin(R.core);
     ToriRS_Network_SetSeedFn(Session_Network(R.core->session), make_seed, &R);
     ToriRS_Network_Init(&R.v3, &R.table, KEY_EXPONENT, KEY_MODULUS);
     ToriRS_Network_SetSeedFn(&R.v3, make_seed, &R);
@@ -127,10 +127,10 @@ open_rig(
 static void
 close_rig(void)
 {
-    GameCoreScheduler_Clear(R.core->scheduler);
+    GameCoreScheduler_FreeTasks(R.core->scheduler);
     Background_Free(R.core->background);
     R.core->background = NULL;
-    GameCore_CloseLogin(R.core);
+    GameCore_DestroyLogin(R.core);
     GameCoreScheduler_Free(R.core->scheduler);
     free_queue();
     Session_Free(R.core->session);
@@ -152,12 +152,12 @@ frames(int count)
 {
     for( ; count > 0; count-- )
     {
-        Session_StepCycles(R.core->session, R.core->steps++);
+        Session_AdvanceToCycle(R.core->session, R.core->step_count++);
         for( enum SessionEvent e; (e = Session_TakeEvent(R.core->session)) != SESSION_NOTHING; )
             if( e == SESSION_LOGGED_IN )
                 R.logins++;
-            else if( e == SESSION_DIAL_AGAIN )
-                GameCore_LogInAgain(R.core);
+            else if( e == SESSION_RECONNECT_NOW )
+                GameCore_RetryLogin(R.core);
             else
             {
                 R.lost++;
@@ -170,7 +170,7 @@ frames(int count)
 static void
 read_network(
     struct ToriRS_Network* net,
-    struct Said* said)
+    struct FeatureSource* said)
 {
     static uint8_t payload[TORIRS_CMD_MAX_PAYLOAD];
     struct ToriRS_CmdHeader header;
@@ -192,7 +192,7 @@ read_network(
 static void
 listen(void)
 {
-    static struct Said v3;
+    static struct FeatureSource v3;
 
     read_network(network(), &R.said);
     read_network(&R.v3, &v3);
@@ -524,7 +524,7 @@ check_failed(int reply)
     CHECK(!Session_IsInGame(R.core->session));
     frames(1);
     CHECK(R.lost == 1);
-    CHECK(R.last_lost == SESSION_LOST_REFUSED);
+    CHECK(R.last_lost == SESSION_LOGIN_FAILED);
     CHECK(Session_LoginReply(R.core->session) == reply);
     R.lost = 0;
 }
@@ -537,7 +537,7 @@ leave_game(void)
     ToriRS_Network_Logout(&R.v3);
     Session_Logout(R.core->session);
     frames(1);
-    CHECK(R.last_lost == SESSION_LOST_LOGGED_OUT);
+    CHECK(R.last_lost == SESSION_LOGGED_OUT);
     listen();
     R.logins = R.lost = 0;
 }
@@ -549,7 +549,7 @@ next_packet(struct ToriRS_Network* v3)
     int name = -1;
 
     if( v3 ? ToriRS_Network_PopPacket(v3, &packet) != 0
-           : Session_NextPacket(R.core->session, &packet) )
+           : Session_TakePacket(R.core->session, &packet) )
     {
         name = packet.packet_type;
         gameproto_free(&packet);
@@ -787,10 +787,10 @@ test_given_up_everywhere(void)
     for( int stage = 0; stage < STAGES; stage++ )
     {
         bring_to(stage);
-        CHECK(GameCoreScheduler_Count(R.core->scheduler) == 1);
+        CHECK(GameCoreScheduler_CountTasks(R.core->scheduler) == 1);
         GameCore_CancelLogin(R.core);
         CHECK(!GameCore_IsLoggingIn(R.core));
-        CHECK(GameCoreScheduler_Count(R.core->scheduler) == 0);
+        CHECK(GameCoreScheduler_CountTasks(R.core->scheduler) == 0);
         tell_link(TORIRS_NET_STATUS_DISCONNECTED);
         frames(500);
         listen();
@@ -815,7 +815,7 @@ wait_for_dial(void)
     check_dialled();
     CHECK(!Session_IsNewLogin(R.core->session));
     tell_link(TORIRS_NET_STATUS_CONNECTED);
-    CHECK(Session_Reconnecting(R.core->session));
+    CHECK(Session_IsReconnecting(R.core->session));
 }
 
 static void
@@ -835,7 +835,7 @@ enter_and_lose(void)
     for( int i = 0; i < 5 && R.lost == 0; i++ )
         frames(1);
     CHECK(R.lost == 1);
-    CHECK(R.last_lost == SESSION_LOST_LINK);
+    CHECK(R.last_lost == SESSION_CONNECTION_LOST);
     listen();
     R.logins = R.lost = 0;
 }
@@ -859,7 +859,7 @@ test_lost_link(void)
     CHECK(R.lost == 0);
     CHECK(Session_IsInGame(R.core->session));
     CHECK(!Session_IsNewLogin(R.core->session));
-    CHECK(!Session_Reconnecting(R.core->session));
+    CHECK(!Session_IsReconnecting(R.core->session));
     check_player();
     /* Of a session that goes on it says the slot again; v3's does not, but its world stays. */
     CHECK(next_packet(NULL) == (R.revision == OSRS1 ? PKT_NAME_UPDATE_PID : -1));

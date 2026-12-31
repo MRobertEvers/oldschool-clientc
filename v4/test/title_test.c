@@ -56,14 +56,14 @@ test_comes(struct GameCore* core)
     wait_for_title(core);
     CHECK(shows(core, "Welcome to RuneScape"));
     place_of(core, "Existing User", &g_existing_x, &g_existing_y);
-    for( int i = 0; i < core->picture.interface->count; i++ )
+    for( int i = 0; i < core->picture.interface_list->count; i++ )
     {
-        struct UITreeEmitDesc const* const it = &core->picture.interface->cmds[i];
+        struct UITreeEmitDesc const* const it = &core->picture.interface_list->cmds[i];
 
         if( it->kind != UITREE_EMIT_SPRITE )
             continue;
         CHECK(it->scene_id > 0);
-        CHECK(Scene_Get(core->scene, it->scene_id));
+        CHECK(Scene_GetAsset(core->scene, it->scene_id));
         pictures++;
     }
     CHECK(pictures >= 3); /* the wall, the logo, the box */
@@ -80,12 +80,12 @@ log_in(struct GameCore* core)
     type(core, PASSWORD);
     CHECK(!shows(core, PASSWORD)); /* stars */
     CHECK(shows(core, "*******"));
-    CHECK(GameCore_Network(core)->state == TORIRS_NET_DISCONNECTED);
+    CHECK(GameCore_GetNetwork(core)->state == TORIRS_NET_DISCONNECTED);
     press(core, TORIRS_OSRSKEY_ENTER);
-    CHECK(GameCore_Network(core)->state == TORIRS_NET_LOGIN);
-    CHECK(strcmp(GameCore_Network(core)->username, NAME) == 0);
-    CHECK(strcmp(GameCore_Network(core)->password, PASSWORD) == 0);
-    CHECK(shows(core, RS_LoginReplies_String(&core->revision->words, "connecting")));
+    CHECK(GameCore_GetNetwork(core)->state == TORIRS_NET_LOGIN);
+    CHECK(strcmp(GameCore_GetNetwork(core)->username, NAME) == 0);
+    CHECK(strcmp(GameCore_GetNetwork(core)->password, PASSWORD) == 0);
+    CHECK(shows(core, RS_LoginReplies_String(&core->revision->texts, "connecting")));
 }
 
 static void
@@ -95,7 +95,7 @@ test_refused(
 {
     uint8_t const reply = REPLY_WRONG_PASSWORD;
     struct RS_LoginReply const* const words =
-        RS_LoginReplies_Get(&core->revision->words, REPLY_WRONG_PASSWORD);
+        RS_LoginReplies_Get(&core->revision->texts, REPLY_WRONG_PASSWORD);
     struct ToriRS_CmdHeader header;
     static uint8_t payload[TORIRS_CMD_MAX_PAYLOAD];
 
@@ -105,7 +105,7 @@ test_refused(
     serve(server); /* the link, and the first word */
     server_give(server, 1000);
     frames(core, 1);
-    while( ToriRS_Network_PopOut(GameCore_Network(core), &header, payload) )
+    while( ToriRS_Network_PopOut(GameCore_GetNetwork(core), &header, payload) )
         continue; /* the block, to which there is another answer than serve()'s */
     send_bytes(server, &reply, 1);
     server_give(server, 1000);
@@ -115,7 +115,7 @@ test_refused(
     for( int i = 0; i < 3; i++ )
         CHECK(!words->line[i][0] || shows(core, words->line[i]));
     CHECK(Title_IsOpen(&core->title));
-    CHECK(GameCore_Network(core)->state == TORIRS_NET_DISCONNECTED);
+    CHECK(GameCore_GetNetwork(core)->state == TORIRS_NET_DISCONNECTED);
     OK("a wrong password: \"%s\"", words->line[0][0] ? words->line[0] : words->line[1]);
 }
 
@@ -162,7 +162,7 @@ test_login_and_logout(
     {
         frames(core, 1);
         /* The game's last picture stands. */
-        CHECK(Title_IsShown(&core->title) || !GameCore_Picture(core));
+        CHECK(Title_IsShown(&core->title) || !GameCore_GetPicture(core));
         waited++;
     }
     CHECK(waited > 1);
@@ -195,7 +195,7 @@ test_song(struct GameCore* core)
 
     frames(core, 1);
     CHECK(Title_IsOpen(&core->title));
-    CHECK(Title_Song(&core->title) == 0);
+    CHECK(Title_GetSong(&core->title) == 0);
     CHECK(core->title_music.playing);
     RS_CS2Host_SetOption(core->cs2, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_MASTER_VOLUME, 0);
     frames(core, 1);
@@ -260,7 +260,7 @@ main(void)
     RSCache_Dat2DiskSetProfile(disk, &profile);
     g_px = PlatformX_IO_New();
     PlatformX_IO_InitDat2Disk(g_px, disk);
-    host.store = g_px;
+    host.v3_io = g_px;
     revision = load_revision(MANIFEST);
     config.revision = revision;
     core = GameCore_New(&config, &host);

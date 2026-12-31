@@ -18,15 +18,15 @@
 struct Interface;
 struct UITreeHost;
 
-enum InterfaceWidgetAnswer
+enum InterfaceWidgetResult
 {
     WIDGET_CHANGED,
     WIDGET_FAILED,
-    WIDGET_IS_GONE,     /* it, or the one that it was to be put beside */
-    WIDGET_IS_BLOCKED,  /* it is somebody else's, or of another kind */
-    WIDGET_IS_WRONG,    /* what is asked for */
-    WIDGET_IS_FULL,     /* so many plugins have changed it already */
-    WIDGET_IS_ELSEWHERE /* it is in no layer over the world */
+    WIDGET_NOT_FOUND,         /* it, or the one that it was to be put beside */
+    WIDGET_NOT_ALLOWED,       /* it is somebody else's, or of another kind */
+    WIDGET_BAD_ARGUMENT,      /* what is asked for */
+    WIDGET_TOO_MANY_OWNERS,   /* so many plugins have changed it already */
+    WIDGET_NOT_IN_WORLD_LAYER /* it is in no layer over the world */
 };
 
 /* ---- made ---- */
@@ -38,10 +38,10 @@ enum InterfaceWidgetKind
     WIDGET_RECT,
     WIDGET_MODEL
 };
-/* In `parent`, and only once under this name. `font`: a text's, v3's name for it. -1: it cannot
- * be. */
+/* A component made by a plugin, only one with this name in `parent`. `font`: v3's name for the
+ * font of a text. -1: it is not possible. */
 int32_t
-Interface_MakeWidget(
+Interface_CreateWidget(
     struct Interface* ui,
     struct UITreeNodeRef parent,
     uint64_t owner,
@@ -56,16 +56,16 @@ enum InterfaceWidgetChangeKind
 {
     WIDGET_CHANGE_NONE,
     /* Of any node, the game's or its own. */
-    WIDGET_SET_POSITION, /* a, b */
-    WIDGET_SET_SIZE,     /* a, b */
-    WIDGET_SET_HIDDEN,   /* a; the game goes on as if it were not */
-    WIDGET_SET_OUTLINE,  /* a: a text has one */
-    WIDGET_SET_LIFT,     /* a: of a layer over the world */
-    WIDGET_SET_OPACITY,  /* a: 0..255 */
-    WIDGET_SET_ANCHOR,   /* a: enum UITreeWidgetRelation, to `target` */
-    WIDGET_SET_PICTURE,  /* a: Scene's number. The game's is seen again when it is taken back */
-    WIDGET_SET_SIZED_PICTURE, /* and its size, b, c; 0, 0 on the game's */
-    WIDGET_RESET,             /* as the game has it */
+    WIDGET_SET_POSITION,     /* a, b */
+    WIDGET_SET_SIZE,         /* a, b */
+    WIDGET_SET_HIDDEN,       /* a; the game goes on as if it were not */
+    WIDGET_SET_OUTLINE,      /* a: a text has one */
+    WIDGET_SET_EXTRA_HEIGHT, /* a: of a layer over the world */
+    WIDGET_SET_OPACITY,      /* a: 0..255 */
+    WIDGET_SET_ANCHOR,       /* a: enum UITreeWidgetRelation, to `target` */
+    WIDGET_SET_SPRITE,       /* a: Scene's number. The game's is seen again when it is taken back */
+    WIDGET_SET_SIZED_SPRITE, /* and its size, b, c; 0, 0 on the game's */
+    WIDGET_RESET,            /* as the game has it */
     /* Of its own. */
     WIDGET_SET_OPERATION, /* a: 1..; `text` is its option, `operation` who listens. "": none */
     WIDGET_REMOVE,
@@ -76,12 +76,12 @@ enum InterfaceWidgetChangeKind
     WIDGET_SET_TEXT_ALIGN,      /* a, b: across and down, v3's */
     WIDGET_SET_RECT,            /* a: 0xRRGGBB; b: it is filled */
     /* Of the game's. */
-    WIDGET_SET_GAMES_HIDDEN,      /* a; it is so for the game too */
-    WIDGET_SET_SCROLL_SIZE,       /* a, b */
-    WIDGET_SET_MASK,              /* a: Scene's number; 0: none */
-    WIDGET_SET_GAMES_TEXT,        /* `text` */
-    WIDGET_SET_GAMES_TEXT_COLOUR, /* a: 0xRRGGBB */
-    WIDGET_SET_GAMES_ITEM /* a: the obj, -1: none; b: its count; c: its icon, Scene's number; d: its
+    WIDGET_SET_GAME_HIDDEN,      /* a; it is so for the game too */
+    WIDGET_SET_SCROLL_SIZE,      /* a, b */
+    WIDGET_SET_MASK,             /* a: Scene's number; 0: none */
+    WIDGET_SET_GAME_TEXT,        /* `text` */
+    WIDGET_SET_GAME_TEXT_COLOUR, /* a: 0xRRGGBB */
+    WIDGET_SET_GAME_ITEM /* a: the obj, -1: none; b: its count; c: its icon, Scene's number; d: its
                              number mode, -1: the game's */
 };
 struct InterfaceWidgetChange
@@ -97,18 +97,18 @@ struct InterfaceWidgetChange
     char const* text;
     uint64_t operation;
 };
-enum InterfaceWidgetAnswer
+enum InterfaceWidgetResult
 Interface_ChangeWidget(
     struct Interface* ui,
     struct InterfaceWidgetChange const* change);
-/* The plugin has ended: what it made goes, and the rest is as the game has it. */
+/* The plugin has ended: removes its components and undoes its changes. */
 void
-Interface_ResetWidgetsOf(
+Interface_ResetPluginChanges(
     struct Interface* ui,
     uint64_t owner);
-/* A picture that a plugin had is gone: no node has it any more. */
+/* A plugin's sprite was freed: no component shows it any more. */
 void
-Interface_ForgetPicture(
+Interface_RemoveSpriteEverywhere(
     struct Interface* ui,
     int picture);
 
@@ -121,29 +121,29 @@ struct InterfaceBox
     int width;
     int height;
 };
-/* On the canvas, as it is drawn; and from the corner of what it lies in. Laid out first, if need
- * be. */
+/* Its box on the canvas as it is drawn, and its box within its parent. Computes the layout if
+ * needed. */
 void
-Interface_FindBoxes(
+Interface_GetBoxes(
     struct Interface* ui,
     int32_t node,
     struct InterfaceBox* drawn,
     struct InterfaceBox* in_parent);
-/* As the last layout left it. False: it has none, or nothing of it is seen. */
+/* Its box on the canvas from the last layout. False: it has none, or is not visible. */
 bool
-Interface_FindLaidOutBox(
+Interface_GetLastBox(
     struct Interface const* ui,
     int32_t node,
     struct InterfaceBox* drawn);
 
-/* `host`, `hovered`: as for Interface_List. */
+/* `host`, `hovered`: as for Interface_BuildDrawList. */
 bool
-Interface_IsWidgetSeen(
+Interface_IsWidgetVisible(
     struct Interface const* ui,
     struct UITreeHost const* host,
     int hovered,
     int32_t node);
-/* A click can reach it, though a plugin may have hidden it. */
+/* A click can reach it, even if a plugin has hidden it. */
 bool
 Interface_IsWidgetUsable(
     struct Interface const* ui,
@@ -155,12 +155,12 @@ struct InterfaceWidgetState
 {
     struct InterfaceBox drawn;
     struct InterfaceBox in_parent;
-    bool is_seen;
+    bool is_visible;
     bool is_usable;
     bool is_hidden;         /* it itself, */
     bool is_hidden_by_game; /* by a packet or a script */
-    bool paints;            /* a picture, it or what lies in it */
-    int picture;            /* Scene's number, and its frame. 0: none */
+    bool has_sprite;        /* a picture, it or what lies in it */
+    int sprite;             /* Scene's number, and its frame. 0: none */
     int frame;
     uint64_t text_hash;
     uint64_t incarnation;
@@ -176,7 +176,7 @@ Interface_ReadWidgetState(
 /* All else that is on it. The words are good until the tree is changed. */
 struct InterfaceWidgetDetail
 {
-    int picture; /* Scene's number. 0: none */
+    int sprite; /* Scene's number. 0: none */
     int obj_count;
     int model;     /* v3's name; -1: none */
     int animation; /* -1: none, or it is no model */
@@ -205,17 +205,17 @@ Interface_ReadWidgetDetail(
 enum InterfaceChildren
 {
     CHILDREN_ALL,
-    CHILDREN_OF_FILE,   /* the interface's own */
-    CHILDREN_OF_SCRIPT, /* by their numbers, not as they lie */
-    CHILDREN_OPEN_IN_IT /* of another interface */
+    CHILDREN_FROM_CACHE,          /* the interface's own */
+    CHILDREN_FROM_SCRIPTS,        /* by their numbers, not as they lie */
+    CHILDREN_FROM_OPEN_INTERFACES /* of another interface */
 };
 struct InterfaceChild
 {
     int number; /* a script's own, else its place in the list */
     int32_t node;
 };
-/* Those that lie in it; none that a plugin made, but in CHILDREN_ALL. Good until the next call.
- * Returns how many. */
+/* The component's children, without those made by plugins (except CHILDREN_ALL). Valid until the
+ * next call. Returns how many. */
 int
 Interface_ListChildren(
     struct Interface* ui,

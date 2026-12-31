@@ -4,7 +4,8 @@
 /*
  * THE ACCOUNT SERVER, for an item of v3's account Tasks (game/task_accounts_io.h): a SCRIPT called
  * `auth/<endpoint>` that lends the form to be sent. As v3's executor does it (platform_x_io.c), but
- * nobody waits: the item is IO_NOT_YET until the answer is here, or it is clear that none comes.
+ * nobody waits: the item is IO_IN_PROGRESS until the answer is here, or it is clear that none
+ * comes.
  *
  * By http alone, so for a server on this machine or its network. A real world's is behind https.
  */
@@ -21,9 +22,9 @@ AccountServer_New(
     char const* ticket);
 void
 AccountServer_Free(struct AccountServer* a); /* NULL is fine */
-/* False: it is not for it. Else it has its answer, or is IO_NOT_YET and to be offered again. */
+/* False: it is not for it. Else it has its answer, or is IO_IN_PROGRESS and to be offered again. */
 bool
-AccountServer_HandleItem(
+AccountServer_HandleRequest(
     struct AccountServer* a,
     struct ToriRS_IOItem* item);
 

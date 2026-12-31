@@ -15,45 +15,45 @@
 
 struct WorkerFeatures
 {
-    bool mailbox; /* it takes sealed tasks: messages that change owner, nothing shared */
-    bool signal;  /* it comes at once and works in the game's own memory: for the renderer */
-    int heap_mb;  /* the most it may hold */
+    bool runs_sealed_tasks; /* it takes sealed tasks: messages that change owner, nothing shared */
+    bool helps_renderer; /* it comes at once and works in the game's own memory: for the renderer */
+    int heap_mb;         /* the most it may hold */
 };
 
 struct RendererFeatures
 {
-    bool tests_depth;      /* what is seen is listed in no order */
-    bool keeps_zones;      /* what stands still is baked once and stays with it */
-    bool scrolls_textures; /* by itself: water and fire */
+    bool has_depth_test;        /* what is seen is listed in no order */
+    bool keeps_static_vertices; /* what stands still is baked once and stays with it */
+    bool scrolls_textures;      /* by itself: water and fire */
     /* Sprites, fonts, textures and zones have to be brought onto a GPU. False: an asset is ready
      * when it is in memory. */
-    bool uploads;
+    bool needs_uploads;
     /* The maker of the vertices of what stands still (worker/vertex_maker.h). 0: it wants none. */
     int vertex_maker;
     /* ---- which one, for the settings; enum ToriRS_RendererKind ---- */
     unsigned available; /* a bit for each kind. 0: there is none to choose */
     int kind;
-    int usual;   /* "Default" */
-    int refused; /* the choice that could not be had: its kind + 1. 0: none */
-    bool named;  /* on the command line: a saved choice is not followed */
+    int default_kind;    /* "Default" */
+    int rejected_choice; /* the choice that could not be had: its kind + 1. 0: none */
+    bool is_forced;      /* on the command line: a saved choice is not followed */
 };
 
 struct PlatformFeatures
 {
     struct WorkerFeatures worker; /* the one background thread. All 0: this run has none now */
     struct RendererFeatures renderer;
-    bool sound;
-    bool fetches;       /* what the cache has not can come over the network */
-    bool plugin_window; /* there is room for one beside the game: for all of the run */
+    bool has_sound;
+    bool has_cache_download; /* what the cache has not can come over the network */
+    bool has_plugin_window;  /* there is room for one beside the game: for all of the run */
 
     /* ---- what it is held and seen by ---- */
-    bool is_phone;        /* what this client is, unless a manifest or a recording says otherwise */
-    bool fingers;         /* the pointer is a finger, and no mouse */
-    bool screen_keyboard; /* it can raise one */
-    int density_percent;  /* of the display's pixels for one point: 100 on an ordinary one */
+    bool is_phone;  /* what this client is, unless a manifest or a recording says otherwise */
+    bool has_touch; /* the pointer is a finger, and no mouse */
+    bool has_screen_keyboard; /* it can raise one */
+    int density_percent;      /* of the display's pixels for one point: 100 on an ordinary one */
     /* What the setting "High DPI: automatic" means here: 100 % of interface scaling is a point of
      * the window, and not a pixel. */
-    bool scales_points;
+    bool percent_of_points;
     struct ToriRS_CmdSafeArea safe_area; /* all 0: every edge can be used */
 };
 

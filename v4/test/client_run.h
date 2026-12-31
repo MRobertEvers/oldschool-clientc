@@ -78,7 +78,7 @@ open_client_as(
 
     snprintf(recording, sizeof(recording), "%s/.rsprox-index-cache/bin/%s", getenv("HOME"), name);
     memset(r, 0, sizeof(*r));
-    CHECK(PlatformConfig_Read(&r->config, locked ? 7 : 6, args), "%s opens", name);
+    CHECK(PlatformConfig_ReadCommandLine(&r->config, locked ? 7 : 6, args), "%s opens", name);
     r->config.renderer = renderer;
     r->px = PlatformX_Open(&r->config);
     CHECK(r->px, "the client opens");
@@ -107,7 +107,7 @@ static IoPump g_pumps = pump_client;
 static void
 end_client_output(void)
 {
-    PlatformX_EndOutput(g_run_px);
+    PlatformX_StopRendererAndSound(g_run_px);
 }
 
 static OutputEnd g_ends_output = end_client_output;
@@ -132,7 +132,10 @@ static bool
 frame(struct Run* r)
 {
     uint64_t const began = PlatformX_CollectInput(
-        r->px, GameCore_CommandBus(r->core), GameCore_Network(r->core), GameCore_Cycle(r->core));
+        r->px,
+        GameCore_CommandBus(r->core),
+        GameCore_GetNetwork(r->core),
+        GameCore_GetCycle(r->core));
     uint64_t const next = began + GameCore_FrameDurationUs(r->core);
     bool const anew = PlatformX_SwitchRenderer(r->px, r->choice);
     struct PlatformFeatures const* const now = PlatformX_TakeChangedFeatures(r->px);
@@ -142,7 +145,7 @@ frame(struct Run* r)
     if( anew )
         GameCore_ResendToRenderer(r->core);
     run_step(r->core, began, next);
-    PlatformX_Present(r->px, GameCore_Picture(r->core));
+    PlatformX_PresentPicture(r->px, GameCore_GetPicture(r->core));
     end_frame(r->core, next);
     PlatformX_WaitUntil(r->px, next);
     return anew;

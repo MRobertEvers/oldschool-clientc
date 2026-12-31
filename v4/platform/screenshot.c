@@ -12,7 +12,7 @@
 
 /* The folders on the way to it. */
 static void
-make_folders(char const* path)
+create_folders(char const* path)
 {
     char part[512];
 
@@ -26,7 +26,7 @@ make_folders(char const* path)
 }
 
 bool
-Screenshot_Write(
+Screenshot_WritePng(
     char const* path,
     int const* pixels,
     int width,
@@ -53,7 +53,7 @@ Screenshot_Write(
     png = tdefl_write_image_to_png_file_in_memory_ex(rgb, width, height, 3, &size, 1, MZ_FALSE);
     ToriMem_Free(ToriMem_Process(), rgb);
     assert(png);
-    make_folders(path);
+    create_folders(path);
     file = fopen(path, "wb");
     good = file && fwrite(png, 1, size, file) == size;
     if( file )

@@ -22,13 +22,13 @@ GameCore_FindHeadingAtPoint(
     int y,
     int* out_heading)
 {
-    struct UITreeEmitDesc const* const view = &core->picture.view;
+    struct UITreeEmitDesc const* const view = &core->picture.world_entry;
     struct World const* const map = GameWorld_GetRootMap(core->world);
     struct WorldPictureCamera eye;
 
     if( view->kind != UITREE_EMIT_WORLD || !can_steer(core) )
         return false;
-    eye = GameCore_PictureCamera(core);
+    eye = GameCore_GetPictureCamera(core);
     return SailingHelm_FindHeading(
         &core->world->boats,
         &(struct SailingHelmView){ .camera = &eye.camera,
@@ -52,26 +52,29 @@ GameCore_SendHeading(
     if( !can_steer(core) )
         return;
     SESSION_SEND(
-        core->session, net_out_set_heading(net->rev, net->random_out, buf, sizeof(buf), heading));
-    SailingHelm_SetSelectedHeading(&core->sailing_helm, heading, core->steps);
-    core->seen_changed = true;
+        core->session,
+        net_out_set_heading(net->rev, net->opcode_cipher, buf, sizeof(buf), heading));
+    SailingHelm_SetSelectedHeading(&core->sailing_helm, heading, core->step_count);
+    core->picture_dirty = true;
 }
 
 static void
-put_arrow(
+add_arrow(
     struct GameCore* core,
     struct WorldPainterView* view,
     struct SailingArrow const* arrow)
 {
     struct World const* const map = GameWorld_GetRootMap(core->world);
     int* const entity = &core->boats.arrows[arrow->which];
-    struct WorldLook* look = *entity ? Looks_Find(&core->world->looks, *entity) : NULL;
+    struct EntityModel* look =
+        *entity ? EntityModels_FindModel(&core->world->entity_models, *entity) : NULL;
 
     if( !look )
     {
-        *entity = GameWorld_NewId(core->world);
-        GameCore_SetLook(core, *entity, Scene_Lock(core->scene, SCENE_MODEL, arrow->model));
-        look = Looks_Find(&core->world->looks, *entity);
+        *entity = GameWorld_NewEntityId(core->world);
+        GameCore_SetEntityModel(
+            core, *entity, Scene_LockAsset(core->scene, SCENE_MODEL, arrow->model));
+        look = EntityModels_FindModel(&core->world->entity_models, *entity);
     }
     look->x = arrow->x;
     look->y = arrow->y;
@@ -85,7 +88,7 @@ put_arrow(
 }
 
 void
-GameCore_PutArrows(
+GameCore_AddHelmArrows(
     struct GameCore* core,
     struct WorldPainterView* view)
 {
@@ -96,9 +99,9 @@ GameCore_PutArrows(
         &core->world->boats,
         &view->eye.camera,
         view->height,
-        core->steps,
+        core->step_count,
         arrows);
 
     for( int i = 0; i < count; i++ )
-        put_arrow(core, view, &arrows[i]);
+        add_arrow(core, view, &arrows[i]);
 }

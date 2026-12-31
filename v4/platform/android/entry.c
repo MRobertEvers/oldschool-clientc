@@ -40,7 +40,7 @@ static int g_arg_count;
 /* ---- what is printed ---- */
 
 static void*
-pump(void* file)
+copy_output_to_log(void* file)
 {
     FILE* const from = fdopen(g_pipe[0], "r");
     char line[1024];
@@ -58,7 +58,7 @@ pump(void* file)
 }
 
 static void
-print_to_log(void)
+redirect_output_to_log(void)
 {
     static int done;
     pthread_t thread;
@@ -70,7 +70,7 @@ print_to_log(void)
         return;
     dup2(g_pipe[1], STDOUT_FILENO);
     dup2(g_pipe[1], STDERR_FILENO);
-    pthread_create(&thread, NULL, pump, fopen("v4.log", "w"));
+    pthread_create(&thread, NULL, copy_output_to_log, fopen("v4.log", "w"));
     pthread_detach(thread);
 }
 
@@ -113,7 +113,7 @@ read_environment(void)
 }
 
 static void*
-run(void* unused)
+run_client_thread(void* unused)
 {
     int const code = main(g_arg_count, g_args);
 
@@ -149,7 +149,7 @@ Java_com_torirs_v4_MainActivity_nativeStart(
     (*env)->ReleaseStringUTFChars(env, directory, path);
     if( g_runs )
         return;
-    print_to_log();
+    redirect_output_to_log();
     read_environment();
     (*env)->GetJavaVM(env, &g_vm);
     g_activity = (*env)->NewGlobalRef(env, self); /* for good: a process has one run */
@@ -163,7 +163,7 @@ Java_com_torirs_v4_MainActivity_nativeStart(
     PlatformAndroid_ResetForStart();
     pthread_attr_init(&attributes);
     pthread_attr_setstacksize(&attributes, STACK_BYTES);
-    g_runs = pthread_create(&g_thread, &attributes, run, NULL) == 0;
+    g_runs = pthread_create(&g_thread, &attributes, run_client_thread, NULL) == 0;
     pthread_attr_destroy(&attributes);
 }
 
@@ -263,7 +263,7 @@ Java_com_torirs_v4_MainActivity_nativeStatus(
 
 /* It is Java's for as long as it runs: attached once. */
 static JNIEnv*
-java(void)
+get_jni_env(void)
 {
     JNIEnv* env = NULL;
 
@@ -273,7 +273,7 @@ java(void)
 }
 
 static jmethodID
-method(
+find_method(
     JNIEnv* env,
     char const* name,
     char const* takes)
@@ -289,19 +289,20 @@ method(
 void
 PlatformAndroidJni_SetSoftKeyboard(int on)
 {
-    JNIEnv* const env = java();
+    JNIEnv* const env = get_jni_env();
 
     (*env)->CallVoidMethod(
-        env, g_activity, method(env, "showKeyboard", "(Z)V"), (jboolean)(on != 0));
+        env, g_activity, find_method(env, "showKeyboard", "(Z)V"), (jboolean)(on != 0));
 }
 
 void
 PlatformAndroidJni_OpenUrl(char const* url)
 {
-    JNIEnv* const env = java();
+    JNIEnv* const env = get_jni_env();
     jstring const text = (*env)->NewStringUTF(env, url);
 
-    (*env)->CallVoidMethod(env, g_activity, method(env, "openPage", "(Ljava/lang/String;)V"), text);
+    (*env)->CallVoidMethod(
+        env, g_activity, find_method(env, "openPage", "(Ljava/lang/String;)V"), text);
     (*env)->DeleteLocalRef(env, text);
 }
 

@@ -8,7 +8,7 @@
 #include "engine/torirs_types.h"
 #include "game/core.h"
 #include "game/game_host.h"
-#include "game/old_music.h"
+#include "game/music_2004.h"
 #include "game/rs_cs2_host.h"
 #include "game/world_changes.h"
 #include "revision/revision.h"
@@ -24,7 +24,7 @@
 #define CYCLES_A_SECOND 50
 
 void
-GameCore_OpenSound(struct GameCore* core)
+GameCore_CreateSound(struct GameCore* core)
 {
     assert(core);
     assert(core->scene);
@@ -32,8 +32,8 @@ GameCore_OpenSound(struct GameCore* core)
         return;
     core->sound = Sound_New(Configs_Soundscapes(core->configs));
     GameWorld_EnableSoundEvents(core->world);
-    Sound_SetOneEffect(core->sound, core->rules.features.effects_monophonic != 0);
-    GameCore_OpenOldMusic(core);
+    Sound_SetSingleEffectRule(core->sound, core->rules.features.effects_monophonic != 0);
+    GameCore_InitMusic2004(core);
 }
 
 /* ---- the changes ---- */
@@ -46,14 +46,14 @@ GameCore_PlaySound(
     int delay)
 {
     if( core->sound )
-        Sound_Play(core->sound, effect, loops, delay, NULL);
+        Sound_PlayEffect(core->sound, effect, loops, delay, NULL);
 }
 
 void
 GameCore_PlaySoundAt(
     struct GameCore* core,
     struct GameWorldTile at,
-    struct SoundAt how,
+    struct SoundRange how,
     int effect,
     int loops,
     int delay)
@@ -63,14 +63,15 @@ GameCore_PlaySoundAt(
     struct World const* const root = core->world->root;
     int x = (at.x - map->_base_tile_x) * 128 + 64;
     int z = (at.z - map->_base_tile_z) * 128 + 64;
-    struct SoundPlace place = { .radius = how.radius, .inner = how.inner };
+    struct SoundPosition place = { .radius = how.radius,
+                                   .full_volume_radius = how.full_volume_radius };
 
     if( !core->sound )
         return;
-    GameWorld_DeckToMap(core->world, at.view, &x, &z);
+    GameWorld_DeckToRootPosition(core->world, at.view, &x, &z);
     place.x = root->_base_tile_x + (x >> 7);
     place.z = root->_base_tile_z + (z >> 7);
-    Sound_Play(core->sound, effect, loops, delay, &place);
+    Sound_PlayEffect(core->sound, effect, loops, delay, &place);
 }
 
 void
@@ -92,7 +93,7 @@ GameCore_SwapSong(
     int fade_in_ms)
 {
     if( core->sound )
-        Sound_SwapSong(core->sound, fade_out_ms, fade_in_ms);
+        Sound_SwapToSecondSong(core->sound, fade_out_ms, fade_in_ms);
 }
 
 void
@@ -124,7 +125,7 @@ GameCore_SetAmbience(
 }
 
 static int
-of_255(int percent)
+percent_to_volume(int percent)
 {
     percent = percent < 0 ? 0 : percent > 100 ? 100 : percent;
     return (percent * TORIRS_AUDIO_VOLUME_MAX + 50) / 100;
@@ -135,22 +136,22 @@ GameCore_SetVolumes(
     struct GameCore* core,
     struct SoundVolumes const* volumes)
 {
-    int const master = of_255(volumes->master);
+    int const master = percent_to_volume(volumes->master);
 
     if( !core->sound )
         return;
     Sound_SetVolume(
         core->sound,
         TORIRS_AUDIO_BUS_MUSIC,
-        of_255(volumes->music) * master / TORIRS_AUDIO_VOLUME_MAX);
+        percent_to_volume(volumes->music) * master / TORIRS_AUDIO_VOLUME_MAX);
     Sound_SetVolume(
         core->sound,
         TORIRS_AUDIO_BUS_EFFECTS,
-        of_255(volumes->effects) * master / TORIRS_AUDIO_VOLUME_MAX);
+        percent_to_volume(volumes->effects) * master / TORIRS_AUDIO_VOLUME_MAX);
     Sound_SetVolume(
         core->sound,
         TORIRS_AUDIO_BUS_AREA,
-        of_255(volumes->area) * master / TORIRS_AUDIO_VOLUME_MAX);
+        percent_to_volume(volumes->area) * master / TORIRS_AUDIO_VOLUME_MAX);
 }
 
 void
@@ -158,8 +159,8 @@ GameCore_ApplyVolumeSettings(struct GameCore* core)
 {
     struct RS_CS2AudioSettings now;
 
-    /* In 2004 the volumes are varps of the server's (old_buttons.c). */
-    if( RS_CS2Host_TakeAudioSettings(core->cs2, &now) && !GameCore_HasOldInterfaces(core) )
+    /* In 2004 the volumes are varps of the server's (component_buttons_2004.c). */
+    if( RS_CS2Host_TakeAudioSettings(core->cs2, &now) && !GameCore_Is2004Interface(core) )
         GameCore_SetVolumes(
             core,
             &(struct SoundVolumes){ .master = now.master,
@@ -172,7 +173,7 @@ void
 GameCore_StopAllSound(struct GameCore* core)
 {
     if( core->sound )
-        Sound_Clear(core->sound);
+        Sound_Reset(core->sound);
 }
 
 /* ---- a sequence that sounds ---- */
@@ -183,12 +184,12 @@ next_random(
     struct GameCore* core,
     int below)
 {
-    core->sound_dice = core->sound_dice * 1664525u + 1013904223u;
-    return (int)((core->sound_dice >> 16) % (uint32_t)below);
+    core->sound_random_state = core->sound_random_state * 1664525u + 1013904223u;
+    return (int)((core->sound_random_state >> 16) % (uint32_t)below);
 }
 
 static int
-weight_of(struct RSCache_Dat2ConfigFrameSound const* sound)
+get_sound_weight(struct RSCache_Dat2ConfigFrameSound const* sound)
 {
     return sound->weight > 0 ? sound->weight : 1;
 }
@@ -216,25 +217,26 @@ GameCore_PlaySequenceSound(
     while( first < count && of->info.sound_frames[first] != frame )
         first++;
     for( after = first; after < count && of->info.sound_frames[after] == frame; after++ )
-        weights += weight_of(&of->sounds[after]);
+        weights += get_sound_weight(&of->sounds[after]);
     if( first == after )
         return;
     if( after - first > 1 )
-        for( roll = next_random(core, weights); roll >= weight_of(&of->sounds[first]); first++ )
-            roll -= weight_of(&of->sounds[first]);
+        for( roll = next_random(core, weights); roll >= get_sound_weight(&of->sounds[first]);
+             first++ )
+            roll -= get_sound_weight(&of->sounds[first]);
     GameCore_PlaySoundAt(
         core,
         (struct GameWorldTile){
             .view = view, .x = map->_base_tile_x + (x >> 7), .z = map->_base_tile_z + (z >> 7) },
-        (struct SoundAt){ .radius = of->sounds[first].location },
+        (struct SoundRange){ .radius = of->sounds[first].location },
         of->sounds[first].id,
         of->sounds[first].loops,
         0);
 }
 
-/* `cycles` after it began (GameCore_SequenceFrameAt). */
+/* `cycles` after it began (GameCore_CalculateSequenceFrame). */
 static void
-sound_of_sequence(
+play_due_sequence_sound(
     struct GameCore* core,
     int seq,
     bool over,
@@ -250,15 +252,15 @@ sound_of_sequence(
     /* v3: not of one that moves by bones. */
     if( !info || info->sound_frame_count == 0 || !info->frame_delays )
         return;
-    frame = GameCore_SequenceFrameAt(info, (uint64_t)cycles, over);
-    if( frame >= 0 && frame != GameCore_SequenceFrameAt(info, (uint64_t)cycles - 1, over) )
+    frame = GameCore_CalculateSequenceFrame(info, (uint64_t)cycles, over);
+    if( frame >= 0 && frame != GameCore_CalculateSequenceFrame(info, (uint64_t)cycles - 1, over) )
         GameCore_PlaySequenceSound(core, seq, frame, view, x, z);
 }
 
 /* Players and npcs World steps, and it says so (World_Events). What only plays its sequence from
  * when it began has no step of its own: a graphic, a projectile, a loc. */
 static void
-sounds_of_graphics(
+play_spotanim_sounds(
     struct GameCore* core,
     int view)
 {
@@ -267,7 +269,7 @@ sounds_of_graphics(
 
     for( int at = -1; (g = GameWorld_NextGraphic(map, &at)); )
     {
-        sound_of_sequence(
+        play_due_sequence_sound(
             core,
             Configs_Spotanim(core->configs, g->spotanim_id)->seq,
             true,
@@ -279,18 +281,18 @@ sounds_of_graphics(
 }
 
 static void
-sounds_of_things(struct GameCore* core)
+play_effect_sounds(struct GameCore* core)
 {
     struct WorldviewRegistry const* const views = &core->world->views;
     struct WorldEntity_Projectile const* p;
-    struct Looks const* const looks = &core->world->looks;
+    struct EntityModels const* const looks = &core->world->entity_models;
 
     for( int view = 0; view < WORLDVIEW_MAX; view++ )
         if( WorldviewRegistry_IsLive(views, view) )
-            sounds_of_graphics(core, view);
+            play_spotanim_sounds(core, view);
     for( int at = -1; (p = GameWorld_NextProjectile(core->world, &at)); )
     {
-        sound_of_sequence(
+        play_due_sequence_sound(
             core,
             Configs_Spotanim(core->configs, p->spotanim_id)->seq,
             true,
@@ -301,14 +303,14 @@ sounds_of_things(struct GameCore* core)
     }
     for( int i = 0; i < looks->row_count; i++ )
     {
-        struct WorldLook const* const look = &looks->rows[i];
+        struct EntityModel const* const look = &looks->rows[i];
 
-        if( look->entity != 0 && look->of == LOOK_OF_LOC && look->sequence > 0 )
-            sound_of_sequence(
+        if( look->entity != 0 && look->kind == ENTITY_MODEL_LOC && look->sequence > 0 )
+            play_due_sequence_sound(
                 core,
                 look->sequence,
                 false,
-                (int64_t)(core->world->cycle - look->since),
+                (int64_t)(core->world->cycle - look->sequence_start),
                 look->view,
                 look->x - views->views[look->view].world->_base_tile_x * 128,
                 look->z - views->views[look->view].world->_base_tile_z * 128);
@@ -319,7 +321,7 @@ sounds_of_things(struct GameCore* core)
 
 /* World has the list, as its map was made; here it stays true to what is changed. */
 void
-GameCore_SetLocSound(
+GameCore_ReplaceLocSound(
     struct GameCore* core,
     int x,
     int z,
@@ -353,7 +355,7 @@ GameCore_SetLocSound(
 
 /* `sound_ids` of World's list is the type's, which goes when a new map comes: so it is not read. */
 static void
-log_sound_sources(
+add_sound_sources(
     struct GameCore* core,
     int level,
     bool all)
@@ -366,7 +368,7 @@ log_sound_sources(
 
         if( a->level != level && !all )
             continue;
-        Sound_FindNearby(
+        Sound_AddSource(
             core->sound,
             &(struct SoundSource){
                 .loc = a->loc_id,
@@ -376,12 +378,12 @@ log_sound_sources(
                 .size_x = a->size_x > 0 ? a->size_x : 1,
                 .size_z = a->size_z > 0 ? a->size_z : 1,
                 .radius = a->distance,
-                .inner = a->inner,
-                .hum = a->sound_id,
-                .others = a->sound_id_count > 0
-                              ? Configs_Loc(core->configs, a->loc_id)->ambient_sound_ids
-                              : NULL,
-                .other_count = a->sound_id_count,
+                .full_volume_radius = a->inner,
+                .loop_sound = a->sound_id,
+                .random_sounds = a->sound_id_count > 0
+                                     ? Configs_Loc(core->configs, a->loc_id)->ambient_sound_ids
+                                     : NULL,
+                .random_sound_count = a->sound_id_count,
                 .wait_min = a->ticks_min,
                 .wait_max = a->ticks_max,
             });
@@ -392,35 +394,35 @@ log_sound_sources(
 
 /* The player's own ears, not the camera's: the real client's rule. */
 static void
-listen(struct GameCore* core)
+update_listener(struct GameCore* core)
 {
     struct GameWorld* const w = core->world;
     struct WorldEntity_Player const* const player = GameWorld_LocalPlayer(w);
     int x = core->camera.eye.x;
     int z = core->camera.eye.z;
     int level = 0;
-    bool const anew = w->root->area_sound_generation != core->sound_places;
+    bool const anew = w->root->area_sound_generation != core->sound_source_version;
 
     if( player )
     {
         x = (int)player->draw_position.x;
         z = (int)player->draw_position.z;
-        GameWorld_DeckToMap(w, player->view_placement.view_id, &x, &z);
-        level = GameWorld_PlayerFloor(w);
+        GameWorld_DeckToRootPosition(w, player->view_placement.view_id, &x, &z);
+        level = GameWorld_GetPlayerLevel(w);
     }
-    Sound_Begin(
+    Sound_BeginStep(
         core->sound,
         w->root->_base_tile_x + (x >> 7),
         w->root->_base_tile_z + (z >> 7),
         level,
         anew);
-    core->sound_places = w->root->area_sound_generation;
-    log_sound_sources(core, level, anew);
+    core->sound_source_version = w->root->area_sound_generation;
+    add_sound_sources(core, level, anew);
 }
 
 /* When its last note ends. */
 static int
-cycles_of_song(struct ToriRS_MusicPlayer const* song)
+measure_song_cycles(struct ToriRS_MusicPlayer const* song)
 {
     struct ToriRS_MidiFile notes;
     int64_t end = 0;
@@ -439,32 +441,32 @@ cycles_of_song(struct ToriRS_MusicPlayer const* song)
 }
 
 static void
-clip_is_here(
+set_clip_loaded(
     struct GameCore const* core,
     struct SoundClip* clip,
     union SceneData const* data)
 {
-    clip->here = true;
+    clip->is_loaded = true;
     if( clip->kind == SOUND_EFFECT )
     {
-        clip->lead = data->sound->queue_delay;
-        clip->length =
+        clip->lead_cycles = data->sound->queue_delay;
+        clip->length_cycles =
             (int)((int64_t)data->sound->sample_count * CYCLES_A_SECOND / data->sound->sample_rate) +
             1;
     }
-    else if( clip->kind == SOUND_JINGLE || Sound_HasOldSongs(core->sound) )
-        clip->length = cycles_of_song(data->song);
+    else if( clip->kind == SOUND_JINGLE || Sound_HasSongRules2004(core->sound) )
+        clip->length_cycles = measure_song_cycles(data->song);
 }
 
 /* Sound's clips against Scene's assets: locked, unlocked, here. */
 static void
-settle_clips(struct GameCore* core)
+update_clips(struct GameCore* core)
 {
     static enum SceneKind const kinds[] = {
         [SOUND_EFFECT] = SCENE_SOUND, [SOUND_SONG] = SCENE_SONG, [SOUND_JINGLE] = SCENE_JINGLE
     };
     int count;
-    struct SoundClip* const clips = Sound_Clips(core->sound, &count);
+    struct SoundClip* const clips = Sound_ListClips(core->sound, &count);
 
     for( int i = 0; i < count; i++ )
     {
@@ -474,22 +476,22 @@ settle_clips(struct GameCore* core)
         if( !clip->needed )
         {
             if( clip->asset )
-                Scene_Unlock(core->scene, clip->asset);
+                Scene_UnlockAsset(core->scene, clip->asset);
             continue;
         }
         if( !clip->asset )
-            clip->asset = Scene_Lock(core->scene, kinds[clip->kind], clip->id);
-        if( !clip->here && (data = Scene_Get(core->scene, clip->asset)) )
-            clip_is_here(core, clip, data);
+            clip->asset = Scene_LockAsset(core->scene, kinds[clip->kind], clip->id);
+        if( !clip->is_loaded && (data = Scene_GetAsset(core->scene, clip->asset)) )
+            set_clip_loaded(core, clip, data);
     }
 }
 
 static void
-carry_out(
+send_sound_command(
     struct GameCore* core,
-    struct SoundOrder const* order)
+    struct SoundCommand const* order)
 {
-    struct SceneHow const how = {
+    struct SceneVoiceSettings const how = {
         .sound = order->asset,
         .bus = order->bus,
         .volume = order->volume,
@@ -499,11 +501,11 @@ carry_out(
         .fade_ms = order->fade_ms,
     };
 
-    if( order->what == SOUND_PLAY )
+    if( order->kind == SOUND_PLAY )
         Scene_PlayVoice(core->scene, order->voice, &how);
-    else if( order->what == SOUND_CHANGE )
+    else if( order->kind == SOUND_CHANGE )
         Scene_ChangeVoice(core->scene, order->voice, &how);
-    else if( order->what == SOUND_STOP )
+    else if( order->kind == SOUND_STOP )
         Scene_StopVoice(core->scene, order->voice);
     else
         Scene_SetVolume(core->scene, order->bus, order->volume);
@@ -512,16 +514,16 @@ carry_out(
 void
 GameCore_StepSound(struct GameCore* core)
 {
-    struct SoundOrder const* orders;
+    struct SoundCommand const* orders;
     int count;
 
     assert(core);
     if( !core->sound )
         return;
-    sounds_of_things(core);
-    listen(core);
-    settle_clips(core);
-    orders = Sound_Step(core->sound, &count);
+    play_effect_sounds(core);
+    update_listener(core);
+    update_clips(core);
+    orders = Sound_EndStep(core->sound, &count);
     for( int i = 0; i < count; i++ )
-        carry_out(core, &orders[i]);
+        send_sound_command(core, &orders[i]);
 }

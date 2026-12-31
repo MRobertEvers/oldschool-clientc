@@ -20,7 +20,7 @@
 #include "graphics/convex_hull.h"
 #include "mem/torimem_toridraw.h"
 #include "mem/torirs_mem.h"
-#include "painter/drawn_map.h"
+#include "painter/painter_map.h"
 #include "painter/world_painter.h"
 #include "plugins/plugins.h"
 #include "render/torirs_world_projection.h"
@@ -42,14 +42,14 @@
 
 enum
 {
-    NEAR_PLANE = 50,         /* as for the client's own marks */
-    HEIGHT_OF_NOTHING = 200, /* an actor whose model is not here */
-    MARK_LIFT = 3,           /* over the ground, or the two would fight for the depth */
-    HULL_WAYS = 16           /* the directions in which a hull is measured, each both ways */
+    NEAR_PLANE = 50,            /* as for the client's own marks */
+    DEFAULT_ACTOR_HEIGHT = 200, /* an actor whose model is not here */
+    MARK_HEIGHT = 3,            /* over the ground, or the two would fight for the depth */
+    HULL_DIRECTIONS = 16        /* the directions in which a hull is measured, each both ways */
 };
 
 static struct Plugins*
-of(void* core)
+get_plugins(void* core)
 {
     return ((struct GameCore*)core)->plugins;
 }
@@ -58,7 +58,7 @@ of(void* core)
 
 /* `up`: over sea level. */
 static int
-point_at(
+project_point(
     struct GameCore const* core,
     int x,
     int z,
@@ -66,14 +66,14 @@ point_at(
     int* out_x,
     int* out_y)
 {
-    struct UITreeEmitDesc const* const view = &core->picture.view;
+    struct UITreeEmitDesc const* const view = &core->picture.world_entry;
     struct WorldPictureCamera eye;
 
     /* The outermost tiles have no ground. */
     if( view->kind != UITREE_EMIT_WORLD || !GameWorld_HasMap(core->world, WORLDVIEW_ROOT) ||
         x < 128 || z < 128 )
         return 0;
-    eye = GameCore_PictureCamera(core);
+    eye = GameCore_GetPictureCamera(core);
     return ToriRS_WorldProjectPoint(
         &eye.camera,
         &eye.pos,
@@ -90,7 +90,7 @@ point_at(
 }
 
 static int
-project(
+project_above_ground(
     void* user,
     int x,
     int z,
@@ -100,12 +100,12 @@ project(
 {
     struct GameCore* const core = user;
 
-    return point_at(
+    return project_point(
         core,
         x,
         z,
         Ground_GetHeight(
-            GameWorld_GetRootMap(core->world), x, z, GameWorld_PlayerFloor(core->world)) -
+            GameWorld_GetRootMap(core->world), x, z, GameWorld_GetPlayerLevel(core->world)) -
             height,
         out_x,
         out_y);
@@ -118,11 +118,11 @@ select_canvas(
     void* user,
     int where)
 {
-    struct Plugins* const p = of(user);
+    struct Plugins* const p = get_plugins(user);
 
-    p->drawing = where == TORIRS_PLUGIN_ENGINE_DRAW_CANVAS  ? &p->over_all
-                 : where == TORIRS_PLUGIN_ENGINE_DRAW_PANEL ? &p->on_panel
-                                                            : &p->over_world;
+    p->active_drawing = where == TORIRS_PLUGIN_ENGINE_DRAW_CANVAS  ? &p->drawn_over_all
+                        : where == TORIRS_PLUGIN_ENGINE_DRAW_PANEL ? &p->drawn_on_panel
+                                                                   : &p->drawn_over_world;
 }
 
 static int
@@ -134,8 +134,8 @@ draw_line(
     int y1,
     uint32_t rgb)
 {
-    return PluginDrawing_Line(
-        of(user)->drawing, x0, y0, x1, y1, rgb, TORIRS_TILE_OUTLINE_WIDTH_DEFAULT);
+    return PluginDrawing_AddLine(
+        get_plugins(user)->active_drawing, x0, y0, x1, y1, rgb, TORIRS_TILE_OUTLINE_WIDTH_DEFAULT);
 }
 
 static int
@@ -148,7 +148,7 @@ draw_rect(
     uint32_t rgb,
     int alpha)
 {
-    return PluginDrawing_Rect(of(user)->drawing, x, y, w, h, rgb, alpha);
+    return PluginDrawing_AddRect(get_plugins(user)->active_drawing, x, y, w, h, rgb, alpha);
 }
 
 static int
@@ -162,11 +162,12 @@ draw_polygon(
     uint32_t outline,
     int width)
 {
-    return PluginDrawing_Polygon(of(user)->drawing, xs, ys, count, fill, alpha, outline, width);
+    return PluginDrawing_AddPolygon(
+        get_plugins(user)->active_drawing, xs, ys, count, fill, alpha, outline, width);
 }
 
 static SceneId
-font_id(struct GameCore* core)
+get_font_id(struct GameCore* core)
 {
     int const font = Revision_FindFont(core->revision, "p11");
 
@@ -174,10 +175,10 @@ font_id(struct GameCore* core)
 }
 
 static struct ToriDraw_Font*
-font(struct GameCore* core)
+get_font(struct GameCore* core)
 {
-    SceneId const id = font_id(core);
-    union SceneData const* const data = id ? Scene_Get(core->scene, id) : NULL;
+    SceneId const id = get_font_id(core);
+    union SceneData const* const data = id ? Scene_GetAsset(core->scene, id) : NULL;
 
     return data ? data->font : NULL;
 }
@@ -190,12 +191,14 @@ draw_text(
     char const* text,
     uint32_t rgb)
 {
-    struct UITreeEntityOverlay item = {
-        .kind = UITREE_ENTITY_OVERLAY_TEXT, .x = x, .y = y, .color = rgb, .font_id = font_id(user)
-    };
+    struct UITreeEntityOverlay item = { .kind = UITREE_ENTITY_OVERLAY_TEXT,
+                                        .x = x,
+                                        .y = y,
+                                        .color = rgb,
+                                        .font_id = get_font_id(user) };
 
     snprintf(item.text, sizeof(item.text), "%s", text);
-    return PluginDrawing_Add(of(user)->drawing, &item);
+    return PluginDrawing_AddItem(get_plugins(user)->active_drawing, &item);
 }
 
 static int
@@ -203,7 +206,7 @@ text_width(
     void* user,
     char const* text)
 {
-    struct ToriDraw_Font* const f = font(user);
+    struct ToriDraw_Font* const f = get_font(user);
 
     return f ? ToriDraw_FontMeasurePlain(f, text) : -1;
 }
@@ -211,7 +214,7 @@ text_width(
 static int
 text_height(void* user)
 {
-    struct ToriDraw_Font* const f = font(user);
+    struct ToriDraw_Font* const f = get_font(user);
 
     return f ? f->line_height : -1;
 }
@@ -223,20 +226,20 @@ image_release(
     void* user,
     int slot)
 {
-    struct Plugins* const p = of(user);
+    struct Plugins* const p = get_plugins(user);
 
     assert(slot >= 0);
     assert(slot < TORIRS_PLUGIN_IMAGES_MAX);
     if( !p->images[slot] )
         return;
-    GameCore_ReleasePluginImage(user, p->images[slot]);
-    Scene_Unlock(((struct GameCore*)user)->scene, p->images[slot]);
+    GameCore_RemovePluginSprite(user, p->images[slot]);
+    Scene_UnlockAsset(((struct GameCore*)user)->scene, p->images[slot]);
     p->images[slot] = 0;
 }
 
 /* Takes the pixels: they are ToriDraw's. */
 static int
-publish(
+set_image(
     struct GameCore* core,
     int slot,
     int w,
@@ -245,8 +248,8 @@ publish(
 {
     image_release(core, slot);
     core->plugins->images[slot] =
-        Scene_LockMade(core->scene, ToriDraw_SpriteNewFromArgbOwned(pixels, w, h));
-    core->seen_changed = true;
+        Scene_AddLockedSprite(core->scene, ToriDraw_SpriteNewFromArgbOwned(pixels, w, h));
+    core->picture_dirty = true;
     return 1;
 }
 
@@ -275,12 +278,12 @@ image_publish_argb(
         return 0;
     pixels = new_pixels(w, h);
     memcpy(pixels, argb, (size_t)w * (size_t)h * sizeof(*pixels));
-    return publish(core, slot, w, h, pixels);
+    return set_image(core, slot, w, h, pixels);
 }
 
 /* One pixel of the small picture: the mean of those that it stands for. */
 static uint32_t
-mean_of(
+average_pixels(
     uint32_t const* from,
     int stride,
     int x0,
@@ -299,7 +302,7 @@ mean_of(
 }
 
 static int
-last_of(
+at_least_one_more(
     int first,
     int last)
 {
@@ -336,16 +339,16 @@ image_publish_fit(
             int const x0 = (int)((int64_t)x * w / *out_w);
             int const y0 = (int)((int64_t)y * h / *out_h);
 
-            pixels[y * *out_w + x] = mean_of(
+            pixels[y * *out_w + x] = average_pixels(
                 read,
                 w,
                 x0,
-                last_of(x0, (int)((int64_t)(x + 1) * w / *out_w)),
+                at_least_one_more(x0, (int)((int64_t)(x + 1) * w / *out_w)),
                 y0,
-                last_of(y0, (int)((int64_t)(y + 1) * h / *out_h)));
+                at_least_one_more(y0, (int)((int64_t)(y + 1) * h / *out_h)));
         }
     ToriMem_Free(ToriMem_Frame(), read);
-    return publish(core, slot, *out_w, *out_h, pixels);
+    return set_image(core, slot, *out_w, *out_h, pixels);
 }
 
 static int
@@ -362,12 +365,12 @@ image_publish(
 
 /* NULL: it has not come yet. */
 static struct ToriDraw_Sprite const*
-sprite_of(
+get_sprite(
     struct GameCore* core,
     SceneId id,
     int frame)
 {
-    union SceneData const* const data = Scene_Get(core->scene, id);
+    union SceneData const* const data = Scene_GetAsset(core->scene, id);
 
     return data && frame < data->sprite.count ? data->sprite.frames[frame] : NULL;
 }
@@ -379,9 +382,9 @@ image_read(
     uint32_t* out,
     int max)
 {
-    struct Plugins const* const p = of(user);
+    struct Plugins const* const p = get_plugins(user);
     struct ToriDraw_Sprite const* const sprite =
-        p->images[slot] ? sprite_of(user, p->images[slot], 0) : NULL;
+        p->images[slot] ? get_sprite(user, p->images[slot], 0) : NULL;
     int const count = sprite ? sprite->width * sprite->height : 0;
 
     if( count == 0 || count > max )
@@ -392,16 +395,16 @@ image_read(
 
 /* 1: here. 0: it comes. -1: never. */
 static int
-state_of(
+get_sprite_state(
     struct GameCore* core,
     SceneId id,
     int frame)
 {
     if( id <= 0 || Scene_IsMissing(core->scene, id) )
         return -1;
-    if( !Scene_Get(core->scene, id) )
+    if( !Scene_GetAsset(core->scene, id) )
         return 0;
-    return sprite_of(core, id, frame) && sprite_of(core, id, frame)->pixels_argb ? 1 : -1;
+    return get_sprite(core, id, frame) && get_sprite(core, id, frame)->pixels_argb ? 1 : -1;
 }
 
 /* The interface's own icon of it. */
@@ -423,8 +426,8 @@ obj_image(
         style == TORIRS_ITEM_ICON_PLAIN      ? SCENE_ICON_PLAIN
         : style == TORIRS_ITEM_ICON_SELECTED ? SCENE_ICON_WHITE
                                              : SCENE_ICON_BLACK);
-    int const state = state_of(core, id, 0);
-    struct ToriDraw_Sprite const* const sprite = state > 0 ? sprite_of(core, id, 0) : NULL;
+    int const state = get_sprite_state(core, id, 0);
+    struct ToriDraw_Sprite const* const sprite = state > 0 ? get_sprite(core, id, 0) : NULL;
 
     if( !sprite )
         return state;
@@ -443,9 +446,9 @@ sprite_pixels(
     int* out_h)
 {
     struct GameCore* const core = user;
-    SceneId const id = GameCore_LoadGraphic(core, graphic);
-    int const state = state_of(core, id, frame);
-    struct ToriDraw_Sprite const* const sprite = state > 0 ? sprite_of(core, id, frame) : NULL;
+    SceneId const id = GameCore_LoadSprite(core, graphic);
+    int const state = get_sprite_state(core, id, frame);
+    struct ToriDraw_Sprite const* const sprite = state > 0 ? get_sprite(core, id, frame) : NULL;
 
     if( !sprite )
         return state;
@@ -469,12 +472,12 @@ draw_image(
     int clip_h,
     int trans)
 {
-    struct Plugins* const p = of(user);
+    struct Plugins* const p = get_plugins(user);
 
     if( !p->images[slot] )
         return 0;
-    return PluginDrawing_Add(
-        p->drawing,
+    return PluginDrawing_AddItem(
+        p->active_drawing,
         &(struct UITreeEntityOverlay){
             .kind = UITREE_ENTITY_OVERLAY_SPRITE,
             .scene_id = p->images[slot],
@@ -515,14 +518,14 @@ tile_corners(
     };
     int count = 0;
 
-    *out_y = GameWorld_GroundAt(core->world, view, x * 128, z * 128, level, true);
+    *out_y = GameWorld_GroundHeightAt(core->world, view, x * 128, z * 128, level, true);
     for( int i = 0; i < 4; i++ )
     {
         int at_x = (x + corners[i][0]) * 128;
         int at_z = (z + corners[i][1]) * 128;
 
-        GameWorld_DeckToMap(core->world, view, &at_x, &at_z);
-        count += point_at(core, at_x, at_z, *out_y, &xs[count], &ys[count]);
+        GameWorld_DeckToRootPosition(core->world, view, &at_x, &at_z);
+        count += project_point(core, at_x, at_z, *out_y, &xs[count], &ys[count]);
     }
     return count;
 }
@@ -567,29 +570,30 @@ draw_tile(
                x < root->_scene_size && z < root->_scene_size && level >= 0 &&
                level < WORLD_MAP_TERRAIN_LEVELS;
     count = tile_corners(core, view, x, z, level, &y, xs, ys);
-    if( count < 2 && !(in_scene && core->features.renderer.tests_depth) )
+    if( count < 2 && !(in_scene && core->features.renderer.has_depth_test) )
         return 0;
-    onto = in_scene ? &p->on_ground : p->drawing;
+    onto = in_scene ? &p->drawn_on_ground : p->active_drawing;
     if( in_scene )
-        Plugins_AddMark(
+        Plugins_AddGroundMark(
             p,
-            &(struct PluginMark){
+            &(struct PluginGroundMark){
                 .x = x,
                 .z = z,
                 .level = level,
                 .y = y,
-                .fill = fill_alpha > 0 ? (uint32_t)fill_alpha << 24 | (fill_rgb & 0xffffff) : 0,
-                .line = rgb | 0xff000000u,
+                .fill_colour =
+                    fill_alpha > 0 ? (uint32_t)fill_alpha << 24 | (fill_rgb & 0xffffff) : 0,
+                .line_colour = rgb | 0xff000000u,
                 .line_width = outline_width,
-                .first = onto->count,
+                .first_item = onto->count,
             });
-    if( in_scene && core->features.renderer.tests_depth )
+    if( in_scene && core->features.renderer.has_depth_test )
         return 1;
     count = ToriDraw_ConvexHull(xs, ys, count, hull_x, hull_y);
-    count = PluginDrawing_Polygon(
+    count = PluginDrawing_AddPolygon(
         onto, hull_x, hull_y, count, fill_rgb, fill_alpha, rgb, outline_width);
     if( in_scene )
-        p->marks[p->mark_count - 1].count = count;
+        p->ground_marks[p->ground_mark_count - 1].item_count = count;
     return count;
 }
 
@@ -597,14 +601,14 @@ draw_tile(
 
 /* Its place in the pool of the big map; -1: it is no loc of it. */
 static int
-loc_by_id(
+find_loc_pool_index(
     struct GameCore* core,
     int entity)
 {
     struct World const* const map = GameWorld_GetRootMap(core->world);
     struct WorldEntity_Scenery const* loc;
-    int* const known = &core->plugins->locs[entity & (PLUGIN_LOCS_KNOWN - 1)].entity;
-    int* const at = &core->plugins->locs[entity & (PLUGIN_LOCS_KNOWN - 1)].at;
+    int* const known = &core->plugins->loc_lookup[entity & (PLUGIN_LOC_LOOKUP_SIZE - 1)].entity;
+    int* const at = &core->plugins->loc_lookup[entity & (PLUGIN_LOC_LOOKUP_SIZE - 1)].pool_index;
 
     if( *known == entity &&
         (*at < 0 || ((loc = GameWorld_GetLoc(map, *at)) && loc->element_id == entity)) )
@@ -619,26 +623,26 @@ loc_by_id(
 /* Its model as it stands in the picture, and where: fine units of the map in use. False: nothing is
  * drawn of it. */
 static bool
-thing_of(
+find_entity_model(
     struct GameCore* core,
     int entity,
     struct ToriDraw_ModelHandle* model,
     struct ToriDraw_Position* place)
 {
-    struct WorldLook const* look;
-    struct DrawnMap const* const map = core->drawn[WORLDVIEW_ROOT];
+    struct EntityModel const* look;
+    struct PainterMap const* const map = core->painter_maps[WORLDVIEW_ROOT];
     SceneId thing = 0;
     int at;
 
     if( entity <= 0 || !GameWorld_HasMap(core->world, WORLDVIEW_ROOT) )
         return false;
-    look = Looks_Find(&core->world->looks, entity);
+    look = EntityModels_FindModel(&core->world->entity_models, entity);
     if( look )
         thing = look->thing;
-    else if( (at = loc_by_id(core, entity)) >= 0 && map )
-        thing = DrawnMap_ThingOf(map, at);
+    else if( (at = find_loc_pool_index(core, entity)) >= 0 && map )
+        thing = PainterMap_GetLocId(map, at);
     if( thing <= 0 || (thing & WORLD_PAINTER_ENTITY) ||
-        !Scene_FindThing(core->scene, thing, model, place) )
+        !Scene_FindInstance(core->scene, thing, model, place) )
         return false;
     place->x -= GameWorld_GetRootMap(core->world)->_base_tile_x * 128;
     place->z -= GameWorld_GetRootMap(core->world)->_base_tile_z * 128;
@@ -646,7 +650,7 @@ thing_of(
 }
 
 static int
-draw_hull_of(
+draw_convex_hull(
     struct GameCore* core,
     int const* xs,
     int const* ys,
@@ -654,14 +658,14 @@ draw_hull_of(
     uint32_t rgb,
     int alpha)
 {
-    int hull_x[2 * HULL_WAYS];
-    int hull_y[2 * HULL_WAYS];
+    int hull_x[2 * HULL_DIRECTIONS];
+    int hull_y[2 * HULL_DIRECTIONS];
 
     if( count < 2 )
         return 0;
     count = ToriDraw_ConvexHull(xs, ys, count, hull_x, hull_y);
-    return PluginDrawing_Polygon(
-        core->plugins->drawing,
+    return PluginDrawing_AddPolygon(
+        core->plugins->active_drawing,
         hull_x,
         hull_y,
         count,
@@ -673,7 +677,7 @@ draw_hull_of(
 
 /* The box round it. */
 static int
-draw_bounds(
+draw_model_box(
     struct GameCore* core,
     struct ToriDraw_ModelHandle model,
     struct ToriDraw_Position const* place,
@@ -688,18 +692,18 @@ draw_bounds(
     if( !bounds || bounds->radius <= 0 )
         return 0;
     for( int i = 0; i < 8; i++ )
-        count += point_at(
+        count += project_point(
             core,
             place->x + (i & 1 ? bounds->radius : -bounds->radius),
             place->z + (i & 2 ? bounds->radius : -bounds->radius),
             place->y + (i & 4 ? bounds->min_y : bounds->max_y),
             &xs[count],
             &ys[count]);
-    return draw_hull_of(core, xs, ys, count, rgb, alpha);
+    return draw_convex_hull(core, xs, ys, count, rgb, alpha);
 }
 
 static int64_t
-turned(
+rotate_pair(
     int64_t* a,
     int64_t b,
     int angle)
@@ -715,7 +719,7 @@ turned(
 /* Its shape: of all its corners on the canvas, those that lie the farthest in each of some
  * directions. */
 static int
-draw_shape(
+draw_model_hull(
     struct GameCore* core,
     struct ToriDraw_ModelHandle model,
     struct ToriDraw_Position const* place,
@@ -726,9 +730,9 @@ draw_shape(
     vertexint_t const* const vy = ToriDraw_ModelGetVerticesY(model);
     vertexint_t const* const vz = ToriDraw_ModelGetVerticesZ(model);
     int const vertices = ToriDraw_ModelGetVertexCount(model);
-    int64_t far[2 * HULL_WAYS];
-    int xs[2 * HULL_WAYS];
-    int ys[2 * HULL_WAYS];
+    int64_t far[2 * HULL_DIRECTIONS];
+    int xs[2 * HULL_DIRECTIONS];
+    int ys[2 * HULL_DIRECTIONS];
     int count = 0;
     bool any = false;
 
@@ -743,16 +747,17 @@ draw_shape(
         int sy;
 
         if( place->roll )
-            y = turned(&x, y, place->roll);
+            y = rotate_pair(&x, y, place->roll);
         if( place->pitch )
-            y = -turned(&z, -y, place->pitch);
+            y = -rotate_pair(&z, -y, place->pitch);
         if( place->yaw )
-            z = turned(&x, z, place->yaw);
-        if( !point_at(core, place->x + (int)x, place->z + (int)z, place->y + (int)y, &sx, &sy) )
+            z = rotate_pair(&x, z, place->yaw);
+        if( !project_point(
+                core, place->x + (int)x, place->z + (int)z, place->y + (int)y, &sx, &sy) )
             continue;
-        for( int way = 0; way < 2 * HULL_WAYS; way++ )
+        for( int way = 0; way < 2 * HULL_DIRECTIONS; way++ )
         {
-            int const angle = way * (2048 / (2 * HULL_WAYS));
+            int const angle = way * (2048 / (2 * HULL_DIRECTIONS));
             int64_t const reach =
                 (int64_t)sx * ToriDraw_Cos(angle) + (int64_t)sy * ToriDraw_Sin(angle);
 
@@ -767,7 +772,7 @@ draw_shape(
     if( !any )
         return 0;
     /* Each once: v3's hull does not like two in one place. */
-    for( int i = 0; i < 2 * HULL_WAYS; i++ )
+    for( int i = 0; i < 2 * HULL_DIRECTIONS; i++ )
     {
         bool again = false;
 
@@ -778,7 +783,7 @@ draw_shape(
         xs[count] = xs[i];
         ys[count++] = ys[i];
     }
-    return draw_hull_of(core, xs, ys, count, rgb, alpha);
+    return draw_convex_hull(core, xs, ys, count, rgb, alpha);
 }
 
 static int
@@ -792,14 +797,14 @@ draw_hull(
     struct ToriDraw_ModelHandle model;
     struct ToriDraw_Position place;
 
-    if( !thing_of(core, entity, &model, &place) )
+    if( !find_entity_model(core, entity, &model, &place) )
         return 0;
-    return shape == TORIRS_HULL_MESH ? draw_shape(core, model, &place, rgb, alpha)
-                                     : draw_bounds(core, model, &place, rgb, alpha);
+    return shape == TORIRS_HULL_MESH ? draw_model_hull(core, model, &place, rgb, alpha)
+                                     : draw_model_box(core, model, &place, rgb, alpha);
 }
 
 int
-GameCore_PluginThingHeight(
+GameCore_GetEntityHeight(
     struct GameCore* core,
     int entity)
 {
@@ -808,12 +813,14 @@ GameCore_PluginThingHeight(
     vertexint_t const* y;
     int height = 0;
 
-    if( !thing_of(core, entity, &model, &place) )
-        return entity > 0 && Looks_Find(&core->world->looks, entity) ? HEIGHT_OF_NOTHING : 0;
+    if( !find_entity_model(core, entity, &model, &place) )
+        return entity > 0 && EntityModels_FindModel(&core->world->entity_models, entity)
+                   ? DEFAULT_ACTOR_HEIGHT
+                   : 0;
     y = ToriDraw_ModelGetVerticesY(model);
     for( int i = 0; y && i < ToriDraw_ModelGetVertexCount(model); i++ )
         height = -(int)y[i] > height ? -(int)y[i] : height;
-    return height > 0 ? height : HEIGHT_OF_NOTHING;
+    return height > 0 ? height : DEFAULT_ACTOR_HEIGHT;
 }
 
 static int
@@ -821,7 +828,7 @@ element_height(
     void* core,
     int entity)
 {
-    return GameCore_PluginThingHeight(core, entity);
+    return GameCore_GetEntityHeight(core, entity);
 }
 
 /* ---- the two maps ---- */
@@ -865,7 +872,7 @@ minimap_project(
         return 0;
     from_x = (int)player->draw_position.x;
     from_z = (int)player->draw_position.z;
-    GameWorld_DeckToMap(core->world, player->view_placement.view_id, &from_x, &from_z);
+    GameWorld_DeckToRootPosition(core->world, player->view_placement.view_id, &from_x, &from_z);
     if( llabs((int64_t)x - from_x) > 1 << 20 || llabs((int64_t)z - from_z) > 1 << 20 )
         return 0;
     turn.sin = ToriDraw_Sin(MinimapView_Yaw(map));
@@ -880,7 +887,7 @@ minimap_project(
 
 /* NULL: it is not open. */
 static struct RS_WorldMapState*
-open_map(struct GameCore* core)
+get_open_world_map(struct GameCore* core)
 {
     struct RS_WorldMapState* const map = core->cs2->worldmap;
 
@@ -897,7 +904,7 @@ worldmap_bounds(
 {
     struct UITreeEmitDesc const* const shown = ((struct GameCore*)core)->entries.world_map;
 
-    if( !open_map(core) )
+    if( !get_open_world_map(core) )
         return 0;
     *out = (struct ToriRS_Rect){ shown->x, shown->y, shown->w, shown->h };
     return 1;
@@ -913,7 +920,7 @@ worldmap_project(
     int* out_y)
 {
     struct UITreeEmitDesc const* const shown = ((struct GameCore*)core)->entries.world_map;
-    struct RS_WorldMapState* const map = open_map(core);
+    struct RS_WorldMapState* const map = get_open_world_map(core);
     int from_x;
     int from_y;
     int map_x;
@@ -948,7 +955,7 @@ worldmap_jump(
     int tile_z,
     int level)
 {
-    struct RS_WorldMapState* const map = open_map(core);
+    struct RS_WorldMapState* const map = get_open_world_map(core);
     int const coord = ToriRS_WorldMapPackCoord(level, tile_x, tile_z);
     int x;
     int y;
@@ -965,48 +972,51 @@ worldmap_jump(
 
 /* The marks behind their tiles in the Painter's list, which is made. */
 static void
-place_marks(struct GameCore* core)
+place_ground_marks(struct GameCore* core)
 {
     struct Plugins* const p = core->plugins;
-    struct UITreeEmitDesc const* const view = &core->picture.view;
+    struct UITreeEmitDesc const* const view = &core->picture.world_entry;
     int deck = 0;
     int count = 0;
 
-    ToriMem_Free(ToriMem_Plugins(), p->placed);
-    p->placed = NULL;
-    if( p->mark_count == 0 )
+    ToriMem_Free(ToriMem_Plugins(), p->visible_marks);
+    p->visible_marks = NULL;
+    if( p->ground_mark_count == 0 )
         return;
-    p->placed = ToriMem_Calloc(ToriMem_Plugins(), (size_t)p->mark_count, sizeof(*p->placed));
-    assert(p->placed);
-    for( int i = 0; i < core->listed->command_count; i++ )
+    p->visible_marks =
+        ToriMem_Calloc(ToriMem_Plugins(), (size_t)p->ground_mark_count, sizeof(*p->visible_marks));
+    assert(p->visible_marks);
+    for( int i = 0; i < core->world_paint_order->command_count; i++ )
     {
-        struct PaintersElementCommand const* const c = &core->listed->commands[i];
+        struct PaintersElementCommand const* const c = &core->world_paint_order->commands[i];
 
         deck += (c->_bf_kind == PNTR_CMD_BEGIN_WORLD) - (c->_bf_kind == PNTR_CMD_END_WORLD);
         if( deck > 0 ||
             (c->_bf_kind != PNTR_CMD_TERRAIN && c->_bf_kind != PNTR_CMD_TERRAIN_PICK_ONLY) )
             continue;
-        for( int m = 0; m < p->mark_count && count < p->mark_count; m++ )
-            if( p->marks[m].x == (int)c->_terrain._bf_terrain_x &&
-                p->marks[m].z == (int)c->_terrain._bf_terrain_z &&
-                p->marks[m].level == (int)c->_terrain._bf_terrain_y && p->marks[m].count > 0 )
-                p->placed[count++] = (struct PictureMark){
-                    .after = i,
-                    .drawn = { .kind = UITREE_EMIT_ENTITY_OVERLAY,
-                              .entity_overlay_source = UITREE_EMIT_OVERLAY_ENTITY,
-                              .node_index = -1,
-                              .component_id = -1,
-                              .entity_overlays = p->on_ground.items + p->marks[m].first,
-                              .entity_overlay_count = p->marks[m].count,
-                              .clip = { view->x, view->y, view->w, view->h } },
+        for( int m = 0; m < p->ground_mark_count && count < p->ground_mark_count; m++ )
+            if( p->ground_marks[m].x == (int)c->_terrain._bf_terrain_x &&
+                p->ground_marks[m].z == (int)c->_terrain._bf_terrain_z &&
+                p->ground_marks[m].level == (int)c->_terrain._bf_terrain_y &&
+                p->ground_marks[m].item_count > 0 )
+                p->visible_marks[count++] = (struct PictureGroundMark){
+                    .after_command = i,
+                    .draw_entry = { .kind = UITREE_EMIT_ENTITY_OVERLAY,
+                                   .entity_overlay_source = UITREE_EMIT_OVERLAY_ENTITY,
+                                   .node_index = -1,
+                                   .component_id = -1,
+                                   .entity_overlays =
+                                        p->drawn_on_ground.items + p->ground_marks[m].first_item,
+                                   .entity_overlay_count = p->ground_marks[m].item_count,
+                                   .clip = { view->x, view->y, view->w, view->h } },
                 };
     }
-    core->picture.marks = p->placed;
-    core->picture.mark_count = count;
+    core->picture.ground_marks = p->visible_marks;
+    core->picture.ground_mark_count = count;
 }
 
 static struct ToriRS_WorldOverlayVertex*
-flat(
+add_flat_quad(
     struct ToriRS_WorldOverlayVertex* out,
     float x0,
     float x1,
@@ -1026,100 +1036,104 @@ flat(
 /* The border as four strips on the ground, each about so many pixels wide where it is, and past the
  * corners by half of that, so that they close. */
 static struct ToriRS_WorldOverlayVertex*
-border(
+add_border(
     struct ToriRS_WorldOverlayVertex* out,
     struct GameCore const* core,
-    struct PluginMark const* mark,
+    struct PluginGroundMark const* mark,
     float y)
 {
     float const x = (float)mark->x * 128;
     float const z = (float)mark->z * 128;
     double const far =
-        hypot(x + 64 - core->picture.frame.cam_x, z + 64 - core->picture.frame.cam_z);
+        hypot(x + 64 - core->picture.v3_frame.cam_x, z + 64 - core->picture.v3_frame.cam_z);
     float const half = (float)(fmax(1.5, far / 760.0) * mark->line_width);
 
-    out = flat(out, x - half, x + 128 + half, z - half, z + half, y, mark->line);
-    out = flat(out, x + 128 - half, x + 128 + half, z - half, z + 128 + half, y, mark->line);
-    out = flat(out, x - half, x + 128 + half, z + 128 - half, z + 128 + half, y, mark->line);
-    return flat(out, x - half, x + half, z - half, z + 128 + half, y, mark->line);
+    out = add_flat_quad(out, x - half, x + 128 + half, z - half, z + half, y, mark->line_colour);
+    out = add_flat_quad(
+        out, x + 128 - half, x + 128 + half, z - half, z + 128 + half, y, mark->line_colour);
+    out = add_flat_quad(
+        out, x - half, x + 128 + half, z + 128 - half, z + 128 + half, y, mark->line_colour);
+    return add_flat_quad(out, x - half, x + half, z - half, z + 128 + half, y, mark->line_colour);
 }
 
 static void
-marks_as_triangles(struct GameCore* core)
+build_mark_triangles(struct GameCore* core)
 {
     struct Plugins* const p = core->plugins;
     struct ToriRS_WorldOverlayVertex* at;
     int lines;
 
-    ToriMem_Free(ToriMem_Plugins(), p->triangles);
-    p->triangles = NULL;
-    if( p->mark_count == 0 )
+    ToriMem_Free(ToriMem_Plugins(), p->mark_triangles);
+    p->mark_triangles = NULL;
+    if( p->ground_mark_count == 0 )
         return;
-    p->triangles = at =
-        ToriMem_Alloc(ToriMem_Plugins(), (size_t)p->mark_count * 5 * 6 * sizeof(*p->triangles));
+    p->mark_triangles = at = ToriMem_Alloc(
+        ToriMem_Plugins(), (size_t)p->ground_mark_count * 5 * 6 * sizeof(*p->mark_triangles));
     assert(at);
-    for( int i = 0; i < p->mark_count; i++ )
-        if( p->marks[i].fill )
-            at = flat(
+    for( int i = 0; i < p->ground_mark_count; i++ )
+        if( p->ground_marks[i].fill_colour )
+            at = add_flat_quad(
                 at,
-                (float)p->marks[i].x * 128,
-                (float)p->marks[i].x * 128 + 128,
-                (float)p->marks[i].z * 128,
-                (float)p->marks[i].z * 128 + 128,
-                (float)(p->marks[i].y - MARK_LIFT),
-                p->marks[i].fill);
-    lines = (int)(at - p->triangles);
-    for( int i = 0; i < p->mark_count; i++ )
-        if( p->marks[i].line_width > 0 )
-            at = border(at, core, &p->marks[i], (float)(p->marks[i].y - MARK_LIFT));
+                (float)p->ground_marks[i].x * 128,
+                (float)p->ground_marks[i].x * 128 + 128,
+                (float)p->ground_marks[i].z * 128,
+                (float)p->ground_marks[i].z * 128 + 128,
+                (float)(p->ground_marks[i].y - MARK_HEIGHT),
+                p->ground_marks[i].fill_colour);
+    lines = (int)(at - p->mark_triangles);
+    for( int i = 0; i < p->ground_mark_count; i++ )
+        if( p->ground_marks[i].line_width > 0 )
+            at = add_border(
+                at, core, &p->ground_marks[i], (float)(p->ground_marks[i].y - MARK_HEIGHT));
     ToriRS_FrameSetWorldOverlay(
-        &core->picture.frame, p->triangles, (int)(at - p->triangles), lines);
+        &core->picture.v3_frame, p->mark_triangles, (int)(at - p->mark_triangles), lines);
 }
 
 void
-GameCore_PluginsPaintWorld(struct GameCore* core)
+GameCore_PaintPluginsOverWorld(struct GameCore* core)
 {
     struct Plugins* const p = core->plugins;
 
     if( !p )
         return;
-    p->over_world.count = p->on_ground.count = p->mark_count = 0;
+    p->drawn_over_world.count = p->drawn_on_ground.count = p->ground_mark_count = 0;
     PluginHost_DrawWorld(p->host, core->config.canvas_width, core->config.canvas_height);
-    for( int i = 0; i < p->over_world.count; i++ )
-        Overlays_Add(&core->overlays, &p->over_world.items[i]);
-    if( core->features.renderer.tests_depth )
+    for( int i = 0; i < p->drawn_over_world.count; i++ )
+        Overlays_AddPluginItem(&core->overlays, &p->drawn_over_world.items[i]);
+    if( core->features.renderer.has_depth_test )
     {
-        if( p->mark_count > 0 || p->triangles )
-            marks_as_triangles(core);
+        if( p->ground_mark_count > 0 || p->mark_triangles )
+            build_mark_triangles(core);
         return;
     }
-    place_marks(core);
+    place_ground_marks(core);
 }
 
 void
-GameCore_PluginsPaintCanvas(struct GameCore* core)
+GameCore_PaintPluginsOverInterface(struct GameCore* core)
 {
     struct Plugins* const p = core->plugins;
 
-    if( !p || !p->entry )
+    if( !p || !p->over_all_entry )
         return;
-    p->over_all.count = 0;
+    p->drawn_over_all.count = 0;
     PluginHost_DrawCanvas(p->host, core->config.canvas_width, core->config.canvas_height);
-    p->entry->entity_overlays = p->over_all.items;
-    p->entry->entity_overlay_count = p->over_all.count;
+    p->over_all_entry->entity_overlays = p->drawn_over_all.items;
+    p->over_all_entry->entity_overlay_count = p->drawn_over_all.count;
 }
 
 int
-GameCore_AnswerTreePlugins(
+GameCore_AnswerTreePluginsRequest(
     struct GameCore* core,
     struct UITreeHostRequest* request)
 {
     if( !core->plugins )
         return 0;
     /* v3 has no entry for none. */
-    if( !core->plugins->over_all.items )
-        (void)PluginDrawing_Add(&core->plugins->over_all, &(struct UITreeEntityOverlay){ 0 });
-    *request->u.get_entity_overlays.out_items = core->plugins->over_all.items;
+    if( !core->plugins->drawn_over_all.items )
+        (void)PluginDrawing_AddItem(
+            &core->plugins->drawn_over_all, &(struct UITreeEntityOverlay){ 0 });
+    *request->u.get_entity_overlays.out_items = core->plugins->drawn_over_all.items;
     *request->u.get_entity_overlays.out_clip_x = 0;
     *request->u.get_entity_overlays.out_clip_y = 0;
     *request->u.get_entity_overlays.out_clip_w = core->config.canvas_width;
@@ -1136,22 +1150,22 @@ GameCore_BindPluginEntries(
 
     if( !p )
         return;
-    p->entry = NULL;
+    p->over_all_entry = NULL;
     for( int i = 0; list && i < list->count; i++ )
         if( list->cmds[i].kind == UITREE_EMIT_ENTITY_OVERLAY &&
             list->cmds[i].entity_overlay_source == UITREE_EMIT_OVERLAY_CANVAS )
-            p->entry = &list->cmds[i];
+            p->over_all_entry = &list->cmds[i];
 }
 
 bool
-GameCore_PluginPicture(
+GameCore_GetPluginSpritePixels(
     struct GameCore const* core,
     int id,
     uint32_t const** argb,
     int* width,
     int* height)
 {
-    union SceneData const* const data = Scene_Get(core->scene, id);
+    union SceneData const* const data = Scene_GetAsset(core->scene, id);
     struct ToriDraw_Sprite const* const sprite = data ? data->sprite.frames[0] : NULL;
 
     if( !sprite || !sprite->pixels_argb )
@@ -1165,7 +1179,7 @@ GameCore_PluginPicture(
 void
 PluginExec_Draw(struct ToriRS_PluginEngine* t)
 {
-    t->project = project;
+    t->project = project_above_ground;
     t->draw_select_canvas = select_canvas;
     t->draw_line = draw_line;
     t->draw_rect = draw_rect;

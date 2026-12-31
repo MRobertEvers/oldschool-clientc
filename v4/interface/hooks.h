@@ -30,19 +30,20 @@ Interface_FindHook(
     enum UITreeHookKind kind,
     struct InterfaceHook* hook);
 
-/* Every node that has one and that the game does not hide: the one behind `node` (-1: the first).
- * -1: no more. It looks at every node: only when something has happened that they listen for. */
+/* Goes over every visible node with a script for this event: the one after `node` (-1: the
+ * first). -1: no more. It looks at every node, so only call it when the event has happened. */
 int32_t
 Interface_NextListener(
     struct Interface const* ui,
     enum UITreeHookKind kind,
     int32_t node);
-/* Those of onTimer, in the order of the reference's walk. `at`: 0 before the first. -1: no more. */
+/* Goes over the visible nodes with an onTimer script, in the reference's order. `at`: 0 before
+ * the first. -1: no more. */
 int32_t
 Interface_NextTimer(
     struct Interface* ui,
     int* at);
-/* Of onResize, all. */
+/* All components with an onResize script. */
 void
 Interface_ListResizeListeners(
     struct Interface const* ui,

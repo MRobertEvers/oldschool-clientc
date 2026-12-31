@@ -42,9 +42,9 @@ test_merge(void)
                           12,
                           STEP_ADD_MODEL,
                           11,
-                          STEP_JOIN,
+                          STEP_MERGE,
                           0,
-                          STEP_COLOUR,
+                          STEP_REPLACE_COLOUR,
                           1000,
                           50,
                           STEP_MOVE,
@@ -76,7 +76,7 @@ test_merge(void)
 static void
 test_textures(void)
 {
-    int const steps[] = { STEP_ADD_MODEL, 1, STEP_TEXTURE, 9, 2047, STEP_LIGHT, 0, 0, 0 };
+    int const steps[] = { STEP_ADD_MODEL, 1, STEP_REPLACE_TEXTURE, 9, 2047, STEP_LIGHT, 0, 0, 0 };
 
     for( int forbid = 0; forbid < 2; forbid++ )
     {
@@ -125,7 +125,7 @@ test_icon(void)
 static void
 test_empty_and_unfinished(void)
 {
-    int const steps[] = { STEP_ADD_MODEL, 1, STEP_ADD_MODEL, 2, STEP_JOIN, 0 };
+    int const steps[] = { STEP_ADD_MODEL, 1, STEP_ADD_MODEL, 2, STEP_MERGE, 0 };
     struct Body* b = Body_New(steps, COUNT(steps), g_drawn);
     struct ToriDraw_Model* model;
 
@@ -157,7 +157,7 @@ test_turns(void)
 
     for( int i = 0; i < TURNS; i++ )
     {
-        steps[2 + i * 2] = STEP_TURN;
+        steps[2 + i * 2] = STEP_ROTATE;
         steps[3 + i * 2] = 1;
     }
     Body_SetModel(b, 0, create_test_model(10, -1));

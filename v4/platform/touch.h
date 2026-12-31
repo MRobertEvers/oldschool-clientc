@@ -22,7 +22,8 @@ struct PlatformWindow;
 struct ToriRS_CmdBus;
 struct Touch;
 
-/* NULL: `path` does not open; it has said so. `path` NULL: there are no made-up ones. */
+/* `path`: a script of simulated touches, NULL for none. NULL: it cannot be read, and that was
+ * logged. */
 struct Touch*
 Touch_New(
     struct PlatformWindow* window,
@@ -35,17 +36,18 @@ Touch_SetHitTest(
     struct Touch* t,
     ToriRS_TouchOverlayFn is_on_interface,
     void* user);
-/* In the canvas; w 0: no world is seen. */
+/* Where the world is on the canvas; `w` 0: it is not visible. */
 void
-Touch_SetWorld(
+Touch_SetWorldView(
     struct Touch* t,
     int x,
     int y,
     int w,
     int h);
-/* Where whoever reads the hands is to put what he read: `bus` itself, if they are no fingers. */
+/* The bus that takes the window's input: the game's, or one whose mouse is turned into touches
+ * first. */
 struct ToriRS_CmdBus*
-Touch_InputBus(
+Touch_GetInputBus(
     struct Touch* t,
     struct ToriRS_CmdBus* bus);
 /* And then this, once a frame. */

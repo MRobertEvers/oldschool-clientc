@@ -3,9 +3,9 @@
 
 #include <stdbool.h>
 
-/* The picture as a PNG, 0xRRGGBB a pixel; the folders are made. False: it has said why not. */
+/* One int per pixel, 0xRRGGBB. Makes the folders. False: it has logged why not. */
 bool
-Screenshot_Write(
+Screenshot_WritePng(
     char const* path,
     int const* pixels,
     int width,

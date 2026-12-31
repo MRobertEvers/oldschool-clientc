@@ -77,7 +77,7 @@ GameCore_FreePluginObjects(struct GameCore* core)
 }
 
 static struct ToriRS_Spotanimtype const*
-graphic_of(
+get_object_spotanim(
     struct GameCore* core,
     struct PluginObject const* object)
 {
@@ -88,11 +88,11 @@ graphic_of(
 
 /* -1: it plays none. */
 static int
-sequence_of(
+get_object_sequence(
     struct GameCore* core,
     struct PluginObject const* object)
 {
-    struct ToriRS_Spotanimtype const* const graphic = graphic_of(core, object);
+    struct ToriRS_Spotanimtype const* const graphic = get_object_spotanim(core, object);
 
     return object->seq_id >= 0 ? object->seq_id : graphic ? graphic->seq : -1;
 }
@@ -101,7 +101,7 @@ sequence_of(
 
 /* One that the plugin has made or shipped. NULL: it has no face yet. */
 static struct ToriDraw_Model*
-own_model(
+build_plugin_model(
     struct PluginGeometry* all,
     struct PluginObject const* object)
 {
@@ -134,7 +134,7 @@ own_model(
 
 /* 0: there is nothing to show. */
 static SceneId
-asset_of(
+lock_object_asset(
     struct GameCore* core,
     struct PluginObject const* object)
 {
@@ -146,21 +146,21 @@ asset_of(
         return 0;
     if( object->source == TORIRS_HOST_MODEL_MESH || object->source == TORIRS_HOST_MODEL_ASSET )
     {
-        model = own_model(get_plugin_geometry(core), object);
-        return model ? Scene_LockMadeBody(core->scene, model) : 0;
+        model = build_plugin_model(get_plugin_geometry(core), object);
+        return model ? Scene_AddLockedModel(core->scene, model) : 0;
     }
     recipe = ToriMem_Alloc(ToriMem_Plugins(), sizeof(*recipe)); /* too large for a stack */
     assert(recipe);
-    Recipe_Object(
+    Recipe_PluginObject(
         recipe,
         object->model_id,
-        graphic_of(core, object),
-        &(struct RecipeOwn){ .from = object->recolor_from,
-                             .to = object->recolor_to,
-                             .colours = object->recolor_count,
-                             .contrast = object->contrast,
-                             .ambient = object->ambient });
-    id = Scene_LockBody(core->scene, recipe);
+        get_object_spotanim(core, object),
+        &(struct RecipeColours){ .replaced_colours = object->recolor_from,
+                                 .new_colours = object->recolor_to,
+                                 .colour_count = object->recolor_count,
+                                 .contrast = object->contrast,
+                                 .ambient = object->ambient });
+    id = Scene_LockRecipe(core->scene, recipe);
     ToriMem_Free(ToriMem_Plugins(), recipe);
     return id;
 }
@@ -173,26 +173,26 @@ refresh_plugin_object(
     int handle)
 {
     struct PluginObject* const object = PluginGeometry_Object(get_plugin_geometry(core), handle);
-    SceneId const asset = asset_of(core, object);
+    SceneId const asset = lock_object_asset(core, object);
 
     if( object->element_id <= 0 && !asset )
         return;
     if( object->element_id <= 0 )
     {
-        object->element_id = GameWorld_NewId(core->world);
+        object->element_id = GameWorld_NewEntityId(core->world);
         core->plugin_objects->shown[handle].since = core->world->cycle;
     }
-    GameCore_SetLook(core, object->element_id, asset);
+    GameCore_SetEntityModel(core, object->element_id, asset);
     core->plugin_objects->shown[handle].asset = asset;
     object->built_geometry_revision =
         PluginGeometry_ObjectRevision(get_plugin_geometry(core), object);
-    core->seen_changed = true;
+    core->picture_dirty = true;
 }
 
 /* A mesh gets its points and faces one by one, and is looked at once before a
  * picture. */
 static void
-look_at_own(struct GameCore* core)
+refresh_changed_meshes(struct GameCore* core)
 {
     struct PluginGeometry* const all = get_plugin_geometry(core);
 
@@ -212,7 +212,7 @@ look_at_own(struct GameCore* core)
 
 /* Good for this picture. */
 void
-GameCore_PutPluginObjects(
+GameCore_AddPluginObjects(
     struct GameCore* core,
     struct WorldPainterView* view)
 {
@@ -223,17 +223,19 @@ GameCore_PutPluginObjects(
     if( !core->plugin_objects )
         return;
     all = get_plugin_geometry(core);
-    look_at_own(core);
+    refresh_changed_meshes(core);
     for( int i = 0; i < core->plugin_objects->removed_count; i++ )
-        Looks_Remove(&core->world->looks, core->plugin_objects->removed_entities[i]);
+        EntityModels_RemoveModel(
+            &core->world->entity_models, core->plugin_objects->removed_entities[i]);
     core->plugin_objects->removed_count = 0;
-    view->objects = placed;
+    view->plugin_objects = placed;
     for( int i = 0; i < PLUGIN_GEOMETRY_OBJECTS_MAX; i++ )
     {
         struct PluginObject const* const object = PluginGeometry_Object(all, i);
-        struct WorldLook* const look = object && object->active && object->element_id > 0
-                                           ? Looks_Find(&core->world->looks, object->element_id)
-                                           : NULL;
+        struct EntityModel* const look =
+            object && object->active && object->element_id > 0
+                ? EntityModels_FindModel(&core->world->entity_models, object->element_id)
+                : NULL;
         int const x = look ? (object->tile_x - root->_base_tile_x) * 128 + object->sub_x : -1;
         int const z = look ? (object->tile_z - root->_base_tile_z) * 128 + object->sub_z : -1;
 
@@ -243,7 +245,7 @@ GameCore_PutPluginObjects(
         look->z = z + root->_base_tile_z * 128;
         look->y = Ground_GetHeight(root, x, z, object->level) - object->height;
         look->yaw = object->yaw;
-        placed[view->object_count++] = (struct WorldPainterArrow){
+        placed[view->plugin_object_count++] = (struct WorldPainterArrow){
             .entity = object->element_id, .x = x, .z = z, .level = object->level
         };
     }
@@ -264,14 +266,14 @@ GameCore_PosePluginObject(
 
         if( !object->in_use || object->element_id != entity )
             continue;
-        sequence = sequence_of(core, object);
+        sequence = get_object_sequence(core, object);
         if( sequence < 0 )
             return;
-        pose->move_frame = GameCore_SequenceFrameAt(
+        pose->base_frame = GameCore_CalculateSequenceFrame(
             &Configs_Seq(core->configs, sequence)->info,
             (uint64_t)core->world->cycle - objects->shown[i].since,
             object->loop != 0);
-        pose->move = pose->move_frame >= 0 ? sequence : -1;
+        pose->base_sequence = pose->base_frame >= 0 ? sequence : -1;
         return;
     }
 }
@@ -290,7 +292,7 @@ object_create(void* core)
 
 /* v3's rule: what is asked of one that is gone does nothing. */
 static struct PluginObject*
-object_of(
+get_object(
     void* core,
     int handle)
 {
@@ -320,14 +322,14 @@ object_destroy(
     int handle)
 {
     struct GameCore* const core = user;
-    struct PluginObject* const object = object_of(core, handle);
+    struct PluginObject* const object = get_object(core, handle);
 
     if( !object )
         return;
     if( object->element_id > 0 )
         remove_entity_with_next_picture(core->plugin_objects, object->element_id);
     PluginGeometry_ObjectRelease(get_plugin_geometry(core), handle);
-    core->seen_changed = true;
+    core->picture_dirty = true;
 }
 
 static void
@@ -337,7 +339,7 @@ object_set_model(
     int source,
     int id)
 {
-    struct PluginObject* const object = object_of(core, handle);
+    struct PluginObject* const object = get_object(core, handle);
 
     if( !object || (object->source == source && object->model_id == id) )
         return;
@@ -353,7 +355,7 @@ object_recolor(
     int from,
     int to)
 {
-    struct PluginObject* const object = object_of(core, handle);
+    struct PluginObject* const object = get_object(core, handle);
 
     if( !object || object->recolor_count >= TORIRS_PLUGIN_OBJECT_RECOLORS_MAX )
         return;
@@ -367,7 +369,7 @@ object_clear_recolors(
     void* core,
     int handle)
 {
-    struct PluginObject* const object = object_of(core, handle);
+    struct PluginObject* const object = get_object(core, handle);
 
     if( !object || object->recolor_count == 0 )
         return;
@@ -382,7 +384,7 @@ object_set_light(
     int ambient,
     int contrast)
 {
-    struct PluginObject* const object = object_of(core, handle);
+    struct PluginObject* const object = get_object(core, handle);
 
     if( !object || (object->ambient == ambient && object->contrast == contrast) )
         return;
@@ -399,14 +401,14 @@ object_set_anim(
     int loop)
 {
     struct GameCore* const core = user;
-    struct PluginObject* const object = object_of(core, handle);
+    struct PluginObject* const object = get_object(core, handle);
 
     if( !object || (object->seq_id == sequence && object->loop == (loop != 0)) )
         return;
     object->seq_id = sequence;
     object->loop = loop != 0;
     core->plugin_objects->shown[handle].since = core->world->cycle;
-    core->seen_changed = true;
+    core->picture_dirty = true;
 }
 
 static void
@@ -419,7 +421,7 @@ object_set_fine_position(
     int height,
     int yaw)
 {
-    struct PluginObject* const object = object_of(user, handle);
+    struct PluginObject* const object = get_object(user, handle);
 
     if( !object )
         return;
@@ -430,7 +432,7 @@ object_set_fine_position(
     object->level = level;
     object->height = height;
     object->yaw = yaw;
-    ((struct GameCore*)user)->seen_changed = true;
+    ((struct GameCore*)user)->picture_dirty = true;
 }
 
 static void
@@ -453,12 +455,12 @@ object_set_active(
     int handle,
     int active)
 {
-    struct PluginObject* const object = object_of(user, handle);
+    struct PluginObject* const object = get_object(user, handle);
 
     if( !object )
         return;
     object->active = active != 0;
-    ((struct GameCore*)user)->seen_changed = true;
+    ((struct GameCore*)user)->picture_dirty = true;
 }
 
 static int
@@ -467,10 +469,10 @@ object_ready(
     int handle)
 {
     struct GameCore* const core = user;
-    struct PluginObject const* const object = object_of(core, handle);
+    struct PluginObject const* const object = get_object(core, handle);
     SceneId const asset = object ? core->plugin_objects->shown[handle].asset : 0;
 
-    return object && object->element_id > 0 && asset && Scene_Get(core->scene, asset);
+    return object && object->element_id > 0 && asset && Scene_GetAsset(core->scene, asset);
 }
 
 static int
@@ -478,7 +480,7 @@ object_element(
     void* core,
     int handle)
 {
-    return object_ready(core, handle) ? object_of(core, handle)->element_id : -1;
+    return object_ready(core, handle) ? get_object(core, handle)->element_id : -1;
 }
 
 static int
@@ -487,7 +489,7 @@ object_hit(
     int handle)
 {
     struct GameCore* const core = user;
-    struct PluginObject const* const object = object_of(core, handle);
+    struct PluginObject const* const object = get_object(core, handle);
     struct World_PickSet const* const under = &core->pointer.picked.set;
 
     for( int i = 0; object && object->active && i < under->unclassified_count; i++ )

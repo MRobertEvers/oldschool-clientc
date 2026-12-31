@@ -102,10 +102,10 @@ Configs_SetTables(
 
 /* ---- after startup; id >= 0 ---- */
 
-/* `kind`: RSCACHE_DAT2_CONFIG_KIND_NPC and the like. False: what is answered for it is the type of
- * defaults. */
+/* Whether the cache has this record. `kind`: RSCACHE_DAT2_CONFIG_KIND_NPC and the like. Without
+ * it Configs_Npc and the others return the defaults. */
 bool
-Configs_Has(
+Configs_HasRecord(
     struct Configs* c,
     int kind,
     int id);
@@ -149,9 +149,9 @@ Configs_Seq(
     struct Configs* c,
     int id);
 
-/* An interface as the cache has it, with its hooks or its conditions. NULL: it is not here. */
+/* An interface with all its components, as the cache has it. NULL: there is none. */
 struct ToriRS_ComponentPack const*
-Configs_Components(
+Configs_FindComponentPack(
     struct Configs* c,
     int group);
 /* It is not here, and there may be one in the cache. GameCore reads it and gives it: then it is
@@ -165,24 +165,24 @@ Configs_SetComponents(
     struct Configs* c,
     int group,
     struct ToriRS_ComponentPack* read);
-/* Here a component's number is its interface << 16 | its place there. That is what a server of
- * today says too; one of 2004 counts all of them in one row. -1: there is none by `number`. */
+/* The client's id (interface << 16; index) of the component that a packet names. Servers of 2004
+ * number all components in one row. -1: there is none. */
 int
-Configs_ComponentNumber(
+Configs_TranslateComponentId(
     struct Configs* c,
     int number);
 
-/* The interface of 2004 in which the client itself writes what `code` says (v3's enum
- * RS_ClientCodeId). It looks at each component: for a click. -1: none. */
+/* The interface of 2004 that has a component with this client code (v3's enum RS_ClientCodeId):
+ * one that the client itself fills. It looks at each component, so only on a click. -1: none. */
 int
-Configs_FindInterfaceFor(
+Configs_FindInterfaceWithClientCode(
     struct Configs const* c,
     int code);
 
-/* NULL: this cache has none of them, it is of 2004. Enums, structs, params, invs, db rows, map
- * elements, and what scripts ask of objs and npcs. */
+/* v3's store of enums, structs, params, inventories, db rows and map elements. NULL: a cache of
+ * 2004 has none of them. */
 struct CfgStore const*
-Configs_Store(struct Configs const* c);
+Configs_RecordStore(struct Configs const* c);
 struct RS_Hitsplats const*
 Configs_Hitsplats(struct Configs const* c);
 struct RS_Healthbars const*
@@ -190,11 +190,11 @@ Configs_Healthbars(struct Configs const* c);
 struct RS_Soundscapes const*
 Configs_Soundscapes(struct Configs const* c);
 struct WevConfigTable const*
-Configs_Boats(struct Configs const* c);
+Configs_BoatTypes(struct Configs const* c);
 struct ToriRS_VarClanTypes const*
-Configs_VarClans(struct Configs const* c);
+Configs_VarClanTypes(struct Configs const* c);
 struct ToriRS_GroupTypes const*
-Configs_Groups(struct Configs const* c);
+Configs_GroupTypes(struct Configs const* c);
 
 /* `provider`, as it was given: for v3's loaders. */
 struct CacheProvider*

@@ -3,7 +3,7 @@
  * full place.
  *
  * NO PACKET WAITS. What is for a zone of a map that is still being made is kept by MapLoading, and
- * is done; it is applied when that map is in (GameCore_InstallWorldWindow). `age` is how long that
+ * is done; it is applied when that map is in (GameCore_InstallMap). `age` is how long that
  * took.
  */
 #include "game/core.h"
@@ -25,7 +25,7 @@
 /* The zone that a header or a tile of the packet names; both count from the map that the server
  * speaks of. */
 static struct GameWorldZone
-zone_of(
+to_zone(
     struct GameCore* core,
     int x,
     int z,
@@ -37,7 +37,7 @@ zone_of(
     int base_x;
     int base_z;
 
-    GameWorld_ServerBase(w, view, &base_x, &base_z);
+    GameWorld_GetServerBase(w, view, &base_x, &base_z);
     /* The first protocols name no level: it is the player's. */
     return (struct GameWorldZone){ view,
                                    base_x + (x & ~7),
@@ -48,7 +48,7 @@ zone_of(
 }
 
 static struct GameWorldTile
-tile_in(
+unpack_zone_tile(
     struct GameWorldZone zone,
     int pos)
 {
@@ -57,7 +57,7 @@ tile_in(
 }
 
 static int
-pos_of(
+pack_zone_tile(
     int x,
     int z)
 {
@@ -74,16 +74,16 @@ apply_effect(
     int age)
 {
     if( p->name == PKT_NAME_MAP_ANIM )
-        GameCore_AddGraphic(core, tile_in(zone, p->_map_anim.pos), &p->_map_anim, age);
+        GameCore_AddSpotanim(core, unpack_zone_tile(zone, p->_map_anim.pos), &p->_map_anim, age);
     else if( p->name == PKT_NAME_SCRIPTEDPROJ_ADD )
         GameCore_AddScriptedProjectile(
-            core, tile_in(zone, p->_scriptedproj_add.pos), &p->_scriptedproj_add, age);
+            core, unpack_zone_tile(zone, p->_scriptedproj_add.pos), &p->_scriptedproj_add, age);
     else if( p->name == PKT_NAME_SCRIPTEDPROJ_CHANGE )
         GameCore_ChangeScriptedProjectile(core, &p->_scriptedproj_change);
     else
     {
         struct PktMapProjAnim const* const m = &p->_map_projanim;
-        struct GameWorldTile const from = tile_in(zone, m->pos);
+        struct GameWorldTile const from = unpack_zone_tile(zone, m->pos);
         struct PktProjAnimSpecific const projectile = {
             .level = from.level,
             .x = from.x,
@@ -115,20 +115,20 @@ apply_item(
     int age)
 {
     if( p->name == PKT_NAME_OBJ_ADD )
-        GameCore_AddItem(core, tile_in(zone, p->_obj_add.pos), &p->_obj_add, age);
+        GameCore_AddItem(core, unpack_zone_tile(zone, p->_obj_add.pos), &p->_obj_add, age);
     else if( p->name == PKT_NAME_OBJ_DEL )
-        GameCore_RemoveItem(core, tile_in(zone, p->_obj_del.pos), p->_obj_del.obj_id);
+        GameCore_RemoveItem(core, unpack_zone_tile(zone, p->_obj_del.pos), p->_obj_del.obj_id);
     else if( p->name == PKT_NAME_OBJ_COUNT )
-        GameCore_CountItem(
+        GameCore_SetItemCount(
             core,
-            tile_in(zone, p->_obj_count.pos),
+            unpack_zone_tile(zone, p->_obj_count.pos),
             p->_obj_count.obj_id,
             p->_obj_count.old_count,
             p->_obj_count.new_count);
     else if( p->name == PKT_NAME_OBJ_REVEAL && p->_obj_reveal.has_enabled_ops )
         GameCore_SetItemOps(
             core,
-            tile_in(zone, p->_obj_reveal.pos),
+            unpack_zone_tile(zone, p->_obj_reveal.pos),
             p->_obj_reveal.obj_id,
             p->_obj_reveal.enabled_ops);
     else if( p->name == PKT_NAME_OBJ_REVEAL )
@@ -139,12 +139,12 @@ apply_item(
 
         /* For one player: the others see it already. */
         if( me < 0 || p->_obj_reveal.receiver == me )
-            GameCore_AddItem(core, tile_in(zone, p->_obj_reveal.pos), &item, age);
+            GameCore_AddItem(core, unpack_zone_tile(zone, p->_obj_reveal.pos), &item, age);
     }
     else if( p->name == PKT_NAME_OBJ_UNCUSTOMISE )
         GameCore_CustomiseItem(
             core,
-            tile_in(zone, p->_obj_uncustomise.pos),
+            unpack_zone_tile(zone, p->_obj_uncustomise.pos),
             p->_obj_uncustomise.obj_id,
             p->_obj_uncustomise.count,
             NULL);
@@ -163,7 +163,7 @@ apply_item(
         };
 
         assert(p->name == PKT_NAME_OBJ_CUSTOMISE);
-        GameCore_CustomiseItem(core, tile_in(zone, c->pos), c->obj_id, c->count, &as);
+        GameCore_CustomiseItem(core, unpack_zone_tile(zone, c->pos), c->obj_id, c->count, &as);
     }
 }
 
@@ -184,7 +184,7 @@ GameCore_ApplyZonePacket(
     case PKT_NAME_LOC_ADD_CHANGE:
         GameCore_PlaceLoc(
             core,
-            tile_in(zone, p->_loc_add_change.pos),
+            unpack_zone_tile(zone, p->_loc_add_change.pos),
             p->_loc_add_change.loc_id,
             p->_loc_add_change.info >> 2,
             p->_loc_add_change.info & 3,
@@ -194,7 +194,7 @@ GameCore_ApplyZonePacket(
     case PKT_NAME_LOC_DEL:
         GameCore_PlaceLoc(
             core,
-            tile_in(zone, p->_loc_del.pos),
+            unpack_zone_tile(zone, p->_loc_del.pos),
             -1,
             p->_loc_del.info >> 2,
             p->_loc_del.info & 3,
@@ -202,21 +202,22 @@ GameCore_ApplyZonePacket(
             own);
         break;
     case PKT_NAME_LOC_MERGE:
-        GameCore_MergeLoc(core, tile_in(zone, p->_loc_merge.pos), &p->_loc_merge, age);
+        GameCore_MergeLocWithPlayer(
+            core, unpack_zone_tile(zone, p->_loc_merge.pos), &p->_loc_merge, age);
         break;
     case PKT_NAME_LOC_ANIM:
         GameCore_AnimateLoc(
             core,
-            tile_in(zone, p->_loc_anim.pos),
+            unpack_zone_tile(zone, p->_loc_anim.pos),
             p->_loc_anim.info >> 2,
             p->_loc_anim.seq_id,
             age);
         if( zone.view == WORLDVIEW_ROOT )
-            GameCore_TellPluginsLocAnimated(
+            GameCore_NotifyPluginsLocAnimated(
                 core,
                 &(struct ToriRS_LocAnimSnapshot){
-                    .tile_x = tile_in(zone, p->_loc_anim.pos).x,
-                    .tile_z = tile_in(zone, p->_loc_anim.pos).z,
+                    .tile_x = unpack_zone_tile(zone, p->_loc_anim.pos).x,
+                    .tile_z = unpack_zone_tile(zone, p->_loc_anim.pos).z,
                     .level = zone.level,
                     .shape = p->_loc_anim.info >> 2,
                     .seq_id = p->_loc_anim.seq_id,
@@ -228,8 +229,8 @@ GameCore_ApplyZonePacket(
         if( p->_sound_area.id != 65535 )
             GameCore_PlaySoundAt(
                 core,
-                tile_in(zone, p->_sound_area.pos),
-                (struct SoundAt){ p->_sound_area.radius, p->_sound_area.inner },
+                unpack_zone_tile(zone, p->_sound_area.pos),
+                (struct SoundRange){ p->_sound_area.radius, p->_sound_area.inner },
                 p->_sound_area.id,
                 p->_sound_area.loops,
                 p->_sound_area.delay - age);
@@ -248,54 +249,54 @@ GameCore_ApplyZonePacket(
 /* ---- now, or once its map is in ---- */
 
 /* What MapLoading keeps of one. */
-struct WaitingPacket
+struct DeferredPacket
 {
     struct GameWorldZone zone;
     struct PktZoneSubPacket packet;
 };
 
 size_t
-GameCore_WaitingPacketSize(void)
+GameCore_GetDeferredPacketSize(void)
 {
-    return sizeof(struct WaitingPacket);
+    return sizeof(struct DeferredPacket);
 }
 
 /* What flies ends at a rebuild, as in the real client. */
 static bool
-is_effect(enum GameProtoPktName name)
+is_transient_effect(enum GameProtoPktName name)
 {
     return name == PKT_NAME_MAP_ANIM || name == PKT_NAME_MAP_PROJANIM ||
            name == PKT_NAME_SCRIPTEDPROJ_ADD || name == PKT_NAME_SCRIPTEDPROJ_CHANGE;
 }
 
 static void
-keep(
+defer_packet(
     struct GameCore* core,
     struct GameWorldZone zone,
     struct PktZoneSubPacket const* packet)
 {
-    struct MapPacketPlace const place = {
+    struct MapPacketTarget const place = {
         .view = zone.view,
         .zone_x = zone.x >> 3,
         .zone_z = zone.z >> 3,
-        .ends_with_map = is_effect(packet->name),
+        .is_for_this_map_only = is_transient_effect(packet->name),
         .cycle = core->world->cycle,
     };
-    struct WaitingPacket const waiting = { zone, *packet };
+    struct DeferredPacket const waiting = { zone, *packet };
 
-    MapLoading_KeepPacket(&core->maps, &place, &waiting);
+    MapLoading_DeferPacket(&core->map_loading, &place, &waiting);
 }
 
 void
-GameCore_ApplyWaitingPackets(
+GameCore_ApplyDeferredPackets(
     struct GameCore* core,
     int view)
 {
     struct MapPacket next = { 0 };
 
-    while( MapLoading_TakePacket(&core->maps, view, &next) )
+    while( MapLoading_TakeDeferredPacket(&core->map_loading, view, &next) )
     {
-        struct WaitingPacket waiting;
+        struct DeferredPacket waiting;
 
         memcpy(&waiting, next.bytes, sizeof(waiting));
         GameCore_ApplyZonePacket(
@@ -306,17 +307,17 @@ GameCore_ApplyWaitingPackets(
 /* One that was kept for a zone came when that was another piece, in a map that was wanted before:
  * what comes after it waits, too. */
 static bool
-has_place(
+can_apply_now(
     struct GameCore const* core,
     struct GameWorldZone zone)
 {
-    return GameWorld_Contains(core->world, zone) &&
-           !MapLoading_HasPacketFor(&core->maps, zone.view, zone.x >> 3, zone.z >> 3);
+    return GameWorld_CanApplyZonePacket(core->world, zone) &&
+           !MapLoading_HasDeferredPacket(&core->map_loading, zone.view, zone.x >> 3, zone.z >> 3);
 }
 
 /* The other end of a projectile must have a place too; on a deck it always has. */
 static bool
-lands(
+is_projectile_target_on_map(
     struct GameCore* core,
     struct GameWorldZone zone,
     struct PktZoneSubPacket const* p)
@@ -336,29 +337,29 @@ lands(
         return true;
     else if( !p->_map_projanim.dst_abs )
     {
-        x = tile_in(zone, p->_map_projanim.pos).x + p->_map_projanim.dx_offset;
-        z = tile_in(zone, p->_map_projanim.pos).z + p->_map_projanim.dz_offset;
+        x = unpack_zone_tile(zone, p->_map_projanim.pos).x + p->_map_projanim.dx_offset;
+        z = unpack_zone_tile(zone, p->_map_projanim.pos).z + p->_map_projanim.dz_offset;
     }
     return WorldviewRegistry_HomeViewForAbsTile(&w->views, x, z, &deck_x, &deck_z) !=
                WORLDVIEW_ROOT ||
-           has_place(core, (struct GameWorldZone){ WORLDVIEW_ROOT, x & ~7, z & ~7, 0 });
+           can_apply_now(core, (struct GameWorldZone){ WORLDVIEW_ROOT, x & ~7, z & ~7, 0 });
 }
 
 static void
-zone_packet(
+handle_zone_packet(
     struct GameCore* core,
     struct GameWorldZone zone,
     struct PktZoneSubPacket const* p)
 {
     struct GameWorld* const w = core->world;
-    bool const comes = GameWorld_RequestedMap(w, zone.view) != NULL;
+    bool const comes = GameWorld_GetRequestedMap(w, zone.view) != NULL;
 
     /* A loc that is away is so in one map alone: the one that comes. */
-    if( has_place(core, zone) &&
-        !(comes && (p->name == PKT_NAME_LOC_MERGE || !lands(core, zone, p))) )
+    if( can_apply_now(core, zone) &&
+        !(comes && (p->name == PKT_NAME_LOC_MERGE || !is_projectile_target_on_map(core, zone, p))) )
         GameCore_ApplyZonePacket(core, zone, p, 0);
     else if( comes )
-        keep(core, zone, p);
+        defer_packet(core, zone, p);
     else
         TORIRS_LOG(
             "world: packet %d for zone %d,%d, which no map has\n", (int)p->name, zone.x, zone.z);
@@ -369,13 +370,13 @@ zone_packet(
 /* Made one of the zone that their tile is in. */
 
 static void
-item_packet(
+handle_item_packet(
     struct GameCore* core,
     enum GameProtoPktName name,
     struct PktObjSpecific const* p)
 {
     struct GameWorldZone const zone = { WORLDVIEW_ROOT, p->x & ~7, p->z & ~7, p->level };
-    int const pos = pos_of(p->x, p->z);
+    int const pos = pack_zone_tile(p->x, p->z);
     struct PktZoneSubPacket sub = { 0 };
 
     if( name == PKT_NAME_OBJ_ADD_SPECIFIC )
@@ -411,17 +412,17 @@ item_packet(
             .pos = pos, .obj_id = p->obj_id, .has_enabled_ops = 1, .enabled_ops = p->op_flags
         };
     }
-    zone_packet(core, zone, &sub);
+    handle_zone_packet(core, zone, &sub);
 }
 
 static void
-customise_packet(
+handle_customise_packet(
     struct GameCore* core,
     bool customised,
     struct PktObjCustomiseSpecific const* p)
 {
     struct GameWorldZone const zone = { WORLDVIEW_ROOT, p->x & ~7, p->z & ~7, p->level };
-    int const pos = pos_of(p->x, p->z);
+    int const pos = pack_zone_tile(p->x, p->z);
     struct PktZoneSubPacket sub = { .name = customised ? PKT_NAME_OBJ_CUSTOMISE
                                                        : PKT_NAME_OBJ_UNCUSTOMISE };
 
@@ -432,11 +433,11 @@ customise_packet(
     else
         sub._obj_uncustomise =
             (struct PktObjUncustomise){ .pos = pos, .obj_id = p->obj_id, .count = p->count };
-    zone_packet(core, zone, &sub);
+    handle_zone_packet(core, zone, &sub);
 }
 
 static void
-projectile_packet(
+handle_projectile_packet(
     struct GameCore* core,
     struct PktProjAnimSpecific const* p)
 {
@@ -445,7 +446,7 @@ projectile_packet(
     if( p->spotanim == 65535 )
         return;
     sub._map_projanim = (struct PktMapProjAnim){
-        .pos = pos_of(p->x, p->z),
+        .pos = pack_zone_tile(p->x, p->z),
         .target = p->target,
         .source = p->source,
         .spotanim = p->spotanim,
@@ -460,7 +461,7 @@ projectile_packet(
         .dst_abs_x = p->dst_x,
         .dst_abs_z = p->dst_z,
     };
-    zone_packet(
+    handle_zone_packet(
         core, (struct GameWorldZone){ WORLDVIEW_ROOT, p->x & ~7, p->z & ~7, p->level }, &sub);
 }
 
@@ -471,11 +472,11 @@ projectile_packet(
     case NAME:                                                                                     \
         sub.name = NAME;                                                                           \
         sub.field = packet->field;                                                                 \
-        zone_packet(core, core->zone, &sub);                                                       \
+        handle_zone_packet(core, core->zone, &sub);                                                \
         return true
 
 static bool
-zone_packets(
+handle_zone_packets(
     struct GameCore* core,
     struct RevPacket const* packet)
 {
@@ -485,29 +486,29 @@ zone_packets(
     switch( packet->packet_type )
     {
     case PKT_NAME_UPDATE_ZONE_PARTIAL_FOLLOWS:
-        *zone = zone_of(
+        *zone = to_zone(
             core,
             packet->_update_zone_partial_follows.base_x,
             packet->_update_zone_partial_follows.base_z,
             packet->_update_zone_partial_follows.level);
         return true;
     case PKT_NAME_UPDATE_ZONE_FULL_FOLLOWS:
-        *zone = zone_of(
+        *zone = to_zone(
             core,
             packet->_update_zone_full_follows.base_x,
             packet->_update_zone_full_follows.base_z,
             packet->_update_zone_full_follows.level);
         sub.name = PKT_NAME_UPDATE_ZONE_FULL_FOLLOWS;
-        zone_packet(core, *zone, &sub);
+        handle_zone_packet(core, *zone, &sub);
         return true;
     case PKT_NAME_UPDATE_ZONE_PARTIAL_ENCLOSED:
-        *zone = zone_of(
+        *zone = to_zone(
             core,
             packet->_update_zone_enclosed.base_x,
             packet->_update_zone_enclosed.base_z,
             packet->_update_zone_enclosed.level);
         for( int i = 0; i < packet->_update_zone_enclosed.count; i++ )
-            zone_packet(core, *zone, &packet->_update_zone_enclosed.entries[i]);
+            handle_zone_packet(core, *zone, &packet->_update_zone_enclosed.entries[i]);
         return true;
         OF_THE_ZONE(PKT_NAME_LOC_ADD_CHANGE, _loc_add_change);
         OF_THE_ZONE(PKT_NAME_LOC_DEL, _loc_del);
@@ -527,40 +528,40 @@ zone_packets(
     case PKT_NAME_MAP_ANIM_SPECIFIC:
         sub.name = PKT_NAME_MAP_ANIM;
         sub._map_anim = (struct PktMapAnim){
-            .pos = pos_of(packet->_map_anim_specific.x, packet->_map_anim_specific.z),
+            .pos = pack_zone_tile(packet->_map_anim_specific.x, packet->_map_anim_specific.z),
             .id = packet->_map_anim_specific.id,
             .height = packet->_map_anim_specific.height,
             .delay = packet->_map_anim_specific.delay
         };
-        zone_packet(
+        handle_zone_packet(
             core,
-            zone_of(core, packet->_map_anim_specific.x, packet->_map_anim_specific.z, -1),
+            to_zone(core, packet->_map_anim_specific.x, packet->_map_anim_specific.z, -1),
             &sub);
         return true;
     case PKT_NAME_LOC_ANIM_SPECIFIC:
         sub.name = PKT_NAME_LOC_ANIM;
         sub._loc_anim = (struct PktLocAnim){
-            .pos = pos_of(packet->_loc_anim_specific.x, packet->_loc_anim_specific.z),
+            .pos = pack_zone_tile(packet->_loc_anim_specific.x, packet->_loc_anim_specific.z),
             .info = packet->_loc_anim_specific.info,
             .seq_id = packet->_loc_anim_specific.seq_id
         };
-        zone_packet(
+        handle_zone_packet(
             core,
-            zone_of(core, packet->_loc_anim_specific.x, packet->_loc_anim_specific.z, -1),
+            to_zone(core, packet->_loc_anim_specific.x, packet->_loc_anim_specific.z, -1),
             &sub);
         return true;
     case PKT_NAME_PROJANIM_SPECIFIC:
-        projectile_packet(core, &packet->_projanim_specific);
+        handle_projectile_packet(core, &packet->_projanim_specific);
         return true;
     case PKT_NAME_OBJ_ADD_SPECIFIC:
     case PKT_NAME_OBJ_DEL_SPECIFIC:
     case PKT_NAME_OBJ_COUNT_SPECIFIC:
     case PKT_NAME_OBJ_ENABLED_OPS_SPECIFIC:
-        item_packet(core, packet->packet_type, &packet->_obj_specific);
+        handle_item_packet(core, packet->packet_type, &packet->_obj_specific);
         return true;
     case PKT_NAME_OBJ_CUSTOMISE_SPECIFIC:
     case PKT_NAME_OBJ_UNCUSTOMISE_SPECIFIC:
-        customise_packet(
+        handle_customise_packet(
             core,
             packet->packet_type == PKT_NAME_OBJ_CUSTOMISE_SPECIFIC,
             &packet->_obj_customise_specific);
@@ -591,7 +592,7 @@ add_square(
 
 /* The map squares that hold what it is made of. */
 static void
-name_squares(
+list_map_squares(
     struct WorldAsk* ask,
     int side,
     int32_t const* copied)
@@ -608,7 +609,7 @@ name_squares(
 }
 
 static void
-want(
+request_map(
     struct GameCore* core,
     int view,
     int zone_x,
@@ -620,15 +621,15 @@ want(
     int squares[CACHE_LIBRARY_SQUARES_MAX * 2];
     int count;
 
-    name_squares(&ask, side, copied);
+    list_map_squares(&ask, side, copied);
     count = ask.square_count;
     for( int i = 0; i < count * 2; i++ )
         squares[i] = ask.squares[i];
     WorldAsk_Centre(&ask, zone_x, zone_z, side, squares, count, copied);
-    GameCore_WantWorldWindow(core, &ask);
+    GameCore_RequestMap(core, &ask);
 }
 
-struct Task_KeepMapKeys
+struct Task_StoreMapKeys
 {
     struct ToriRS_Task task;
     struct ToriRS_IOAsk ask;
@@ -637,46 +638,46 @@ struct Task_KeepMapKeys
 };
 
 static enum ToriRS_TaskStep
-keep_keys_step(
+store_map_keys_step(
     struct ToriRS_Task* task,
     struct ToriRS_Pass* pass)
 {
-    struct Task_KeepMapKeys* const self = (struct Task_KeepMapKeys*)task;
+    struct Task_StoreMapKeys* const self = (struct Task_StoreMapKeys*)task;
 
     PT_BEGIN(&self->pt);
-    IoQueue_PutOwn(pass->door, &self->ask, IO_KEEP_MAP_KEYS, &self->keys);
+    IoQueue_PutV4Request(pass->door, &self->ask, IO_STORE_MAP_KEYS, &self->keys);
     TASK_AWAIT_READ(self, &self->ask);
     ToriRS_IO_ClearItem(&self->ask.item);
     PT_END(&self->pt);
 }
 
 static void
-keep_keys_free(struct ToriRS_Task* task)
+store_map_keys_free(struct ToriRS_Task* task)
 {
-    ToriRS_IO_Drop(&((struct Task_KeepMapKeys*)task)->ask, task->completed);
+    ToriRS_IO_Drop(&((struct Task_StoreMapKeys*)task)->ask, task->completed);
     ToriMem_Free(ToriMem_Session(), task);
 }
 
 /* Before revision 237 the locs of a map square are encrypted, and the packet has a key for each
- * square of its map, in the order of name_squares. The platform keeps them beside the cache. This
- * Task is older than the map's, so its request stands before those for what is encrypted. */
+ * square of its map, in the order of list_map_squares. The platform keeps them beside the cache.
+ * This Task is older than the map's, so its request stands before those for what is encrypted. */
 static void
-keep_keys(
+store_map_keys(
     struct GameCore* core,
     struct PktMapRebuild const* p)
 {
-    static struct ToriRS_TaskVTable const k_keep = { .step = keep_keys_step,
-                                                     .free = keep_keys_free };
+    static struct ToriRS_TaskVTable const k_keep = { .step = store_map_keys_step,
+                                                     .free = store_map_keys_free };
     enum
     {
         SIDE = 104 /* of the server's map, in tiles, however large ours is */
     };
     struct WorldAsk ask = { .zone_x = p->zonex, .zone_z = p->zonez };
-    struct Task_KeepMapKeys* self;
+    struct Task_StoreMapKeys* self;
 
     if( !p->region_keys )
         return;
-    name_squares(&ask, SIDE, p->zones);
+    list_map_squares(&ask, SIDE, p->zones);
     if( ask.square_count != p->region_count )
     {
         TORIRS_LOG(
@@ -701,33 +702,33 @@ keep_keys(
         memcpy(
             self->keys.squares[i].key, &p->region_keys[i * 4], sizeof(self->keys.squares[i].key));
     }
-    GameCoreScheduler_Start(core->scheduler, &self->task);
+    GameCoreScheduler_StartTask(core->scheduler, &self->task);
 }
 
 struct WorldAsk const*
-GameCore_NewestMap(struct GameCore const* core)
+GameCore_GetNewestMap(struct GameCore const* core)
 {
-    struct WorldAsk const* const wanted = GameWorld_RequestedMap(core->world, WORLDVIEW_ROOT);
+    struct WorldAsk const* const wanted = GameWorld_GetRequestedMap(core->world, WORLDVIEW_ROOT);
 
-    return wanted ? wanted : GameWorld_MapInUse(core->world, WORLDVIEW_ROOT);
+    return wanted ? wanted : GameWorld_GetCurrentMap(core->world, WORLDVIEW_ROOT);
 }
 
 /* Of the big map, whatever area the packet names (the real client reads that and drops it). */
 static void
-rebuild(
+handle_map_rebuild(
     struct GameCore* core,
     struct PktMapRebuild const* p)
 {
-    struct WorldAsk const* const last = GameCore_NewestMap(core);
+    struct WorldAsk const* const last = GameCore_GetNewestMap(core);
 
     /* The same place again is no news; the real client does not answer it either. An instance may
      * have other zones at the same place. */
-    keep_keys(core, p);
+    store_map_keys(core, p);
     if( !p->zones && last && last->zone_x == p->zonex && last->zone_z == p->zonez )
         return;
     if( p->map_square_count > 0 )
-        GameCore_AskForOldMaps(core, p);
-    want(
+        GameCore_RequestServerMaps(core, p);
+    request_map(
         core,
         WORLDVIEW_ROOT,
         p->zonex,
@@ -739,12 +740,12 @@ rebuild(
 }
 
 void
-GameCore_RebuildMap(struct GameCore* core)
+GameCore_ReloadMap(struct GameCore* core)
 {
-    struct WorldAsk const* const last = GameCore_NewestMap(core);
+    struct WorldAsk const* const last = GameCore_GetNewestMap(core);
 
     if( last )
-        want(
+        request_map(
             core,
             WORLDVIEW_ROOT,
             last->zone_x,
@@ -754,7 +755,7 @@ GameCore_RebuildMap(struct GameCore* core)
 }
 
 static void
-rebuild_deck(
+handle_deck_rebuild(
     struct GameCore* core,
     struct PktRebuildWev const* p)
 {
@@ -771,7 +772,7 @@ rebuild_deck(
         TORIRS_LOG("world: the map of deck %d at %d,%d is refused\n", view, p->base_x, p->base_z);
         return;
     }
-    want(core, view, p->base_x / 8 + side / 16, p->base_z / 8 + side / 16, side, zones);
+    request_map(core, view, p->base_x / 8 + side / 16, p->base_z / 8 + side / 16, side, zones);
 }
 
 /* ---- all ---- */
@@ -806,22 +807,22 @@ GameCore_HandleWorldPacket(
         return true;
     case PKT_NAME_REBUILD_NORMAL:
     case PKT_NAME_REBUILD_REGION:
-        rebuild(core, &packet->_map_rebuild);
+        handle_map_rebuild(core, &packet->_map_rebuild);
         return true;
     case PKT_NAME_REBUILD_WORLDENTITY:
-        rebuild_deck(core, &packet->_rebuild_wev);
+        handle_deck_rebuild(core, &packet->_rebuild_wev);
         return true;
     case PKT_NAME_PLAYER_INFO:
-        GameCore_ApplyPlayers(core, packet->_player_info.data, packet->_player_info.length);
+        GameCore_ApplyPlayerInfo(core, packet->_player_info.data, packet->_player_info.length);
         if( core->protocol->packetin_wire(PKT_NAME_SERVER_TICK_END) < 0 )
             GameCore_EndServerTick(core);
         return true;
     case PKT_NAME_NPC_INFO:
     case PKT_NAME_NPC_INFO_LARGE:
-        GameCore_ApplyNpcs(core, &packet->_npc_info);
+        GameCore_ApplyNpcInfo(core, &packet->_npc_info);
         return true;
     case PKT_NAME_WORLDENTITY_INFO:
-        GameCore_ApplyBoats(core, &packet->_worldentity_info);
+        GameCore_ApplyBoatInfo(core, &packet->_worldentity_info);
         return true;
     case PKT_NAME_CLEAR_ENTITIES:
         GameCore_ClearEntities(core);
@@ -852,7 +853,7 @@ GameCore_HandleWorldPacket(
         return true;
     case PKT_NAME_NPC_SPOTANIM_SPECIFIC:
     case PKT_NAME_PLAYER_SPOTANIM_SPECIFIC:
-        GameCore_SetActorGraphic(
+        GameCore_SetActorSpotanim(
             core,
             packet->packet_type == PKT_NAME_NPC_SPOTANIM_SPECIFIC,
             &packet->_entity_spotanim_specific);
@@ -861,9 +862,9 @@ GameCore_HandleWorldPacket(
         GameCore_SetNpcHeadIcon(core, &packet->_npc_headicon_specific);
         return true;
     case PKT_NAME_RESET_ANIMS:
-        GameCore_StopActions(core);
+        GameCore_ResetAnimations(core);
         return true;
     default:
-        return zone_packets(core, packet);
+        return handle_zone_packets(core, packet);
     }
 }

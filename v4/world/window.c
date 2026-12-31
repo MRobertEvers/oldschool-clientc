@@ -2,7 +2,7 @@
 #include "game/rs_scene_frame.h"
 #include "mem/torirs_mem.h"
 #include "world/game_world.h"
-#include "world/world_own.h"
+#include "world/world_internal.h"
 
 #include <assert.h>
 #include <string.h>
@@ -15,7 +15,7 @@
 /* As an instance's packet names its zones: level, x, z and how it is turned; 0: nothing is there.
  * -1: not in this map. */
 static int32_t
-source_of(
+find_source_zone(
     struct WorldAsk const* ask,
     int zone_x,
     int zone_z,
@@ -33,23 +33,23 @@ source_of(
 }
 
 static bool
-has_zone(
+contains_zone(
     struct WorldAsk const* ask,
     struct GameWorldZone zone)
 {
-    return source_of(ask, zone.x >> 3, zone.z >> 3, 0) >= 0;
+    return find_source_zone(ask, zone.x >> 3, zone.z >> 3, 0) >= 0;
 }
 
 /* On every level: a bridge's loc is on the one above that which is walked. */
 static bool
-same_piece(
+is_same_zone_in_both(
     struct WorldAsk const* a,
     struct WorldAsk const* b,
     struct GameWorldZone zone)
 {
     for( int level = 0; level < 4; level++ )
-        if( source_of(a, zone.x >> 3, zone.z >> 3, level) !=
-            source_of(b, zone.x >> 3, zone.z >> 3, level) )
+        if( find_source_zone(a, zone.x >> 3, zone.z >> 3, level) !=
+            find_source_zone(b, zone.x >> 3, zone.z >> 3, level) )
             return false;
     return true;
 }
@@ -57,7 +57,7 @@ same_piece(
 /* ---- answers ---- */
 
 static struct GameWorldView*
-view_of(
+find_view(
     struct GameWorld const* w,
     int view)
 {
@@ -68,23 +68,23 @@ view_of(
 }
 
 struct WorldAsk const*
-GameWorld_RequestedMap(
+GameWorld_GetRequestedMap(
     struct GameWorld const* w,
     int view)
 {
-    struct GameWorldView const* const v = view_of(w, view);
+    struct GameWorldView const* const v = find_view(w, view);
 
-    return v && v->wanted.kind != WORLD_BUILD_NONE ? &v->wanted : NULL;
+    return v && v->requested_map.kind != WORLD_BUILD_NONE ? &v->requested_map : NULL;
 }
 
 struct WorldAsk const*
-GameWorld_MapInUse(
+GameWorld_GetCurrentMap(
     struct GameWorld const* w,
     int view)
 {
-    struct GameWorldView const* const v = view_of(w, view);
+    struct GameWorldView const* const v = find_view(w, view);
 
-    return v && v->in_use.kind != WORLD_BUILD_NONE ? &v->in_use : NULL;
+    return v && v->current_map.kind != WORLD_BUILD_NONE ? &v->current_map : NULL;
 }
 
 bool
@@ -92,34 +92,34 @@ GameWorld_HasMap(
     struct GameWorld const* w,
     int view)
 {
-    return GameWorld_MapInUse(w, view) != NULL;
+    return GameWorld_GetCurrentMap(w, view) != NULL;
 }
 
 int32_t
-GameWorld_InstanceZone(
+GameWorld_FindInstanceSource(
     struct GameWorld const* w,
     int view,
     int zone_x,
     int zone_z,
     int level)
 {
-    struct WorldAsk const* const map = GameWorld_MapInUse(w, view);
+    struct WorldAsk const* const map = GameWorld_GetCurrentMap(w, view);
     int32_t source;
 
     if( !map || map->kind != WORLD_BUILD_INSTANCE || level < 0 || level >= 4 )
         return 0;
-    source = source_of(map, zone_x, zone_z, level);
+    source = find_source_zone(map, zone_x, zone_z, level);
     return source > 0 ? source : 0;
 }
 
 void
-GameWorld_ServerBase(
+GameWorld_GetServerBase(
     struct GameWorld const* w,
     int view,
     int* out_x,
     int* out_z)
 {
-    struct WorldAsk const* const wanted = GameWorld_RequestedMap(w, view);
+    struct WorldAsk const* const wanted = GameWorld_GetRequestedMap(w, view);
     struct World const* const world = w->views.views[view].world;
 
     *out_x = wanted ? WorldAsk_Window(wanted).base_x * 8 : world->_base_tile_x;
@@ -136,14 +136,14 @@ GameWorld_FillSceneFrame(
     int x;
     int z;
 
-    GameWorld_ServerBase(w, view, &x, &z);
+    GameWorld_GetServerBase(w, view, &x, &z);
     RS_SceneFrame_Set(
         out,
         x,
         z,
         world->_base_tile_x,
         world->_base_tile_z,
-        GameWorld_RequestedMap(w, view) && GameWorld_HasMap(w, view));
+        GameWorld_GetRequestedMap(w, view) && GameWorld_HasMap(w, view));
 }
 
 int
@@ -185,7 +185,7 @@ GameWorld_GetNpcInfoOrigin(
     GameWorld_FillSceneFrame(w, view, &frame);
     *x = TILE_WITHOUT_PLAYER;
     *z = TILE_WITHOUT_PLAYER;
-    *level = view != WORLDVIEW_ROOT ? GameWorld_DeckLevel(w, view)
+    *level = view != WORLDVIEW_ROOT ? GameWorld_GetDeckLevel(w, view)
              : me                   ? me->grid_position.level
                                     : 0;
     if( view == WORLDVIEW_ROOT && aboard != WORLDVIEW_ROOT )
@@ -210,17 +210,17 @@ GameWorld_GetNpcInfoOrigin(
 /* ---- packets ---- */
 
 bool
-GameWorld_Contains(
+GameWorld_CanApplyZonePacket(
     struct GameWorld const* w,
     struct GameWorldZone zone)
 {
-    struct GameWorldView const* const v = view_of(w, zone.view);
+    struct GameWorldView const* const v = find_view(w, zone.view);
 
-    if( !v || v->in_use.kind == WORLD_BUILD_NONE || !has_zone(&v->in_use, zone) )
+    if( !v || v->current_map.kind == WORLD_BUILD_NONE || !contains_zone(&v->current_map, zone) )
         return false;
-    if( v->wanted.kind == WORLD_BUILD_NONE )
+    if( v->requested_map.kind == WORLD_BUILD_NONE )
         return true;
-    return same_piece(&v->in_use, &v->wanted, zone);
+    return is_same_zone_in_both(&v->current_map, &v->requested_map, zone);
 }
 
 /* ---- wanted ---- */
@@ -229,7 +229,7 @@ GameWorld_Contains(
  * forgotten it: were it carried on, it would be there still if the player comes back before this
  * map is in. */
 static void
-forget_outside(
+remove_items_outside(
     struct GameWorld* w,
     struct GameWorldView* v,
     int view)
@@ -248,7 +248,7 @@ forget_outside(
                                           0 };
 
         next = World_EntityPoolNext(items, i);
-        if( !has_zone(&v->wanted, at) )
+        if( !contains_zone(&v->requested_map, at) )
             World_ObjStackDel(world, i);
     }
     for( int i = 0; i < world->loc_change_count; i++ )
@@ -258,17 +258,17 @@ forget_outside(
             view, world->_base_tile_x + change.x, world->_base_tile_z + change.z, 0
         };
 
-        if( has_zone(&v->wanted, at) )
+        if( contains_zone(&v->requested_map, at) )
             world->loc_changes[count++] = change;
     }
     world->loc_change_count = count;
-    GameWorld_DropTimedLocs(w, view);
+    GameWorld_ClearHiddenLocs(w, view);
 }
 
 /* A map of nothing, where the wanted one is to be. Time goes on in it: who stands there moves and
  * fights. Whoever stood in one like it before moves with it. */
 static void
-empty_map(
+install_empty_map(
     struct GameWorld* w,
     struct WorldAsk const* ask)
 {
@@ -276,8 +276,8 @@ empty_map(
     int const old_x = world->_base_tile_x;
     int const old_z = world->_base_tile_z;
 
-    GameWorld_EventsRead(w, world);
-    GameWorld_EndLocLooks(w, world);
+    GameWorld_ClearEvents(w, world);
+    GameWorld_DropLocModels(w, world);
     World_ResetScene(world, ask->zone_x, ask->zone_z, ask->scene_size);
     World_SetLoadComplete(world, true);
     if( ask->view != WORLDVIEW_ROOT )
@@ -288,17 +288,17 @@ empty_map(
 
 /* The deck is at its place from now on: who has a tile of it stands on it. */
 static void
-deck_wanted(
+place_deck_view(
     struct GameWorld* w,
     struct GameWorldView* v)
 {
-    struct Worldview* const row = &w->views.views[v->wanted.view];
-    struct WorldStreamWindow const at = WorldAsk_Window(&v->wanted);
+    struct Worldview* const row = &w->views.views[v->requested_map.view];
+    struct WorldStreamWindow const at = WorldAsk_Window(&v->requested_map);
 
     row->base_x = at.base_x * 8;
     row->base_z = at.base_z * 8;
     if( row->world->_base_tile_x != row->base_x || row->world->_base_tile_z != row->base_z )
-        WorldAsk_Clear(&v->in_use);
+        WorldAsk_Clear(&v->current_map);
 }
 
 void
@@ -307,30 +307,30 @@ GameWorld_RequestMap(
     struct WorldAsk* ask)
 {
     int const view = ask->view;
-    struct GameWorldView* v = view_of(w, view);
+    struct GameWorldView* v = find_view(w, view);
 
     if( !v )
     {
         v = w->view[view] = ToriMem_Calloc(ToriMem_Scene(), 1, sizeof(*v));
         assert(v);
     }
-    if( v->wanted.kind == WORLD_BUILD_NONE )
-        v->wanted_since = w->cycle;
-    WorldAsk_Clear(&v->wanted);
-    WorldAsk_Move(&v->wanted, ask);
+    if( v->requested_map.kind == WORLD_BUILD_NONE )
+        v->requested_cycle = w->cycle;
+    WorldAsk_Clear(&v->requested_map);
+    WorldAsk_Move(&v->requested_map, ask);
     if( view != WORLDVIEW_ROOT )
-        deck_wanted(w, v);
-    forget_outside(w, v, view);
-    if( v->in_use.kind == WORLD_BUILD_NONE )
-        empty_map(w, &v->wanted);
+        place_deck_view(w, v);
+    remove_items_outside(w, v, view);
+    if( v->current_map.kind == WORLD_BUILD_NONE )
+        install_empty_map(w, &v->requested_map);
     if( view != WORLDVIEW_ROOT )
     {
         GameWorld_AssignActorsToDecks(w);
         return;
     }
     /* v3's rules for movers judge the edge of the map by the one that the server speaks of. */
-    w->root->window_dx = WorldAsk_Window(&v->wanted).base_x * 8 - w->root->_base_tile_x;
-    w->root->window_dz = WorldAsk_Window(&v->wanted).base_z * 8 - w->root->_base_tile_z;
+    w->root->window_dx = WorldAsk_Window(&v->requested_map).base_x * 8 - w->root->_base_tile_x;
+    w->root->window_dz = WorldAsk_Window(&v->requested_map).base_z * 8 - w->root->_base_tile_z;
     w->root->window_open = 1;
     w->root->window_effect_mark = w->root->effect_serial;
 }
@@ -338,7 +338,7 @@ GameWorld_RequestMap(
 /* ---- installed ---- */
 
 static void
-number_locs(
+assign_loc_ids(
     struct GameWorld* w,
     struct World* world)
 {
@@ -346,13 +346,14 @@ number_locs(
 
     for( int i = World_EntityPoolHead(locs); i != WORLD_ENTITY_NIL;
          i = World_EntityPoolNext(locs, i) )
-        ((struct WorldEntity_Scenery*)World_EntityPoolAt(locs, i))->element_id = GameWorld_NewId(w);
+        ((struct WorldEntity_Scenery*)World_EntityPoolAt(locs, i))->element_id =
+            GameWorld_NewEntityId(w);
 }
 
 /* Who was parked stands on his tile now. v3 puts him there as if he had been set down this moment,
  * which ends what he does; but the server did that earlier, and he has begun something since. */
 static void
-place_parked(struct World* root)
+place_waiting_actors(struct World* root)
 {
     struct Doing
     {
@@ -389,7 +390,7 @@ place_parked(struct World* root)
 }
 
 static void
-move_everybody(
+shift_entities(
     struct GameWorld* w,
     int dx,
     int dz)
@@ -397,7 +398,7 @@ move_everybody(
     struct World* const root = w->root;
 
     World_ShiftEntities(root, dx, dz);
-    place_parked(root);
+    place_waiting_actors(root);
     (void)World_ShiftEffectsSince(root, dx, dz, root->window_effect_mark);
     root->window_dx = 0;
     root->window_dz = 0;
@@ -412,51 +413,51 @@ GameWorld_InstallMap(
     struct RS_LocChange* multilocs,
     int multiloc_count)
 {
-    struct GameWorldView* const v = view_of(w, view);
+    struct GameWorldView* const v = find_view(w, view);
     struct World* const world = w->views.views[view].world;
     int const dx = made->_base_tile_x - world->_base_tile_x;
     int const dz = made->_base_tile_z - world->_base_tile_z;
 
     assert(v);
-    assert(v->wanted.kind != WORLD_BUILD_NONE);
-    assert(WorldAsk_Window(&v->wanted).base_x * 8 == made->_base_tile_x);
-    assert(WorldAsk_Window(&v->wanted).base_z * 8 == made->_base_tile_z);
-    GameWorld_EventsRead(w, world);
-    GameWorld_EndLocLooks(w, world);
-    number_locs(w, made);
+    assert(v->requested_map.kind != WORLD_BUILD_NONE);
+    assert(WorldAsk_Window(&v->requested_map).base_x * 8 == made->_base_tile_x);
+    assert(WorldAsk_Window(&v->requested_map).base_z * 8 == made->_base_tile_z);
+    GameWorld_ClearEvents(w, world);
+    GameWorld_DropLocModels(w, world);
+    assign_loc_ids(w, made);
     World_SwapScene(world, made);
-    for( int i = 0; w->rules.route_window > 0 && i < COLLISION_LEVELS; i++ )
-        collision_map_set_route_window(world->collision_maps[i], w->rules.route_window);
+    for( int i = 0; w->rules.route_search_size > 0 && i < COLLISION_LEVELS; i++ )
+        collision_map_set_route_window(world->collision_maps[i], w->rules.route_search_size);
     if( view == WORLDVIEW_ROOT )
-        move_everybody(w, dx, dz);
-    WorldAsk_Clear(&v->in_use);
-    WorldAsk_Move(&v->in_use, &v->wanted);
+        shift_entities(w, dx, dz);
+    WorldAsk_Clear(&v->current_map);
+    WorldAsk_Move(&v->current_map, &v->requested_map);
     ToriMem_Free(ToriMem_Scene(), v->multilocs);
     v->multilocs = multilocs;
     v->multiloc_count = multiloc_count;
-    v->standing = ToriMem_Alloc(
-        ToriMem_Scene(), ((size_t)world->loc_change_count + 1) * sizeof(*v->standing));
-    assert(v->standing);
-    v->standing_count =
-        World_LocChangesTakeStanding(world, v->standing, world->loc_change_count + 1);
+    v->carried_changes = ToriMem_Alloc(
+        ToriMem_Scene(), ((size_t)world->loc_change_count + 1) * sizeof(*v->carried_changes));
+    assert(v->carried_changes);
+    v->carried_change_count =
+        World_LocChangesTakeStanding(world, v->carried_changes, world->loc_change_count + 1);
 }
 
 bool
-GameWorld_NextStandingLoc(
+GameWorld_TakeCarriedLocChange(
     struct GameWorld* w,
     int view,
     struct RS_LocChange* out)
 {
-    struct GameWorldView* const v = view_of(w, view);
+    struct GameWorldView* const v = find_view(w, view);
     struct World_LocChange const* s;
 
-    if( v->standing_count == 0 )
+    if( v->carried_change_count == 0 )
     {
-        ToriMem_Free(ToriMem_Scene(), v->standing);
-        v->standing = NULL;
+        ToriMem_Free(ToriMem_Scene(), v->carried_changes);
+        v->carried_changes = NULL;
         return false;
     }
-    s = &v->standing[--v->standing_count];
+    s = &v->carried_changes[--v->carried_change_count];
     RS_LocChange_Fill(
         out, s->x, s->z, s->level, s->new_type, s->new_shape, s->new_angle, s->op_flags, s->ops);
     return true;

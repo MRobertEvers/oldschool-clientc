@@ -19,25 +19,27 @@ struct ToriRS_FeatureTable;
 struct CacheLimits
 RevisionRules_CacheLimits(struct RevConfigProfile const* profile); /* [memory] */
 struct GameWorldRules
-RevisionRules_World(struct ToriRS_FeatureTable const* features);
+RevisionRules_MakeWorldRules(struct ToriRS_FeatureTable const* features);
 /* The manifest's. Its strings are the revision's. `protocol`: as GameCore_FindProtocolTable. */
 struct SessionServer
-RevisionRules_Server(
+RevisionRules_MakeSessionServer(
     struct Revision const* r,
     struct GameProtoRevTable const* protocol);
 
 /* What may stand before a line in 2004, and how the words over his head are shown then. The number
  * of each is its place, from 1 on. And behind which letters a sentence begins. */
-struct OldChatRules
+struct ChatRules2004
 {
-    char const* words[5];
-    enum OverlayEffect shown[5];
+    char const* prefixes[5];
+    enum OverlayEffect effects[5];
     int count;
     char const* sentence_ends;
     int first_moderator_rank; /* 225 shows the lines of rank 1 like anybody's */
     enum WordFilterRevision word_filter;
 };
-struct OldChatRules const*
-RevisionRules_OldChat(int revision);
+
+/* Text effects of public chat: two in revisions 225 to 254, five in 289 and 377. */
+struct ChatRules2004 const*
+RevisionRules_GetChatRules2004(int revision);
 
 #endif

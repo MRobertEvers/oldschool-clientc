@@ -27,7 +27,7 @@ struct NoteRecord
     {
         struct WorldEntity_NPC npc;
         struct WorldMoverLabels labels;
-    }* copy;
+    }* npc_copy;
 };
 
 struct Actors
@@ -36,11 +36,11 @@ struct Actors
     struct ActorsRules rules;
     struct RsprotInfoOp const* ops;
     int op_count;
-    bool npcs;
+    bool is_npc_info;
     int view;
-    struct AnsweredQuestion* facts;
-    int fact_count;
-    int fact_cap;
+    struct AnsweredQuestion* questions;
+    int question_count;
+    int question_capacity;
     int next_question;
     struct NoteRecord* notes;
     int note_count;
@@ -58,18 +58,18 @@ Actors_New(void)
 }
 
 static void
-drop_note(struct NoteRecord* k)
+free_note(struct NoteRecord* k)
 {
     ToriMem_Free(ToriMem_Session(), k->strings);
-    ToriMem_Free(ToriMem_Session(), k->copy);
+    ToriMem_Free(ToriMem_Session(), k->npc_copy);
     *k = (struct NoteRecord){ 0 };
 }
 
 static void
-drop_notes(struct Actors* a)
+free_notes(struct Actors* a)
 {
     for( int i = 0; i < a->note_count; i++ )
-        drop_note(&a->notes[i]);
+        free_note(&a->notes[i]);
     a->note_count = 0;
     a->next_note = 0;
 }
@@ -79,61 +79,61 @@ Actors_Free(struct Actors* a)
 {
     if( !a )
         return;
-    drop_notes(a);
+    free_notes(a);
     ToriMem_Free(ToriMem_Session(), a->notes);
-    ToriMem_Free(ToriMem_Session(), a->facts);
+    ToriMem_Free(ToriMem_Session(), a->questions);
     ToriMem_Free(ToriMem_Session(), a);
 }
 
 /* ---- what must be known before ---- */
 
 static struct AnsweredQuestion*
-find_fact(
+find_question(
     struct Actors* a,
     enum ActorQuestionKind kind,
     int type,
     int outer)
 {
-    for( int i = 0; i < a->fact_count; i++ )
+    for( int i = 0; i < a->question_count; i++ )
     {
-        struct ActorQuestion const* const q = &a->facts[i].question;
+        struct ActorQuestion const* const q = &a->questions[i].question;
 
         if( q->kind == kind && q->type == type && q->outer == outer )
-            return &a->facts[i];
+            return &a->questions[i];
     }
     return NULL;
 }
 
 static void
-ask(
+add_question(
     struct Actors* a,
     enum ActorQuestionKind kind,
     int type,
     int outer)
 {
-    if( find_fact(a, kind, type, outer) )
+    if( find_question(a, kind, type, outer) )
         return;
-    if( a->fact_count == a->fact_cap )
+    if( a->question_count == a->question_capacity )
     {
-        a->fact_cap = a->fact_cap ? a->fact_cap * 2 : 32;
-        a->facts =
-            ToriMem_Realloc(ToriMem_Session(), a->facts, (size_t)a->fact_cap * sizeof(*a->facts));
-        assert(a->facts);
+        a->question_capacity = a->question_capacity ? a->question_capacity * 2 : 32;
+        a->questions = ToriMem_Realloc(
+            ToriMem_Session(), a->questions, (size_t)a->question_capacity * sizeof(*a->questions));
+        assert(a->questions);
     }
-    a->facts[a->fact_count++] = (struct AnsweredQuestion){
+    a->questions[a->question_count++] = (struct AnsweredQuestion){
         .question = { kind, type, outer }
     };
 }
 
 /* How he walks goes back to his type's: whichever of them that is. */
 static void
-ask_about_all_npcs(struct Actors* a)
+add_questions_for_all_npcs(struct Actors* a)
 {
     struct WorldEntity_NPC const* npc;
 
     for( int at = -1; (npc = GameWorld_NextNpc(a->world, &at)); )
         if( npc->npc_id >= 0 )
-            ask(a, ASK_NPC, npc->npc_id, npc->base_npc_id);
+            add_question(a, ASK_NPC, npc->npc_id, npc->base_npc_id);
 }
 
 static void
@@ -152,34 +152,34 @@ begin_packet(
     assert(rules->rev);
     assert(rules->friends);
     assert(a->next_note == a->note_count); /* somebody has not read what the last packet did */
-    drop_notes(a);
+    free_notes(a);
     a->world = w;
     a->rules = *rules;
     a->ops = ops;
     a->op_count = count;
-    a->fact_count = 0;
+    a->question_count = 0;
     a->next_question = 0;
     for( int i = 0; i < count; i++ )
     {
         struct RsprotInfoOp const* const op = &ops[i];
 
         if( op->kind == RSPROT_OP_NPCTYPE )
-            ask(a, ASK_SHOWN_NPC, (int)op->value, -1);
+            add_question(a, ASK_SHOWN_NPC, (int)op->value, -1);
         else if( op->kind == RSPROT_OP_CHANGE_TYPE )
-            ask(a, ASK_SHOWN_NPC, op->change_type.npc_type, -1);
+            add_question(a, ASK_SHOWN_NPC, op->change_type.npc_type, -1);
         else if( op->kind == RSPROT_OP_BAS_CHANGE && !all )
         {
             all = true;
-            ask_about_all_npcs(a);
+            add_questions_for_all_npcs(a);
         }
         else if( op->kind == RSPROT_OP_HEADBAR && !op->headbar.remove )
-            ask(a, ASK_HEALTH_BAR, op->headbar.type, -1);
+            add_question(a, ASK_HEALTH_BAR, op->headbar.type, -1);
         else if( op->kind == RSPROT_OP_DAMAGE || op->kind == RSPROT_OP_DAMAGE2 )
         {
             if( op->damage.damage_type >= 0 )
-                ask(a, ASK_HITSPLAT, op->damage.damage_type, -1);
+                add_question(a, ASK_HITSPLAT, op->damage.damage_type, -1);
             if( op->damage.soaked && op->damage.soak_type >= 0 )
-                ask(a, ASK_HITSPLAT, op->damage.soak_type, -1);
+                add_question(a, ASK_HITSPLAT, op->damage.soak_type, -1);
         }
     }
 }
@@ -193,7 +193,7 @@ Actors_BeginPlayers(
     int count)
 {
     begin_packet(a, w, rules, ops, count);
-    a->npcs = false;
+    a->is_npc_info = false;
     a->view = WORLDVIEW_ROOT;
 }
 
@@ -207,7 +207,7 @@ Actors_BeginNpcs(
     int count)
 {
     begin_packet(a, w, rules, ops, count);
-    a->npcs = true;
+    a->is_npc_info = true;
     a->view = view;
 }
 
@@ -217,37 +217,37 @@ Actors_NextQuestion(
     struct ActorQuestion* out)
 {
     assert(a);
-    if( a->next_question == a->fact_count )
+    if( a->next_question == a->question_count )
         return false;
-    *out = a->facts[a->next_question].question;
+    *out = a->questions[a->next_question].question;
     return true;
 }
 
 void
-Actors_Answer(
+Actors_SetAnswer(
     struct Actors* a,
     struct ActorAnswer const* answer)
 {
-    struct AnsweredQuestion* const f = &a->facts[a->next_question];
+    struct AnsweredQuestion* const f = &a->questions[a->next_question];
     int const outer = f->question.type;
 
     assert(answer);
-    assert(a->next_question < a->fact_count);
+    assert(a->next_question < a->question_count);
     a->next_question++;
     f->answer = *answer;
     /* One who is not to be seen is what the server calls him. */
     if( f->question.kind == ASK_SHOWN_NPC )
-        ask(a, ASK_NPC, answer->shown >= 0 ? answer->shown : outer, outer);
+        add_question(a, ASK_NPC, answer->shown >= 0 ? answer->shown : outer, outer);
 }
 
 static struct ActorAnswer const*
-answer_of(
+get_answer(
     struct Actors* a,
     enum ActorQuestionKind kind,
     int type,
     int outer)
 {
-    struct AnsweredQuestion const* const f = find_fact(a, kind, type, outer);
+    struct AnsweredQuestion const* const f = find_question(a, kind, type, outer);
 
     assert(f);
     return &f->answer;
@@ -314,12 +314,12 @@ copy_note_npc(
     struct NoteRecord* k,
     struct WorldEntity_NPC const* npc)
 {
-    k->copy = ToriMem_Alloc(ToriMem_Session(), sizeof(*k->copy));
-    assert(k->copy);
-    k->copy->npc = *npc;
-    k->copy->labels = *npc->labels;
-    k->copy->npc.labels = &k->copy->labels;
-    k->note.npc = &k->copy->npc;
+    k->npc_copy = ToriMem_Alloc(ToriMem_Session(), sizeof(*k->npc_copy));
+    assert(k->npc_copy);
+    k->npc_copy->npc = *npc;
+    k->npc_copy->labels = *npc->labels;
+    k->npc_copy->npc.labels = &k->npc_copy->labels;
+    k->note.npc = &k->npc_copy->npc;
 }
 
 bool
@@ -329,7 +329,7 @@ Actors_NextNote(
 {
     assert(a);
     if( a->next_note > 0 && a->next_note <= a->note_count )
-        drop_note(&a->notes[a->next_note - 1]);
+        free_note(&a->notes[a->next_note - 1]);
     if( a->next_note == a->note_count )
         return false;
     *out = a->notes[a->next_note++].note;
@@ -343,7 +343,7 @@ get_shown_npc(
     void* a,
     int type)
 {
-    return answer_of(a, ASK_SHOWN_NPC, type, -1)->shown;
+    return get_answer(a, ASK_SHOWN_NPC, type, -1)->shown;
 }
 
 static int
@@ -355,7 +355,7 @@ get_npc_type(
 {
     if( type < 0 )
         return 0;
-    *out = answer_of(a, ASK_NPC, type, outer)->npc;
+    *out = get_answer(a, ASK_NPC, type, outer)->npc;
     return 1;
 }
 
@@ -366,7 +366,7 @@ get_hitsplat_timing(
     int* duration,
     int* policy)
 {
-    struct ActorAnswer const* const known = answer_of(a, ASK_HITSPLAT, type, -1);
+    struct ActorAnswer const* const known = get_answer(a, ASK_HITSPLAT, type, -1);
 
     *duration = known->duration;
     *policy = known->policy;
@@ -377,7 +377,7 @@ get_health_bar_linger(
     void* a,
     int type)
 {
-    return answer_of(a, ASK_HEALTH_BAR, type, -1)->duration;
+    return get_answer(a, ASK_HEALTH_BAR, type, -1)->duration;
 }
 
 static int
@@ -442,7 +442,7 @@ create_npc(
     struct Actors* const a = c;
     /* No type at all (-1) is one of defaults: what the server says of it later must have a
      * place. */
-    struct RS_EntityNpcType const* const facts = &answer_of(a, ASK_NPC, type, outer)->npc;
+    struct RS_EntityNpcType const* const facts = &get_answer(a, ASK_NPC, type, outer)->npc;
     int const at = GameWorld_AddNpc(a->world, type, outer, x, z, level, facts->size, &facts->idle);
 
     RS_EntityApply_NpcSpawned(a->world->root, at, facts);
@@ -462,7 +462,7 @@ change_npc_type(
 
     if( type >= 0 )
         RS_EntityApply_NpcRetyped(
-            a->world->root, at, type, &answer_of(a, ASK_NPC, type, outer)->npc);
+            a->world->root, at, type, &get_answer(a, ASK_NPC, type, outer)->npc);
     copy_note_npc(add_note(a, NPC_TYPE_CHANGED, npc->server_slot), npc);
 }
 
@@ -550,16 +550,16 @@ record_npc_override_changes(struct Actors* a)
 }
 
 void
-Actors_Apply(struct Actors* a)
+Actors_ApplyPacket(struct Actors* a)
 {
     struct RS_EntityApplyHost const host = make_apply_host(a);
     struct RS_EntityApplyIn in = {
         .world = a->world->root, .esync = &a->world->sync, .rev = a->rules.rev, .host = &host
     };
 
-    assert(a->next_question == a->fact_count);
+    assert(a->next_question == a->question_count);
     GameWorld_FillSceneFrame(a->world, WORLDVIEW_ROOT, &in.frame);
-    if( a->npcs )
+    if( a->is_npc_info )
     {
         RS_EntityApply_NpcInfo(&in, a->view, a->ops, a->op_count);
         record_npc_override_changes(a);

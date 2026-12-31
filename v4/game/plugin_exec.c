@@ -16,7 +16,7 @@
 #include "game/rs_cs2_host.h"
 #include "game/rs_game_events.h"
 #include "game/sound_changes.h"
-#include "interface/names.h"
+#include "interface/component_roles.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/rev/revpacket.h"
@@ -44,7 +44,7 @@ _Static_assert(
 /* ---- the client ---- */
 
 static int
-screen(void* user)
+get_screen(void* user)
 {
     struct GameCore const* const core = user;
 
@@ -66,7 +66,7 @@ frame_ms(void* user)
 {
     struct GameCore const* const core = user;
 
-    return core->config.frame_locked ? core->steps * 20u : core->timing.began_us / 1000u;
+    return core->config.frame_locked ? core->step_count * 20u : core->timing.began_us / 1000u;
 }
 
 static uint64_t
@@ -85,7 +85,7 @@ memory_bytes(
 }
 
 static int
-named(
+find_named_id(
     struct GameCore const* core,
     char const* kind,
     char const* name)
@@ -99,7 +99,7 @@ cache_id(
     char const* kind,
     char const* name)
 {
-    return named(core, kind, name);
+    return find_named_id(core, kind, name);
 }
 
 static bool
@@ -146,41 +146,41 @@ script_with_callback(
     char const* name)
 {
     return strcmp(name, "groundItemCaption") == 0 &&
-                   named(core, "script", "ground_items_overlay") > 0
-               ? named(core, "script", "ground_items_caption")
+                   find_named_id(core, "script", "ground_items_overlay") > 0
+               ? find_named_id(core, "script", "ground_items_caption")
                : -1;
 }
 
 static int
-capability(
+has_capability(
     void* user,
     char const* name)
 {
     struct GameCore* const core = user;
 
     if( strncmp(name, "varbit:", 7) == 0 )
-        return named(core, "varbit", name + 7) >= 0;
+        return find_named_id(core, "varbit", name + 7) >= 0;
     if( strncmp(name, "varp:", 5) == 0 )
-        return named(core, "varp", name + 5) >= 0;
+        return find_named_id(core, "varp", name + 5) >= 0;
     if( strncmp(name, "script_callback:", 16) == 0 )
         return script_with_callback(core, name + 16) > 0;
     if( strcmp(name, "highlight_groups") == 0 )
-        return named(core, "script", "highlight_hover_tile") >= 0;
+        return find_named_id(core, "script", "highlight_hover_tile") >= 0;
     if( strcmp(name, "native_layout") == 0 )
-        return named(core, "iface", "toplevel_fixed") >= 0 &&
-               named(core, "iface", "settings_side") >= 0;
+        return find_named_id(core, "iface", "toplevel_fixed") >= 0 &&
+               find_named_id(core, "iface", "settings_side") >= 0;
     if( strcmp(name, "native_orbs") == 0 )
-        return Interface_FindPart(core->interface, "orb_run") >= 0;
+        return Interface_FindRegion(core->interface, "orb_run") >= 0;
     if( strcmp(name, "tab_select") == 0 )
-        return named(core, "script", "sidebar_switch") > 0;
+        return find_named_id(core, "script", "sidebar_switch") > 0;
     if( strcmp(name, "server_tick.fenced") == 0 )
         return has_packet(core, PKT_NAME_SERVER_TICK_END);
     if( strcmp(name, "if_settab") == 0 )
         return has_packet(core, PKT_NAME_IF_SETTAB);
     if( strcmp(name, "touch") == 0 )
-        return core->features.fingers;
+        return core->features.has_touch;
     if( strcmp(name, "input.screen_keyboard") == 0 )
-        return core->features.screen_keyboard;
+        return core->features.has_screen_keyboard;
     /* What every cache and every machine of this client has. */
     return strcmp(name, "widgets.geometry") == 0 || strcmp(name, "scripts.callbacks") == 0 ||
            strcmp(name, "cs2_scripts") == 0 || strcmp(name, "server_tick") == 0 ||
@@ -188,7 +188,7 @@ capability(
 }
 
 static int
-lane(
+get_lane_info(
     void* user,
     struct ToriRS_LaneInfo* out)
 {
@@ -234,7 +234,7 @@ mouse_pos(
 
 /* The on-screen keyboard is to come up, whatever has the letters. */
 static void
-text_input(
+request_text_input(
     void* user,
     int on)
 {
@@ -244,7 +244,7 @@ text_input(
 /* ---- varps, varcs, stats, inventories ---- */
 
 static int
-varp(
+get_varp(
     void* user,
     int id)
 {
@@ -252,7 +252,7 @@ varp(
 }
 
 static int
-varbit(
+get_varbit(
     void* user,
     int id)
 {
@@ -287,7 +287,7 @@ set_varbit(
 }
 
 static struct VarCManager*
-varcs(struct GameCore* core)
+get_varcs(struct GameCore* core)
 {
     return core->cs2->varcs;
 }
@@ -297,7 +297,7 @@ varc_int(
     void* core,
     int id)
 {
-    return VarCManager_GetInt(varcs(core), id);
+    return VarCManager_GetInt(get_varcs(core), id);
 }
 
 static char const*
@@ -305,7 +305,7 @@ varc_str(
     void* core,
     int id)
 {
-    return VarCManager_GetString(varcs(core), id);
+    return VarCManager_GetString(get_varcs(core), id);
 }
 
 static void
@@ -314,7 +314,7 @@ set_varc_int(
     int id,
     int value)
 {
-    VarCManager_SetInt(varcs(core), id, value);
+    VarCManager_SetInt(get_varcs(core), id, value);
 }
 
 static void
@@ -323,11 +323,11 @@ set_varc_str(
     int id,
     char const* value)
 {
-    VarCManager_SetString(varcs(core), id, value);
+    VarCManager_SetString(get_varcs(core), id, value);
 }
 
 static int
-stat(
+get_stat(
     void* user,
     int skill,
     int* out_now,
@@ -384,7 +384,7 @@ run_energy(void* user)
 }
 
 static int
-weight(void* user)
+get_run_weight(void* user)
 {
     return ((struct GameCore*)user)->stats.run_weight;
 }
@@ -419,7 +419,7 @@ container_slot(
 }
 
 static int
-container_of(int inventory)
+get_container_id(int inventory)
 {
     return inventory == TORIRS_INVENTORY_BACKPACK ? INV_MANAGER_CONTAINER_BACKPACK
            : inventory == TORIRS_INVENTORY_WORN   ? INV_MANAGER_CONTAINER_WORN
@@ -435,7 +435,7 @@ inv_slot(
     int* out_obj,
     int* out_count)
 {
-    return container_slot(core, container_of(inventory), slot, out_obj, out_count);
+    return container_slot(core, get_container_id(inventory), slot, out_obj, out_count);
 }
 
 /* v3's: of one that the server has not sent, too. */
@@ -444,7 +444,7 @@ inv_size(
     void* user,
     int inventory)
 {
-    int const id = container_of(inventory);
+    int const id = get_container_id(inventory);
 
     return id == INV_MANAGER_CONTAINER_NONE ? 0
                                             : InvManager_Size(&((struct GameCore*)user)->invs, id);
@@ -544,7 +544,7 @@ copy_list(
 }
 
 static int
-now_as(
+resolve_transform(
     struct GameCore* core,
     int const* forms,
     int count,
@@ -564,7 +564,7 @@ obj_info(
     struct Configs* const configs = ((struct GameCore*)user)->configs;
     struct ToriRS_Objtype const* type;
 
-    if( obj < 0 || !Configs_Has(configs, RSCACHE_DAT2_CONFIG_KIND_OBJECT, obj) )
+    if( obj < 0 || !Configs_HasRecord(configs, RSCACHE_DAT2_CONFIG_KIND_OBJECT, obj) )
         return 0;
     type = Configs_Obj(configs, obj);
     *out = (struct ToriRS_ItemInfo){
@@ -591,7 +591,7 @@ npc_def(
     struct GameCore* const core = user;
     struct ToriRS_Npctype const* type;
 
-    if( id < 0 || !Configs_Has(core->configs, RSCACHE_DAT2_CONFIG_KIND_NPC, id) )
+    if( id < 0 || !Configs_HasRecord(core->configs, RSCACHE_DAT2_CONFIG_KIND_NPC, id) )
         return TORIRS_ASSET_MISSING;
     type = Configs_Npc(core->configs, id);
     out->id = id;
@@ -602,7 +602,7 @@ npc_def(
     out->combat_level = type->combat_level;
     out->transform_varbit = type->transform_varbit;
     out->transform_varp = type->transform_varp;
-    out->impostor = now_as(
+    out->impostor = resolve_transform(
         core,
         type->transforms,
         type->transform_count,
@@ -624,7 +624,7 @@ loc_def(
     struct GameCore* const core = user;
     struct ToriRS_Location const* type;
 
-    if( id < 0 || !Configs_Has(core->configs, RSCACHE_DAT2_CONFIG_KIND_LOCS, id) )
+    if( id < 0 || !Configs_HasRecord(core->configs, RSCACHE_DAT2_CONFIG_KIND_LOCS, id) )
         return TORIRS_ASSET_MISSING;
     type = Configs_Loc(core->configs, id);
     out->id = id;
@@ -635,7 +635,7 @@ loc_def(
     out->size_z = type->size_z;
     out->transform_varbit = type->transform_varbit;
     out->transform_varp = type->transform_varp;
-    out->impostor = now_as(
+    out->impostor = resolve_transform(
         core,
         type->transforms,
         type->transform_count,
@@ -656,7 +656,7 @@ seq_def(
     struct Configs* const configs = ((struct GameCore*)user)->configs;
     struct World_SeqInfo const* info;
 
-    if( id < 0 || !Configs_Has(configs, RSCACHE_DAT2_CONFIG_KIND_SEQUENCE, id) )
+    if( id < 0 || !Configs_HasRecord(configs, RSCACHE_DAT2_CONFIG_KIND_SEQUENCE, id) )
         return TORIRS_ASSET_MISSING;
     info = &Configs_Seq(configs, id)->info;
     if( info->frame_count <= 0 )
@@ -686,7 +686,7 @@ enum_def(
     struct ToriRS_EnumEntry* entries,
     int capacity)
 {
-    struct CfgStore const* const store = Configs_Store(((struct GameCore*)user)->configs);
+    struct CfgStore const* const store = Configs_RecordStore(((struct GameCore*)user)->configs);
     struct CfgStore_Enum const* e;
     int32_t* keys;
     int count;
@@ -740,7 +740,7 @@ chat_add(
 }
 
 static void
-notify(
+add_game_message(
     void* core,
     char const* text)
 {
@@ -748,7 +748,7 @@ notify(
 }
 
 static void
-sound(
+play_sound(
     void* core,
     int effect,
     int loops,
@@ -764,15 +764,15 @@ world_types(void* user)
 }
 
 static int
-tick(void* user)
+get_server_tick(void* user)
 {
-    return ((struct GameCore*)user)->server_ticks;
+    return ((struct GameCore*)user)->server_tick_count;
 }
 
 /* ---- scripts ---- */
 
 static int
-take_results(
+copy_script_results(
     struct CS2VM2_Thread* thread,
     struct ToriRS_ScriptResult* out)
 {
@@ -791,7 +791,7 @@ take_results(
     return TORIRS_CONTRACT_OK;
 }
 
-/* Not Scripts_Run: what it leaves on its stacks is the answer. Plugins are not told of what
+/* Not Scripts_RunPrepared: what it leaves on its stacks is the answer. Plugins are not told of what
  * happens in it, or one could be asked while it asks. */
 static int
 script_run(
@@ -822,7 +822,7 @@ script_run(
     GameCore_RefreshScriptInputs(core);
     host->script_running = host->script_callback_running = true;
     vm = CS2VM2_Acquire(host->vms);
-    CS2VM2_BindHost(vm, host, GameCore_HostExec);
+    CS2VM2_BindHost(vm, host, GameCore_HandleScriptRequest);
     thread = CS2VM2_ThreadMain(vm);
     CS2VM2_ThreadSetCanvas(thread, host->viewport_w, host->viewport_h);
     CS2VM2_ThreadSetWindowMode(thread, host->window_mode, host->default_window_mode);
@@ -836,12 +836,12 @@ script_run(
             (void)CS2VM2_SetIntCurrentFrameLocal(thread, --ints, args[count - 1 - i].int_value);
     CS2VM2_SetActiveAndDotComponentId(thread, -1);
     if( CS2VM2_ThreadRun(thread, &error) == CS2VM2_THREAD_DONE )
-        result = take_results(thread, out);
+        result = copy_script_results(thread, out);
     else
         TORIRS_ERR("plugins: script %d failed\n", id);
     CS2VM2_Release(vm);
     host->script_running = host->script_callback_running = false;
-    GameCore_FinishScript(core);
+    GameCore_RunScriptAftermath(core);
     return result;
 }
 
@@ -864,9 +864,9 @@ script_invalidate(
     struct GameCore* const core = user;
 
     if( strcmp(callback, "groundItemCaption") != 0 ||
-        named(core, "script", "ground_items_overlay") <= 0 )
+        find_named_id(core, "script", "ground_items_overlay") <= 0 )
         return false;
-    GameCore_TellScriptsAllItemsChanged(core);
+    GameCore_InvalidateGroundLabels(core);
     return true;
 }
 
@@ -895,31 +895,31 @@ PluginExec_Table(struct GameCore* core)
 {
     struct ToriRS_PluginEngine t = {
         .user = core,
-        .screen = screen,
+        .screen = get_screen,
         .world_cycle = world_cycle,
         .frame_ms = frame_ms,
         .frame_work_us = frame_work_us,
         .memory_bytes = memory_bytes,
-        .capability = capability,
+        .capability = has_capability,
         .cache_id = cache_id,
-        .lane = lane,
+        .lane = get_lane_info,
         .key_held = key_held,
         .mouse_pos = mouse_pos,
-        .text_input = text_input,
+        .text_input = request_text_input,
 
-        .varp = varp,
-        .varbit = varbit,
+        .varp = get_varp,
+        .varbit = get_varbit,
         .varp_values = varp_values,
         .set_varbit = set_varbit,
         .varc_int = varc_int,
         .varc_str = varc_str,
         .set_varc_int = set_varc_int,
         .set_varc_str = set_varc_str,
-        .stat = stat,
+        .stat = get_stat,
         .stat_xp = stat_xp,
         .skill_name = skill_name,
         .run_energy = run_energy,
-        .weight = weight,
+        .weight = get_run_weight,
         .container_size = container_size,
         .container_slot = container_slot,
         .inv_slot = inv_slot,
@@ -936,10 +936,10 @@ PluginExec_Table(struct GameCore* core)
         .enum_def = enum_def,
 
         .chat_add = chat_add,
-        .notify = notify,
-        .sound = sound,
+        .notify = add_game_message,
+        .sound = play_sound,
         .world_types = world_types,
-        .tick = tick,
+        .tick = get_server_tick,
         .script_run = script_run,
         .script_watch = script_watch,
         .script_invalidate = script_invalidate,
@@ -949,7 +949,7 @@ PluginExec_Table(struct GameCore* core)
 
     PluginExec_World(&t);
     PluginExec_Draw(&t);
-    PluginExec_Marked(&t);
+    PluginExec_Highlights(&t);
     PluginExec_Settings(&t);
     PluginExec_Objects(&t);
     PluginExec_Widgets(&t);

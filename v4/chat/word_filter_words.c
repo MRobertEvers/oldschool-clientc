@@ -1,6 +1,6 @@
 /* Finds the list's words, also when they are written with lookalikes, repeated letters, or
  * characters in between. */
-#include "chat/word_filter_own.h"
+#include "chat/word_filter_internal.h"
 
 #include <stddef.h>
 
@@ -47,7 +47,7 @@ WordFilter_MatchLetter(
         return 1;
     if( !lookalikes->single )
         return 0;
-    if( is_one_of(c, lookalikes->single) )
+    if( contains_character(c, lookalikes->single) )
         return 1;
     for( int i = 0; i < 4 && lookalikes->pairs[i]; i++ )
         if( lookalikes->pairs[i][0] == c && lookalikes->pairs[i][1] == next )

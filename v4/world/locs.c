@@ -2,7 +2,7 @@
 #include "engine/torirs_types.h"
 #include "mem/torirs_mem.h"
 #include "world/game_world.h"
-#include "world/world_own.h"
+#include "world/world_internal.h"
 
 #include <assert.h>
 #include <rscache.h>
@@ -10,7 +10,7 @@
 #include <string.h>
 
 static struct World*
-world_of(
+find_view_world(
     struct GameWorld* w,
     int view)
 {
@@ -25,7 +25,7 @@ world_of(
 /* As v3's builder does it (world_collision.u.c), so that what a change takes away is what was
  * there. */
 static void
-block(
+update_collision(
     struct GameWorld* w,
     struct World* world,
     struct RS_LocChange const* at,
@@ -61,7 +61,7 @@ block(
 
 /* The placement's own options, over its type's. */
 static void
-set_ops(
+set_menu_options(
     struct World* world,
     struct WorldEntity_Scenery* loc,
     struct RS_LocChange const* c)
@@ -84,7 +84,7 @@ set_ops(
  * which fills the place it is told, does not; and World_EntityPoolAlloc would have every loc of the
  * map listed anew. */
 static int
-free_place(struct World_EntityPool* locs)
+take_pool_slot(struct World_EntityPool* locs)
 {
     int const place = locs->free_head;
 
@@ -96,7 +96,7 @@ free_place(struct World_EntityPool* locs)
 
 /* Returns its place, and how many halves the loc has. */
 static int
-record(
+add_loc_to_world(
     struct GameWorld* w,
     struct World* world,
     struct RS_LocChange const* c,
@@ -117,8 +117,8 @@ record(
     World_SceneryInfoMemoInvalidate(world, c->loc_id);
     slot = World_SceneryRegister(
         world,
-        free_place(locs),
-        GameWorld_NewId(w),
+        take_pool_slot(locs),
+        GameWorld_NewEntityId(w),
         c->loc_id,
         c->x,
         c->z,
@@ -139,14 +139,14 @@ record(
                           c->shape == RSCACHE_LOC_SHAPE_WALL_DECOR_DIAGONAL_DOUBLE
                       ? 2
                       : 1;
-    set_ops(world, loc, c);
+    set_menu_options(world, loc, c);
     return slot;
 }
 
 /* ---- those that varps choose ---- */
 
 static void
-note_multiloc(
+track_multiloc(
     struct GameWorldView* v,
     struct RS_LocChange const* c,
     bool turns)
@@ -177,26 +177,26 @@ note_multiloc(
 
 /* A change there says what stands: it is not away any more. */
 static void
-forget_merge_at(
+remove_hidden_loc_at(
     struct GameWorld* w,
     int view,
     struct RS_LocChange const* c)
 {
-    struct World const* const world = world_of(w, view);
+    struct World const* const world = find_view_world(w, view);
 
-    for( int i = w->merge_count - 1; i >= 0; i-- )
+    for( int i = w->hidden_loc_count - 1; i >= 0; i-- )
     {
-        struct LocMerge const* const m = &w->merges[i];
+        struct HiddenLoc const* const m = &w->hidden_locs[i];
 
         if( m->at.view == view && m->at.x == world->_base_tile_x + c->x &&
             m->at.z == world->_base_tile_z + c->z && m->at.level == c->level &&
             World_LocShapeToLayer(m->shape) == World_LocShapeToLayer(c->shape) )
-            w->merges[i] = w->merges[--w->merge_count];
+            w->hidden_locs[i] = w->hidden_locs[--w->hidden_loc_count];
     }
 }
 
 struct WorldEntity_Scenery const*
-GameWorld_LocAt(
+GameWorld_FindLoc(
     struct GameWorld* w,
     int view,
     int x,
@@ -204,7 +204,7 @@ GameWorld_LocAt(
     int level,
     int shape)
 {
-    struct World* const world = world_of(w, view);
+    struct World* const world = find_view_world(w, view);
     int const slot = World_SceneryFindAt(world, x, z, level, shape);
 
     return slot >= 0 ? World_EntityPoolGet(&world->entities.scenery, slot) : NULL;
@@ -221,9 +221,9 @@ GameWorld_PlaceLoc(
     int until,
     struct PlacedLoc* out)
 {
-    struct World* const world = world_of(w, view);
+    struct World* const world = find_view_world(w, view);
     struct WorldEntity_Scenery const* const old =
-        GameWorld_LocAt(w, view, c->x, c->z, c->level, c->shape);
+        GameWorld_FindLoc(w, view, c->x, c->z, c->level, c->shape);
     int halves = 1;
     int slot;
 
@@ -231,7 +231,7 @@ GameWorld_PlaceLoc(
     assert(out);
     *out = (struct PlacedLoc){ 0 };
     if( until < 0 )
-        forget_merge_at(w, view, c);
+        remove_hidden_loc_at(w, view, c);
     World_LocChangePushOps(
         world,
         c->level,
@@ -254,73 +254,73 @@ GameWorld_PlaceLoc(
 
         was.shape = old->shape;
         was.angle = old->angle;
-        block(w, world, &was, old_type, false);
+        update_collision(w, world, &was, old_type, false);
     }
     while( (slot = World_SceneryFindAt(world, c->x, c->z, c->level, c->shape)) >= 0 )
     {
         struct WorldEntity_Scenery const* const loc =
             World_EntityPoolGet(&world->entities.scenery, slot);
 
-        assert(out->gone_count < LOCS_ON_A_TILE);
-        out->gone[out->gone_count].at = slot;
-        out->gone[out->gone_count].entity = loc->element_id;
-        out->gone[out->gone_count++].of_map = !loc->runtime_spawn;
+        assert(out->removed_count < LOCS_ON_A_TILE);
+        out->removed[out->removed_count].pool_index = slot;
+        out->removed[out->removed_count].entity = loc->element_id;
+        out->removed[out->removed_count++].is_original = !loc->runtime_spawn;
         World_SceneryRemove(world, slot);
     }
     if( type )
     {
         while( out->count < halves )
         {
-            out->at[out->count] = record(w, world, c, type, &halves);
+            out->pool_index[out->count] = add_loc_to_world(w, world, c, type, &halves);
             out->count++;
         }
-        block(w, world, c, type, true);
+        update_collision(w, world, c, type, true);
     }
-    note_multiloc(w->view[view], c, turns);
+    track_multiloc(w->view[view], c, turns);
 }
 
 /* ---- a zone as its map ---- */
 
 static void
-forget_merges_in(
+remove_hidden_locs_in(
     struct GameWorld* w,
     struct GameWorldZone zone,
     bool whole_view)
 {
     int count = 0;
 
-    for( int i = 0; i < w->merge_count; i++ )
+    for( int i = 0; i < w->hidden_loc_count; i++ )
     {
-        struct LocMerge const m = w->merges[i];
+        struct HiddenLoc const m = w->hidden_locs[i];
 
         if( m.at.view != zone.view ||
             (!whole_view && ((m.at.x & ~7) != zone.x || (m.at.z & ~7) != zone.z)) )
-            w->merges[count++] = m;
+            w->hidden_locs[count++] = m;
     }
-    w->merge_count = count;
+    w->hidden_loc_count = count;
 }
 
 void
-GameWorld_DropTimedLocs(
+GameWorld_ClearHiddenLocs(
     struct GameWorld* w,
     int view)
 {
-    forget_merges_in(w, (struct GameWorldZone){ .view = view }, true);
+    remove_hidden_locs_in(w, (struct GameWorldZone){ .view = view }, true);
 }
 
 int
-GameWorld_ResetZone(
+GameWorld_ListZoneResets(
     struct GameWorld* w,
     struct GameWorldZone zone,
     struct RS_LocChange out[RS_LOC_ZONE_KEYS])
 {
-    struct World* const world = world_of(w, zone.view);
+    struct World* const world = find_view_world(w, zone.view);
     int const x = zone.x - world->_base_tile_x;
     int const z = zone.z - world->_base_tile_z;
     int levels[8][8];
     int item;
 
-    forget_merges_in(w, zone, false);
+    remove_hidden_locs_in(w, zone, false);
     for( int dx = 0; dx < 8; dx++ )
         for( int dz = 0; dz < 8; dz++ )
         {
@@ -334,7 +334,7 @@ GameWorld_ResetZone(
 /* ---- away for a time ---- */
 
 void
-GameWorld_AddTimedLoc(
+GameWorld_HideLoc(
     struct GameWorld* w,
     int view,
     int x,
@@ -344,19 +344,21 @@ GameWorld_AddTimedLoc(
     int from,
     int until)
 {
-    struct World const* const world = world_of(w, view);
+    struct World const* const world = find_view_world(w, view);
 
-    forget_merge_at(
+    remove_hidden_loc_at(
         w, view, &(struct RS_LocChange){ .x = x, .z = z, .level = level, .shape = shape });
-    if( w->merge_count == w->merge_cap )
+    if( w->hidden_loc_count == w->hidden_loc_capacity )
     {
-        w->merge_cap = w->merge_cap ? w->merge_cap * 2 : 16;
-        w->merges =
-            ToriMem_Realloc(ToriMem_Scene(), w->merges, (size_t)w->merge_cap * sizeof(*w->merges));
-        assert(w->merges);
+        w->hidden_loc_capacity = w->hidden_loc_capacity ? w->hidden_loc_capacity * 2 : 16;
+        w->hidden_locs = ToriMem_Realloc(
+            ToriMem_Scene(),
+            w->hidden_locs,
+            (size_t)w->hidden_loc_capacity * sizeof(*w->hidden_locs));
+        assert(w->hidden_locs);
     }
     /* A cycle later than said, as in the real client. */
-    w->merges[w->merge_count++] = (struct LocMerge){
+    w->hidden_locs[w->hidden_loc_count++] = (struct HiddenLoc){
         .at = { view, world->_base_tile_x + x, world->_base_tile_z + z, level },
         .shape = shape,
         .hide_at = w->cycle + (uint64_t)from + 1,
@@ -366,7 +368,7 @@ GameWorld_AddTimedLoc(
 
 /* What stood there before the first change. */
 static void
-what_was(
+find_original_loc(
     struct World const* world,
     struct RS_LocChange* c)
 {
@@ -395,7 +397,7 @@ what_was(
 }
 
 bool
-GameWorld_NextExpiredLoc(
+GameWorld_TakeDueHiddenLoc(
     struct GameWorld* w,
     int* out_view,
     struct RS_LocChange* out,
@@ -403,10 +405,10 @@ GameWorld_NextExpiredLoc(
 {
     static char const none[5][32] = { { 0 } };
 
-    for( int i = 0; i < w->merge_count; i++ )
+    for( int i = 0; i < w->hidden_loc_count; i++ )
     {
-        struct LocMerge* const m = &w->merges[i];
-        struct World const* const world = world_of(w, m->at.view);
+        struct HiddenLoc* const m = &w->hidden_locs[i];
+        struct World const* const world = find_view_world(w, m->at.view);
 
         if( w->cycle < (m->hidden ? m->show_at : m->hide_at) )
             continue;
@@ -427,9 +429,9 @@ GameWorld_NextExpiredLoc(
             *out_until = (int)(m->show_at - w->cycle);
             return true;
         }
-        what_was(world, out);
+        find_original_loc(world, out);
         *out_until = -1;
-        *m = w->merges[--w->merge_count];
+        *m = w->hidden_locs[--w->hidden_loc_count];
         return true;
     }
     return false;
