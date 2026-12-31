@@ -7,9 +7,6 @@
 MISSING, and being built apart: a page that is loaded again comes back into its session
     ToriRS_Network_ArmResume ToriRS_Network_TakeResumeRefused RS_TitleSession_ArmResume RS_TitleSession_ResumeRefused
 
-MISSING, and being built apart: --renderer-check, which times the software renderers for ./launch perfcheck and for the button on Android
-    ToriPlatform_Soft3D_Check
-
 A manifest that states a light of its own. None does; the light of a revision is ToriDraw's, and what the types say of it is in recipes/
     ToriDraw_LightSetProfiles
 
@@ -91,6 +88,9 @@ sets a struct to zeros and nothing else. Here: GameCore_CreateInterface fills it
 
 v3's songs of 2004. Here: sound/song_2004.c, game/music_2004.c
     RS_Audio_SetMusicLevel RS_Audio_SetOldMusic RS_Audio_TitleSong
+
+--renderer-check, which times v3's three software renderers (the painter, the z-buffer, RuneScape's z-buffer) and saves the fastest as the player's. Here there is one, which draws with a depth buffer where the server says so (Picture.has_depth_test): there is nothing to choose
+    ToriPlatform_Soft3D_Check
 
 The login form for a browser's password manager. The page takes it with GameCore_TakeLoginForm, which knows that it has changed and compares nothing; the second is called in the browser alone, by platform/web/login_fields_web.c
     RS_Title_TakeCredentialForm PlatformWindow_SetCredentialForm
