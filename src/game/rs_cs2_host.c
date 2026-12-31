@@ -6374,6 +6374,24 @@ rs_cs2_grow_transmit_hooks(
     *cap = next;
 }
 
+/* The table's compaction moves every entry behind one that went. An entry's strings are 4 KB, and most
+ * have none: those are zeros in both (rs_cs2_acquire_*). */
+static void
+rs_cs2_move_transmit_hook(
+    struct RS_CS2TransmitHook* to,
+    struct RS_CS2TransmitHook const* from)
+{
+    size_t const strings = offsetof(struct RS_CS2TransmitHook, str_args);
+    size_t const after = strings + sizeof(from->str_args);
+
+    if( from->str_arg_count > 0 )
+        memcpy(to->str_args, from->str_args, sizeof(from->str_args));
+    else if( to->str_arg_count > 0 )
+        memset(to->str_args, 0, sizeof(to->str_args));
+    memcpy(to, from, strings);
+    memcpy((char*)to + after, (char const*)from + after, sizeof(*from) - after);
+}
+
 /* Acquire the inv-transmit hook slot for component_id. Re-registration for the
  * same component reuses its entry (the new script supersedes the old) while
  * preserving its dispatch state — a transmit script re-registering itself must not
@@ -6393,7 +6411,7 @@ rs_cs2_compact_inv_transmit_hooks(struct RS_CS2Host* host, struct UITree* tree)
         if( UITree_ResolveRef(tree, host->inv_transmit_hooks[i].ref) < 0 )
             continue;
         if( w != i )
-            host->inv_transmit_hooks[w] = host->inv_transmit_hooks[i];
+            rs_cs2_move_transmit_hook(&host->inv_transmit_hooks[w], &host->inv_transmit_hooks[i]);
         w++;
     }
     host->inv_transmit_hook_count = w;
@@ -6473,7 +6491,7 @@ rs_cs2_compact_var_transmit_hooks(struct RS_CS2Host* host, struct UITree* tree)
         if( UITree_ResolveRef(tree, host->var_transmit_hooks[i].ref) < 0 )
             continue;
         if( w != i )
-            host->var_transmit_hooks[w] = host->var_transmit_hooks[i];
+            rs_cs2_move_transmit_hook(&host->var_transmit_hooks[w], &host->var_transmit_hooks[i]);
         w++;
     }
     host->var_transmit_hook_count = w;
@@ -7029,7 +7047,7 @@ rs_cs2_compact_stat_transmit_hooks(struct RS_CS2Host* host, struct UITree* tree)
         if( UITree_ResolveRef(tree, host->stat_transmit_hooks[i].ref) < 0 )
             continue;
         if( w != i )
-            host->stat_transmit_hooks[w] = host->stat_transmit_hooks[i];
+            rs_cs2_move_transmit_hook(&host->stat_transmit_hooks[w], &host->stat_transmit_hooks[i]);
         w++;
     }
     host->stat_transmit_hook_count = w;
@@ -7299,7 +7317,7 @@ RS_CS2Host_ClearHooksForInterfaceGroup(
         if( idx < 0 || rs_cs2_component_in_interface_group(tree, idx, group_id) )
             continue;
         if( w != i )
-            host->inv_transmit_hooks[w] = host->inv_transmit_hooks[i];
+            rs_cs2_move_transmit_hook(&host->inv_transmit_hooks[w], &host->inv_transmit_hooks[i]);
         w++;
     }
     host->inv_transmit_hook_count = w;
@@ -7312,7 +7330,7 @@ RS_CS2Host_ClearHooksForInterfaceGroup(
         if( idx < 0 || rs_cs2_component_in_interface_group(tree, idx, group_id) )
             continue;
         if( w != i )
-            host->var_transmit_hooks[w] = host->var_transmit_hooks[i];
+            rs_cs2_move_transmit_hook(&host->var_transmit_hooks[w], &host->var_transmit_hooks[i]);
         w++;
     }
     host->var_transmit_hook_count = w;
@@ -7325,7 +7343,7 @@ RS_CS2Host_ClearHooksForInterfaceGroup(
         if( idx < 0 || rs_cs2_component_in_interface_group(tree, idx, group_id) )
             continue;
         if( w != i )
-            host->stat_transmit_hooks[w] = host->stat_transmit_hooks[i];
+            rs_cs2_move_transmit_hook(&host->stat_transmit_hooks[w], &host->stat_transmit_hooks[i]);
         w++;
     }
     host->stat_transmit_hook_count = w;
