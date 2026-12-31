@@ -224,8 +224,6 @@ GameCore_Free(struct GameCore* core)
     CacheReader_Free(core->cache_reader);
 
     GameCoreScheduler_Free(core->scheduler);
-    ToriMem_Free(ToriMem_Session(), core->sequence_items);
-    ToriMem_Free(ToriMem_Session(), core->pending_spotanims);
     ToriMem_Free(ToriMem_Process(), core->accounts);
     ToriMem_Free(ToriMem_Process(), core->settings);
     ToriMem_Free(ToriMem_Process(), core->bus);

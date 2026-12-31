@@ -26,16 +26,15 @@ GameCore_UpdatePlayerModel(
     struct GameCore* core,
     struct WorldEntity_Player const* player,
     int npc);
-/* This player got an animation. If it puts items into the hands, GameCore_StepSequenceItems
- * watches it. */
+/* This player got an animation. If it puts items into the hands, World watches it from now on
+ * (world/pending_models.h). */
 void
 GameCore_AddSequenceItems(
     struct GameCore* core,
     int pid,
     int sequence);
 
-/* World starts and ends an action without saying so: updates the model of players whose hands
- * change by it. */
+/* After a step of World: updates the model of players whose hands hold something else now. */
 void
 GameCore_StepSequenceItems(struct GameCore* core);
 

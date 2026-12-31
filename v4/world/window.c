@@ -351,6 +351,9 @@ GameWorld_RequestMap(
     remove_items_outside(w, v, view);
     if( v->current_map.kind == WORLD_BUILD_NONE )
         install_empty_map(w, &v->requested_map);
+    if( !GameWorld_HasMap(
+            w, view) ) /* a deck that has moved: its map is empty until this one is in */
+        GameWorld_ClearPendingLocs(w, view);
     if( view != WORLDVIEW_ROOT )
     {
         GameWorld_AssignActorsToDecks(w);
@@ -452,6 +455,7 @@ GameWorld_InstallMap(
     assert(WorldAsk_Window(&v->requested_map).base_z * 8 == made->_base_tile_z);
     GameWorld_ClearEvents(w, world);
     GameWorld_DropLocModels(w, world);
+    GameWorld_ClearPendingLocs(w, view);
     assign_loc_ids(w, made);
     World_SwapScene(world, made);
     for( int i = 0; w->rules.route_search_size > 0 && i < COLLISION_LEVELS; i++ )

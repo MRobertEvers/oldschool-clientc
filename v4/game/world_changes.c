@@ -1172,10 +1172,7 @@ GameCore_RequestMap(
     GameCore_NotifyPluginsItemsRemoved(core);
     /* A deck that has moved: World has an empty map there until this one is in. */
     if( !GameWorld_HasMap(core->world, view) )
-    {
         GameCore_ReleaseZones(core, view);
-        GameCore_ClearPendingLocs(core, view);
-    }
     core->map_tasks[view] = CreateTask_MapLoading(core, view);
     GameCoreScheduler_StartTask(core->scheduler, core->map_tasks[view]);
 }
@@ -1205,7 +1202,6 @@ GameCore_InstallMap(
     RegionBuild_SetInstalled(made, GameWorld_GetV3World(w).views->views[view].world);
     /* What the map before had already of its zones goes on. */
     core->painter_maps[view] = drawn;
-    GameCore_ClearPendingLocs(core, view);
     for( int zone = 0; zone < drawn->side * drawn->side; zone++ )
         if( drawn->zones[zone].group )
             GameCore_ShowAnimatedLocs(core, view, made, zone);
@@ -1304,8 +1300,6 @@ GameCore_ResetWorld(struct GameCore* core)
         GameCore_ReleaseZones(core, view);
     }
     core->picture.world_order = NULL; /* what it lists has gone, and nobody points at it any more */
-    core->pending_loc_count = 0;
-    core->sequence_item_count = 0;
     GameCore_ClearPendingSpotanims(core);
     core->has_depth_test = false;
     GameCore_ReleaseBoatAssets(core);

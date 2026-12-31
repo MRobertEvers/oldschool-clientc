@@ -105,7 +105,7 @@ WORLD_CALCULATIONS = {
 }
 # What World has inside is not read past its functions either; its entity models (GameWorld.entity_models) and its
 # cycle are public.
-WORLD_INSIDE = r"\b(?:world|w)->(root|views|boats|sync|set|view|route|hidden_locs|last_entity_id)\b"
+WORLD_INSIDE = r"\b(?:world|w)->(root|views|boats|sync|set|view|route|pending|hidden_locs|last_entity_id)\b"
 # Files that hand the whole of it to a function of v3 which wants that (GameWorld_GetV3World), and to which.
 V3_WORLD_USERS = {
     "game/changes.c": "v3's rules of the server's packets (RS_ServerState_Apply)",

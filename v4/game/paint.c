@@ -171,8 +171,8 @@ GameCore_GetSequenceHeight(
     struct GameCore* core,
     struct WorldEntityFacet_Animation const* anim)
 {
-    int const seq = anim->primary.anim_id > 0 && anim->primary.delay == 0 ? anim->primary.anim_id
-                                                                          : anim->secondary.anim_id;
+    int const seq =
+        GameWorld_IsActionPlaying(anim) ? anim->primary.anim_id : anim->secondary.anim_id;
 
     return seq >= 0 ? Configs_Seq(core->configs, seq)->vertical_offset : 0;
 }
@@ -182,7 +182,7 @@ make_actor_pose(
     struct WorldEntityFacet_Animation const* anim,
     struct WorldEntityFacet_IdleAnimations const* idle)
 {
-    bool const acts = anim->primary.anim_id > 0 && anim->primary.delay == 0;
+    bool const acts = GameWorld_IsActionPlaying(anim);
 
     return (struct ScenePose){
         .action_sequence = acts ? anim->primary.anim_id : -1,

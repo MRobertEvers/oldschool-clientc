@@ -211,11 +211,6 @@ GameCore_RestorePlayingLocs(
     struct GameCore* core,
     struct PlayingLoc* played,
     int count);
-/* The view has another map, or none. */
-void
-GameCore_ClearPendingLocs(
-    struct GameCore* core,
-    int view);
 /* The zone's locs that play an animation get a model of their own. */
 void
 GameCore_ShowAnimatedLocs(

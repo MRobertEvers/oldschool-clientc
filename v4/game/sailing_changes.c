@@ -95,7 +95,6 @@ GameCore_RemoveBoat(
         GameCore_RemoveBoat(core, carried->id);
     GameCore_CancelMapLoading(core, view);
     GameCore_ReleaseZones(core, view);
-    GameCore_ClearPendingLocs(core, view);
     release_boat_assets(core, view);
     GameWorld_RemoveBoat(core->world, view);
     MapLoading_RemoveView(&core->map_loading, view);

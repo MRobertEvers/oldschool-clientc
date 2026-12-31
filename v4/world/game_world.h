@@ -88,6 +88,25 @@ struct GameWorldView
     int carried_change_count;
 };
 
+/* What waits for a model or a sequence, each list in a table that grows (pending_models.h). */
+struct PendingModels
+{
+    struct PendingLoc* locs;
+    int loc_count;
+    int loc_capacity;
+    struct HandItems
+    {
+        int pid;
+        int sequence;
+        bool is_held; /* it plays, and has its items in the hands */
+    }* hand_items;
+    int hand_item_count;
+    int hand_item_capacity;
+    struct PendingGraphic* graphics;
+    int graphic_count;
+    int graphic_capacity;
+};
+
 /* LOC_MERGE: a loc is away for a time. */
 struct HiddenLoc
 {
@@ -108,6 +127,7 @@ struct GameWorld
     struct RS_EntitySync sync;                 /* server slot -> entity */
     struct GameWorldView* view[WORLDVIEW_MAX]; /* NULL: no window was wanted for it */
     struct EntityModels entity_models;         /* by EntityId */
+    struct PendingModels pending;
     struct HiddenLoc* hidden_locs;
     int hidden_loc_count;
     int hidden_loc_capacity;

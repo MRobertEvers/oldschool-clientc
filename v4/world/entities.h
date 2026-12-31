@@ -176,6 +176,10 @@ char const*
 GameWorld_GetPlayerName(
     struct GameWorld const* w,
     struct WorldEntity_Player const* player);
+/* An action (an animation of an actor that a packet began) plays now, and does not wait for its
+ * delay. */
+bool
+GameWorld_IsActionPlaying(struct WorldEntityFacet_Animation const* animation);
 /* The animation to draw now: a frozen actor stays at its frame. */
 struct WorldEntityFacet_Animation const*
 GameWorld_GetDrawnAnimation(

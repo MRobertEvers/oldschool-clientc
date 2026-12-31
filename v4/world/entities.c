@@ -330,6 +330,13 @@ GameWorld_GetOverheadText(
     return World_ChatText(w->root, chat);
 }
 
+bool
+GameWorld_IsActionPlaying(struct WorldEntityFacet_Animation const* animation)
+{
+    assert(animation);
+    return animation->primary.anim_id > 0 && animation->primary.delay == 0;
+}
+
 struct WorldEntityFacet_Animation const*
 GameWorld_GetDrawnAnimation(
     struct WorldEntityFacet_Animation const* animation,

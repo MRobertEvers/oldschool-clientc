@@ -66,14 +66,11 @@ struct Assets;
 struct CacheReader;
 struct Configs;
 struct PainterMap;
-struct SequenceItems;
 struct GameProtoRevTable;
 struct GameWorld;
 struct GameCoreScheduler;
 struct GameHost;
 struct Interface;
-struct PendingSpotanim;
-struct PendingLoc;
 struct PaintersBuffer;
 struct SettingsPickers;
 struct PktUpdateInvPartialEntry;
@@ -166,16 +163,7 @@ struct GameCore
     struct WorldZoneFacts* zone_facts[WORLDVIEW_MAX]; /* what its zones were made of */
     struct MapLoading map_loading; /* maploading/: what is next for a map that is wanted */
     /* What one packet leaves behind for reading the next. */
-    struct GameWorldZone zone;       /* of a header: those behind it are for it */
-    struct PendingLoc* pending_locs; /* the map's own is drawn until this one's body is there */
-    int pending_loc_count;
-    int pending_loc_capacity;
-    struct SequenceItems* sequence_items; /* entity_model_changes.h */
-    int sequence_item_count;
-    int sequence_item_capacity;
-    struct PendingSpotanim* pending_spotanims; /* entity_model_changes.h */
-    int pending_spotanim_count;
-    int pending_spotanim_capacity;
+    struct GameWorldZone zone; /* of a header: those behind it are for it */
     struct Boats boats;
     struct SailingHelm sailing_helm;     /* sailing_changes.h */
     struct SceneGround loc_ground;       /* that GameCore_PoseLoc's answer points to */

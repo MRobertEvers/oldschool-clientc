@@ -6,7 +6,6 @@
 #include "engine/torirs_types.h"
 #include "game/core.h"
 #include "game/paint.h"
-#include "mem/torirs_mem.h"
 #include "net/rev/packets/pkt_player_appearance.h"
 #include "recipes/recipes.h"
 #include "revision/revision.h"
@@ -15,6 +14,7 @@
 #include "world/actor_changes.h"
 #include "world/entities.h"
 #include "world/game_world.h"
+#include "world/pending_models.h"
 
 #include <assert.h>
 #include <string.h>
@@ -30,13 +30,7 @@ request_model(
 
 /* ---- players ---- */
 
-/* An action that plays now may put something in his hands, over what he wears there. */
-static bool
-is_action_playing(struct WorldEntityFacet_Animation const* anim)
-{
-    return anim->primary.anim_id > 0 && anim->primary.delay == 0;
-}
-
+/* An action that plays now may put something in the hands, over what is worn there. */
 static void
 apply_sequence_items(
     struct GameCore* core,
@@ -45,7 +39,7 @@ apply_sequence_items(
 {
     struct ConfigsSeq const* sequence;
 
-    if( !is_action_playing(&player->animation) )
+    if( !GameWorld_IsActionPlaying(&player->animation) )
         return;
     sequence = Configs_Seq(core->configs, player->animation.primary.anim_id);
     if( sequence->held_right >= 0 )
@@ -116,13 +110,6 @@ GameCore_UpdatePlayerModel(
 
 /* ---- hands ---- */
 
-struct SequenceItems
-{
-    int pid;
-    int sequence;
-    bool filled;
-};
-
 void
 GameCore_AddSequenceItems(
     struct GameCore* core,
@@ -134,42 +121,16 @@ GameCore_AddSequenceItems(
 
     if( !type || (type->held_right < 0 && type->held_left < 0) )
         return;
-    if( core->sequence_item_count == core->sequence_item_capacity )
-    {
-        core->sequence_item_capacity =
-            core->sequence_item_capacity ? core->sequence_item_capacity * 2 : 8;
-        core->sequence_items = ToriMem_Realloc(
-            ToriMem_Session(),
-            core->sequence_items,
-            (size_t)core->sequence_item_capacity * sizeof(*core->sequence_items));
-        assert(core->sequence_items);
-    }
-    core->sequence_items[core->sequence_item_count++] =
-        (struct SequenceItems){ .pid = pid, .sequence = sequence };
+    GameWorld_WatchHandItems(core->world, pid, sequence);
 }
 
-/* World begins an action after its delay, and ends it, and says neither. */
 void
 GameCore_StepSequenceItems(struct GameCore* core)
 {
-    for( int i = core->sequence_item_count - 1; i >= 0; i-- )
-    {
-        struct SequenceItems* const h = &core->sequence_items[i];
-        struct WorldEntity_Player const* const player = GameWorld_FindPlayer(core->world, h->pid);
-        struct WorldEntityFacet_Animation const* anim;
-        bool given;
+    struct WorldEntity_Player const* player;
 
-        anim = player ? &player->animation : NULL;
-        given = anim && anim->primary.anim_id == h->sequence;
-        if( player && h->filled != (given && is_action_playing(anim)) )
-        {
-            h->filled = !h->filled;
-            if( player->transmog_npc_id < 0 )
-                GameCore_UpdatePlayerModel(core, player, -1);
-        }
-        if( !given && !(anim && anim->pending_set && anim->pending_anim_id == h->sequence) )
-            core->sequence_items[i] = core->sequence_items[--core->sequence_item_count];
-    }
+    for( int at = -1; (player = GameWorld_NextHandItemsChange(core->world, &at)); )
+        GameCore_UpdatePlayerModel(core, player, -1);
 }
 
 /* ---- npcs ---- */
@@ -278,43 +239,33 @@ request_spotanim_model(
     request_model(core, entity, &recipe);
 }
 
-/* Both are locked until World has its answer. */
-struct PendingSpotanim
-{
-    int graphic;
-    SceneId shared_model;
-    SceneId sequence;
-};
-
-static struct PendingSpotanim*
-get_pending_spotanim(
+/* Asks for both, and keeps them locked until World has its answer. */
+static struct PendingGraphic
+request_pending_graphic(
     struct GameCore* core,
     int graphic,
     int sequence)
 {
-    struct PendingSpotanim* late;
+    struct PendingGraphic const* const known = GameWorld_FindPendingGraphic(core->world, graphic);
+    struct PendingGraphic pending = { .graphic = graphic };
     struct SceneRecipe recipe;
 
-    for( int i = 0; i < core->pending_spotanim_count; i++ )
-        if( core->pending_spotanims[i].graphic == graphic )
-            return &core->pending_spotanims[i];
-    if( core->pending_spotanim_count == core->pending_spotanim_capacity )
-    {
-        core->pending_spotanim_capacity =
-            core->pending_spotanim_capacity ? core->pending_spotanim_capacity * 2 : 8;
-        core->pending_spotanims = ToriMem_Realloc(
-            ToriMem_Session(),
-            core->pending_spotanims,
-            (size_t)core->pending_spotanim_capacity * sizeof(*core->pending_spotanims));
-        assert(core->pending_spotanims);
-    }
+    if( known )
+        return *known;
     Recipe_Spotanim(&recipe, Configs_Spotanim(core->configs, graphic));
-    late = &core->pending_spotanims[core->pending_spotanim_count++];
-    *late = (struct PendingSpotanim){ .graphic = graphic,
-                                      .shared_model = Scene_LockRecipe(core->scene, &recipe),
-                                      .sequence =
-                                          Scene_LockAsset(core->scene, SCENE_ANIMATION, sequence) };
-    return late;
+    pending.model = Scene_LockRecipe(core->scene, &recipe);
+    pending.sequence = Scene_LockAsset(core->scene, SCENE_ANIMATION, sequence);
+    GameWorld_AddPendingGraphic(core->world, &pending);
+    return pending;
+}
+
+static void
+unlock_pending_graphic(
+    struct GameCore* core,
+    struct PendingGraphic const* pending)
+{
+    Scene_UnlockAsset(core->scene, pending->model);
+    Scene_UnlockAsset(core->scene, pending->sequence);
 }
 
 bool
@@ -324,21 +275,20 @@ GameCore_FindSpotanimSequence(
     int* sequence)
 {
     int const plays = Configs_Spotanim(core->configs, graphic)->seq;
-    struct PendingSpotanim* late;
+    struct PendingGraphic pending;
     bool is_missing;
 
     *sequence = -1;
     if( plays < 0 )
         return true;
-    late = get_pending_spotanim(core, graphic, plays);
-    is_missing = Scene_IsMissing(core->scene, late->shared_model) ||
-                 Scene_IsMissing(core->scene, late->sequence);
-    if( !is_missing && !(Scene_GetAsset(core->scene, late->shared_model) &&
-                         Scene_GetAsset(core->scene, late->sequence)) )
+    pending = request_pending_graphic(core, graphic, plays);
+    is_missing = Scene_IsMissing(core->scene, pending.model) ||
+                 Scene_IsMissing(core->scene, pending.sequence);
+    if( !is_missing && !(Scene_GetAsset(core->scene, pending.model) &&
+                         Scene_GetAsset(core->scene, pending.sequence)) )
         return false;
-    Scene_UnlockAsset(core->scene, late->shared_model);
-    Scene_UnlockAsset(core->scene, late->sequence);
-    *late = core->pending_spotanims[--core->pending_spotanim_count];
+    unlock_pending_graphic(core, &pending);
+    GameWorld_RemovePendingGraphic(core->world, graphic);
     *sequence = is_missing ? -1 : plays;
     return true;
 }
@@ -346,14 +296,10 @@ GameCore_FindSpotanimSequence(
 void
 GameCore_ClearPendingSpotanims(struct GameCore* core)
 {
-    while( core->pending_spotanim_count > 0 )
-    {
-        struct PendingSpotanim const* const late =
-            &core->pending_spotanims[--core->pending_spotanim_count];
+    struct PendingGraphic pending;
 
-        Scene_UnlockAsset(core->scene, late->shared_model);
-        Scene_UnlockAsset(core->scene, late->sequence);
-    }
+    while( GameWorld_TakePendingGraphic(core->world, &pending) )
+        unlock_pending_graphic(core, &pending);
 }
 
 void

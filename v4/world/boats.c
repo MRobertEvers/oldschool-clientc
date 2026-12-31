@@ -363,6 +363,7 @@ GameWorld_RemoveBoat(
     Wevs_AboardViewGone(&w->boats, view);
     Wevs_Despawn(&w->boats, view);
     GameWorld_ClearHiddenLocs(w, view);
+    GameWorld_ClearPendingLocs(w, view);
     GameWorld_FreeView(w, view);
     GameWorld_ClearEvents(w, w->views.views[view].world);
     GameWorld_DropLocModels(w, w->views.views[view].world);

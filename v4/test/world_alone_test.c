@@ -12,6 +12,7 @@
 #include "toridraw_alloc.h"
 #include "world/entities.h"
 #include "world/game_world.h"
+#include "world/pending_models.h"
 #include "world/routes.h"
 #include "world/world.h"
 
@@ -257,6 +258,85 @@ test_change_on_another_level(void)
     printf("ok   a loc changes on a level that is not loaded: it is for the next map\n");
 }
 
+static void
+test_pending_locs(void)
+{
+    struct PendingLoc loc = { .is_same_loc = true };
+
+    for( int i = 0; i < 20; i++ )
+    {
+        loc.view = i % 2;
+        loc.entity = 100 + i;
+        GameWorld_AddPendingLoc(g_world, &loc);
+    }
+    /* Another change before the first one's model was there. */
+    GameWorld_SetPendingLocEntity(g_world, 103, 200);
+    CHECK(GameWorld_GetPendingLoc(g_world, 3)->entity == 200);
+    CHECK(!GameWorld_GetPendingLoc(g_world, 3)->is_same_loc);
+    CHECK(GameWorld_GetPendingLoc(g_world, 4)->is_same_loc);
+    /* The order of the others stays. */
+    GameWorld_RemovePendingLoc(g_world, 1);
+    CHECK(GameWorld_GetPendingLoc(g_world, 0)->entity == 100);
+    CHECK(GameWorld_GetPendingLoc(g_world, 1)->entity == 102);
+    CHECK(GameWorld_GetPendingLoc(g_world, 18)->entity == 119);
+    CHECK(!GameWorld_GetPendingLoc(g_world, 19));
+    while( GameWorld_GetPendingLoc(g_world, 0) )
+        GameWorld_RemovePendingLoc(g_world, 0);
+}
+
+static void
+test_hand_items(void)
+{
+    enum
+    {
+        SAWING = 7
+    };
+    struct WorldEntity_Player* const me =
+        (struct WorldEntity_Player*)GameWorld_LocalPlayer(g_world);
+    int at = -1;
+
+    CHECK(me);
+    /* It waits for its delay: nothing is in the hands yet, and it is watched all the same. */
+    me->animation.primary.anim_id = SAWING;
+    me->animation.primary.delay = 2;
+    GameWorld_WatchHandItems(g_world, ME, SAWING);
+    CHECK(!GameWorld_NextHandItemsChange(g_world, &at));
+    me->animation.primary.delay = 0;
+    at = -1;
+    CHECK(GameWorld_NextHandItemsChange(g_world, &at) == me);
+    CHECK(!GameWorld_NextHandItemsChange(g_world, &at));
+    at = -1;
+    CHECK(!GameWorld_NextHandItemsChange(g_world, &at)); /* it goes on */
+    me->animation.primary.anim_id = -1;
+    at = -1;
+    CHECK(GameWorld_NextHandItemsChange(g_world, &at) == me); /* its end is said once */
+    CHECK(!GameWorld_NextHandItemsChange(g_world, &at));
+    me->animation.primary.anim_id = SAWING;
+    at = -1;
+    CHECK(!GameWorld_NextHandItemsChange(g_world, &at)); /* and it is watched no more */
+    me->animation.primary.anim_id = -1;
+    /* One who is not here. */
+    GameWorld_WatchHandItems(g_world, ME + 1, SAWING);
+    at = -1;
+    CHECK(!GameWorld_NextHandItemsChange(g_world, &at));
+}
+
+static void
+test_pending_graphics(void)
+{
+    struct PendingGraphic pending = { 5, 50, 51 };
+
+    CHECK(!GameWorld_FindPendingGraphic(g_world, 5));
+    GameWorld_AddPendingGraphic(g_world, &pending);
+    pending = (struct PendingGraphic){ 6, 60, 61 };
+    GameWorld_AddPendingGraphic(g_world, &pending);
+    CHECK(GameWorld_FindPendingGraphic(g_world, 5)->sequence == 51);
+    GameWorld_RemovePendingGraphic(g_world, 5);
+    CHECK(!GameWorld_FindPendingGraphic(g_world, 5));
+    CHECK(GameWorld_TakePendingGraphic(g_world, &pending) && pending.model == 60);
+    CHECK(!GameWorld_TakePendingGraphic(g_world, &pending));
+}
+
 int
 main(void)
 {
@@ -281,6 +361,9 @@ main(void)
     index = World_PlayerSpawn(g_world->root, 1, 0, 10, 10, none);
     RS_EntitySync_RegisterPlayer(&g_world->sync, ME, 1, index);
     CHECK(GameWorld_LocalPlayer(g_world));
+    test_pending_locs();
+    test_hand_items();
+    test_pending_graphics();
     test_ground();
     test_no_way();
     test_things();

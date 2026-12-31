@@ -183,7 +183,6 @@ GameCore_FreePainterMaps(struct GameCore* core)
         ToriMem_Free(ToriMem_Scene(), core->zone_facts[view]);
     }
     MapLoading_Reset(&core->map_loading);
-    ToriMem_Free(ToriMem_Scene(), core->pending_locs);
 }
 
 /* ---- put in ---- */

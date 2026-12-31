@@ -20,6 +20,13 @@ void
 GameWorld_DropLocModels(
     struct GameWorld* w,
     struct World const* world);
+/* The view has another map, or none: those of the old one do not wait any more. */
+void
+GameWorld_ClearPendingLocs(
+    struct GameWorld* w,
+    int view);
+void
+PendingModels_Free(struct PendingModels* p);
 /* A new map was requested: locs that are hidden for some time are not hidden in it. */
 void
 GameWorld_ClearHiddenLocs(

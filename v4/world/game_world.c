@@ -176,6 +176,8 @@ free_session_state(struct GameWorld* w)
     World_Free(w->root);
     w->root = NULL;
     w->hidden_loc_count = 0;
+    w->pending.loc_count = 0;
+    w->pending.hand_item_count = 0;
     /* One at a time: what they had of Scene's is handed back. */
     for( int i = 0; i < w->entity_models.row_count; i++ )
         while( w->entity_models.rows[i].entity )
@@ -213,6 +215,7 @@ GameWorld_Free(struct GameWorld* w)
     free_session_state(w);
     RS_EntitySync_Free(&w->sync);
     EntityModels_Free(&w->entity_models);
+    PendingModels_Free(&w->pending);
     ToriMem_Free(ToriMem_Scene(), w->hidden_locs);
     ToriMem_Free(ToriMem_Scene(), w->route);
     ToriMem_Free(ToriMem_Scene(), w);
@@ -222,6 +225,7 @@ void
 GameWorld_Reset(struct GameWorld* w)
 {
     assert(w);
+    assert(w->pending.graphic_count == 0); /* their locks are the caller's */
     free_session_state(w);
     w->sync.local_pid = -1;
     init_session_state(w);

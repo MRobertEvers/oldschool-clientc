@@ -14,34 +14,12 @@
 #include "world/entities.h"
 #include "world/ground.h"
 #include "world/map/heightmap.h"
+#include "world/pending_models.h"
 #include "worldbuilder/region_build.h"
 #include "worldbuilder/zone_build.h"
 
 #include <assert.h>
 #include <rscache.h>
-
-/* A changed loc whose place in the grid is still that of the map's own, or of the one before it. */
-struct PendingLoc
-{
-    int view;
-    int replaced_pool_index; /* that one's place in the pool, as the map was made */
-    struct WorldEntityFacet_GridPosition tile;
-    int entity;       /* of the new one */
-    bool is_same_loc; /* it is the map's own one, that is to move */
-};
-
-void
-GameCore_ClearPendingLocs(
-    struct GameCore* core,
-    int view)
-{
-    int count = 0;
-
-    for( int i = 0; i < core->pending_loc_count; i++ )
-        if( core->pending_locs[i].view != view )
-            core->pending_locs[count++] = core->pending_locs[i];
-    core->pending_loc_count = count;
-}
 
 /* The type of loc `shown`, which varps have chosen, with size and default animation of loc
  * `loc`. */
@@ -77,24 +55,6 @@ remove_from_painter_map(
             GameWorld_GetMap(core->world, view), tile->x, tile->z, tile->level));
 }
 
-static void
-add_pending_loc(
-    struct GameCore* core,
-    struct PendingLoc const* loc)
-{
-    if( core->pending_loc_count == core->pending_loc_capacity )
-    {
-        core->pending_loc_capacity =
-            core->pending_loc_capacity ? core->pending_loc_capacity * 2 : 16;
-        core->pending_locs = ToriMem_Realloc(
-            ToriMem_Scene(),
-            core->pending_locs,
-            (size_t)core->pending_loc_capacity * sizeof(*core->pending_locs));
-        assert(core->pending_locs);
-    }
-    core->pending_locs[core->pending_loc_count++] = *loc;
-}
-
 /* Those that stood there, and the ones that stand there now. */
 void
 GameCore_ReplaceLocModel(
@@ -115,19 +75,15 @@ GameCore_ReplaceLocModel(
 
         if( placed->removed[i].is_original && entity &&
             !EntityModels_FindModel(looks, placed->removed[i].entity) )
-            add_pending_loc(
-                core,
+            GameWorld_AddPendingLoc(
+                core->world,
                 &(struct PendingLoc){ view, placed->removed[i].pool_index, tile, entity, false });
         else if( placed->removed[i].is_original )
             remove_from_painter_map(core, view, placed->removed[i].pool_index, &tile);
         if( entity && !EntityModels_FindModel(looks, entity) )
             EntityModels_MoveToEntity(looks, placed->removed[i].entity, entity);
-        for( int k = 0; entity && k < core->pending_loc_count; k++ )
-            if( core->pending_locs[k].entity == placed->removed[i].entity )
-            {
-                core->pending_locs[k].entity = entity;
-                core->pending_locs[k].is_same_loc = false;
-            }
+        if( entity )
+            GameWorld_SetPendingLocEntity(core->world, placed->removed[i].entity, entity);
     }
 }
 
@@ -211,8 +167,9 @@ start_loc_sequence(
     struct ToriRS_Location type;
 
     if( !look && !loc->runtime_spawn )
-        add_pending_loc(
-            core, &(struct PendingLoc){ view, index, loc->grid_position, loc->element_id, true });
+        GameWorld_AddPendingLoc(
+            core->world,
+            &(struct PendingLoc){ view, index, loc->grid_position, loc->element_id, true });
     if( !look || look->sequence < 0 )
     {
         (void)GameCore_GetShownLocType(core, loc->loc_id, loc->shown_loc_id, &type);
@@ -361,20 +318,34 @@ GameCore_ShowAnimatedLocs(
     }
 }
 
+/* Its model is wanted, and Scene has not filled it yet. */
+static bool
+is_model_loading(
+    struct GameCore const* core,
+    struct EntityModel const* look)
+{
+    return look->requested_asset && !Scene_GetAsset(core->scene, look->requested_asset);
+}
+
 void
 GameCore_RemoveReplacedLocs(struct GameCore* core)
 {
-    int count = 0;
+    struct PendingLoc const* pending;
+    int at = 0;
 
-    for( int i = 0; i < core->pending_loc_count; i++ )
+    while( (pending = GameWorld_GetPendingLoc(core->world, at)) )
     {
-        struct PendingLoc const loc = core->pending_locs[i];
+        struct PendingLoc const loc = *pending;
         struct EntityModel const* const look =
             EntityModels_FindModel(&core->world->entity_models, loc.entity);
 
-        if( look && look->requested_asset && !Scene_GetAsset(core->scene, look->requested_asset) )
-            core->pending_locs[count++] = loc;
-        else if( look && loc.is_same_loc )
+        if( look && is_model_loading(core, look) )
+        {
+            at++;
+            continue;
+        }
+        GameWorld_RemovePendingLoc(core->world, at);
+        if( look && loc.is_same_loc )
             PainterMap_SetLocId(
                 core->painter_maps[loc.view],
                 loc.replaced_pool_index,
@@ -382,7 +353,6 @@ GameCore_RemoveReplacedLocs(struct GameCore* core)
         else
             remove_from_painter_map(core, loc.view, loc.replaced_pool_index, &loc.tile);
     }
-    core->pending_loc_count = count;
 }
 
 int

@@ -53,6 +53,7 @@
 #include "worker/vertex_maker.h"
 #include "world/game_world.h"
 #include "world/map/heightmap.h"
+#include "world/pending_models.h"
 #include <sys/wait.h>
 
 #include <spawn.h>
@@ -1021,7 +1022,7 @@ test_changes(struct GameCore* core)
     }
     settle(core);
     GameCore_RemoveReplacedLocs(core); /* the last bodies came after the last picture */
-    CHECK(core->pending_loc_count == 0);
+    CHECK(!GameWorld_GetPendingLoc(core->world, 0));
     CHECK(waited > 0);
     /* Each has its look, or has none to be seen. */
     for( int i = World_EntityPoolHead(locs); i != WORLD_ENTITY_NIL;
