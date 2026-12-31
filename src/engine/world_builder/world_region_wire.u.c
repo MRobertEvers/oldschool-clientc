@@ -338,6 +338,9 @@ world_region_read_empty(
         World_ResetScene(world, self->zone_x, self->zone_z, self->scene_size);
     WorldPaint_Reset(builder->paint);
     builder->zone_facts = self->facts;
+    /* Decided where the region was made (world_builder_lowmem_decide). The level
+     * change is found from it (App_WorldLowmemLevelPoll). */
+    builder->lowmem_level_only = self->facts.lowmem_level_only;
     for( int i = 0; i < self->limit; i++ )
         self->map[i] = -1;
     for( int i = 0; i < self->side * self->side; i++ )

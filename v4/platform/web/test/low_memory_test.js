@@ -28,7 +28,7 @@ class Machine {
     this.deviceMemory = deviceMemory;
   }
 
-  async open(forced = null) {
+  async open(forced = null, told = undefined) {
     const listeners = {};
     const hear = (kind, act) => (listeners[kind] ??= []).push(act);
     const mine = [];
@@ -54,11 +54,11 @@ class Machine {
     const { notes, lowMemory, renderer } = await vm.runInContext(`(async () => {
       const notes = new SessionNotes();
       await notes.begin();
-      const lowMemory = new LowMemory(notes.ended.at(-1), forced);
+      const lowMemory = new LowMemory(notes.ended.at(-1), forced, told);
       const renderer = new RendererMemory(notes);
       notes.put({ build: 'a' });
       return { notes, lowMemory, renderer };
-    })()`, Object.assign(world, { forced }));
+    })()`, Object.assign(world, { forced, told }));
     const say = (kind) => (listeners[kind] ?? []).forEach((act) => act({}));
 
     return {
@@ -82,6 +82,14 @@ async function run() {
   let page = await machine.open();
   assert.strictEqual(page.lowMemory.on, false);
   assert.strictEqual(page.lowMemory.source, 'default');
+  page.close();
+  assert.strictEqual((await machine.open()).lowMemory.on, false);
+
+  /* What the address tells the client goes for the page too, and nothing is kept of it. */
+  machine = new Machine();
+  page = await machine.open('0', '1');
+  assert.strictEqual(page.lowMemory.on, true);
+  assert.strictEqual(page.lowMemory.source, 'url');
   page.close();
   assert.strictEqual((await machine.open()).lowMemory.on, false);
 

@@ -118,6 +118,14 @@ async function bringSettings(client) {
   await Promise.all(names.map(async (name) => client.FS.writeFile(name, await ToriRS_IDB.fileGet(name))));
 }
 
+/* '1' or '0': what the address tells the client about low memory mode. undefined: nothing. */
+function findToldLowMemory() {
+  const variable = page.asked.getAll('env').filter((pair) => pair.startsWith('TORIRS_LOW_MEMORY=')).pop();
+
+  if (page.asked.getAll('arg').includes('--low-memory')) return '1';
+  return variable && variable.split('=')[1].charAt(0);
+}
+
 async function startClient() {
   const fullscreen = new Fullscreen(
     document.getElementById('fullscreen'), document.getElementById('fullscreen-hint'), torirsMobileDevice);
@@ -125,7 +133,7 @@ async function startClient() {
   const reads = new Reads();
   const notes = new SessionNotes();
   await notes.begin();
-  const lowMemory = new LowMemory(notes.ended.at(-1), page.asked.get('lowmem'));
+  const lowMemory = new LowMemory(notes.ended.at(-1), page.asked.get('lowmem'), findToldLowMemory());
   const memory = new RendererMemory(notes);
   const screen = new Screen(document.getElementById('canvas'), memory);
   /* What is asked for comes last, and wins. SDL would bring even the software renderer's picture to

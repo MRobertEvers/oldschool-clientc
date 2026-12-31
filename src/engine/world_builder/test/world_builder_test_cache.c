@@ -1667,6 +1667,8 @@ wb_maker_open(
     wb_same_animations(self->scene, live->scene);
     srand(WB_TEST_SEED);
     WorldBuilder_SetSceneView(self->maker, WB_TEST_STAGE_VIEW);
+    self->maker->lowmem = live->lowmem;
+    self->maker->lowmem_level = live->lowmem_level;
     wb_begin(self->maker, window);
 }
 
@@ -2341,7 +2343,8 @@ test_world_builder_by_zones(void)
         TEST_ASSERT(growth_kb < 256, "repeats do not grow the heap");
     }
 
-    /* One given up when it is half read. */
+    /* One given up when it is half read; of level 1 alone, which is said to its reader
+     * (the 2004 low-memory mode builds again when the player leaves that level). */
     {
         struct WbState const was = wb_state(builder, world, scene);
         int const live = ToriDraw_SceneElementLiveCount(scene);
@@ -2352,13 +2355,21 @@ test_world_builder_by_zones(void)
 
         struct WbWindow const window = { WORLD_BUILD_CENTERZONE, zone_x, zone_z, NULL, 0, NULL };
 
+        TEST_ASSERT(WorldBuilder_LowmemLevelBuilt(builder) == -1, "every level is in use");
+        builder->lowmem.build_current_level = 1;
+        builder->lowmem_level = 1;
+        /* As WorldAsk_Rules leaves the client's own. */
+        half->lowmem_level = 1;
         wb_region_make(&given_up, builder, provider, &window);
+        builder->lowmem.build_current_level = 0;
+        builder->lowmem_level = 0;
         WorldRegionReader_Read(
             &given_up.reader,
             half,
             given_up.carried,
             WorldRegionReader_Units(&given_up.reader) / 2);
         TEST_ASSERT(ToriDraw_SceneElementLiveCount(scene) > live, "half of it has elements");
+        TEST_ASSERT(WorldBuilder_LowmemLevelBuilt(half) == 1, "it knows which level it is");
         zones = given_up.reader.zones;
         for( int i = 0; i < given_up.places; i++ )
             if( zones[i] != TORIDRAW_ZONE_ID_NONE )

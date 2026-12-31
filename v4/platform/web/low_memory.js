@@ -4,6 +4,8 @@
  * is taken out of its page at the build (from_v3.py), and the record of it is the same one,
  * `torirs.lowmem`, which v3's device check and the site's account page write too.
  *
+ *     what the client is told in the address, ?env=TORIRS_LOW_MEMORY= or ?arg=--low-memory: it reads
+ *                         that itself, so the page has to go by it. Nothing that is kept is touched
  *     ?lowmem=1 or 0      for this session. 0 also forgets a session that ran out of memory
  *     the player's word   on or off: nothing overrides it
  *     a session here that died of memory: on, until three have ended well after it
@@ -18,9 +20,11 @@ class LowMemory {
   source; /* 'url', 'user_on', 'user_off', 'declined', 'previous_death' or 'default' */
   #user;
 
-  /* `last`: SessionNotes' of the session before. undefined: there was none. */
-  constructor(last, forced) {
+  /* `last`: SessionNotes' of the session before. undefined: there was none. `told`: '1' or '0', what
+   * the address tells the client. undefined: nothing. */
+  constructor(last, forced, told) {
     const decided = lowMemoryDecide({
+      env: told,
       forced,
       deviceMemory: navigator.deviceMemory || null,
       death: LowMemory.#deathOf(last),
