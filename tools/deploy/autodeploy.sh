@@ -236,12 +236,14 @@ STAGED=$(sed -n 's/^commit=//p' "$STAGE/VERSION.txt")
 [ "${STAGED:0:9}" = "${TARGET:0:9}" ] || finish failed "The stage is commit $STAGED, not $TARGET."
 # The content tree's folders are not compared: their shape is the content
 # commit's (a layout change moves them), and build_package.py refuses a stage
-# missing any folder the server opens. Everything else must still be there.
+# missing any folder the server opens. Nor is build-web/v4, the beta client's
+# page: it is put there by hand (v4/platform/web/make_folder.py) and deploy.sh
+# leaves it alone. Everything else must still be there.
 MISSING=$(comm -23 \
-    <(cd "$LIVE" && find . -maxdepth 3 -type d ! -path './saves*' ! -path './logs*' ! -path './content/osrs-content/*' | sort) \
+    <(cd "$LIVE" && find . -maxdepth 3 -type d ! -path './saves*' ! -path './logs*' ! -path './content/osrs-content/*' ! -path './build-web/v4*' | sort) \
     <(cd "$STAGE" && find . -maxdepth 3 -type d | sort))
 [ -z "$MISSING" ] || finish failed "The stage lacks directories live has (a part of the build failed?): $(echo "$MISSING" | head -5 | tr '\n' ' ')"
-LIVE_FILES=$(cd "$LIVE" && find . -path ./saves -prune -o -path ./logs -prune -o -type f -print | wc -l)
+LIVE_FILES=$(cd "$LIVE" && find . -path ./saves -prune -o -path ./logs -prune -o -path ./build-web/v4 -prune -o -type f -print | wc -l)
 STAGE_FILES=$(cd "$STAGE" && find . -type f | wc -l)
 say "files: live $LIVE_FILES, stage $STAGE_FILES"
 [ $((STAGE_FILES * 100)) -ge $((LIVE_FILES * 95)) ] || finish failed "The stage has $STAGE_FILES files, live $LIVE_FILES: more than 5% fewer."
