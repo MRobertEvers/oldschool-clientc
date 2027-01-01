@@ -7606,6 +7606,19 @@ script_command(
         return 1;
     }
 
+    /* mes_from(int $type, string $name, string $text): a line about a player. */
+    case SS_OP_MES_FROM:
+    {
+        int32_t type;
+        const char* name;
+        const char* text;
+
+        if( !SSVM_PopStr(state, &text) || !SSVM_PopStr(state, &name) || !SSVM_PopInt(state, &type) )
+            return 1;
+        ToriRSServer_SendMessageFrom(player, (int)type, name, text);
+        return 1;
+    }
+
     /*
      * `[command,adventure_log](int $kind, int $amount, string $label)` -- a
      * line of the active player's adventure log on the account site
@@ -7705,9 +7718,8 @@ script_command(
      * `PlayerOps.ts` SET_PLAYER_OP, one `SetPlayerOp` write.
      *
      * The right-click menu on *other players*: "Attack", "Follow", "Trade with".
-     * Five slots, and the reference's `login.rs2` sets three of them on every
-     * login and then adds or removes "Attack" as you cross the wilderness ditch —
-     * which is the caller the wilderness slice deferred for want of this opcode.
+     * Eight slots on the wire (slot 8 is "Report"), and login.rs2 sets them on
+     * every login.
      *
      * A null or empty `$op` clears the slot, which is how the ditch takes
      * "Attack" away again. The reference spells the clear `set_player_op(null, 2,
@@ -7729,9 +7741,9 @@ script_command(
             if( !SSVM_PopInt(state, &values[i]) )
                 return 1;
         }
-        if( values[0] < 1 || values[0] > 5 )
+        if( values[0] < 1 || values[0] > 8 )
         {
-            SSVM_Abort(state, "set_player_op: slot %d is not 1..5", values[0]);
+            SSVM_Abort(state, "set_player_op: slot %d is not 1..8", values[0]);
             return 1;
         }
         ToriRSServer_SendSetPlayerOp(srv->active_player, values[0], values[1], text);
@@ -7976,6 +7988,11 @@ script_command(
             player->z = coord_z(coord);
             player->level = coord_level(coord);
             player_set_occupancy(player, 1);
+            /* No step led here: the tile beside it, as the reference has it
+             * (PathingEntity.teleport). Who follows this player would else walk
+             * back to where they left from. */
+            player->last_step_x = player->x - 1;
+            player->last_step_z = player->z;
             /* A teleport is how every path leaves a vessel deck (the gunwale
              * blocks walking off), and a gangplank script disembarks with
              * exactly this op — so it must drop the helm the way
@@ -9882,6 +9899,20 @@ script_command(
         if( !found )
         {
             SSVM_PushInt(state, 0);
+            return 1;
+        }
+        /* `.finduid` binds the second player and leaves the first alone
+         * (PlayerOps.ts FINDUID: `state.activePlayer = ...`, whose setter writes
+         * `_activePlayer2` for a dotted command). Bound to the first whatever the
+         * dot said, `.finduid(%trade_partner)` turned the script's own player into
+         * the other one. */
+        if( dot )
+        {
+            SSVM_SetActive(state, SSVM_ENT_PLAYER, SSVM_SECONDARY, found);
+            SSVM_PointerAdd(state, SSVM_PTR_ACTIVE_PLAYER2);
+            if( opcode == SS_OP_P_FINDUID )
+                SSVM_PointerAdd(state, SSVM_PTR_PROTECTED_PLAYER2);
+            SSVM_PushInt(state, 1);
             return 1;
         }
         SSVM_SetActive(state, SSVM_ENT_PLAYER, SSVM_PRIMARY, found);
@@ -13637,6 +13668,7 @@ script_command(
      * the loop below pops other pool pointers on top of it.
      */
     case SS_OP_RUNCLIENTSCRIPTVARARG:
+    case SS_OP_RUNCLIENTSCRIPT_LONGVARARG:
     {
         char types[TORIRSSERVER_RUNCLIENTSCRIPT_ARG_MAX + 1];
         int intv[TORIRSSERVER_RUNCLIENTSCRIPT_ARG_MAX];
@@ -13690,6 +13722,25 @@ script_command(
          * reached the joiner three times and the raiders already inside never,
          * so their orbs drew "-" for the raider who joined after them.
          */
+        if( opcode == SS_OP_RUNCLIENTSCRIPT_LONGVARARG )
+        {
+            struct WireClientScriptArg args[TORIRSSERVER_RUNCLIENTSCRIPT_ARG_MAX] = { 0 };
+
+            for( i = 0; i < argc; i++ )
+            {
+                if( types[i] == 's' )
+                {
+                    SSVM_Abort(state, "runclientscript_long*: argument %d is a string", i + 1);
+                    return 1;
+                }
+                types[i] = (char)0xcf;
+                args[i].long_value = intv[i];
+            }
+            if( ToriRSServer_SendRunClientscriptTyped(player, (int)script_id, types, args, argc) )
+                return 1;
+            /* A wire from before the longs: ints, as its client's scripts take them. */
+            memset(types, 'i', (size_t)argc);
+        }
         ToriRSServer_SendRunClientscriptMixed(player, (int)script_id, types, intv, strv, argc);
         return 1;
     }
@@ -13875,17 +13926,20 @@ script_command(
      * target they have already committed to has waypoints and an interaction,
      * one running for a bank door has waypoints and none.
      *
-     * `interaction.kind` is `hasInteraction()`: the field is cleared to
+     * `interaction.kind` is `hasInteraction()`, but for Follow, which the
+     * reference leaves out (Player.ts hasInteraction): the field is cleared to
      * TORIRSSERVER_INTERACT_NONE by `interaction_clear`, which is what
      * `clearInteraction` is here. `waypoint_index >= 0` is `hasWaypoints()`:
      * -1 is the idle sentinel (see the queue's comment in torirs_server.h).
      */
     case SS_OP_BUSY2:
-        SSVM_PushInt(state,
-                     player->interaction.kind != TORIRSSERVER_INTERACT_NONE ||
-                             player->waypoint_index >= 0
-                         ? 1
-                         : 0);
+        SSVM_PushInt(
+            state,
+            (player->interaction.kind != TORIRSSERVER_INTERACT_NONE &&
+             !ToriRSServer_WorldInteractionIsFollow(&player->interaction)) ||
+                    player->waypoint_index >= 0
+                ? 1
+                : 0);
         return 1;
 
     /*

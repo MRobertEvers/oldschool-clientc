@@ -10,16 +10,16 @@
  *
  * Coverage by layer:
  *     64  VM core
- *    454  host commands
+ *    456  host commands
  *      9  host commands (db)
- *     10  host commands (inv)
+ *     11  host commands (inv)
  *      8  host commands (loc)
  *      8  host commands (npc)
  *     14  host commands (obj)
  *      2  host commands (param)
  *      8  host commands (player)
  *     18  host commands (poh)
- *    595  total, of 642 declared opcodes
+ *    598  total, of 644 declared opcodes
  */
 
 #ifndef SRC_TORIRSSERVER_TORIRS_SERVER_OPCODE_COVERAGE_GEN_H
@@ -27,8 +27,8 @@
 
 #include <stdint.h>
 
-#define TORIRSSERVER_OPCODE_COVERAGE_COUNT 595
-#define TORIRSSERVER_OPCODE_DECLARED_COUNT 642
+#define TORIRSSERVER_OPCODE_COVERAGE_COUNT 598
+#define TORIRSSERVER_OPCODE_DECLARED_COUNT 644
 
 /*
  * One past the highest opcode *value*, which is nothing like the number of
@@ -37,7 +37,7 @@
  * array by opcode wants this, not the count — using the count silently
  * treats every real opcode as out of range.
  */
-#define TORIRSSERVER_OPCODE_VALUE_LIMIT 11381
+#define TORIRSSERVER_OPCODE_VALUE_LIMIT 11392
 
 /* Ascending, so a lookup can binary-search. */
 static const uint16_t TORIRSSERVER_OPCODE_COVERAGE[TORIRSSERVER_OPCODE_COVERAGE_COUNT] = {
@@ -308,6 +308,7 @@ static const uint16_t TORIRSSERVER_OPCODE_COVERAGE[TORIRSSERVER_OPCODE_COVERAGE_
     4213, /* SS_OP_OC_WEARPOS (host commands (obj)) */
     4214, /* SS_OP_OC_WEARPOS2 (host commands (obj)) */
     4215, /* SS_OP_OC_WEARPOS3 (host commands (obj)) */
+    4301, /* SS_OP_BOTH_MOVEINV (host commands (inv)) */
     4302, /* SS_OP_INV_ADD (host commands) */
     4303, /* SS_OP_INV_ALLSTOCK (host commands (inv)) */
     4304, /* SS_OP_INV_CHANGESLOT (host commands (inv)) */
@@ -636,6 +637,8 @@ static const uint16_t TORIRSSERVER_OPCODE_COVERAGE[TORIRSSERVER_OPCODE_COVERAGE_
     11378, /* SS_OP_PLAYER_ACTIVE (host commands) */
     11379, /* SS_OP_REPORT_READY (host commands) */
     11380, /* SS_OP_REPORT_SENT (host commands) */
+    11390, /* SS_OP_MES_FROM (host commands) */
+    11391, /* SS_OP_RUNCLIENTSCRIPT_LONGVARARG (host commands) */
 };
 
 #endif

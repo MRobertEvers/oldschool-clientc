@@ -10510,6 +10510,14 @@ test-server-report: torirsserver
 		TORIRSSERVER_SERVER_CACHE=build/servcache/torirs/server TORIRSSERVER_CACHE=build/servcache/torirs/client \
 		./src/$(OBJ_DIR)/torirsserver --selftest
 
+# Two players in one world: the options on each other, Follow, and a trade with every
+# item counted after every step (torirsserver/test/player_trade_selftest.u.h).
+# TORIRSSERVER_SELFTEST_TRADE_SEED=<n> and _STEPS=<n> choose its random part.
+.PHONY: test-server-trade
+test-server-trade: torirsserver torirsserver-packs
+	cd $(REPO_ROOT) && TORIRSSERVER_SELFTEST_TRADE_ONLY=1 TORIRSSERVER_REV=osrs243 \
+		./src/$(OBJ_DIR)/torirsserver --selftest
+
 # The Grand Exchange's offer slot goes out under the number of the body that is
 # written, on every wire the server has.
 .PHONY: test-wire-stockmarket-slot

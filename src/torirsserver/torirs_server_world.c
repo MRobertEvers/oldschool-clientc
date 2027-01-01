@@ -2044,6 +2044,10 @@ run_interaction_trigger(
         return run_loc_trigger_with_base(srv, trigger, type, category, interaction->target_id,
                                          slot);
     }
+    /* `[applayer<n>,_]`: no subject (a player has no type), and the player clicked
+     * is the script's second player. */
+    if( interaction->kind == TORIRSSERVER_INTERACT_PLAYER )
+        return ToriRSServer_ScriptsRunPlayerTrigger(srv, trigger, -1, -1, interaction->npc_slot);
     {
         int category = interaction_category(interaction);
 
@@ -2702,9 +2706,11 @@ interaction_try(
             /* No engine verb and no fallback: everything a player can do to
              * another player is content's (`Player.defaultOp` for the miss).
              * The subject is -1 — an `[opplayer<n>]` binds on the trigger alone,
-             * there being no player "type" to key on. */
-            if( ToriRSServer_ScriptsRunTrigger(srv, SS_TRIGGER_OPPLAYER1 + (op_num - 1), -1,
-                                            category, -1) == TORIRSSERVER_TRIGGER_NONE )
+             * there being no player "type" to key on — and the player clicked is
+             * the script's second player. */
+            if( ToriRSServer_ScriptsRunPlayerTrigger(
+                    srv, SS_TRIGGER_OPPLAYER1 + (op_num - 1), -1, -1, slot) ==
+                TORIRSSERVER_TRIGGER_NONE )
                 ToriRSServer_Say(srv, "nothing_interesting_message", NULL);
             break;
         default:
@@ -2776,6 +2782,53 @@ interaction_path_to_pathing_target(struct ToriRSServer* srv)
      * DECK distance toward the rail tile nearest the target instead of
      * flooding across two coordinate spaces. */
     ToriRSServer_WorldWalkToApproach(srv, target_x, target_z, &approach);
+}
+
+int
+ToriRSServer_WorldInteractionIsFollow(const struct ToriRSServerInteraction* interaction)
+{
+    assert(interaction);
+    return interaction->kind == TORIRSSERVER_INTERACT_PLAYER && interaction->op == 3 &&
+           !interaction->use_on && !interaction->spell;
+}
+
+/*
+ * One turn of following another player.
+ *
+ * LostCity `Player.pathToPathingTarget`: at the last waypoint the follower goes to the
+ * tile the other one left last (`followX`/`followZ`), so they trail behind and never
+ * beside. Nothing else happens: no trigger runs, and arriving does not end it.
+ * Recorded: RSProx index 1694 [278..280] (the follower stands while the other does,
+ * then steps on the tile just left), 1417 [357], 3276 [1204..1210], face held throughout.
+ *
+ * It ends when the other is gone, on another level, or out of this client's sight.
+ */
+static void
+interaction_follow_turn(struct ToriRSServer* srv)
+{
+    struct ToriRSServerPlayer* player = srv->active_player;
+    struct ToriRSServerInteraction* interaction = &player->interaction;
+    const struct ToriRSServerPlayer* target;
+    int target_x;
+    int target_z;
+    int size_x;
+    int size_z;
+
+    assert(ToriRSServer_WorldInteractionIsFollow(interaction));
+    if( !interaction_target(srv, &target_x, &target_z, &size_x, &size_z) ||
+        !ToriRSServer_PidSetHas(&player->player_tracked, interaction->target_id) )
+    {
+        route_abandoned(player);
+        ToriRSServer_WorldInteractionClear(srv);
+        return;
+    }
+    interaction->x = target_x;
+    interaction->z = target_z;
+    if( player->waypoint_index > 0 )
+        return;
+    target = &srv->players[interaction->npc_slot];
+    if( player->x != target->follow_x || player->z != target->follow_z )
+        ToriRSServer_WorldWalkTo(srv, target->follow_x, target->follow_z);
 }
 
 /*
@@ -2948,6 +3001,8 @@ ToriRSServer_WorldProcessInteraction(struct ToriRSServer* srv)
      */
     ToriRSServer_PlayerSetFaceEntity(srv->active_player);
     srv->active_player->face_entity_held = srv->active_player->face_entity >= 0;
+    if( ToriRSServer_WorldInteractionIsFollow(&srv->active_player->interaction) )
+        return;
     if( interaction_try(srv, 1) )
         return;
     interaction_continue_or_give_up(srv);
@@ -3305,6 +3360,11 @@ player_take_step(struct ToriRSServerPlayer* player)
     int prev_z;
 
     assert(player);
+    /* Nothing to walk is not a step, and not a stall either: who stands still keeps the
+     * tile they came from (validateAndAdvanceStep returns before refreshZonePresence), and
+     * a follower stays behind them on it. */
+    if( player->waypoint_index < 0 )
+        return -1;
     prev_x = player->x;
     prev_z = player->z;
     dir = player_plan_step(player, &next_x, &next_z);
@@ -8860,6 +8920,86 @@ handle_opobjt(
                    srv->active_player->level, 1, 1, spell);
 }
 
+/*
+ * The player a packet names, or NULL: one this client was told of and still sees.
+ *
+ * The wire names players by the GPI index the server published in PLAYER_INFO and the
+ * login response (pool pid + 1), never by the pool slot: ToriRSServer_WirePlayerIndex.
+ */
+static struct ToriRSServerPlayer*
+player_named_by_client(
+    struct ToriRSServer* srv,
+    int wire_index)
+{
+    for( int i = 0; i < srv->player_count; i++ )
+    {
+        struct ToriRSServerPlayer* other = &srv->players[i];
+
+        if( !other->active || ToriRSServer_WirePlayerIndex(other->pid) != wire_index )
+            continue;
+        if( other == srv->active_player ||
+            !ToriRSServer_PidSetHas(&srv->active_player->player_tracked, other->pid) )
+            return NULL;
+        return other;
+    }
+    return NULL;
+}
+
+/*
+ * OPPLAYER<n>: p2 player index -- option n of another player (SET_PLAYER_OP), from
+ * their right-click menu or from a trade request's line in the chatbox.
+ *
+ * Only latches, as handle_opnpc does: the turn walks up to them and runs
+ * `[opplayer<n>,_]`, or follows them (`interaction_follow_turn`). An option the client
+ * was not given cannot have been clicked, and a player it does not see neither.
+ */
+static void
+handle_opplayer(
+    struct ToriRSServer* srv,
+    int op_num,
+    const uint8_t* payload,
+    int len)
+{
+    struct ToriRSServerPlayer* player = srv->active_player;
+    struct ToriRSServerPlayer* target;
+    struct RsprotBuf buf;
+    struct CollisionApproach approach;
+    int wire_index;
+
+    assert(op_num >= 1);
+    assert(op_num <= 5);
+    rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
+    CANONICAL_BODY(len, 2);
+    wire_index = rsprot_g2_12(&buf);
+    if( !rsprot_buf_ok(&buf) )
+        return;
+    if( !(player->player_ops_shown & (1u << (op_num - 1))) )
+        return;
+    target = player_named_by_client(srv, wire_index);
+    if( !target )
+    {
+        player->clear_map_flag = 1;
+        return;
+    }
+    if( srv->verbose )
+        fprintf(stderr, "torirsserver: <- OPPLAYER%d pid=%d\n", op_num, target->pid);
+
+    ToriRSServer_WorldClearPendingAction(srv);
+    ToriRSServer_WorldInteractionSet(
+        srv,
+        TORIRSSERVER_INTERACT_PLAYER,
+        op_num,
+        (int)(target - srv->players),
+        target->pid,
+        target->x,
+        target->z,
+        target->level,
+        1,
+        1);
+    ToriRSServer_SceneNpcApproach(1, &approach);
+    ToriRSServer_WorldWalkToApproach(srv, target->x, target->z, &approach);
+}
+
 /* OPPLAYERT: p2 player pid, p4 spellComponent.  Revision 239's inbound
  * adapter has decoded this shape since the targeted-cast family landed, but
  * the world route used to omit it entirely. */
@@ -13521,6 +13661,8 @@ ToriRSServer_WorldTeleport(
     player->level = level;
     player->x = abs_x;
     player->z = abs_z;
+    player->last_step_x = abs_x - 1; /* as SS_OP_P_TELEPORT */
+    player->last_step_z = abs_z;
     player->dest_x = -1;
     player->dest_z = -1;
     /* The next PLAYER_INFO has to carry an absolute placement, and the scene
@@ -13630,6 +13772,16 @@ handle_opnpc_packet(
     int len)
 {
     handle_opnpc(srv, name - PKTOUT_NAME_OPNPC1 + 1, payload, len);
+}
+
+static void
+handle_opplayer_packet(
+    struct ToriRSServer* srv,
+    int name,
+    const uint8_t* payload,
+    int len)
+{
+    handle_opplayer(srv, name - PKTOUT_NAME_OPPLAYER1 + 1, payload, len);
 }
 
 static void
@@ -16090,6 +16242,11 @@ static const struct ToriRSServerPacketRoute k_packet_routes[] = {
     { PKTOUT_NAME_OPLOCT, handle_oploct_packet },
     { PKTOUT_NAME_OPNPCT, handle_opnpct_packet },
     { PKTOUT_NAME_OPOBJT, handle_opobjt_packet },
+    { PKTOUT_NAME_OPPLAYER1, handle_opplayer_packet },
+    { PKTOUT_NAME_OPPLAYER2, handle_opplayer_packet },
+    { PKTOUT_NAME_OPPLAYER3, handle_opplayer_packet },
+    { PKTOUT_NAME_OPPLAYER4, handle_opplayer_packet },
+    { PKTOUT_NAME_OPPLAYER5, handle_opplayer_packet },
     { PKTOUT_NAME_OPPLAYERT, handle_opplayert_packet },
     { PKTOUT_NAME_OPPLAYERU, handle_opplayeru_packet },
     { PKTOUT_NAME_OPPLAYER8, handle_opplayer8_packet },
@@ -17204,6 +17361,27 @@ world_run_logout_trigger(
     ToriRSServer_WorldSetActive(srv, was_active == player ? NULL : was_active);
 }
 
+/*
+ * Save everybody an item changed hands with since the last call, all in one go.
+ *
+ * A save is otherwise written at logout alone. After an exchange that is not enough:
+ * the one who logs out takes the item with them, and if the server then dies the other's
+ * save is the one from before, with the item still in it.
+ */
+static void
+world_save_exchanges(struct ToriRSServer* srv)
+{
+    for( int i = 0; i < srv->player_count; i++ )
+    {
+        struct ToriRSServerPlayer* player = &srv->players[i];
+
+        if( !player->active || !player->save_after_exchange )
+            continue;
+        player->save_after_exchange = 0;
+        ToriRSServer_SavePlayer(player, ToriRSServer_SavePath(player->account_name));
+    }
+}
+
 void
 ToriRSServer_WorldRemovePlayer(
     struct ToriRSServer* srv,
@@ -17409,6 +17587,7 @@ ToriRSServer_WorldRemovePlayer(
      * when the session dies and the embed host calls it when a client
      * disconnects, so both get persistence from one call.
      */
+    world_save_exchanges(srv);
     ToriRSServer_SavePlayer(player, ToriRSServer_SavePath(account_name));
     /* The hiscores server (torirs_server_hiscoreslog.h): the stats as just
      * saved, and the session. Only for a session whose login finished -- one
@@ -20538,7 +20717,9 @@ phase_player(struct ToriRSServerPlayer* player)
     if( interaction_target_debug_hidden(srv) )
         delayed = 1;
     interacted_pre_move = 0;
-    if( player->interaction.kind != TORIRSSERVER_INTERACT_NONE )
+    if( ToriRSServer_WorldInteractionIsFollow(&player->interaction) )
+        interaction_follow_turn(srv);
+    else if( player->interaction.kind != TORIRSSERVER_INTERACT_NONE )
     {
         if( !delayed && interaction_try(srv, 0) )
             interacted_pre_move = 1;
@@ -20563,7 +20744,8 @@ phase_player(struct ToriRSServerPlayer* player)
     PP_MARK(bd_on, bd_t, PP_ADVANCE);
     player_process_locstep(srv);
 
-    if( !delayed && player->interaction.kind != TORIRSSERVER_INTERACT_NONE )
+    if( !delayed && player->interaction.kind != TORIRSSERVER_INTERACT_NONE &&
+        !ToriRSServer_WorldInteractionIsFollow(&player->interaction) )
     {
         if( !interaction_try(srv, player->steps_taken == 0) )
             interaction_continue_or_give_up(srv);
@@ -23687,6 +23869,7 @@ world_tick_body(struct ToriRSServer* srv)
      * (ENCOUNTER_TIMING.md section 1). One branch while the log is off. */
     ToriRSServer_TicklogTickEnd(srv);
     BD_MARK();
+    world_save_exchanges(srv);
     phase_logouts(srv);
     BD_MARK();
     phase_logins(srv);
