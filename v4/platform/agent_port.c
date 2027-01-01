@@ -99,6 +99,7 @@ answer_hello(struct AgentCtx* ctx)
     struct SnapshotQuestion const question = AgentVerbs_EmptyQuestion();
     struct AgentJsonWriter* const out = Agent_ReplyBegin(ctx);
     struct GameSnapshot now;
+    int rect[4];
 
     GameCore_TakeSnapshot(ctx->app->core, &question, &now);
     AgentJsonW_KInt(out, "version", AGENT_API_VERSION);
@@ -113,6 +114,15 @@ answer_hello(struct AgentCtx* ctx)
     AgentJsonW_KInt(out, "w", now.width);
     AgentJsonW_KInt(out, "h", now.height);
     AgentJsonW_ObjEnd(out);
+    /* Where that is in the window, for who uses the window's own mouse (tools/window_hand.c). */
+    if( PlatformX_GetPictureRect(ctx->app->px, &rect[0], &rect[1], &rect[2], &rect[3]) )
+    {
+        AgentJsonW_Key(out, "in_window");
+        AgentJsonW_ArrBegin(out);
+        for( int i = 0; i < 4; i++ )
+            AgentJsonW_Int(out, rect[i]);
+        AgentJsonW_ArrEnd(out);
+    }
     AgentJsonW_Key(out, "verbs");
     AgentJsonW_ArrBegin(out);
     for( int i = 0; Agent_VerbAt(i); i++ )

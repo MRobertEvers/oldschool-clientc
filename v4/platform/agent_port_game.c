@@ -146,6 +146,7 @@ answer_game(struct AgentCtx* ctx)
         write_player(out, &now);
     write_menu(out, &now);
     AgentJsonW_KStr(out, "armed", now.armed);
+    AgentJsonW_KStr(out, "hover", now.hover);
     write_chat(out, &now, lines);
     write_dialogue(out, &now);
     AgentJsonW_KInts(out, "camera", (int[]){ now.camera_yaw, now.camera_pitch }, 2);

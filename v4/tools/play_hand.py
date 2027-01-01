@@ -91,13 +91,116 @@ def free_port():
     return port
 
 
-class World:
-    """A server of its own, and the clients that play on it."""
+def build_window_hand(folder):
+    """window_hand.c as a library, for SDL as this machine has it."""
+    source, mac = os.path.join(ROOT, "v4", "tools", "window_hand.c"), sys.platform == "darwin"
+    library = os.path.abspath("%s/window_hand.%s" % (folder, "dylib" if mac else "so"))
+    if not os.path.exists(library) or os.path.getmtime(library) < os.path.getmtime(source):
+        flags = subprocess.run(["sdl2-config", "--cflags"], capture_output=True, text=True, check=True).stdout.split()
+        shared = ["-dynamiclib", "-undefined", "dynamic_lookup"] if mac else ["-shared", "-fPIC"]
+        subprocess.run(["cc", "-O1", *shared, *flags, "-o", library, source], check=True)
+    return library
 
-    def __init__(self, folder, server=None, client=None, reference=None):
+
+class WindowInput:
+    """In the place of torirs_agent.Client: the mouse and the keys go in through the client's window, as a person's do
+    (window_hand.c). The rest is asked as ever. Coordinates are the canvas's, as with the agent port."""
+    BUTTONS = {None: 1, "left": 1, "middle": 2, "right": 3}
+    MODS = {"shift": (0x0001, "Left Shift"), "ctrl": (0x0040, "Left Ctrl"), "alt": (0x0100, "Left Alt")}
+    KEYS = {"shift": "Left Shift", "ctrl": "Left Ctrl", "alt": "Left Alt", "pageup": "PageUp", "pagedown": "PageDown"}
+
+    def __init__(self, port_file, hand_port_file):
+        self.agent = torirs_agent.Client(port_file=port_file)
+        end = time.time() + 10
+        while not os.path.exists(hand_port_file) or not open(hand_port_file).read().endswith("\n"):
+            if time.time() > end:
+                raise SystemExit("window_hand does not listen: %s" % hand_port_file)
+            time.sleep(.05)
+        self.link = socket.create_connection(("127.0.0.1", int(open(hand_port_file).read())), 60)
+        self.answers = self.link.makefile("r")
+
+    def __getattr__(self, name):
+        return getattr(self.agent, name)
+
+    def send_commands(self, *lines):
+        for line in lines:
+            self.link.sendall((line + "\n").encode())
+            answer = self.answers.readline().strip()
+            if answer != "ok":
+                return answer  # what was asked: the size
+
+    def find_window_point(self, x, y):
+        """The point of the window where that pixel of the canvas is drawn."""
+        hello = self.agent.hello()
+        w, h = hello["surface"]["w"], hello["surface"]["h"]
+        # v3 does not say; without plugins it fills its window.
+        left, top, wide, high = hello.get("in_window") or [0, 0, *map(int, self.send_commands("size").split())]
+        return "%d %d" % (left + (2 * x + 1) * wide // (2 * w), top + (2 * y + 1) * high // (2 * h))
+
+    def wait_for_picture(self):
+        """What was done is in the picture."""
+        return self.agent.wait(frames=2)
+
+    def add_modifiers(self, mods, lines):
+        bits = sum(self.MODS[m][0] for m in mods or ())
+        return ["press %d %s" % (bits, self.MODS[m][1]) for m in mods or ()] + lines + \
+               ["release 0 %s" % self.MODS[m][1] for m in mods or ()]
+
+    def mouse(self, x, y, action="click", button=None, mods=None):
+        at, which = self.find_window_point(x, y), self.BUTTONS[button]
+        down, up = "down %d %s" % (which, at), "up %d %s" % (which, at)
+        lines = {"move": [], "down": [down], "up": [up], "click": [down, "wait 60", up],
+                 "double": [down, "wait 50", up, "wait 60", down, "wait 50", up]}[action]
+        self.send_commands(*self.add_modifiers(mods, ["move " + at, "wait 40"] + lines))
+        return self.wait_for_picture()
+
+    def drag(self, start, end, steps=None, button=None, mods=None):
+        steps, which = steps or 12, self.BUTTONS[button]
+        way = [self.find_window_point(*(round(a + (b - a) * i / steps) for a, b in zip(start, end)))
+               for i in range(steps + 1)]
+        lines = ["move " + way[0], "wait 40", "down %d %s" % (which, way[0]), "wait 40"]
+        for at in way[1:]:
+            lines += ["move " + at, "wait 25"]
+        self.send_commands(*self.add_modifiers(mods, lines + ["wait 40", "up %d %s" % (which, way[-1])]))
+        return self.wait_for_picture()
+
+    def wheel(self, x, y, notches, mods=None):
+        at = self.find_window_point(x, y)
+        self.send_commands(*self.add_modifiers(mods, ["move " + at, "wait 40", "wheel %s %d" % (at, notches)]))
+        return self.wait_for_picture()
+
+    def key(self, chord, action=None, hold=None):
+        *mods, name = chord.split("+") if chord != "+" else ["+"]
+        name = self.KEYS.get(name, name)
+        bits = sum(self.MODS[m][0] for m in mods)
+        # A key that writes a letter does so where one types, whoever it is meant for.
+        letter = name if len(name) == 1 else " " if name == "space" else ""
+        press = ["press %d %s" % (bits, name)] + (["text %d" % ord(letter)] if letter and not bits & 0x0140 else [])
+        release = ["release %d %s" % (bits, name)]
+        lines = press if action == "down" else release if action == "up" else \
+            press + ["wait %d" % (20 * (hold or 2))] + release
+        self.send_commands(*self.add_modifiers(mods, lines))
+        return self.wait_for_picture()
+
+    def type(self, text):
+        names = {"\n": "Return", "\t": "Tab", " ": "Space"}
+        for c in text:
+            shift = c.isupper() or c in '~!@#$%^&*()_+{}|:"<>?'
+            lines = ["press %d %s" % (shift, names.get(c, c.lower()))] + ([] if c in "\n\t" else ["text %d" % ord(c)])
+            lines += ["wait 25", "release %d %s" % (shift, names.get(c, c.lower())), "wait 15"]
+            self.send_commands(*self.add_modifiers(["shift"] if shift else [], lines))
+        return self.wait_for_picture()
+
+
+class World:
+    """A server of its own, and the clients that play on it. `window_input`: their mouse and keys go in through their
+    windows, and not behind them on the command bus. `checkout`: whose content, cache and server."""
+
+    def __init__(self, folder, server=None, client=None, reference=None, window_input=False, checkout=None):
         self.folder = os.path.abspath(folder)
-        self.main = main_checkout()
-        self.server_binary = server or self.main + "/src/build_opt/torirsserver"
+        self.window_input = window_input
+        self.main = os.path.abspath(checkout) if checkout else main_checkout()
+        self.server_binary = os.path.abspath(server) if server else self.main + "/src/build_opt/torirsserver"
         self.v4 = client or ROOT + "/v4/build/dev/torirs4"
         self.v3 = reference or self.main + "/build/v3_reference/src/torirs_ref"
         self.port = free_port()
@@ -114,7 +217,7 @@ class World:
                 os.symlink(self.main + "/" + name, here + "/" + name)
         env = dict(os.environ, TORIRSSERVER_SAVES=self.folder + "/saves", TORIRSSERVER_STAFF_LEVEL="2",
                    TORIRS_ACCOUNT_SERVER="127.0.0.1:%d" % free_port(),
-                   TORIRSSERVER_REVCONFIG="revconfig/osrs243/client_revconfig_osrs243.ini")
+                   TORIRSSERVER_REVCONFIG="revconfig/osrs243/client_revconfig_osrs243.ini", TORIRSSERVER_TRACE_IN="1")
         self.log = open(self.folder + "/server.log", "wb")
         if not development:
             del env["TORIRS_ACCOUNT_SERVER"]  # it is one itself, on its usual port
@@ -132,6 +235,11 @@ class World:
             except OSError:
                 time.sleep(.3)
         raise SystemExit("the server does not listen: %s/server.log" % self.folder)
+
+    def count_buttons(self):
+        """How many clicks on components the server has heard of, from all its clients."""
+        with open(self.folder + "/server.log", errors="replace") as f:
+            return sum(" IF_BUTTON" in line for line in f)
 
     def make_account(self, name, password="test1234"):
         """For a server that checks passwords."""
@@ -204,6 +312,10 @@ class Client:
             command += ["--renderer", renderer]
         elif renderer == "soft":
             command += ["--soft3d"]
+        if self.world.window_input:
+            env["WINDOW_HAND_PORT_FILE"] = self.told + ".hand"
+            env["DYLD_INSERT_LIBRARIES" if sys.platform == "darwin" else "LD_PRELOAD"] = \
+                build_window_hand(self.world.folder)
         if autologin:
             command += ["--user", self.name, "--password" if self.which == "v4" else "--pass", "test"]
         self.log = open(self.own + "/client.log", "ab")
@@ -233,7 +345,10 @@ class Hand:
     """What a person does with one client. `attach` takes one that runs already."""
 
     def __init__(self, port_file, shots):
-        self.a, self.shots = torirs_agent.Client(port_file=port_file), shots
+        by_window = port_file + ".hand"
+        self.a = WindowInput(port_file, by_window) if os.path.exists(by_window) else \
+            torirs_agent.Client(port_file=port_file)
+        self.shots = shots
 
     # ---- time and pictures ----
 

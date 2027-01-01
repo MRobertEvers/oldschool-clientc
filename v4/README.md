@@ -285,7 +285,10 @@ While you work, run the one test that is about your change, and `check`. Tests r
 plays the client against a server of its own, with the mouse and the keys, through quests, shops, fights, skills, settings
 and cities, and says pass or fail for each thing it tries. A picture of each is in the folder: look at them.
 `--only bank fight` plays those steps alone. It needs v3's server, built (`src/build_opt/torirsserver`, or `--server`),
-and its content. It drives the client through `--agent-port N`, as you can with `v4/tools/play_hand.py`.
+and its content. It drives the client through `--agent-port N`, as you can with `v4/tools/play_hand.py`. That port puts
+clicks and keys on the command bus, behind the window. With `--window-input` they go in through the client's hidden
+window, as SDL's own events (`v4/tools/window_hand.c`), so what the window does with a mouse is tested too: use it
+after a change to the window, the mouse or the scaling.
 
 ## Compare with v3
 

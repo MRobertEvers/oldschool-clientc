@@ -3,6 +3,7 @@
 
 #include "game/core.h"
 #include "game/pointer_changes.h"
+#include "game/rs_minimenu_build.h"
 #include "game/rs_player_stats.h"
 #include "interface/component_roles.h"
 #include "interface/interface.h"
@@ -531,11 +532,15 @@ read_menu(
 {
     struct UIMinimenu const* const menu = &core->pointer.interaction.minimenu;
     struct UITargetSelect const* const armed = &core->pointer.armed;
+    struct UIMinimenu const* const hovered = &core->pointer.left_click;
+    int const click = RS_Minimenu_DefaultOptionIndex(hovered);
 
     if( armed->obj.active )
         snprintf(out->armed, sizeof(out->armed), "Use %s with", armed->obj.name);
     else if( armed->target.active )
         copy_plain_text(out->armed, sizeof(out->armed), armed->target.op);
+    if( click >= 0 )
+        copy_plain_text(out->hover, sizeof(out->hover), hovered->options[click].text);
     out->menu_is_open = menu->visible;
     if( !menu->visible )
         return;

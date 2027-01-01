@@ -131,6 +131,7 @@ struct GameSnapshot
     struct SnapshotMenuRow* menu_rows; /* from the lowest */
     int menu_row_count;
     char armed[128]; /* "Use X with": what the next click is for. "": nothing */
+    char hover[128]; /* what a click of the left button does where the pointer is. "": nothing */
 
     struct SnapshotChatLine* chat; /* the newest first */
     int chat_count;

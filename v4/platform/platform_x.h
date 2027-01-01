@@ -98,6 +98,15 @@ PlatformX_SaveScreenshot(
 struct PlatformWindow*
 PlatformX_GetWindow(struct PlatformX const* px);
 
+/* Where the last picture is in the window, in the window's points. False: none was drawn yet. */
+bool
+PlatformX_GetPictureRect(
+    struct PlatformX const* px,
+    int* x,
+    int* y,
+    int* width,
+    int* height);
+
 /* Draws the picture. NULL: the last one stays on the screen. */
 void
 PlatformX_PresentPicture(

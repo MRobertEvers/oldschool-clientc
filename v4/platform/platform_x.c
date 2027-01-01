@@ -80,6 +80,7 @@ struct PlatformX
     int picture_height;
     int rendered_width; /* the renderer's pixels for it */
     int rendered_height;
+    struct ClientScaleRect picture_rect; /* where it is, in the window's pixels */
 };
 
 static uint64_t
@@ -627,6 +628,30 @@ record_picture_size(
     ClientScale_Present(&picture->scaling, picture->width, picture->height, width, height, &placed);
     px->rendered_width = placed.render_w;
     px->rendered_height = placed.render_h;
+    px->picture_rect = placed.output;
+}
+
+bool
+PlatformX_GetPictureRect(
+    struct PlatformX const* px,
+    int* x,
+    int* y,
+    int* width,
+    int* height)
+{
+    int const density = PlatformWindow_DisplayDensityPercent(px->window);
+
+    assert(x);
+    assert(y);
+    assert(width);
+    assert(height);
+    if( px->picture_width == 0 )
+        return false;
+    *x = px->picture_rect.x * 100 / density;
+    *y = px->picture_rect.y * 100 / density;
+    *width = px->picture_rect.w * 100 / density;
+    *height = px->picture_rect.h * 100 / density;
+    return true;
 }
 
 /* Android takes the window of an app that is left, and gives another one later. */

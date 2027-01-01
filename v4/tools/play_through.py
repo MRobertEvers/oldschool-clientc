@@ -3,10 +3,14 @@
 should. A picture of each is in the folder: LOOK at them, for a step can do what it should and look wrong.
 
     python3 v4/tools/play_through.py FOLDER [--client v4/build/dev/torirs4] [--server BINARY] [--only WORD ...]
-                                     [--minutes 10] [--window 1000x700]
+                                     [--minutes 10] [--window 1000x700] [--window-input] [--checkout FOLDER]
 
     --only      the steps whose name has one of the words. Each stands alone: it goes where it plays by ::tele
     --minutes   how long it stands in a busy place at the end (0: not at all)
+    --checkout  the folder whose content, cache and server it plays with (the repository itself): another worktree
+    --window-input
+                every click and key goes in through the client's hidden window, as SDL's own events (window_hand.c), and
+                not behind the window on the command bus. So it also tests what the window does with them
 
 What is given and where one stands comes from the server's commands (::give, ::tele, ::setlevel); what is tested is done
 with the mouse and the keys (play_hand.py). It ends with the number of steps that failed. Every client is hidden and
@@ -26,6 +30,8 @@ ap.add_argument("--server")
 ap.add_argument("--only", nargs="*", default=[])
 ap.add_argument("--minutes", type=float, default=10)
 ap.add_argument("--window", default="1000x700")
+ap.add_argument("--window-input", action="store_true")
+ap.add_argument("--checkout")
 STEPS = []
 
 
@@ -38,7 +44,8 @@ class Play:
     """What the steps have in common: the world, one's hand, and what is said of each thing that was tried."""
 
     def __init__(self, options):
-        self.world = World(options.folder, server=options.server, client=os.path.abspath(options.client))
+        self.world = World(options.folder, server=options.server, client=os.path.abspath(options.client),
+                           window_input=options.window_input, checkout=options.checkout)
         self.options, self.failed, self.known, self.good, self.name = options, [], [], 0, ""
 
     def begin(self):
@@ -183,6 +190,172 @@ def title(t):
     t.check(p.enter(), "Play")
     p.rest(1)
     p.shot("world")
+
+
+def spot_of(hand, words, around, reach=90, step=14):
+    """Where a click does that: looked for with the pointer, from `around` outwards. None: nowhere near."""
+    spots = [(dx, dy) for dx in range(-reach, reach + 1, step) for dy in range(-reach, reach + 1, step)]
+    for dx, dy in sorted(spots, key=lambda d: d[0] ** 2 + d[1] ** 2):
+        hand.a.mouse(around[0] + dx, around[1] + dy, action="move")
+        if hand.game(chat_lines=0)["hover"].startswith(words):
+            return around[0] + dx, around[1] + dy
+    return None
+
+
+class Newcomer:
+    """Somebody who has never played, in a client of their own, and what they do with the mouse in the first house of
+    Tutorial Island."""
+    NAME_WINDOW, CREATOR, QUESTION, BOX = 558, 679, 929, 263
+    CONTROLS = ("Toggle Run", "Toggle Accept Aid", "Toggle skull prevention")
+
+    def __init__(self, t, name):
+        self.t, self.name = t, name
+        self.client = t.world.client(name, window=t.options.window)
+        self.hand = attach(t.world.folder, name)
+
+    def button(self, group, op):
+        return self.hand.until(lambda: next((c for c in self.hand.components(group) if c["ops"][:1] == [op]), None), 6)
+
+    def press(self, button, says, rest=1.0):
+        """Points at it, which has to say what a click does, and clicks once."""
+        self.hand.a.mouse(*middle(button), action="move")
+        said = self.hand.game(chat_lines=0)["hover"]
+        self.t.check(said.startswith(says), "the pointer on it says \"%s\"" % says, said)
+        self.hand.click_component(button, rest=rest)
+
+    def box(self):
+        return " ".join(c.get("text", "") for c in self.hand.components(self.BOX))
+
+    def set_name(self):
+        """One click each: a button that is clicked while the cursor is in the field does what it says."""
+        p, t = self.hand, self.t
+        if not t.check(self.button(self.NAME_WINDOW, "Enter name"), "the window for the name"):
+            return
+        self.press(self.button(self.NAME_WINDOW, "Enter name"), "Enter name")
+        p.type("Zorb %s" % self.name)
+        self.press(self.button(self.NAME_WINDOW, "Look up name"), "Look up name")
+        if not t.check(p.until(lambda: with_words(p, self.NAME_WINDOW, "Great!"), 6), "the first click looks the name up"):
+            return
+        p.shot("new_player_name")
+        self.press(self.button(self.NAME_WINDOW, "Set name"), "Set name")
+
+    def design(self):
+        p, t = self.hand, self.t
+        if not t.check(self.button(self.CREATOR, "Confirm"), "the Character Creator"):
+            return
+        p.rest(1)
+        arrows = sorted((c for c in p.components(self.CREATOR) if c["ops"] == ["Select"]), key=lambda c: c["rect"])
+        t.check(len(arrows) == 24, "24 arrows", len(arrows))
+        deaf, heard = [], t.world.count_buttons()
+        for arrow in arrows:
+            p.a.mouse(*middle(arrow), action="move")
+            if p.game(chat_lines=0)["hover"] != "Select":
+                deaf.append(arrow["component"])
+            p.click(*middle(arrow), rest=.7)
+        t.check(not deaf, "each says what a click does", deaf)
+        heard = t.world.count_buttons() - heard
+        t.check(heard == len(arrows), "and the server hears of each click", heard)
+        p.shot("new_player_arrows")
+
+        def pronouns():
+            return next((c["text"] for c in p.components(self.CREATOR) if c["child"] == 4 and "/" in c.get("text", "")), None)
+
+        field = next(c for c in p.components(self.CREATOR) if c["child"] == 4 and "/" in c.get("text", ""))
+        p.click_component(field, rest=.6)
+        row = next((c for c in p.components(self.CREATOR) if c.get("text") == "They/them" and c["ops"]), None)
+        if t.check(row, "the drop-down of the pronouns opens"):
+            p.click_component(row, rest=1.2)
+            t.check(pronouns() == "They/them", "and has what was chosen", pronouns())
+        for body, its in (("B", "She/her"), ("A", "He/him")):
+            self.press(self.button(self.CREATOR, body), body, rest=1.2)
+            t.check(pronouns() == its, "body type " + body, pronouns())
+        p.shot("new_player_designed")
+        self.press(self.button(self.CREATOR, "Confirm"), "Confirm", rest=2)
+
+    def answer(self):
+        p, t = self.hand, self.t
+        answers = sorted((c for c in p.components(self.QUESTION) if c["ops"]), key=lambda c: c["rect"][1])
+        if t.check(len(answers) == 3, "the question, with three answers", len(answers)):
+            p.shot("new_player_question")
+            self.press(answers[0], "Select", rest=2)
+            t.check(not p.components(self.QUESTION), "it is answered")
+
+    def talk_to_guide(self):
+        """Each page by a click on its last line."""
+        p, t = self.hand, self.t
+        t.check(p.until(lambda: p.npcs("Gielinor Guide"), 10), "the guide is there")
+        guide = next(n for n in p.npcs("Gielinor Guide"))
+        at = spot_of(p, "Talk-to", guide.get("screen") or (350, 300))
+        if not t.check(at, "the pointer finds the guide", guide):
+            return
+        p.click(*at, rest=.5)
+        pages = 0
+        for _ in range(20):
+            now = p.until(p.dialogue, 6 if not pages else 2)
+            if not now:
+                break
+            line = next((c for c in p.components() if c.get("text") == "Click here to continue"), None)
+            if not t.check(line, "the page has a line to click", now):
+                break
+            p.click_component(line, rest=.8)
+            after = p.dialogue()
+            t.check(not after or after["page"]["text"] != now["page"]["text"], "one click turns the page", now["page"]["text"])
+            pages += 1
+        t.check(pages > 1, "the guide speaks", pages)
+
+    def try_settings(self):
+        p, t = self.hand, self.t
+        stone = self.button(p.frame(), "Settings")
+        if not t.check(stone, "the stone of the settings is there"):
+            return
+        self.press(stone, "Settings", rest=1.2)
+        t.check(p.components(116), "and opens them")
+        for name in ("Audio", "Display", "Controls"):
+            self.press(self.button(116, name), name, rest=.8)
+            t.check(not any(c["ops"] == [name] for c in p.components(116)), name + " is open")
+        heard = t.world.count_buttons()
+        for name in self.CONTROLS:
+            self.press(self.button(116, name), name, rest=.8)
+        heard = t.world.count_buttons() - heard
+        t.check(heard == len(self.CONTROLS), "the server hears of each of them", heard)
+        self.press(self.button(116, "All Settings"), "All Settings", rest=1.5)
+        t.check(p.components(134), "All Settings opens")
+        p.shot("new_player_settings")
+        p.key("escape", 1)
+        t.check(not p.components(134), "and closes")
+
+    def leave_house(self):
+        p, t = self.hand, self.t
+        p.walk(3096, 3107)
+        p.stand_still()
+        door = next((l for l in p.locs("Door") if (l["x"], l["z"]) == (3098, 3107)), None)
+        at = door and door.get("screen") and spot_of(p, "Open Door", (door["screen"][0], door["screen"][1] - 60))
+        if t.check(at, "the pointer finds the door", door):
+            p.click(*at, rest=.5)
+            t.check(p.until(lambda: p.tile()[0] == 3098, 8), "one click, and they are outside", p.tile())
+        p.shot("new_player_outside")
+
+    def leave(self):
+        self.client.end()
+        self.t.world.clients.remove(self.client)
+
+
+@step
+def new_player(t):
+    """The whole first house of Tutorial Island, by somebody who has never played: each control of each step is pointed
+    at and clicked."""
+    one = Newcomer(t, "nova")
+    try:
+        t.check(one.hand.login("nova"), "a new name on the title: in the game")
+        one.set_name()
+        one.design()
+        one.answer()
+        one.talk_to_guide()
+        one.try_settings()
+        one.talk_to_guide()
+        one.leave_house()
+    finally:
+        one.leave()
 
 
 @step
@@ -917,6 +1090,59 @@ def settings(t):
     if p.components(134):
         p.key("escape", .8)
     t.check(not p.components(134), "Escape closes them")
+
+
+@step
+def text_fields(t):
+    """With the cursor in a field, one click elsewhere does what it says: the field does not swallow it. (The name of a
+    new character is new_player's, the title's fields are title's.)"""
+    p = t.hand
+    t.settle("0_50_50_22_18")
+    here = p.tile()
+    p.type("not sent")
+    spot = p.a.call("tile_to_screen", x=here[0] + 1, z=here[1] + 3)
+    p.click(spot["x"], spot["y"], rest=.5)
+    t.check(p.until(lambda: p.tile() != here, 5), "one click on the ground walks while a line is typed")
+    for _ in "not sent":
+        p.key("backspace", .05)
+
+    t.settle("2_50_50_8_19", "lobster 5", "logs 3")
+
+    def page():
+        return " ".join(sorted(c.get("text", "") for c in p.components(134) if c["component"] not in (24, 25)))
+
+    t.open_all_settings()
+    t.find_setting("tile")
+    found = page()
+    t.check("tile" in found.lower(), "the search of All Settings is typed into")
+    last = [c for c in p.components(134) if c["component"] == 24 and c["ops"]][-1]
+    p.click_component(last, rest=1.2)
+    t.check(page() != found, "one click on a page beside it opens that page", last["ops"])
+    p.shot("field_settings")
+    t.close_windows()
+
+    p.loc("Bank booth", "Bank")
+    if t.check(p.until(lambda: p.components(12), 8), "the bank"):
+        p.click_component(p.component(12, 47), rest=1.2)
+        p.click_component(p.component(12, 42), rest=.8)
+        p.type("lob", 1.2)
+        lobster = next((c for c in p.components(12) if c["component"] == 12 and c.get("obj") == 379), None)
+        if t.check(lobster, "its search is typed into"):
+            p.click_component(lobster, rest=1.2)
+            t.check(p.slot(379, 15), "one click takes what was found")
+        p.shot("field_bank")
+        p.key("escape", .8)
+    t.close_windows()
+
+    p.tab("Friends List")
+    p.click_component(next(c for c in p.components(429) if c["ops"] == ["Add Friend"]))
+    if t.check(p.until(lambda: with_words(p, 162, "Enter name of friend"), 4), "the chat asks for a name"):
+        p.type("abc")
+        p.tab("Inventory")
+        t.check(p.components(149), "one click opens another tab")
+        p.shot("field_friend")
+        p.key("return", .6)  # nobody is called so
+    t.close_windows()
 
 
 @step
