@@ -166,6 +166,11 @@ enum ToriRS_RenderCommandKind
      * the one the pass's BEGIN_3D opened. A renderer with no kept picture
      * answers DRAW with a black viewport. Soft3D keeps none and ignores it. */
     TORIRSRC_WORLD_HOLD,
+    /* The player's brightness is another one (3rd/toridraw/toridraw_brightness.h).
+     * For a renderer whose vertices hold the colours of now: it makes them anew.
+     * One with a vertex program reads the brightness for each pass, and Soft3D
+     * the palette: they have nothing to do. */
+    TORIRSRC_BRIGHTNESS,
 };
 
 enum ToriRS_WorldHoldOp

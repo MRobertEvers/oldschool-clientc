@@ -12,6 +12,7 @@ layout(std140) uniform TRSPK_UboWorld {
     float uAtlasDim;
     float uAtlasSlots;
     float uDepthBias;
+    vec4 uEye;
 } ubo;
 
 in vec4 a_position;
@@ -33,6 +34,16 @@ out float v_uv_pack;
 // The rev-241 client's depth key at camera depth 76, one unit past its pole
 // at 75: the nearest key the OSRS pass maps (window depth 1).
 const float OSRS_KEY_MAX = 150.75377 / 1.0100503 + 1.0100503;
+
+// The player's brightness (toridraw_brightness.h). The vertices hold an
+// untextured face's colour as it is at the default one; uEye.w is the exponent
+// from there, and 0 at the default: then it is not touched. (A level of 0..255
+// stands for itself and a half, for it was cut off when it was made.) A
+// texture's texels are sent anew instead.
+vec3 brightened(vec3 color) {
+    vec3 level = floor(pow((color * 255.0 + 0.5) / 256.0, vec3(ubo.uEye.w)) * 256.0);
+    return level / 255.0 * step(0.001, color);
+}
 
 void main() {
     vec4 wp = vec4(a_position.xyz + u_zone_origin, 1.0);
@@ -63,6 +74,7 @@ void main() {
         gl_Position.z = clamp(ndc, -1.0, 1.0) * depth;
     }
     v_color = a_color;
+    if (ubo.uEye.w > 0.0 && a_tex_id < -0.5) v_color.rgb = brightened(a_color.rgb);
     v_texcoord = a_texcoord;
     v_tex_id = a_tex_id;
     v_uv_pack = a_uv_mode;

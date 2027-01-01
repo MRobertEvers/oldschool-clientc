@@ -51,6 +51,23 @@ d3d9_rev241_create(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 }
 
 void
+d3d9_rev241_drop_texture(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    int tex_id)
+{
+    IDirect3DTexture9** kept;
+
+    assert(renderer);
+    if( !renderer->rev241 || !renderer->rev241->projector_textures || tex_id < 0 ||
+        tex_id >= TORIDRAW_TEXTURE_ID_CAPACITY )
+        return;
+    kept = &renderer->rev241->projector_textures[tex_id];
+    if( *kept )
+        IDirect3DTexture9_Release(*kept);
+    *kept = NULL;
+}
+
+void
 d3d9_rev241_destroy(struct ToriPlatformWin32_Renderer_D3D9* renderer)
 {
     struct D3D9Rev241World* world;

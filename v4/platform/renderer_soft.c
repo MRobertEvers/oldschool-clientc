@@ -74,6 +74,12 @@ soft_handle_command(
         self->scene = command->u.reset.toridraw_scene;
         self->scrolled = ToriDraw_SceneTexState(self->scene)->scroll_cycles;
     }
+    /* In the place of another one: v3 keeps what it has made for an outline or a shadow. */
+    if( command->kind == SCENE_ADD_SPRITE )
+        ToriPlatform_Renderer_Soft3D_Execute(
+            self->soft,
+            &(struct ToriRS_RenderCommand){ .kind = TORIRSRC_SPRITE_UNLOAD,
+                                            .u.sprite_load.element_id = command->id });
     RendererModels_ApplyCommand(&self->models, command);
 }
 

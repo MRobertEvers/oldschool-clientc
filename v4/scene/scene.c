@@ -7,6 +7,7 @@
 #include "scene/scene_internal.h"
 #include "toridraw.h"
 #include "toridraw_animation.h"
+#include "toridraw_brightness.h"
 #include "toridraw_font.h"
 #include "toridraw_map.h"
 #include "toridraw_model.h"
@@ -510,6 +511,7 @@ Scene_Free(struct Scene* s)
     ToriMem_Free(ToriMem_Scene(), s->ready_models_and_sprites.ids);
     ToriRS_Trigger_Retire(&s->textures_ready);
     ToriDraw_SceneFree(s->toridraw_scene);
+    ToriDraw_EndBrightness();
     for( int i = 0; i < s->page_count; i++ )
         ToriMem_Free(ToriMem_Scene(), s->pages[i]);
     ToriMem_Free(ToriMem_Scene(), s->pages);
@@ -561,6 +563,31 @@ copy_recipe(struct SceneRecipe const* from)
     return copy;
 }
 
+static void
+remove_from_cache(
+    struct Scene* s,
+    SceneId id)
+{
+    list_remove(s, &s->cached, id);
+    s->cached_bytes -= SceneSlot_GetById(s, id)->u.asset.bytes;
+}
+
+static bool
+is_icon(struct SceneSlot const* slot)
+{
+    return slot->u.asset.kind == SCENE_SPRITE && slot->u.asset.recipe;
+}
+
+/* An icon that is there: it is loaded once more, and stays what it is until then. */
+static void
+queue_again(
+    struct Scene* s,
+    SceneId id)
+{
+    SceneSlot_GetById(s, id)->u.asset.load = LOAD_QUEUED;
+    list_add(s, &s->queued, id);
+}
+
 static SceneId
 lock_asset(
     struct Scene* s,
@@ -582,8 +609,7 @@ lock_asset(
         if( slot->u.asset.locks++ == 0 && slot->u.asset.load == LOAD_ENDED &&
             slot->u.asset.is_loaded )
         {
-            list_remove(s, &s->cached, id);
-            s->cached_bytes -= slot->u.asset.bytes;
+            remove_from_cache(s, id);
         }
         return id;
     }
@@ -641,8 +667,7 @@ add_to_cache(
     {
         SceneId const oldest = s->cached.first;
 
-        list_remove(s, &s->cached, oldest);
-        s->cached_bytes -= SceneSlot_GetById(s, oldest)->u.asset.bytes;
+        remove_from_cache(s, oldest);
         remove_asset(s, oldest);
     }
 }
@@ -975,6 +1000,28 @@ send_asset(
         slot->is_sent = s->needs.uploads && SceneKind_IsUploaded(kind);
 }
 
+/* It was loaded again (Scene_SetBrightness), and is as large as it was. The renderer takes it up
+ * when it draws it, so that it is missing in no picture. */
+static void
+replace_icon(
+    struct Scene* s,
+    SceneId id,
+    union SceneData const* data)
+{
+    struct SceneSlot* const slot = SceneSlot_GetById(s, id);
+
+    assert(is_icon(slot));
+    slot->u.asset.data = *data;
+    ToriDraw_SceneSpriteAdd(s->toridraw_scene, id, data->sprite.frames, data->sprite.count);
+    clear_v3_events(s);
+    /* Also to one that uploads nothing: it may have made something of the old one. */
+    write_command(
+        s,
+        &(struct SceneCommand){
+            .kind = SCENE_ADD_SPRITE, .id = id, .u.add = { .kind = SCENE_SPRITE, .data = *data }
+    });
+}
+
 bool
 Scene_SetAssetData(
     struct Scene* s,
@@ -986,7 +1033,11 @@ Scene_SetAssetData(
 
     assert(data);
     assert(slot->u.asset.load == LOAD_RUNNING);
-    assert(!slot->u.asset.is_loaded);
+    if( slot->u.asset.is_loaded )
+    {
+        replace_icon(s, id, data);
+        return true;
+    }
     slot->u.asset.is_loaded = true;
     slot->u.asset.data = *data;
     if( kind == SCENE_MODEL )
@@ -1026,8 +1077,46 @@ Scene_EndRequest(
         if( slot->u.asset.kind == SCENE_SPRITE )
             report_ready(s, id);
     }
-    if( slot->u.asset.locks == 0 && slot->u.asset.is_loaded )
+    if( slot->u.asset.is_outdated )
+    {
+        slot->u.asset.is_outdated = false;
+        queue_again(s, id);
+    }
+    else if( slot->u.asset.locks == 0 && slot->u.asset.is_loaded )
         add_to_cache(s, id);
+}
+
+bool
+Scene_SetBrightness(
+    struct Scene* s,
+    int percent)
+{
+    assert(s);
+    if( !ToriDraw_SetBrightness(percent) )
+        return false;
+    ToriDraw_SceneApplyBrightness(s->toridraw_scene);
+    clear_v3_events(s);
+    write_id_command(s, SCENE_BRIGHTNESS, 0);
+    for( SceneId id = 1; id < s->slot_count; id++ )
+    {
+        struct SceneSlot* const slot = SceneSlot_GetById(s, id);
+
+        if( slot->use != SLOT_ASSET || !is_icon(slot) || !slot->u.asset.is_loaded )
+            continue; /* one that waits is drawn with the new ones */
+        if( slot->u.asset.load == LOAD_RUNNING )
+            slot->u.asset.is_outdated = true;
+        else if( slot->u.asset.load == LOAD_ENDED )
+        {
+            if( slot->u.asset.locks > 0 )
+                queue_again(s, id);
+            else
+            {
+                remove_from_cache(s, id);
+                remove_asset(s, id);
+            }
+        }
+    }
+    return true;
 }
 
 /* Its number is one that no asset of the cache has. */

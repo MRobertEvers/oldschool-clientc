@@ -540,6 +540,41 @@ app_apply_audio_settings(struct App* app)
     RS_Audio_SetBusVolume(&app->audio, TORIRS_AUDIO_BUS_AREA, area, &app->sound.out);
 }
 
+/* The item icons of another brightness that are drawn again in one tick: some
+ * 30 us each on a desktop. */
+#define APP_BRIGHTNESS_ICONS_A_TICK 24
+
+/*
+ * The player's brightness: the slider of the Display settings, or what was
+ * saved. As the client does it (client.method10671): the palette is made anew
+ * and the textures with it, and what was drawn with the old ones is drawn
+ * again -- the item icons and the world map. The round map's ground has it
+ * from the next scene on (world_region_wire.u.c).
+ */
+void
+app_apply_brightness(struct App* app)
+{
+    int percent;
+
+    assert(app);
+    if( RS_CS2Host_TakeBrightness(&app->host, &percent) )
+    {
+        /* Not in a 2004 world, which has no such scripts: a brightness saved
+         * elsewhere could not be changed there. */
+        if( !app->host.tables )
+            return;
+        if( !ToriDraw_SetBrightness(percent) )
+            return;
+        if( app->scene )
+            ToriDraw_SceneApplyBrightness(app->scene);
+        App_WorldMapForgetBakes(app);
+        UITreeSceneBridge_OutdateObjIcons(&app->bridge);
+        RedrawRequest_Raise(&app->redraw_request);
+    }
+    if( UITreeSceneBridge_RedrawObjIcons(&app->bridge, APP_BRIGHTNESS_ICONS_A_TICK) )
+        RedrawRequest_Raise(&app->redraw_request);
+}
+
 /* Fades arrive in client cycles, 20 ms each, as the MIDI packets' do: both
  * reach the same music player. */
 static void

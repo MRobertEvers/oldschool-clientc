@@ -541,6 +541,20 @@ upload_asset(
         execute_asset_command(gpu, asset->id, true);
 }
 
+/* Their pixels are others: each goes where it is already. And one whose vertices have the colours
+ * of the old brightness is told: Direct3D's. The others read it for each picture
+ * (ToriDraw_GetGpuBrightness). */
+static void
+apply_brightness(struct RendererGpu* gpu)
+{
+    struct ToriRS_RenderCommand const brightness = { .kind = TORIRSRC_BRIGHTNESS };
+
+    gpu->execute(gpu->driver, &brightness);
+    for( SceneId id = 1; id < gpu->asset_count; id++ )
+        if( gpu->assets[id].is_set && gpu->assets[id].kind == SCENE_TEXTURE )
+            execute_asset_command(gpu, id, true);
+}
+
 /* ---- Scene's ---- */
 
 bool
@@ -598,7 +612,13 @@ RendererGpu_HandleCommand(
     if( command->kind == SCENE_RESET )
         reset_renderer(gpu, command->u.reset.toridraw_scene);
     else if( command->kind == SCENE_ADD_SPRITE )
+    {
+        if( is_asset_uploaded(gpu, id) )
+            remove_asset(gpu, id);
         add_asset(gpu, id, command->u.add.kind, &command->u.add.data);
+    }
+    else if( command->kind == SCENE_BRIGHTNESS )
+        apply_brightness(gpu);
     else if( command->kind == SCENE_REMOVE && is_asset_uploaded(gpu, id) )
         remove_asset(gpu, id);
     else if( command->kind == SCENE_REMOVE && RendererModels_IsKnown(&gpu->models, id) )

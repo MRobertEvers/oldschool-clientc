@@ -1,4 +1,6 @@
 #include "mem/torirs_mem.h"
+#include "toridraw_brightness.h"
+#include "world/map/minimap.h"
 #include "world/world.h"
 #include "worldbuilder/build_internal.h"
 
@@ -64,6 +66,8 @@ RegionBuild_Step(struct RegionBuild* b)
     if( b->world_units_left > 0 )
         return false;
     World_WireReader_End(&b->world_reader, b->world);
+    if( !ToriDraw_IsBrightnessDefault() )
+        minimap_palette_change_levels(b->world->minimap, g_toridraw_brightness_levels);
     return true;
 }
 

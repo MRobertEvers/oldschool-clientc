@@ -15,6 +15,8 @@ static int* g_tex_anim_scratch;
 void
 app_world_frame_free(void)
 {
+    /* No worker builds a world any more: the default palette, which that reads. */
+    ToriDraw_EndBrightness();
     ToriMem_Free(ToriMem_Render(), g_tex_anim_scratch);
     g_tex_anim_scratch = NULL;
 }

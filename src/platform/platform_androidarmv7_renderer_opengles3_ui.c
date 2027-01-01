@@ -3358,6 +3358,7 @@ es3_ui_draw_model_widget(
             if( face.tex_id >= TORIDRAW_TEXTURE_ID_CAPACITY || slot < 0 )
                 continue; /* the atlas could not take it: invisible, as on D3D9 */
         }
+        trspk_toridraw_brighten_face(&face);
         colors[0] = face.color_a;
         colors[1] = face.color_b;
         colors[2] = face.color_c;

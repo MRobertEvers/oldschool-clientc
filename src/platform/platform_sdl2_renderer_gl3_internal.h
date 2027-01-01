@@ -99,8 +99,9 @@ typedef struct TRSPK_UboWorld
      * depth bias (position.w) to its depth. 0 leaves clip z alone. */
     float uDepthBias;
     /* The camera position in world space: the Post-TFA program's texture rays
-     * start here (shaders/vertex_os241tfa.glsl; the other programs' block
-     * stops before it). std140 puts this vec4 at 144. */
+     * start here (shaders/vertex_os241tfa.glsl). The fourth is no place but
+     * the player's brightness, for every program (ToriDraw_GetGpuBrightness).
+     * std140 puts this vec4 at 144. */
     float uEye[4];
     /* Not in this struct but in its buffer, at 160: the Post-TFA program's
      * slot table (tex_slot_info, 2 KB), sent only when it changes. */

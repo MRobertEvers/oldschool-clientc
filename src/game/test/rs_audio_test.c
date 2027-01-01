@@ -258,7 +258,7 @@ test_prefs_persistence(void)
     /* Brightness (device option 6) and the default window mode are the two
      * other things the player can move here. The reference keeps one and not
      * the other; see RS_CS2Host_OptionPersists. */
-    RS_CS2Host_SetOption(&host, RS_CS2_OPTION_DEVICE, 6, 25);
+    RS_CS2Host_SetOption(&host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_BRIGHTNESS, 25);
     /* Hide roofs is a game option like the volumes, and the world render reads
      * it every frame — so it has to come back on the next launch too. */
     RS_CS2Host_SetOption(&host, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_HIDE_ROOFS, 1);
@@ -325,12 +325,27 @@ test_prefs_persistence(void)
         "an option the file omits keeps its default");
     CHECK(host.volume_music == 30, "GETVOLUMEMUSIC agrees with the restored option");
     CHECK(host.audio_settings_dirty, "a restore leaves the mixer a snapshot to apply");
-    /* The reference applies brightness on the spot and never writes it to the
-     * file, so a relaunch is back at the default however dark the last session
-     * was. Persisting it would be this client inventing a setting. */
+    /* The reference's gamma helper ends with the preferences' setter. */
     CHECK(
-        RS_CS2Host_GetOption(&host, RS_CS2_OPTION_DEVICE, 6) == 0,
-        "brightness is session state, as in the reference");
+        RS_CS2Host_GetOption(&host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_BRIGHTNESS) == 25,
+        "the brightness survives a relaunch");
+    {
+        int percent = 0;
+
+        CHECK(
+            RS_CS2Host_TakeBrightness(&host, &percent) && percent == 25,
+            "a restored brightness is one to apply");
+        CHECK(!RS_CS2Host_TakeBrightness(&host, &percent), "it is said once");
+        RS_CS2Host_SetOption(&host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_BRIGHTNESS, 25);
+        CHECK(!RS_CS2Host_TakeBrightness(&host, &percent), "the same one again is no change");
+        RS_CS2Host_SetOption(&host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_BRIGHTNESS, 101);
+        CHECK(
+            RS_CS2Host_TakeBrightness(&host, &percent) && percent == 100,
+            "the brightness ends at 100");
+        CHECK(
+            RS_CS2Host_OptionDefault(RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_BRIGHTNESS) == 40,
+            "the default brightness is the exponent 0.8");
+    }
     CHECK(host.default_window_mode == 1, "the default window mode survives a relaunch");
     CHECK(
         RS_CS2Host_GetOption(&host, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_HIDE_ROOFS) == 1,

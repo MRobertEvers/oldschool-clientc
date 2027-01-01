@@ -2444,6 +2444,7 @@ ToriPlatform_Renderer_Soft3D_Execute(
     case TORIRSRC_ANIM_UNLOAD:
     case TORIRSRC_TEX_LOAD:
     case TORIRSRC_TEX_UNLOAD:
+    case TORIRSRC_BRIGHTNESS: /* the palette is the one of now */
     case TORIRSRC_SPRITE_LOAD:
     case TORIRSRC_FONT_LOAD:
     case TORIRSRC_FONT_UNLOAD:

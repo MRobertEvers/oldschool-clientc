@@ -57,6 +57,7 @@ struct SceneSlot
             enum SceneKind kind : 8;
             enum LoadState load : 8;
             bool is_loaded;             /* `data` */
+            bool is_outdated;           /* an icon that loads: once more, when that has ended */
             bool texture_pending;       /* a texture that is counted in Scene::textures_pending */
             int cache_id;               /* of a body: a number made of its recipe */
             struct SceneRecipe* recipe; /* a body's own copy, only its words; else NULL */

@@ -297,6 +297,7 @@ RendererModels_ApplyCommand(
             RendererModels_RemoveRecord(m, id);
         break;
     case SCENE_ADD_SPRITE:
+    case SCENE_BRIGHTNESS:
         break;
     }
 }

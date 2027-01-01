@@ -955,6 +955,7 @@ RS_CS2Host_Init(
     host->viewport_fov_max_clamp = TORIRS_VIEWPORT_CLAMP_FOV_MAX_UNSET;
     host->viewport_aspect_min = TORIRS_VIEWPORT_CLAMP_ASPECT_MIN_UNSET;
     host->viewport_aspect_max = TORIRS_VIEWPORT_CLAMP_ASPECT_MAX_UNSET;
+    host->brightness_dirty = true; /* nobody has heard of it yet */
     /* The interface scale is device_options[27], already seeded to 100% by the
      * OptionDefault loop above; a boot value is not a player choice, so it must
      * not raise client_scale_dirty. */
@@ -1536,9 +1537,8 @@ RS_CS2Host_TakeSettingsNumberRequest(
  *
  * `persist` is read off `class79`: an option whose handler calls a `class79`
  * setter is written to preferences<N>.dat, one that does not is session state.
- * Only two are not:
+ * Only one is not:
  *
- *   device 6  brightness — the handler calls the gamma helper directly.
  *   device 22 the file still carries a byte for it, but the loader reads that
  *             byte and forces the field false, so the stored value cannot
  *             survive a launch. Writing it would be persistence in name only.
@@ -1569,7 +1569,11 @@ static const struct OptionSpec device_option_spec[] = {
     { RS_CS2_DEVICEOPTION_WORKER_THREAD_OFF, true },
     /* The telemetry master: a player who turned it off expects it off. */
     { RS_CS2_DEVICEOPTION_TELEMETRY_OFF, true },
-    { 6, false },  /* brightness — applied on the spot, never saved */
+    /* Applied on the spot, and saved: the gamma helper (client.method10671)
+     * ends with the setter. The reference saves the exponent in hundredths, so
+     * an odd step of 5 comes back to it half a hundredth off; here it is the
+     * percentage that is kept. */
+    { RS_CS2_DEVICEOPTION_BRIGHTNESS, true },
     { 14, true },  /* draw distance */
     /* Interface scaling mode (enum_4033: nearest, linear, bicubic). This is
      * device-local and the All Settings scripts read/write it as option 15. */
@@ -1691,6 +1695,8 @@ RS_CS2Host_OptionDefault(
      * is a division by zero. */
     if( kind == RS_CS2_OPTION_DEVICE && option_id == RS_CS2_DEVICEOPTION_UI_SCALE )
         return RS_CS2_UI_SCALE_MIN;
+    if( kind == RS_CS2_OPTION_DEVICE && option_id == RS_CS2_DEVICEOPTION_BRIGHTNESS )
+        return RS_CS2_BRIGHTNESS_DEFAULT;
     /* Interface scaling mode (option 15) is deliberately NOT special-cased:
      * its default is Nearest, value 0 in enum_4033, which is the zero below.
      * The cache presents Bicubic as the initial selection; this client does
@@ -1750,6 +1756,12 @@ RS_CS2Host_SetOption(
         return;
     if( option_is_volume(kind, option_id) )
         value = clamp_percent(value);
+    if( kind == RS_CS2_OPTION_DEVICE && option_id == RS_CS2_DEVICEOPTION_BRIGHTNESS )
+    {
+        value = clamp_percent(value);
+        if( table[option_id] != value )
+            host->brightness_dirty = true;
+    }
     /* script_3054 clamps before it writes, so a value out of range here came
      * from somewhere that does not — a hand-edited preferences file, or the
      * generic CLIENTOPTION_SET spelling. Clamp it in the store rather than
@@ -1948,6 +1960,20 @@ RS_CS2Host_TakeAudioSettings(
     out->sounds = host->game_options[RS_CS2_GAMEOPTION_SOUND_VOLUME];
     out->area_sounds = host->game_options[RS_CS2_GAMEOPTION_AREA_VOLUME];
     host->audio_settings_dirty = false;
+    return true;
+}
+
+bool
+RS_CS2Host_TakeBrightness(
+    struct RS_CS2Host* host,
+    int* out_percent)
+{
+    assert(host);
+    assert(out_percent);
+    if( !host->brightness_dirty )
+        return false;
+    host->brightness_dirty = false;
+    *out_percent = host->device_options[RS_CS2_DEVICEOPTION_BRIGHTNESS];
     return true;
 }
 
@@ -13060,7 +13086,7 @@ RS_CS2Host_Exec(
     F(script_settings_number_get) F(settings_number_request) F(settings_number_pending) \
     F(varbit_ground_items_enabled) F(varbit_ground_items_modifier_key) F(cam_follow_height) \
     F(top_interface_id) F(volume_music) F(volume_sounds) F(volume_area_sounds) F(game_options) \
-    F(device_options) F(audio_settings_dirty) F(minimap_zoom) \
+    F(device_options) F(audio_settings_dirty) F(brightness_dirty) F(minimap_zoom) \
     F(viewport_zoom) F(viewport_zoom_max) F(viewport_zoom_near) F(viewport_zoom_far) \
     F(viewport_fov_min) F(viewport_fov_max_clamp) F(viewport_aspect_min) F(viewport_aspect_max) \
     F(client_scale_dirty) F(cam_yaw) F(cam_angle_x) F(cam_angle_y) F(cam_angle_forced) \

@@ -7,6 +7,7 @@ layout(std140) uniform TRSPK_UboWorld {
     float uAtlasDim;
     float uAtlasSlots;
     float uDepthBias;
+    vec4 uEye;
 } ubo;
 
 in vec4 v_color;

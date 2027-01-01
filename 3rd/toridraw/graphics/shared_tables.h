@@ -300,6 +300,13 @@ pix3d_set_gamma(
     int rgb,
     double gamma);
 
+/** All 65,536 entries of a palette, by this exponent. 0.8 is the default one
+ *  (toridraw_brightness.h). */
+void
+pix3d_init_palette(
+    toripixel_t* palette,
+    double exponent);
+
 void
 init_hsl16_to_pixel_table(void);
 void

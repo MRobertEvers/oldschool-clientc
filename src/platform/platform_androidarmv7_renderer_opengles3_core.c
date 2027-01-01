@@ -2779,7 +2779,7 @@ es3_world_block_upload(struct TRSPK_Renderer_ES3* renderer)
     memcpy(block, renderer->model_view_projection, 16u * sizeof(float));
     block[16] = (float)(ToriDraw_SceneTexState(renderer->scene)->scroll_cycles % 128u);
     block[17] = renderer->world_block_osrs_depth;
-    block[18] = 0.0f;
+    block[18] = ToriDraw_GetGpuBrightness();
     block[19] = 0.0f;
     /* The eye, in the space the world is baked in: the OSRS world shader's
      * texture rays start here. A trailing vec4 the other world programs do

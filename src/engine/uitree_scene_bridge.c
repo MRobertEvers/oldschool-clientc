@@ -20,6 +20,7 @@
 #include "engine/torirs_types.h"
 #include "hmap.h"
 #include "ui/uitree_debug_overlay.h"
+#include "toridraw_brightness.h"
 #include "toridraw_font.h"
 #include "toridraw_light_model.h"
 #include "toridraw_model.h"
@@ -111,6 +112,7 @@ struct MapEntry_ObjIcon
     int obj_id;
     int count;
     int scene_id;
+    int brightness; /* it was drawn at (ToriDraw_GetBrightness) */
 };
 
 static size_t
@@ -2145,43 +2147,20 @@ bridge_composite_over(
     }
 }
 
-/* Shared body for the plain (SHADOW) and "Use"-selected (WHITE) obj icons: the
- * two differ only in the border passed to the raster and which cache map holds
- * the result. */
-static int
-bridge_ensure_obj_icon(
+/* The icon of so many of an obj. NULL while something it is made of is not here. */
+static struct ToriDraw_Sprite*
+bridge_draw_obj_icon(
     struct UITreeSceneBridge* bridge,
     int obj_id,
     int count,
-    enum BridgeObjIconOutline outline,
-    struct HMap* map)
+    enum BridgeObjIconOutline outline)
 {
-    struct MapEntry_ObjIcon* entry;
-    int key[2];
     struct ToriRS_Objtype* obj;
     struct ToriDraw_Sprite* sprite;
-    struct ToriDraw_Sprite** frames;
-    int scene_id;
-
-    assert(bridge);
-    assert(bridge->scene);
-    assert(bridge->provider);
-    assert(map);
-
-    if( obj_id < 0 ) /* obj 0 is a real item */
-        return -1;
-    if( count < 0 )
-        count = 0;
-
-    key[0] = obj_id;
-    key[1] = count;
-    entry = (struct MapEntry_ObjIcon*)hmap_search(map, key, HMAP_FIND);
-    if( entry )
-        return entry->scene_id;
 
     obj = bridge_resolve_count_variant(bridge->provider, obj_id, count);
     if( !obj )
-        return -1;
+        return NULL;
 
     /*
      * A bank placeholder draws as the item it stands for, full stop.
@@ -2200,7 +2179,7 @@ bridge_ensure_obj_icon(
             CacheProvider_ObjtypeGet(bridge->provider, obj->placeholder_link);
 
         if( !linked )
-            return -1;
+            return NULL;
         obj = linked;
     }
 
@@ -2223,7 +2202,7 @@ bridge_ensure_obj_icon(
         struct ToriDraw_Sprite* base_sprite;
 
         if( !tmpl )
-            return -1;
+            return NULL;
         base_sprite = base ? bridge_rasterize_obj_icon(
                                  bridge,
                                  base,
@@ -2231,14 +2210,14 @@ bridge_ensure_obj_icon(
                                  BRIDGE_ICON_OUTLINE_BLACK)
                            : NULL;
         if( !base_sprite )
-            return -1;
+            return NULL;
 
         sprite = bridge_rasterize_obj_icon(
             bridge, tmpl, tmpl->zoom2d > 0 ? tmpl->zoom2d : 2000, outline);
         if( !sprite )
         {
             ToriDraw_SpriteFree(base_sprite);
-            return -1;
+            return NULL;
         }
         bridge_composite_over(sprite, base_sprite);
         ToriDraw_SpriteFree(base_sprite);
@@ -2246,19 +2225,65 @@ bridge_ensure_obj_icon(
     else
     {
         if( obj->inventory_model_id <= 0 )
-            return -1;
+            return NULL;
         sprite = bridge_rasterize_obj_icon(
             bridge, obj, obj->zoom2d > 0 ? obj->zoom2d : 2000, outline);
-        if( !sprite )
-            return -1;
     }
+    return sprite;
+}
 
-    frames = TORIDRAW_MALLOC(sizeof(*frames));
+/* Into the scene under this id, in place of what it has there. */
+static void
+bridge_set_obj_icon(
+    struct UITreeSceneBridge* bridge,
+    int scene_id,
+    struct ToriDraw_Sprite* sprite)
+{
+    struct ToriDraw_Sprite** const frames = TORIDRAW_MALLOC(sizeof(*frames));
+
     assert(frames);
     frames[0] = sprite;
+    ToriDraw_SceneSpriteAdd(bridge->scene, scene_id, frames, 1);
+}
+
+/* Shared body for the plain (SHADOW) and "Use"-selected (WHITE) obj icons: the
+ * two differ only in the border passed to the raster and which cache map holds
+ * the result. */
+static int
+bridge_ensure_obj_icon(
+    struct UITreeSceneBridge* bridge,
+    int obj_id,
+    int count,
+    enum BridgeObjIconOutline outline,
+    struct HMap* map)
+{
+    struct MapEntry_ObjIcon* entry;
+    int key[2];
+    struct ToriDraw_Sprite* sprite;
+    int scene_id;
+
+    assert(bridge);
+    assert(bridge->scene);
+    assert(bridge->provider);
+    assert(map);
+
+    if( obj_id < 0 ) /* obj 0 is a real item */
+        return -1;
+    if( count < 0 )
+        count = 0;
+
+    key[0] = obj_id;
+    key[1] = count;
+    entry = (struct MapEntry_ObjIcon*)hmap_search(map, key, HMAP_FIND);
+    if( entry )
+        return entry->scene_id;
+
+    sprite = bridge_draw_obj_icon(bridge, obj_id, count, outline);
+    if( !sprite )
+        return -1;
 
     scene_id = bridge->next_scene_id++;
-    ToriDraw_SceneSpriteAdd(bridge->scene, scene_id, frames, 1);
+    bridge_set_obj_icon(bridge, scene_id, sprite);
 
     bridge_hmap_reserve_one(map);
     entry = (struct MapEntry_ObjIcon*)hmap_search(map, key, HMAP_INSERT);
@@ -2266,8 +2291,62 @@ bridge_ensure_obj_icon(
     entry->obj_id = obj_id;
     entry->count = count;
     entry->scene_id = scene_id;
+    entry->brightness = ToriDraw_GetBrightness();
     bridge_assets_changed(bridge);
     return scene_id;
+}
+
+void
+UITreeSceneBridge_OutdateObjIcons(struct UITreeSceneBridge* bridge)
+{
+    assert(bridge);
+    bridge->obj_icons_outdated = true;
+}
+
+bool
+UITreeSceneBridge_RedrawObjIcons(
+    struct UITreeSceneBridge* bridge,
+    int max)
+{
+    struct
+    {
+        struct HMap* map;
+        enum BridgeObjIconOutline outline;
+    } const kinds[] = {
+        { bridge->obj_icon_map, BRIDGE_ICON_OUTLINE_SHADOW },
+        { bridge->obj_icon_outline_map, BRIDGE_ICON_OUTLINE_WHITE },
+        { bridge->obj_icon_plain_map, BRIDGE_ICON_OUTLINE_NONE },
+        { bridge->obj_icon_border_map, BRIDGE_ICON_OUTLINE_BLACK },
+    };
+    int const brightness = ToriDraw_GetBrightness();
+    int drawn = 0;
+
+    assert(max > 0);
+    if( !bridge->obj_icons_outdated )
+        return false;
+    for( size_t k = 0; k < sizeof(kinds) / sizeof(kinds[0]) && drawn < max; k++ )
+    {
+        struct HMapIter* const iter = hmap_iter_new(kinds[k].map);
+        struct MapEntry_ObjIcon* entry;
+
+        while( drawn < max && (entry = (struct MapEntry_ObjIcon*)hmap_iter_next(iter)) )
+        {
+            struct ToriDraw_Sprite* sprite;
+
+            if( entry->brightness == brightness )
+                continue;
+            entry->brightness = brightness;
+            /* NULL: its model has been dropped meanwhile. The old one stays. */
+            sprite = bridge_draw_obj_icon(
+                bridge, entry->obj_id, entry->count, kinds[k].outline);
+            if( sprite )
+                bridge_set_obj_icon(bridge, entry->scene_id, sprite);
+            drawn++;
+        }
+        hmap_iter_free(iter);
+    }
+    bridge->obj_icons_outdated = drawn == max;
+    return drawn > 0;
 }
 
 int

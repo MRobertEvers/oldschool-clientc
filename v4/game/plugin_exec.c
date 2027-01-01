@@ -732,7 +732,7 @@ hsl_to_rgb(
     int hsl)
 {
     (void)user;
-    return (uint32_t)ToriDraw_Hsl16ToRgb((uint16_t)(hsl & 0xffff)) & 0xffffffu;
+    return (uint32_t)ToriDraw_Hsl16ToDefaultRgb((uint16_t)(hsl & 0xffff)) & 0xffffffu;
 }
 
 struct ToriRS_PluginEngine

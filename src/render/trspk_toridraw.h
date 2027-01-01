@@ -239,6 +239,13 @@ trspk_toridraw_bake_face_handle(
     enum TRSPK_BakeColorForm color_form,
     struct TRSPK_ToriDrawBakeFaceVerts* out);
 
+/** A baked face has the colours of the default brightness, and the world's vertex
+ *  programs bring them to the one of now (toridraw_brightness.h). This does it
+ *  for a face that no such program draws: a widget model's, among the sprites.
+ *  TRSPK_BAKE_COLOR_FLOAT. One with a texture stays: its texels are brighter. */
+void
+trspk_toridraw_brighten_face(struct TRSPK_ToriDrawBakeFaceVerts* face);
+
 int
 trspk_toridraw_face_count(struct ToriDraw_ModelHandle model_handle);
 

@@ -3,6 +3,7 @@
 
 #include "toridraw_animation.h"
 #include "toridraw_arena.h"
+#include "toridraw_brightness.h"
 #include "toridraw_hsl16.h"
 #include "toridraw_light_model.h"
 #include "toridraw_lighting.h"

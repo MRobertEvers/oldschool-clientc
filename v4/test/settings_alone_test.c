@@ -153,6 +153,32 @@ test_volumes(void)
 }
 
 static void
+test_brightness(void)
+{
+    struct RS_CS2Host* const host = new_host();
+    struct Settings* const settings = new_settings(host);
+
+    CHECK(Settings_GetBrightness(settings) == 40);
+    while( takes_change(settings, SETTINGS_BRIGHTNESS) )
+        ;
+    /* The slider's script, and the older operation that says the same. */
+    set_as_script(settings, host, RS_CS2_DEVICEOPTION_BRIGHTNESS, 75);
+    CHECK(takes_change(settings, SETTINGS_BRIGHTNESS));
+    CHECK(Settings_GetBrightness(settings) == 75);
+    RS_CS2Host_SetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_BRIGHTNESS, 101);
+    Settings_NoteScriptRequest(settings, CS2VM_HOST_REQUEST_SETBRIGHTNESS);
+    CHECK(takes_change(settings, SETTINGS_BRIGHTNESS));
+    CHECK(Settings_GetBrightness(settings) == 100);
+    /* The same again, and another option. */
+    set_as_script(settings, host, RS_CS2_DEVICEOPTION_BRIGHTNESS, 100);
+    set_as_script(settings, host, RS_CS2_DEVICEOPTION_DRAW_DISTANCE, 60);
+    CHECK(!takes_change(settings, SETTINGS_BRIGHTNESS));
+    Settings_Free(settings);
+    free(host);
+    OK("the brightness: a change is said once");
+}
+
+static void
 test_picture(void)
 {
     struct RS_CS2Host* const host = new_host();
@@ -315,7 +341,7 @@ test_saved(void)
 {
     static char const text[] =
         "[preferences]\nversion=1\ndefault_window_mode=1\n\n[game_options]\n7=12\n\n"
-        "[device_options]\n19=55\n27=150\n36=12\n";
+        "[device_options]\n6=85\n19=55\n27=150\n36=12\n";
     struct RS_CS2Host* host = new_host();
     struct Settings* settings = new_settings(host);
     void* written;
@@ -324,6 +350,7 @@ test_saved(void)
     CHECK(RS_Prefs_Decode(Settings_GetSavedRows(settings), text, (int)strlen(text)));
     Settings_ApplySavedRows(settings);
     CHECK(takes_change(settings, SETTINGS_VOLUMES));
+    CHECK(Settings_GetBrightness(settings) == 85);
     CHECK(Settings_GetVolume(settings, VOLUME_MUSIC) == 12);
     CHECK(Settings_GetVolume(settings, VOLUME_MASTER) == 55);
     CHECK(Settings_GetDisplayOption(settings, DISPLAY_INTERFACE_PERCENT) == 150);
@@ -361,6 +388,7 @@ test_saved(void)
     CHECK(Settings_GetVolume(settings, VOLUME_MUSIC) == 13);
     CHECK(Settings_GetVolume(settings, VOLUME_MASTER) == 55);
     CHECK(Settings_GetDrawDistance(settings) == 77);
+    CHECK(Settings_GetBrightness(settings) == 85);
     CHECK(!Settings_IsWindowFixed(settings));
     ToriMem_Free(ToriMem_Process(), written);
     Settings_Free(settings);
@@ -375,6 +403,7 @@ main(void)
     ToriMem_Init();
     test_same_limits_as_v3();
     test_volumes();
+    test_brightness();
     test_picture();
     test_window();
     test_panel();

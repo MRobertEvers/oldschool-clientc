@@ -27,6 +27,7 @@ Settings_ApplySavedRows(struct Settings* settings)
     /* Nobody has heard of them yet, whatever they are. */
     settings->has_changed[SETTINGS_VOLUMES] = true;
     settings->has_changed[SETTINGS_WORKER_THREAD] = true;
+    settings->has_changed[SETTINGS_BRIGHTNESS] = true;
 }
 
 /* True: they were not the same. */

@@ -1406,19 +1406,14 @@ ToriDraw_ModelAnimateSkeletalMasked(
     ToriDraw_ModelSetBoundsCylinder(model);
 }
 
-void
-ToriDraw_TextureAnimate(
-    struct ToriDraw_Texture* tex,
+/* `texels`, which are as large as `tex` says, moved on by so many cycles. */
+static void
+toridraw_scroll_texels(
+    int* texels,
+    struct ToriDraw_Texture const* tex,
     int cycles,
     int* scratch)
 {
-    assert(tex);
-    assert(scratch);
-    if( !tex->texels || cycles <= 0 )
-        return;
-    if( tex->animation_direction == TORIDRAW_TEXANIM_DIRECTION_NONE || tex->animation_speed == 0 )
-        return;
-
     int const pixel_count = tex->width * tex->height;
     if( pixel_count <= 0 )
         return;
@@ -1434,9 +1429,9 @@ ToriDraw_TextureAnimate(
             shift = -shift;
 
         for( int i = 0; i < pixel_count; i++ )
-            scratch[i] = tex->texels[(shift + i) & mask];
+            scratch[i] = texels[(shift + i) & mask];
 
-        memcpy(tex->texels, scratch, (size_t)pixel_count * sizeof(int));
+        memcpy(texels, scratch, (size_t)pixel_count * sizeof(int));
         return;
     }
 
@@ -1454,12 +1449,31 @@ ToriDraw_TextureAnimate(
             {
                 int const dst = row + col;
                 int const src = ((shift + col) & row_mask) + row;
-                scratch[dst] = tex->texels[src];
+                scratch[dst] = texels[src];
             }
         }
 
-        memcpy(tex->texels, scratch, (size_t)pixel_count * sizeof(int));
+        memcpy(texels, scratch, (size_t)pixel_count * sizeof(int));
     }
+}
+
+void
+ToriDraw_TextureAnimate(
+    struct ToriDraw_Texture* tex,
+    int cycles,
+    int* scratch)
+{
+    assert(tex);
+    assert(scratch);
+    if( !tex->texels || cycles <= 0 )
+        return;
+    if( tex->animation_direction == TORIDRAW_TEXANIM_DIRECTION_NONE || tex->animation_speed == 0 )
+        return;
+    toridraw_scroll_texels(tex->texels, tex, cycles, scratch);
+    /* At another brightness than the default one: the two stay in step, and
+     * water does not jump when the brightness is changed. */
+    if( tex->default_texels )
+        toridraw_scroll_texels(tex->default_texels, tex, cycles, scratch);
 }
 
 void

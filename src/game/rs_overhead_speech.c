@@ -1,6 +1,7 @@
 #include "game/rs_overhead_speech.h"
 
 #include "toridraw_font.h"
+#include "toridraw_brightness.h"
 #include "toridraw_hsl16.h"
 
 #include <assert.h>
@@ -109,7 +110,7 @@ RS_OverheadSpeech_LetterColourArgb(
     {
         int const hue = (int)((float)letter / (float)letters * RAINBOW_HUES);
 
-        return 0xff000000u | (uint32_t)ToriDraw_Hsl16ToRgb(
+        return 0xff000000u | (uint32_t)ToriDraw_Hsl16ToDefaultRgb(
                                  (uint16_t)(hue << 10 | RAINBOW_SATURATION_AND_LIGHTNESS));
     }
     assert(pattern);

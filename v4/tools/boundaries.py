@@ -150,7 +150,7 @@ V3_TREE_USERS = {
 
 # WHAT THE PLAYER HAS SET of the client lies in v3's struct for its script operations. settings/ alone reads and writes those
 # fields; v3's functions for them, and for their file, nobody calls.
-SETTINGS_FIELD = r"(?<!manifest)->\s*(game_options|device_options|volume_(?:music|sounds|area_sounds)|audio_settings_dirty|(?:default_)?window_mode(?:_\w+)?|client_layout_\w+|client_scale_dirty|renderer_(?:active|available|refused|default|launch_flagged|picked|page_request)|settings_(?:action|colour|number)_\w+)\b"
+SETTINGS_FIELD = r"(?<!manifest)->\s*(game_options|device_options|volume_(?:music|sounds|area_sounds)|audio_settings_dirty|brightness_dirty|(?:default_)?window_mode(?:_\w+)?|client_layout_\w+|client_scale_dirty|renderer_(?:active|available|refused|default|launch_flagged|picked|page_request)|settings_(?:action|colour|number)_\w+)\b"
 SETTINGS_CALL = r"\b(RS_CS2Host_(?:GetOption|SetOption|Option\w+|UiScale\w+|FrameRateCapFps|SetRendererStatus|RendererRequest|TakeAudioSettings|SyncAudioVarp|TakeSettings\w+|Settings\w+)|RS_Prefs_\w+)\s*\("
 # These hand v3's structs in or out, each in one place.
 SETTINGS_FOR_V3 = {

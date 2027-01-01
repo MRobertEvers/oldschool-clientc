@@ -1067,6 +1067,8 @@ app_cs2_deliver_outbox(struct App* app);
 /* Give the mixer the volumes the scripts last set, when they set any. */
 void
 app_apply_audio_settings(struct App* app);
+void
+app_apply_brightness(struct App* app);
 
 /* A widget op picked with an op key:
  * the second half of the deob's method3476, after the on_op listener --

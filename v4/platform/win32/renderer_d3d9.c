@@ -184,6 +184,7 @@ write_zone_record(
             triangles,
             trspk_triangles_index_from_vertex(base + v),
             place_face_texture(d3d9, &to[v]));
+    d3d9_brighten_vertices(to, count);
     trspk_vbo_mark_dirty_range(vbo, base, count);
     d3d9_zbuffer_zone_pose_baked(d3d9, record, at->model);
     if( gpu->vertex_check )

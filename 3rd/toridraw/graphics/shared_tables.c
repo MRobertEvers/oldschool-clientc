@@ -96,13 +96,17 @@ pix3d_set_gamma(
     return (intR << 16) + (intG << 8) + intB;
 }
 
-static void
+void
 pix3d_init_palette(
     toripixel_t* palette,
-    double brightness)
+    double exponent)
 {
-    double random_brightness = brightness;
     int offset = 0;
+    /* A channel is one of 256 before the exponent: pix3d_set_gamma's pow() for
+     * each of them once, and not 196,608 times. */
+    int levels[256];
+    for( int level = 0; level < 256; level++ )
+        levels[level] = pix3d_set_gamma(level, exponent);
     for( int y = 0; y < 512; y++ )
     {
         double hue = (double)(y / 8) / 64.0 + 0.0078125;
@@ -188,8 +192,7 @@ pix3d_init_palette(
             int intG = (int)(g * 256.0);
             int intB = (int)(b * 256.0);
 
-            int rgb = (intR << 16) + (intG << 8) + intB;
-            int rgbAdjusted = pix3d_set_gamma(rgb, random_brightness);
+            int rgbAdjusted = (levels[intR] << 16) + (levels[intG] << 8) + levels[intB];
             /* The one HSL -> framebuffer conversion in the library. Every
              * solid kernel is a lookup into what this writes, so the format
              * is decided here and nowhere downstream. */

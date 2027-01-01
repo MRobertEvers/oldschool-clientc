@@ -544,7 +544,8 @@ app_worldmap_build_tiles(
     }
 
     if( req->u.get_worldmap_tiles.out_background_rgb )
-        *req->u.get_worldmap_tiles.out_background_rgb = area->background_colour & 0xFFFFFF;
+        *req->u.get_worldmap_tiles.out_background_rgb =
+            (int)ToriDraw_BrightenRgb((uint32_t)area->background_colour & 0xFFFFFFu);
 
     /* The widget owns the surface size; the scripts read it back through
      * WORLDMAP_GETSIZE, so it has to be told what it actually got. */

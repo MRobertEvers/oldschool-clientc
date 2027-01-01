@@ -18,6 +18,7 @@
 #include "settings/settings.h"
 #include "test/run_frame.h"
 #include "test/script_option.h"
+#include "toridraw_brightness.h"
 #include <sys/stat.h>
 #include <sys/wait.h>
 
@@ -168,6 +169,11 @@ test_kept(void)
     frames(SETTLES * 3);
     CHECK(g_writes == 1);
 
+    /* The brightness is that of the picture at once. */
+    CHECK(ToriDraw_IsBrightnessDefault());
+    set_option_as_script(g_core, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_BRIGHTNESS, 100);
+    CHECK(ToriDraw_GetBrightness() == 100);
+
     /* What was set in the last moment. */
     set_option_as_script(g_core, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_DRAW_DISTANCE, 77);
     g_core->cs2->default_window_mode = 1; /* as SETDEFAULTWINDOWMODE does */
@@ -175,8 +181,11 @@ test_kept(void)
     Settings_NoteScriptRequest(settings, CS2VM_HOST_REQUEST_SETDEFAULTWINDOWMODE);
     stop();
     CHECK(g_writes == 2);
+    CHECK(ToriDraw_IsBrightnessDefault());
 
     settings = start(NULL);
+    CHECK(ToriDraw_GetBrightness() == 100); /* from the first picture of the game on */
+    set_option_as_script(g_core, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_BRIGHTNESS, 40);
     CHECK(Settings_GetVolume(settings, VOLUME_MUSIC) == 60);
     CHECK(Settings_GetDrawDistance(settings) == 77);
     CHECK(Settings_GetWindowMode(settings) == 1 && Settings_GetDefaultWindowMode(settings) == 1);
@@ -184,7 +193,7 @@ test_kept(void)
     CHECK(PlayerData_GetVarp(g_core->player_data, RS_CS2_VARP_MUSIC_VOLUME) == 60);
     frames(SETTLES * 3);
     stop();
-    CHECK(g_writes == 0);
+    CHECK(g_writes == 1); /* the brightness */
     printf("ok   settings: one write for a slider, one at the end; all there at the next start\n");
 }
 

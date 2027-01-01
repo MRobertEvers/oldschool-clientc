@@ -64,9 +64,17 @@ Settings_TakeChange(
 }
 
 static void
-note_option_request(struct Settings* settings)
+note_brightness_request(struct Settings* settings)
 {
     settings->may_be_unsaved = true;
+    settings->has_changed[SETTINGS_BRIGHTNESS] |= settings->v3->brightness_dirty;
+    settings->v3->brightness_dirty = false;
+}
+
+static void
+note_option_request(struct Settings* settings)
+{
+    note_brightness_request(settings);
     settings->has_changed[SETTINGS_VOLUMES] |= settings->v3->audio_settings_dirty;
     settings->has_changed[SETTINGS_WORKER_THREAD] = true; /* perhaps */
     settings->v3->audio_settings_dirty = false;
@@ -89,11 +97,13 @@ Settings_NoteScriptRequest(
     case CS2VM_HOST_REQUEST_DEVICEOPTION_SET:
         note_option_request(settings);
         break;
+    case CS2VM_HOST_REQUEST_SETBRIGHTNESS:
+        note_brightness_request(settings);
+        break;
     /* These set one that is saved, and that nobody has to be told of. */
     case CS2VM_HOST_REQUEST_SETREMOVEROOFS:
     case CS2VM_HOST_REQUEST_SETHIDEUSERNAME:
     case CS2VM_HOST_REQUEST_SETTITLESCREENSOUND:
-    case CS2VM_HOST_REQUEST_SETBRIGHTNESS:
     case CS2VM_HOST_REQUEST_SETDRAWDISTANCE:
     case CS2VM_HOST_REQUEST_UIZOOM_SET:
     case CS2VM_HOST_REQUEST_UIZOOM_RESET:
@@ -192,6 +202,12 @@ bool
 Settings_AreRoofsHidden(struct Settings const* settings)
 {
     return Settings_GetOption(settings, RS_CS2_OPTION_GAME, RS_CS2_GAMEOPTION_HIDE_ROOFS) != 0;
+}
+
+int
+Settings_GetBrightness(struct Settings const* settings)
+{
+    return Settings_GetOption(settings, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_BRIGHTNESS);
 }
 
 /* ---- the picture ---- */

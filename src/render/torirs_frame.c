@@ -184,6 +184,9 @@ frame_translate_scene_event(
         if( !out->u.tex_load.texture )
             return false;
         return true;
+    case TORIDRAW_EVENT_BRIGHTNESS:
+        out->kind = TORIRSRC_BRIGHTNESS;
+        return true;
     case TORIDRAW_EVENT_TEX_UNLOAD:
         out->kind = TORIRSRC_TEX_UNLOAD;
         out->u.tex_load.texture_id = ev->texture_id;

@@ -12,6 +12,7 @@
 #include "scheduler/io_queue.h"
 #include "test/test_models.h"
 #include "toridraw.h"
+#include "toridraw_brightness.h"
 #include "worker/vertex_maker.h"
 
 #include <stdio.h>
@@ -441,12 +442,114 @@ test_uploads(void)
     OK("with a GPU an asset is filled when its upload is done");
 }
 
+static SceneId
+lock_icon(
+    struct Scene* s,
+    int number)
+{
+    struct SceneRecipe const icon = { .is_icon = true, .count = 1, .words = { number } };
+
+    return Scene_LockRecipe(s, &icon);
+}
+
+/* How many commands of this kind have been written since they were last read. */
+static int
+count_commands(enum SceneCommandKind kind)
+{
+    struct SceneCommand const* command;
+    int count = 0;
+
+    while( (command = SceneCommands_TakeNext(g_to_renderer)) )
+        count += command->kind == kind;
+    return count;
+}
+
+/* The player's brightness: the textures' pixels at once; an icon that is shown is loaded once more,
+ * and is there all the while; one that nobody shows goes. */
+static void
+test_brightness(void)
+{
+    static int texels[128 * 128];
+    struct Scene* const s = Scene_New(
+        g_to_renderer = SceneCommands_New(),
+        (struct SceneRendererNeeds){ .uploads = true, .vertex_maker = 1 },
+        g_to_mixer = MixerCommands_New(),
+        2048,
+        1 << 20);
+    SceneId ids[3]; /* shown, unlocked, and one that is loading when it changes */
+    struct ToriDraw_Texture* texture;
+    union SceneData data = create_texture_data();
+    struct ToriDraw_Sprite* first;
+    struct SceneRequest asked;
+    SceneId id;
+
+    for( int i = 0; i < 128 * 128; i++ )
+        texels[i] = (int)0xff808080;
+    texture = data.texture.pixels;
+    texture->texels = texels;
+    id = Scene_LockAsset(s, SCENE_TEXTURE, TEXTURE_ID);
+    (void)expect_request(s, id);
+    CHECK(!Scene_SetAssetData(s, id, &data));
+    Scene_EndRequest(s, id);
+    for( int i = 0; i < 3; i++ )
+    {
+        struct ToriRS_Task* upload;
+
+        ids[i] = lock_icon(s, i);
+        (void)expect_request(s, ids[i]);
+        data = create_sprite_data();
+        CHECK(!Scene_SetAssetData(s, ids[i], &data));
+        upload = CreateTask_SceneUpload(s, ids[i]);
+        while( !step_task(upload) )
+            CHECK(complete_uploads() > 0);
+        if( i < 2 )
+            Scene_EndRequest(s, ids[i]);
+    }
+    Scene_UnlockAsset(s, ids[1]);
+    first = Scene_GetAsset(s, ids[0])->sprite.frames[0];
+    (void)count_commands(SCENE_BRIGHTNESS);
+
+    CHECK(!Scene_SetBrightness(s, TORIDRAW_BRIGHTNESS_DEFAULT));
+    CHECK(count_commands(SCENE_BRIGHTNESS) == 0);
+    expect_no_request(s);
+
+    CHECK(Scene_SetBrightness(s, 100));
+    CHECK(count_commands(SCENE_BRIGHTNESS) == 1);
+    CHECK((texture->texels[0] & 0xff) > 0x80);
+    CHECK(Scene_GetAsset(s, ids[0])->sprite.frames[0] == first);
+    asked = expect_request(s, ids[0]);
+    CHECK(asked.recipe->words[0] == 0);
+    expect_no_request(s); /* the second has gone, the third is loading */
+    data = create_sprite_data();
+    CHECK(Scene_SetAssetData(s, ids[0], &data)); /* no upload: the renderer takes it as it draws */
+    CHECK(count_commands(SCENE_ADD_SPRITE) == 1);
+    Scene_EndRequest(s, ids[0]);
+    CHECK(Scene_GetAsset(s, ids[0])->sprite.frames[0] == data.sprite.frames[0]);
+    Scene_EndRequest(s, ids[2]);
+    (void)expect_request(s, ids[2]);
+    data = create_sprite_data();
+    CHECK(Scene_SetAssetData(s, ids[2], &data));
+    Scene_EndRequest(s, ids[2]);
+    expect_no_request(s);
+    free_released_assets(s);
+    CHECK(lock_icon(s, 0) == ids[0]);
+    id = lock_icon(s, 1);
+    (void)expect_request(s, id);
+    Scene_EndRequest(s, id);
+
+    CHECK(Scene_SetBrightness(s, TORIDRAW_BRIGHTNESS_DEFAULT));
+    CHECK(texture->texels == texels);
+    Scene_FreeAssets(s);
+    Scene_Free(s);
+    OK("another brightness: the textures at once, and the icons again");
+}
+
 int
 main(void)
 {
-    static void (*const tests[])(void) = { test_two_askers, test_let_go_meanwhile,
-                                           test_order,      test_body,
-                                           test_song,       test_uploads };
+    static void (*const tests[])(
+        void) = { test_two_askers, test_let_go_meanwhile, test_order,     test_body,
+                  test_song,       test_uploads,          test_brightness };
     intptr_t before;
 
     setvbuf(stdout, NULL, _IOLBF, 0);

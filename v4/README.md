@@ -189,7 +189,7 @@ Linux is the Mac's code.
 - On Linux the window of the plugins, and on Windows sound.
 - WebGL 1, and v3's client in plain JavaScript for a browser without WebAssembly.
 - In a browser, Old School's caches before revision 237: the keys of their maps are not sent to a page.
-- The brightness of the Display settings: the setting is kept, and the picture does not change.
+- The brightness row in the options of the 2004 versions. Old School's slider works.
 - v3's translation of often used scripts into machine code.
 
 What is v3's still: some 600 of its files are linked, most of them because of `game/`, which hands v3's structs to v3's

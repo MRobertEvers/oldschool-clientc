@@ -68,6 +68,16 @@ out float v_ray_on;
 // at 75: the nearest key the OSRS pass maps (window depth 1).
 const float OSRS_KEY_MAX = 150.75377 / 1.0100503 + 1.0100503;
 
+// The player's brightness (toridraw_brightness.h). The vertices hold an
+// untextured face's colour as it is at the default one; uEye.w is the exponent
+// from there, and 0 at the default: then it is not touched. (A level of 0..255
+// stands for itself and a half, for it was cut off when it was made.) A
+// texture's texels are sent anew instead.
+vec3 brightened(vec3 color) {
+    vec3 level = floor(pow((color * 255.0 + 0.5) / 256.0, vec3(ubo.uEye.w)) * 256.0);
+    return level / 255.0 * step(0.001, color);
+}
+
 void main() {
     int word = int(a_position.w);
     // Twice the face's raw bias (rev 241, class174.field2408 * 2).
@@ -118,6 +128,7 @@ void main() {
             v_cutout = (info >> 14) & 1;
         }
     }
+    if (ubo.uEye.w > 0.0 && v_slot < 0) v_color.rgb = brightened(a_color.rgb);
     vec3 r = position - ubo.uEye.xyz;
     v_ray = vec3(dot(r, cross(a_proj_p, a_proj_v)),
                  dot(r, cross(a_proj_u, a_proj_p)),

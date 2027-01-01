@@ -9,6 +9,7 @@
 #include "interface/nodes.h"
 #include "net/net_out.h"
 #include "session/session.h"
+#include "toridraw_brightness.h"
 
 #include <assert.h>
 
@@ -27,7 +28,7 @@ get_world_map_view(
         return false;
     *view = (struct WorldMapView){
         .area = area->id,
-        .background = area->background_colour & 0xFFFFFF,
+        .background = (int)ToriDraw_BrightenRgb((uint32_t)area->background_colour & 0xFFFFFFu),
         .min_square_x = area->region_low_x,
         .min_square_y = area->region_low_y,
         .max_square_x = area->region_high_x,

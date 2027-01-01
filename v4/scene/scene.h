@@ -167,6 +167,14 @@ Scene_NextMaintenanceTask(struct Scene* s);
 struct ToriRS_MusicPlayer*
 Scene_TakeUnusedSong(struct Scene* s);
 
+/* The player's brightness, 0..100, for all models: the palette, the textures' pixels, and the icons
+ * that were drawn with them, which are loaded again. An icon that is shown stays as it is until its
+ * new one is there. False: it was this one already. */
+bool
+Scene_SetBrightness(
+    struct Scene* s,
+    int percent);
+
 /* Loads the texture and keeps it for good. */
 void
 Scene_LockTextureOnce(

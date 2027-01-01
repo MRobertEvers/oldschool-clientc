@@ -13,6 +13,7 @@
 #include "overlaymap.h"
 #include "shademap.h"
 #include "terrain_shapemap.h"
+#include "toridraw_brightness.h"
 #include "toridraw_hsl16.h"
 #include "toridraw_model.h"
 #include "toridraw_scene.h"
@@ -723,7 +724,7 @@ world_terrain_build_tile(
     }
     else if( overlay_hsl > 0 )
     {
-        minimap_foreground_rgb = ToriDraw_Hsl16ToRgb((uint16_t)overlay_hsl);
+        minimap_foreground_rgb = ToriDraw_Hsl16ToDefaultRgb((uint16_t)overlay_hsl);
     }
     else if( overlay_hsl == TERRAIN_OVERLAY_HSL_LIGHTNESS_ONLY )
     {
@@ -736,7 +737,7 @@ world_terrain_build_tile(
         uint16_t avg_hsl = overlay_tile->texture_avg_hsl16;
         if( overlay_texture && overlay_texture->average_hsl != 0 )
             avg_hsl = (uint16_t)overlay_texture->average_hsl;
-        minimap_foreground_rgb = ToriDraw_Hsl16ToRgb(avg_hsl);
+        minimap_foreground_rgb = ToriDraw_Hsl16ToDefaultRgb(avg_hsl);
     }
     else if( overlay_hsl == TERRAIN_OVERLAY_HSL_TRANSPARENT )
     {
@@ -752,7 +753,7 @@ world_terrain_build_tile(
      * (The reference also jitters hue/lightness per build --
      * t1RandColour -- which averages to this; not ported.) */
     if( underlay_hsl != TERRAIN_UNDERLAY_HSL_NONE )
-        minimap_background_rgb = ToriDraw_Hsl16ToRgb(
+        minimap_background_rgb = ToriDraw_Hsl16ToDefaultRgb(
             (uint16_t)terrain_adjust_lightness((int)underlay_hsl, 96));
 
     /* Every level, not just 0: the bake picks the player's level

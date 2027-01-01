@@ -8959,7 +8959,7 @@ app_plugin_hsl_to_rgb(void* user, int hsl)
     (void)user;
     /* Through the rasteriser's own table, so the round trip agrees with what
      * is on screen rather than with a second conversion of our own. */
-    return (uint32_t)ToriDraw_Hsl16ToRgb((uint16_t)(hsl & 0xffff)) & 0xffffffu;
+    return (uint32_t)ToriDraw_Hsl16ToDefaultRgb((uint16_t)(hsl & 0xffff)) & 0xffffffu;
 }
 
 /* ------------------------------------------------------------------- menu */

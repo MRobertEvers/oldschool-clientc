@@ -7398,7 +7398,7 @@ UBSAN_UNIT_TESTS = test-js5 test-varp test-raster-kernel test-render-hd \
 	test-painters-occluders test-uitree-builder-dat1 test-cs2-math \
 	test-sailing-navigation test-audio test-entity-apply \
 	test-segment test-kernel-matrix test-gouraudrgb \
-	test-toridraw-setup-shift test-toridraw-setup-shift-x86 test-toridraw-2d-wrap
+	test-toridraw-setup-shift test-toridraw-setup-shift-x86 test-toridraw-2d-wrap test-toridraw-brightness
 check-ubsan-units:
 	$(MAKE) OPT=0 PLATFORM_OBJ_BASE=$(UBSAN_UNIT_OBJ_BASE) \
 		PLATFORM_CC='$(PLATFORM_CC) -fsanitize=undefined -fno-sanitize-recover=all' \
@@ -7944,6 +7944,15 @@ test-raster-kernel: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/bmp.o $(AS
 		$(TORIDRAW_DIR)/toridraw_raster_kernel_test.c $(TORIDRAW_UNITY_LINK_OBJS) \
 		$(OBJ_DIR)/bmp.o $(ASAN_COMPAT_SRC)
 	$(RASTER_KERNEL_TEST_ENV) ./$(OBJ_DIR)/raster_kernel_test
+
+# The player's brightness: the palette at the slider's 21 steps against the client's arithmetic, three
+# known colours, textures, and that the default is what it was to the last bit.
+.PHONY: test-toridraw-brightness
+test-toridraw-brightness: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(ASAN_DYLD_SHIM)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) $(filter -fsanitize=%,$(LDFLAGS)) -lm $(PLATFORM_STRIP_LDFLAGS) \
+		-o $(OBJ_DIR)/toridraw_brightness_test \
+		$(TORIDRAW_DIR)/toridraw_brightness_test.c $(TORIDRAW_UNITY_LINK_OBJS) $(ASAN_COMPAT_SRC)
+	$(RASTER_KERNEL_TEST_ENV) ./$(OBJ_DIR)/toridraw_brightness_test
 
 # The 2D library's ARGB packs and rotated-blit start, which shift an alpha
 # into bit 31 and a negative pivot: run for check-ubsan-units.

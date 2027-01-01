@@ -4,13 +4,16 @@
 
 #include "game/background_tasks.h"
 #include "game/core.h"
+#include "game/gameframe_changes.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_highlight.h"
 #include "game/rs_marked_tiles.h"
 #include "game/rs_prefs.h"
 #include "game/sound_changes.h"
+#include "game/worldmap_changes.h"
 #include "playerdata/variables.h"
 #include "revision/revision.h"
+#include "scene/scene.h"
 #include "scheduler/game_core_scheduler.h"
 #include "settings/saved_settings.h"
 #include "settings/settings.h"
@@ -20,6 +23,17 @@
 #include <assert.h>
 
 /* ---- the changes ---- */
+
+/* As v3's client (app_apply_brightness). The round map's ground has it from the next map on. */
+static void
+apply_brightness(struct GameCore* core)
+{
+    /* It has no such slider: one that was saved elsewhere could not be changed there. */
+    if( GameCore_Is2004Interface(core) )
+        return;
+    if( Scene_SetBrightness(core->scene, Settings_GetBrightness(core->settings)) )
+        GameCore_FreeWorldMap(core);
+}
 
 void
 GameCore_HandleSettingsChanges(struct GameCore* core)
@@ -33,6 +47,8 @@ GameCore_HandleSettingsChanges(struct GameCore* core)
         else if( change == SETTINGS_WORKER_THREAD )
             Background_SetThreadAllowed(
                 core->background, Settings_IsWorkerThreadAllowed(core->settings));
+        else if( change == SETTINGS_BRIGHTNESS )
+            apply_brightness(core);
 }
 
 /* The sliders of "All settings" are varps, whose numbers are the client's own. */

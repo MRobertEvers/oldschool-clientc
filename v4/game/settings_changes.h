@@ -18,7 +18,7 @@ struct GameCore;
 struct ToriRS_Task;
 struct UITreeHostRequest;
 
-/* Tells Sound and the background thread of what they have to know. */
+/* Tells Sound, Scene and the background thread of what they have to know. */
 void
 GameCore_HandleSettingsChanges(struct GameCore* core);
 /* This varp has another value: four of them are the sliders of the volumes. Not in 2004. */

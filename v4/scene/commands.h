@@ -162,17 +162,20 @@ struct SceneUploadRequest
 
 enum SceneCommandKind
 {
-    SCENE_RESET,        /* all that was ever told is forgotten, and nothing of it is read again */
-    SCENE_ADD_SPRITE,   /* a sprite that was made here: the renderer takes it up when it first draws
-                           it */
-    SCENE_ADD_GROUP,    /* a moving one; or a still one, for a renderer that uploads nothing */
-    SCENE_ADD_INSTANCE, /* one more of a moving group */
-    SCENE_SHOW_GROUP,   /* a group: it is drawn from now on */
-    SCENE_REMOVE_GROUP, /* a group and its things. Of one that never came: nothing */
-    SCENE_RELEASE_GROUP,   /* the same of a still one that was not changed: it may be held */
+    SCENE_RESET,         /* all that was ever told is forgotten, and nothing of it is read again */
+    SCENE_ADD_SPRITE,    /* a sprite that was made here, or another one in the place of the one with
+                            this id: the renderer takes it up when it first draws it */
+    SCENE_ADD_GROUP,     /* a moving one; or a still one, for a renderer that uploads nothing */
+    SCENE_ADD_INSTANCE,  /* one more of a moving group */
+    SCENE_SHOW_GROUP,    /* a group: it is drawn from now on */
+    SCENE_REMOVE_GROUP,  /* a group and its things. Of one that never came: nothing */
+    SCENE_RELEASE_GROUP, /* the same of a still one that was not changed: it may be held */
     SCENE_UPDATE_INSTANCE, /* of a thing of a moving group: another model, another pose, another
                               place */
-    SCENE_REMOVE           /* a thing, or an asset. Of one that never came: nothing */
+    SCENE_REMOVE,          /* a thing, or an asset. Of one that never came: nothing */
+    SCENE_BRIGHTNESS       /* the player's brightness is another one (toridraw_brightness.h). The
+                              textures have their new pixels already, in the place of the old: who
+                              has them on a GPU sends them again */
 };
 
 struct SceneCommand

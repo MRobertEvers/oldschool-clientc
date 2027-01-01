@@ -41,6 +41,7 @@ enum SettingsChange
 {
     SETTINGS_VOLUMES,
     SETTINGS_WORKER_THREAD, /* Settings_IsWorkerThreadAllowed: it may be another */
+    SETTINGS_BRIGHTNESS,
     SETTINGS_CHANGE_COUNT
 };
 /* One that nobody has taken yet. False: there is none. */
@@ -92,6 +93,9 @@ int
 Settings_GetDrawDistance(struct Settings const* settings);
 bool
 Settings_AreRoofsHidden(struct Settings const* settings);
+/* Of the world and of every model: 0 the darkest, 100 the brightest. */
+int
+Settings_GetBrightness(struct Settings const* settings);
 
 /* ---- the picture ---- */
 

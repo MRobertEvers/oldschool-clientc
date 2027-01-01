@@ -78,6 +78,21 @@
  * to a vec4 boundary, and the padding is named so both halves of the ABI
  * are visible (es3_world_block_upload writes exactly this).
  */
+/*
+ * The player's brightness (toridraw_brightness.h). The vertices hold an
+ * untextured face's colour as it is at the default one; u_clock_pad.z is the
+ * exponent from there, and 0 at the default: then it is not touched. (A level of
+ * 0..255 stands for itself and a half, for it was cut off when it was made.) A
+ * texture's texels are sent anew instead: the white tile, 0, is the one of a
+ * face that has none.
+ */
+#define ES3_WORLD_BRIGHTNESS \
+    "#define u_brightness (u_clock_pad.z)\n" \
+    "vec3 es3_brightened(vec3 color) {\n" \
+    "    vec3 level = floor(pow((color * 255.0 + 0.5) / 256.0, vec3(u_brightness)) * 256.0);\n" \
+    "    return level / 255.0 * step(0.001, color);\n" \
+    "}\n"
+
 #define ES3_WORLD_BLOCK \
     "layout(std140) uniform WorldBlock {\n" \
     "    mat4 u_matrix;\n" \
@@ -86,6 +101,7 @@
     "    uvec4 u_tile_anim[32];\n" \
     "};\n" \
     "#define u_clock (u_clock_pad.x)\n" \
+    ES3_WORLD_BRIGHTNESS \
     "vec2 es3_cell_anim(uint tile) {\n" \
     "    uint word = u_tile_anim[tile >> 3u][(tile >> 1u) & 3u];\n" \
     "    uint pair = (word >> ((tile & 1u) * 16u)) & 65535u;\n" \
@@ -135,6 +151,7 @@ static const char* const es3_world_vertex_shader =
     "    gl_Position = u_matrix * vec4(vec3(a_pos.xyz) + u_zone_origin, 1.0);\n"
     "    v_color = a_color;\n"
     "    uint tile = uint(a_pos.w) & 255u;\n"
+    "    if (u_brightness > 0.0 && tile == 0u) v_color.rgb = es3_brightened(a_color.rgb);\n"
     "    vec2 anim = es3_cell_anim(tile);\n"
     "    v_texcoord = a_texcoord * (1.0 / 2048.0) + u_clock * anim;\n"
     "    v_wrap = step(0.001, abs(anim));\n"
@@ -257,6 +274,8 @@ static const char* const es3_world_os235sailing_vertex_shader =
     "        gl_Position.z = min(2.0 * key / KEY_MAX - 1.0, 1.0) * gl_Position.w;\n"
     "    }\n"
     "    v_color = a_color;\n"
+    "    if (u_brightness > 0.0 && a_texinfo.x + a_texinfo.y == 0u)\n"
+    "        v_color.rgb = es3_brightened(a_color.rgb);\n"
     "    vec2 anim = es3_tile_anim(a_texinfo);\n"
     "    v_texcoord = a_texcoord + u_clock * anim;\n"
     "    v_wrap = step(0.001, abs(anim));\n"
@@ -283,6 +302,7 @@ static const char* const es3_world_os235sailing_vertex_shader =
     "    uvec4 u_tile_anim[32];\n" \
     "};\n" \
     "#define u_clock (u_clock_pad.x)\n" \
+    ES3_WORLD_BRIGHTNESS \
     "vec2 es3_cell_anim(uint tile) {\n" \
     "    uint word = u_tile_anim[tile >> 3u][(tile >> 1u) & 3u];\n" \
     "    uint pair = (word >> ((tile & 1u) * 16u)) & 65535u;\n" \
@@ -360,6 +380,7 @@ static const char* const es3_world_os235sailing_vertex_shader =
     "        gl_Position.z = min(2.0 * key / KEY_MAX - 1.0, 1.0) * gl_Position.w;\n" \
     "    }\n" \
     "    v_color = a_color;\n" \
+    "    if (u_brightness > 0.0 && cell == 0u) v_color.rgb = es3_brightened(a_color.rgb);\n" \
     "    vec2 anim = es3_cell_anim(cell);\n" \
     "    v_texcoord = a_texcoord * (1.0 / 2048.0) + u_clock * anim;\n" \
     "    v_wrap = step(0.001, abs(anim));\n" \

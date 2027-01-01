@@ -22,6 +22,7 @@
 #include "toridraw_alloc.c"
 #include "toridraw.c"
 #include "toridraw_animation.c"
+#include "toridraw_brightness.c"
 #include "toridraw_hsl16.c"
 #include "toridraw_intrusive_list.c"
 #include "toridraw_light_model.c"
