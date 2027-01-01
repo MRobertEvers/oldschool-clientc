@@ -69,7 +69,7 @@ NOT_HERE := features page_cache crash_signals run_file mouse_scale socket_start 
 # A name in it that no file has any more would let that file in again.
 $(foreach name,$(NOT_HERE),$(if $(wildcard $(ROOT)/v4/platform/$(name).c),,$(error NOT_HERE names v4/platform/$(name).c, which is not there)))
 PLATFORM_SRCS := $(filter-out $(NOT_HERE:%=$(ROOT)/v4/platform/%.c),$(wildcard $(ROOT)/v4/platform/*.c)) $(wildcard $(HERE)/*.c)
-GAME_SRCS := $(filter-out $(ROOT)/v4/platform/% $(ROOT)/v4/test/%,$(wildcard $(ROOT)/v4/*/*.c))
+GAME_SRCS := $(filter-out $(ROOT)/v4/platform/% $(ROOT)/v4/test/% $(ROOT)/v4/tools/%,$(wildcard $(ROOT)/v4/*/*.c))
 MEMPROF_OBJ := $(if $(MEMPROF),$(OBJ)/v3_torirs_memprof_win32.o)
 OBJS := $(patsubst $(ROOT)/v4/%.c,$(OBJ)/v4/%.o,$(PLATFORM_SRCS) $(GAME_SRCS)) $(MEMPROF_OBJ)
 

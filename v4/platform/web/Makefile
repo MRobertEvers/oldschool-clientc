@@ -51,7 +51,7 @@ NOT_HERE := main features io cache_download cache_download_dat1 file_store_dat1 
 $(foreach name,$(NOT_HERE),$(if $(wildcard $(ROOT)/v4/platform/$(name).c),,$(error NOT_HERE names v4/platform/$(name).c, which is not there)))
 PLATFORM_SRCS := $(filter-out $(NOT_HERE:%=$(ROOT)/v4/platform/%.c),$(wildcard $(ROOT)/v4/platform/*.c)) $(wildcard $(HERE)/*.c) \
   $(wildcard $(ROOT)/v4/platform/es3/*.c)
-GAME_SRCS := $(filter-out $(ROOT)/v4/platform/% $(ROOT)/v4/test/%,$(wildcard $(ROOT)/v4/*/*.c))
+GAME_SRCS := $(filter-out $(ROOT)/v4/platform/% $(ROOT)/v4/test/% $(ROOT)/v4/tools/%,$(wildcard $(ROOT)/v4/*/*.c))
 # v3's page does not build this one; it reads 225's archive of models.
 JAG_OBJ := $(OBJ)/v3_platform_x_io_jag.o
 OBJS := $(patsubst $(ROOT)/v4/%.c,$(OBJ)/v4/%.o,$(PLATFORM_SRCS) $(GAME_SRCS)) $(JAG_OBJ)

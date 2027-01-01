@@ -48,7 +48,7 @@ CFLAGS := -std=c11 $(OPT) $(CPU) -fPIC -w -MMD -MP -DTORIRS_PLATFORM_ANDROID=1 -
   -DTORIRS_LOC_PROVENANCE=0 $(INC)
 # The platform's own: SDL's sound and OpenGL 3 have others here.
 PLATFORM_SRCS := $(filter-out %/sound_sdl.c %/renderer_gl3.c %/agent_port.c %/agent_port_game.c %/agent_port_plugins.c,$(wildcard $(ROOT)/v4/platform/*.c)) $(wildcard $(ROOT)/v4/platform/es3/*.c) $(wildcard $(HERE)/*.c)
-GAME_SRCS := $(filter-out $(ROOT)/v4/platform/% $(ROOT)/v4/test/%,$(wildcard $(ROOT)/v4/*/*.c))
+GAME_SRCS := $(filter-out $(ROOT)/v4/platform/% $(ROOT)/v4/test/% $(ROOT)/v4/tools/%,$(wildcard $(ROOT)/v4/*/*.c))
 OBJS := $(patsubst $(ROOT)/v4/%.c,$(OBJ)/v4/%.o,$(PLATFORM_SRCS) $(GAME_SRCS))
 
 .PHONY: lib
