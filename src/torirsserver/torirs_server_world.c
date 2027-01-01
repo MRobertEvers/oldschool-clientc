@@ -4607,10 +4607,16 @@ npc_teleport(
      * remove and re-add is a new npc to this client, so each tick a wave or
      * boulder snapped onto its tile and restarted its animation.
      *
-     * Written as the steps the tracked section can carry, the rule the player
-     * encoder uses for a short `p_teleport` (`tele_glide`), and only when the
-     * npc has not stepped already this tick. Further, or across floors, it
-     * stays a jump: removed and re-added on the tile.
+     * One tile is the walk step it looks like. Two tiles are NOT the tracked
+     * section's two-step op: that is a RUN, which the client covers in 32 of
+     * its cycles and then stands until the next hop -- the Varrock Museum's
+     * wheelbarrow, two tiles every two ticks, walked and stopped, walked and
+     * stopped. Jagex's `[teleport]` is one queued WALK of both tiles, 64
+     * cycles, so `tele_glide` has the v5 encoders send that. The two steps are
+     * filled in as well, for the revisions that have nothing else.
+     *
+     * Only when the npc has not stepped already this tick. Further, or across
+     * floors, it stays a jump: removed and re-added on the tile.
      */
     glide = allow_glide && level == npc->level && (dx != 0 || dz != 0) && abs(dx) <= 2 &&
             abs(dz) <= 2 && npc->step_dir < 0 && !npc->tele;
@@ -4633,6 +4639,7 @@ npc_teleport(
             npc->face_dir = second;
             npc->last_step_x = npc->x + first_x;
             npc->last_step_z = npc->z + first_z;
+            npc->tele_glide = 1;
         }
         npc->step_crawl = 0;
     }
@@ -23684,6 +23691,7 @@ phase_cleanup(struct ToriRSServer* srv)
          * it is dropped. See `ToriRSServerNpc.tele`. */
         srv->npcs[i].tele = 0;
         srv->npcs[i].tele_slide = 0;
+        srv->npcs[i].tele_glide = 0;
         srv->npcs[i].anim_id = -1;
         srv->npcs[i].anim_delay = 0;
         /*

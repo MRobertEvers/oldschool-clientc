@@ -3147,6 +3147,14 @@ struct ToriRSServerNpc
      * `[teleport]` where a set bit is `[telejump]`. Cleared with `tele`.
      */
     int tele_slide;
+    /**
+     * This tick's two-tile glide (`npc_tele`): `step_dir` and `run_dir` hold
+     * its two steps, for a revision whose tracked section is all it has, and
+     * the v5 encoders write it as Jagex does -- removed and re-added in one
+     * packet, jump bit clear, RSProx's `[teleport]`. Cleared with `tele`, which
+     * outranks it. See `npc_teleport`.
+     */
+    int tele_glide;
     int last_step_x, last_step_z; /* tile before this tick's step attempt; seed (x-1,z) on spawn */
     int follow_x, follow_z;       /* snapshot of target's last_step at top of turn */
     struct ToriRSServerStep waypoints[TORIRSSERVER_WAYPOINT_MAX];

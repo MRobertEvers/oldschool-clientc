@@ -43745,17 +43745,24 @@ ToriRSServer_WorldSelftest(void)
             {
                 int was_x = npc->x;
                 int was_z = npc->z;
+                int client_slot;
 
                 ToriRSServer_WorldNpcTeleport(npc, was_x + 2, was_z + 1, npc->level);
                 SELFTEST_CHECK(npc->tele == 0, "a two-tile teleport is not a jump");
-                SELFTEST_CHECK(npc->step_dir >= 0 && npc->run_dir >= 0,
-                               "it is two steps, got %d / %d", npc->step_dir, npc->run_dir);
+                SELFTEST_CHECK(
+                    npc->tele_glide == 1, "it is told as Jagex's teleport, not as a run");
+                client_slot = ToriRSServer_SlotMapClient(player, slot);
                 selftest_tick(srv);
-                SELFTEST_CHECK(player->npc_tracked[slot],
-                               "and the client keeps the same npc rather than a re-add");
+                SELFTEST_CHECK(
+                    player->npc_tracked[slot] &&
+                        ToriRSServer_SlotMapClient(player, slot) == client_slot,
+                    "and the client keeps the npc it has, under the same name");
+                SELFTEST_CHECK(npc->tele_glide == 0, "phase 11 clears it with the steps");
                 ToriRSServer_WorldNpcTeleport(npc, npc->x, npc->z + 1, npc->level);
-                SELFTEST_CHECK(npc->tele == 0 && npc->step_dir >= 0 && npc->run_dir < 0,
-                               "one tile is one walk step");
+                SELFTEST_CHECK(
+                    npc->tele == 0 && npc->tele_glide == 0 && npc->step_dir >= 0 &&
+                        npc->run_dir < 0,
+                    "one tile is one walk step");
                 selftest_tick(srv);
             }
         }
