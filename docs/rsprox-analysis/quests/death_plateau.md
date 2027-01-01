@@ -280,7 +280,7 @@ it (as `::molly` for the Evil twin). In 4431 he stops following on the tick afte
 ## Open
 
 - Ground spawns respawn on `^lootdrop_duration`; Jagex brought the balls back in 8 ticks
-  (5 of 5). The engine has no per-obj respawn rate. **Fixed 2027-01-01:** a taken map spawn is back after 100 ticks less the players online (`obj_respawn_ticks`); the quicker items still have no rate of their own.
+  (5 of 5). The engine has no per-obj respawn rate. **Fixed 2027-01-01:** a taken map spawn is back after 100 ticks less the players online (`obj_respawn_ticks`); spawn points have times of their own (torirs_server_obj_respawn.h).
 - The danger sign's camera scene and the journal through the quest list need a client-lane
   run (scriptrun has neither).
 - Using the map on itself got no answer in 4431 [1656]; ours not checked.

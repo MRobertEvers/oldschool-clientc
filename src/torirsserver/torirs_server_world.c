@@ -24,6 +24,7 @@
 #include "torirs_server_debug.h"
 #include "torirs_server_gwd_manifest.gen.h"
 #include "torirs_server_music_regions.gen.h"
+#include "torirs_server_obj_respawn.h"
 
 #include "torirs_server_container.h"
 #include "torirs_server_shop.h"
@@ -7126,29 +7127,43 @@ ground_tick(struct ToriRSServer* srv)
 }
 
 /*
- * How long a taken map spawn stays away: 100 ticks, scaled down by the players
- * online as content's `~scale_by_playercount` scales a rock. At the recorded
- * worlds' populations that is 74 to 88 ticks (RSProx: red spiders' eggs 88 in 35
- * of 61 takes, swamp tar 79 in 28 of 28, a bucket 78, a spade 87, planks 77 to 79).
+ * How long a taken map spawn stays away: its spawn point's own time
+ * (torirs_server_obj_respawn.h), scaled down by the players online as content's
+ * `~scale_by_playercount` scales a rock.
  */
-#define TORIRSSERVER_OBJ_RESPAWN_TICKS 100
-
 static int
-obj_respawn_ticks(const struct ToriRSServer* srv)
+obj_respawn_ticks(
+    const struct ToriRSServer* srv,
+    const struct ToriRSServerGroundObj* obj)
 {
     int const online = srv->player_count < 2000 ? srv->player_count : 2000;
+    int const count =
+        (int)(sizeof(k_ToriRSServer_ObjRespawns) / sizeof(k_ToriRSServer_ObjRespawns[0]));
+    int base = TORIRSSERVER_OBJ_RESPAWN_TICKS;
+    int ticks;
 
-    return TORIRSSERVER_OBJ_RESPAWN_TICKS * (4000 - online) / 4000;
+    if( obj->x >= TORIRSSERVER_OBJ_RESPAWN_VARLAMORE_X1 &&
+        obj->x <= TORIRSSERVER_OBJ_RESPAWN_VARLAMORE_X2 &&
+        obj->z >= TORIRSSERVER_OBJ_RESPAWN_VARLAMORE_Z1 &&
+        obj->z <= TORIRSSERVER_OBJ_RESPAWN_VARLAMORE_Z2 )
+        base = TORIRSSERVER_OBJ_RESPAWN_VARLAMORE_TICKS;
+    for( int i = 0; i < count; i++ )
+    {
+        const struct ToriRSServerObjRespawn* at = &k_ToriRSServer_ObjRespawns[i];
+
+        if( at->x == obj->x && at->z == obj->z && at->level == obj->level )
+            base = at->ticks;
+    }
+    ticks = base * (4000 - online) / 4000;
+    return ticks > 0 ? ticks : 1;
 }
 
 /*
  * Remove a ground obj, telling every client that has it and arming its respawn
  * if it was a map spawn.
  *
- * This is `World.removeObj(obj, duration)`, whose duration is the reference's
- * `ObjType.respawnrate`: 100 ticks unless the record says otherwise, and less the
- * more players are on (`obj_respawn_ticks`). No record of ours carries a rate
- * yet, so the quick ones are slow: a wine of Zamorak (15) and snape grass (10).
+ * This is `World.removeObj(obj, duration)`, with the spawn point's own time for
+ * the reference's `ObjType.respawnrate` (`obj_respawn_ticks`).
  * Both of the reference's callers (`OBJ_DEL`, and `OBJ_TAKEITEM`'s removal
  * half) reduce to exactly this here, because `removeObj` ignores its duration
  * entirely unless the obj is a RESPAWN one.
@@ -7167,7 +7182,7 @@ ToriRSServer_WorldGroundTake(
         return;
     obj = &srv->ground[slot];
     ground_clear(srv, slot);
-    obj->respawn_tick = obj->is_spawn ? srv->tick + obj_respawn_ticks(srv) : -1;
+    obj->respawn_tick = obj->is_spawn ? srv->tick + obj_respawn_ticks(srv, obj) : -1;
 }
 
 int
@@ -8086,6 +8101,13 @@ handle_inv_buttond(
 
         if( src_com != dst_com )
             return;
+        /* The ten empty rows after the cells, one a tab: room to drop into it. */
+        if( dst_slot >= TORIRSSERVER_BANK_GRID_TAB_ROWS &&
+            dst_slot < TORIRSSERVER_BANK_GRID_TAB_ROWS + 10 )
+        {
+            ToriRSServer_BankMoveToTab(srv, src_slot, dst_slot - TORIRSSERVER_BANK_GRID_TAB_ROWS);
+            return;
+        }
         if( dst_slot < 0 || dst_slot >= bank->size )
             return;
         if( src_slot == dst_slot )
@@ -22448,7 +22470,7 @@ ToriRSServer_RegionTileFor(
  * places inside one play their own: the Forsaken Tower starts its track on the
  * step through its door and keeps it on every floor while the square around it
  * plays Rugged Terrain (RSProx index 4424 [573] -> [574]). The rectangles are
- * docs/audio/music_areas.tsv, a handful, so a scan answers.
+ * docs/audio/music_areas.tsv, some hundreds, asked once for a player's tile.
  */
 int
 ToriRSServer_MusicAreaAt(
@@ -23156,7 +23178,8 @@ world_sync_multiway_indicator(
         ToriRSServer_VarbitSetOn(srv, player, id, multi);
 }
 
-/* The music area the player's (template) tile and plane are in, or -1. */
+/* The song of the music area the player's (template) tile and plane are in, or -1:
+ * an area's several rectangles are one place. */
 static int
 music_area_here(struct ToriRSServerPlayer* player)
 {
@@ -23165,7 +23188,11 @@ music_area_here(struct ToriRSServerPlayer* player)
     int level;
 
     ToriRSServer_RegionTileFor(player, &x, &z, &level);
-    return ToriRSServer_MusicAreaAt(x, z, level);
+    {
+        int const area = ToriRSServer_MusicAreaAt(x, z, level);
+
+        return area >= 0 ? k_ToriRSServer_MusicAreas[area].track.song : -1;
+    }
 }
 
 /* The region track for where the player stands: its music area's, else its

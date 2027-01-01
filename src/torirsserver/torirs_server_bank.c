@@ -559,11 +559,17 @@ bank_set_events(struct ToriRSServer* srv)
 {
     struct ToriRSServerBank* bank = &srv->active_player->bank;
     const struct ToriRSServerIds* ids = ToriRSServer_Ids();
-    const int ops_1_to_10 = 0x7fe;
     const int op_1 = 1 << 1;
-    const int drag_depth_1 = 1 << 17;
-    const int drag_target = 1 << 20;
-    const int useable_on = 1 << 21;
+    /* The wire's own two words (IF_SETEVENTS_V2): op N is bit N-1 of the second. */
+    const uint32_t depth_1 = UINT32_C(1) << 17;
+    const uint32_t depth_2 = UINT32_C(2) << 17;
+    const uint32_t drag_target = UINT32_C(1) << 20;
+    const uint32_t useable_on = UINT32_C(1) << 21;
+    const uint32_t ops_1_to_10 = 0x3ff;
+    const uint32_t ops_1_to_11 = 0x7ff;
+    const uint32_t v2_op_1 = 1u << 0;
+    const uint32_t v2_op_6 = 1u << 5;
+    const uint32_t v2_op_7 = 1u << 6;
     const int k_buttons[] = {
         ids->com_bankmain_swap_insert, ids->com_bankmain_note,
         ids->com_bankmain_qty_1,       ids->com_bankmain_qty_5,
@@ -572,30 +578,30 @@ bank_set_events(struct ToriRSServer* srv)
         ids->com_bankmain_deposit_worn,
     };
 
-    ToriRSServer_SendIfSetevents(
-        srv->active_player,
-        ids->com_bankmain_items,
-        0,
-        bank->size - 1,
-        ops_1_to_10 | drag_depth_1 | drag_target);
-    ToriRSServer_SendIfSetevents(
-        srv->active_player,
-        ids->com_bankside_items,
-        0,
-        TORIRSSERVER_INV_SLOTS - 1,
-        ops_1_to_10 | drag_depth_1 | drag_target | useable_on);
+    /* The cells; the nine "Tab N" headings of the all-items view; its ten empty rows,
+     * which take a drop (RSProx 4757 [33] and every opening at 242 and 243). */
+    ToriRSServer_SendIfSeteventsV2(srv->active_player, ids->com_bankmain_items, 0,
+                                   TORIRSSERVER_BANK_GRID_TAB_HEADINGS - 10,
+                                   depth_2 | drag_target | useable_on, ops_1_to_11);
+    ToriRSServer_SendIfSeteventsV2(srv->active_player, ids->com_bankmain_items,
+                                   TORIRSSERVER_BANK_GRID_TAB_HEADINGS,
+                                   TORIRSSERVER_BANK_GRID_TAB_HEADINGS + 8, 0, v2_op_1);
+    ToriRSServer_SendIfSeteventsV2(srv->active_player, ids->com_bankmain_items,
+                                   TORIRSSERVER_BANK_GRID_TAB_ROWS,
+                                   TORIRSSERVER_BANK_GRID_TAB_ROWS + 9, drag_target, 0);
+    ToriRSServer_SendIfSeteventsV2(srv->active_player, ids->com_bankside_items, 0,
+                                   TORIRSSERVER_INV_SLOTS - 1, depth_1 | drag_target | useable_on,
+                                   ops_1_to_10);
 
     for( size_t i = 0; i < sizeof(k_buttons) / sizeof(k_buttons[0]); i++ )
         ToriRSServer_SendIfSetevents(srv->active_player, k_buttons[i], 0, 0, op_1);
 
-    /* Tab strip: CS2 creates backgrounds 0..9 and icons at 10+tab. Ops for
-     * View tab / Collapse; drag target so items can be dropped onto a tab. */
-    ToriRSServer_SendIfSetevents(
-        srv->active_player,
-        ids->com_bankmain_tabs,
-        0,
-        19,
-        ops_1_to_10 | drag_depth_1 | drag_target);
+    /* The tab strip's icons, 10 + tab: view, collapse and release on each, no
+     * collapse or drag on the all-items one. */
+    ToriRSServer_SendIfSeteventsV2(srv->active_player, ids->com_bankmain_tabs, 10, 10, drag_target,
+                                   v2_op_1 | v2_op_7);
+    ToriRSServer_SendIfSeteventsV2(srv->active_player, ids->com_bankmain_tabs, 11, 19,
+                                   depth_1 | drag_target, v2_op_1 | v2_op_6 | v2_op_7);
 }
 
 void
@@ -625,10 +631,9 @@ ToriRSServer_BankOpen(struct ToriRSServer* srv)
     /*
      * Two mounts, in this order.
      *
-     * `type` is the mount kind the client's IF_OPENSUB carries: 0 is a modal
-     * (it takes input focus and closing it closes the interface), 3 is the
-     * sidebar replacement. The side panel has to arrive after the main one
-     * because the sidebar's own CS2 keys "is a modal open" off the main mount.
+     * Both are modals (type 0), as in all 9,121 recorded side panels. The side
+     * panel has to arrive after the main one because the sidebar's own CS2 keys
+     * "is a modal open" off the main mount.
      *
      * The bank is as tall as the game view: bankmain_size_check makes it its
      * slot's height less 3, 800 at most. All 4,953 recorded openings that send
@@ -646,7 +651,7 @@ ToriRSServer_BankOpen(struct ToriRSServer* srv)
         ids->iface_gameframe,
         TORIRSSERVER_COM_CHILD(ids->com_gameframe_sidemodal),
         ids->iface_bankside,
-        3);
+        0);
 
     bank_set_events(srv);
 

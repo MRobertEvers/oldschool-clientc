@@ -16,7 +16,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 7496	29	72	1856	4608	Temple of Light	temple of light
 7499	29	75	1856	4800	Trawler	trawler
 7504	29	80	1856	5120	Head to Head	head to head
-7507	29	83	1856	5312	Chef Surprise	chef surprize
+7507	29	83	1856	5312	Autumn Voyage	autumn_voyage
 7748	30	68	1920	4352	Dagannoth Dawn	dagannoth dawn
 7752	30	72	1920	4608	Fight or Flight	fight or flight
 7753	30	73	1920	4672	Bubble and Squeak	bubble and squeak
@@ -55,7 +55,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 9266	36	50	2304	3200	Elven Mist	elven mist
 9267	36	51	2304	3264	Overpass	overpass
 9268	36	52	2304	3328	Tree Spirits	tree spirits
-9269	36	53	2304	3392	Gnome Village 2	gnome village2
+9269	36	53	2304	3392	Tree Spirits	tree_spirits
 9270	36	54	2304	3456	Eagles' Peak	song_366
 9272	36	56	2304	3584	Joy of the Hunt	joy_of_the_hunt
 9273	36	57	2304	3648	Making Waves	making waves
@@ -71,7 +71,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 9545	37	73	2368	4672	Voodoo Cult	voodoo cult
 9547	37	75	2368	4800	Understanding	understanding
 9551	37	79	2368	5056	TzHaar!	tzhaar
-9552	37	80	2368	5120	In the Pits	in the pits
+9552	37	80	2368	5120	Fire and Brimstone	song_463
 9620	37	148	2368	9472	Ready for Battle	ready for battle
 9621	37	149	2368	9536	Underground Pass	upass
 9623	37	151	2368	9664	Cursed	cursed
@@ -112,7 +112,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 10131	39	147	2496	9408	Gaol	gaol
 10133	39	149	2496	9536	Emotion	emotion
 10134	39	150	2496	9600	Alone	alone
-10135	39	151	2496	9664	The Cellar Dwellers	the cellar dwellers
+10135	39	151	2496	9664	Baroque	baroque
 10136	39	152	2496	9728	The Tower	the tower
 10137	39	153	2496	9792	Waterfall	waterfall
 10138	39	154	2496	9856	Theme	theme
@@ -284,7 +284,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 11936	46	160	2944	10240	Serene	serene
 12081	47	49	3008	3136	Sea Shanty 2	sea_shanty2
 12082	47	50	3008	3200	Sea Shanty 2	sea shanty2
-12083	47	51	3008	3264	Wander	wander
+12083	47	51	3008	3264	Nightfall	nightfall
 12084	47	52	3008	3328	Workshop	workshop
 12085	47	53	3008	3392	Lightness	lightness
 12086	47	54	3008	3456	Lightness	lightness
@@ -311,7 +311,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 12340	48	52	3072	3328	Spooky	spooky
 12341	48	53	3072	3392	Expanse	expanse
 12342	48	54	3072	3456	Forever	forever
-12343	48	55	3072	3520	Forever	forever
+12343	48	55	3072	3520	Wilderness	wilderness
 12344	48	56	3072	3584	Enclave, The	enclave, the
 12345	48	57	3072	3648	Undercurrent	undercurrent
 12346	48	58	3072	3712	Wilderness	wilderness
@@ -343,7 +343,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 12696	49	152	3136	9728	Victory is Mine	victory is mine
 12697	49	153	3136	9792	Cellar Song	cellar song
 12698	49	154	3136	9856	Scape Cave	scape_cave
-12843	50	43	3200	2752	City of the Dead	city of the dead
+12843	50	43	3200	2752	Desert Heat	song_465
 12846	50	46	3200	2944	Sunburn	sunburn
 12848	50	48	3200	3072	Arabian 3	arabian3
 12849	50	49	3200	3136	Yesteryear	yesteryear
@@ -387,7 +387,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 13358	52	46	3328	2944	Dynasty	dynasty
 13359	52	47	3328	3008	Desert Voyage	desert voyage
 13362	52	50	3328	3200	Emir's Arena, The	duel arena
-13363	52	51	3328	3264	Shine	shine
+13363	52	51	3328	3264	The Emir's Arena	duel_arena
 13364	52	52	3328	3328	Venture	venture
 13365	52	53	3328	3392	Lullaby	lullaby
 13366	52	54	3328	3456	Parade	parade
@@ -421,8 +421,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 13975	54	151	3456	9664	Lair	lair
 13977	54	153	3456	9792	Stillness	stillness
 13979	54	155	3456	9920	Body Parts	body parts
-14131	55	51	3520	3264	Dance of Death	dance of death
-14131	55	51	3520	3264	Dance of the Undead	dance of the undead
+14131	55	51	3520	3264	Dance of the Undead	dance_of_the_undead
 14134	55	54	3520	3456	Deadlands	deadlands
 14135	55	55	3520	3520	Morytania	morytania
 14231	55	151	3520	9664	Dangerous Way	dangerous way
@@ -597,7 +596,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 5941	23	53	1472	3392	Walk in the Woods, A	walk_in_the_woods_a
 5942	23	54	1472	3456	Walk in the Woods, A	walk_in_the_woods_a
 5944	23	56	1472	3584	Forests of Shayzien, The	forests_of_shayzien_the
-5945	23	57	1472	3648	Military Life	military_life
+5945	23	57	1472	3648	March of the Shayzien	song_488
 5946	23	58	1472	3712	Dwarven Domain	dwarven_domain
 5947	23	59	1472	3776	Dwarven Domain	dwarven_domain
 5948	23	60	1472	3840	Out at the Mines	out_at_the_mines
@@ -762,7 +761,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 9632	37	160	2368	10240	Ogre the Top	ogre_the_top
 9634	37	162	2368	10368	Lair of the Basilisk	lair_of_the_basilisk
 9635	37	163	2368	10432	Lair of the Basilisk	lair_of_the_basilisk
-9772	38	44	2432	2816	Mythical	mythical
+9772	38	44	2432	2816	Grumpy	grumpy
 9779	38	51	2432	3264	Sad Meadow	sad_meadow
 9812	38	84	2432	5376	H.A.M. Attack	h_a_m_attack
 9814	38	86	2432	5504	Slice of Station	slice_of_station
@@ -784,7 +783,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 10070	39	86	2496	5504	Slice of Silent Movie	slice_of_silent_movie
 10104	39	120	2496	7680	Remnants	remnants
 10105	39	121	2496	7744	Remnants	remnants
-10106	39	122	2496	7808	Home	home
+10106	39	122	2496	7808	Home	song_870
 10125	39	141	2496	9024	Monkey Trouble	monkey_trouble
 10126	39	142	2496	9088	Monkey Trouble	monkey_trouble
 10127	39	143	2496	9152	Monkey Trouble	monkey_trouble
@@ -980,7 +979,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 13660	53	92	3392	5888	Last Man Standing	last_man_standing
 13668	53	100	3392	6400	Doom, The	doom_the
 13712	53	144	3392	9216	Forgotten Tomb, The	forgotten_tomb_the
-13721	53	153	3392	9792	Stillness	stillness
+13721	53	153	3392	9792	Venture 2	venture2
 13723	53	155	3392	9920	Terrible Tower, The	terrible_tower_the
 13725	53	157	3392	10048	Dangerous Game, A	dangerous_game_a
 13726	53	158	3392	10112	Dangerous Game, A	dangerous_game_a
@@ -1084,7 +1083,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 #   16470 (64,86) the Guthixian Archive lobby, [173] and [327]: track 17001
 #         Into the Archive, 891 (cache 241's music row, all.dbrow).
 16199	63	71	4032	4544	The Sound of Guthix	the_sound_of_guthix
-16197	63	69	4032	4416	Temple Desecrated	temple_desecrated
+16197	63	69	4032	4416	The Sound of Guthix	the_sound_of_guthix
 16470	64	86	4096	5504	Into the Archive	into_the_archive
 # ---------------------------------------------------------------------------
 # From RSProx index 4367 (rev 241, 2026-10-24, Goblin Diplomacy): walking north
@@ -1192,7 +1191,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 6960	27	48	1728	3072	The City of Sun	song_787
 6966	27	54	1728	3456	Country Jig	song_456
 6971	27	59	1728	3776	Down by the Docks	song_450
-7216	28	48	1792	3072	Prospering Fortune	song_811
+7216	28	48	1792	3072	Are You Not Entertained?	song_782
 7223	28	55	1792	3520	Country Jig	song_456
 7224	28	56	1792	3584	The Forlorn Homestead	song_452
 7225	28	57	1792	3648	Down by the Docks	song_450
@@ -1254,3 +1253,41 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 15696	61	80	3904	5120	Amascut's Promise	song_735
 15698	61	82	3904	5248	Beneath Cursed Sands	song_730
 16471	64	87	4096	5568	The Archive Guardian	song_887
+5521	21	145	1344	9280	Isle of Serenity	song_805
+5777	22	145	1408	9280	Isle of Serenity	song_805
+5933	23	45	1472	2880	Isle of Serenity	song_805
+5936	23	48	1472	3072	The Undying Light	song_783
+6195	24	51	1536	3264	Whispering Wind	song_813
+6449	25	49	1600	3136	Prospering Fortune	song_811
+6450	25	50	1600	3200	Emissaries of Twilight	song_809
+6702	26	46	1664	2944	The Undying Light	song_783
+6706	26	50	1664	3200	Emissaries of Twilight	song_809
+6804	26	148	1664	9472	Prospering Fortune	song_811
+6961	27	49	1728	3136	Prospering Fortune	song_811
+7001	27	89	1728	5696	Home Sweet Home	home_sweet_home
+7244	28	76	1792	4864	Floating Free	floating_free
+7535	29	111	1856	7104	Home Sweet Home	home_sweet_home
+8500	33	52	2112	3328	Crystal Castle	crystal_castle
+8753	34	49	2176	3136	Riverside	riverside
+9251	36	35	2304	2240	Fruits de Mer	fruits_de_mer
+9271	36	55	2304	3520	Joy of the Hunt	joy_of_the_hunt
+9527	37	55	2368	3520	Gnome King	gnome_king
+9531	37	59	2368	3776	Norse Code	norse_code
+9538	37	66	2368	4224	Labyrinth	labyrinth
+10566	41	70	2624	4480	Technology	technology
+11063	43	55	2752	3520	Camelot	camelot
+11811	46	35	2944	2240	Mysterious Lands	song_845
+12073	47	41	3008	2624	Tranquillity	song_836
+12080	47	48	3008	3072	Newbie Melody	newbie_melody
+12592	49	48	3136	3072	Newbie Melody	newbie_melody
+12844	50	44	3200	2816	Desert Heat	song_465
+12895	50	95	3200	6080	Iorwerth's Lament	song_644
+13151	51	95	3264	6080	Iorwerth's Lament	song_644
+13355	52	43	3328	2752	Desert Heat	song_465
+13386	52	74	3328	4736	Warpath	warpath
+13870	54	46	3456	2944	Desert Heat	song_465
+13871	54	47	3456	3008	Desert Heat	song_465
+14132	55	52	3520	3328	Night of the Vampyre	song_646
+14407	56	71	3584	4544	Undead Army	undead_army
+14637	57	45	3648	2880	In the Brine	song_530
+15151	59	47	3776	3008	Distillery Hilarity	distillery_hilarity

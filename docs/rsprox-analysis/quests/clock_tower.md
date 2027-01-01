@@ -149,7 +149,7 @@ Opened at 1 [327], 2 [908], 4 [1087] and 5 [1194]. Every row is equal, tags incl
 | row | what would settle it |
 |---|---|
 | `selftest_quest_cog` (`src/torirsserver/torirs_server_world_selftest.c`, about 33273..33360) will fail: it reads bit 4 of cogquest after the poison, wants `prisondooropen` at 2596,9657, and expects a pull to finish on its own tick | an edit of the C, outside this pass |
-| Map-spawned objs come back after 88 ticks (blackcog [567] -> [655], bluecog [1033] -> [1121]; the wiki's 100, scaled); ours use `^lootdrop_duration` for all (`torirs_server_world.c`, `ToriRSServer_WorldGroundTake`) | an engine per-obj respawn rate **Fixed 2027-01-01:** a taken map spawn is back after 100 ticks less the players online (`obj_respawn_ticks`); the quicker items still have no rate of their own. |
+| Map-spawned objs come back after 88 ticks (blackcog [567] -> [655], bluecog [1033] -> [1121]; the wiki's 100, scaled); ours use `^lootdrop_duration` for all (`torirs_server_world.c`, `ToriRSServer_WorldGroundTake`) | an engine per-obj respawn rate **Fixed 2027-01-01:** a taken map spawn is back after 100 ticks less the players online (`obj_respawn_ticks`); spawn points have times of their own (torirs_server_obj_respawn.h). |
 | A respawn sends no `[sequence] -1` or `enabled_ops` | engine-wide; seen in other quests too |
 | Other giant rats' corpses lie 6 ticks in 19 of 20 recorded kills; 33 of our records with that death seq say 4 | a pass over the giant rat records |
 | Water used on the black cog has no test: the driver has no use-on for a ground obj under scriptrun | a live client run |

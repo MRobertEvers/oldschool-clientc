@@ -321,7 +321,7 @@ checked mechanically against our scripts: 0 missing, 0 with a different mood.
   ops, incinerator, dropdown and potion store. Ours mounts bankside as type
   3 after bankmain's events, sends `if2` 0, and arms 12:12 0..1409 and
   tabs 0..19 with ops 1..10, depth 1, drag. It works; it is not the
-  recorded frame.
+  recorded frame. **Fixed 2027-01-01:** size, mount types, events, looting bag and tooltips as recorded. Left: `if1..3`, the league inventory, the incinerator, the potion store and its drop-down.
 - **The guard's look rule is fitted** (above): two recordings, both hiding
   on the five marked tiles; neither tried another hiding place.
 - **The invisible roof-hiding walls** the house and cell scenes add are not

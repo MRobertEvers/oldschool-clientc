@@ -58,7 +58,7 @@ scripts (moods unverified).
 
 - The obj respawn: the blanket came back 8 ticks after the take ([417] -> [425]).
   Ours uses `^lootdrop_duration` for every map spawn (no per-obj `respawnrate`
-  decoder, torirs_server_world.c `ToriRSServer_WorldGroundTake`). Engine-wide gap. **Fixed 2027-01-01:** a taken map spawn is back after 100 ticks less the players online (`obj_respawn_ticks`); the quicker items still have no rate of their own.
+  decoder, torirs_server_world.c `ToriRSServer_WorldGroundTake`). Engine-wide gap. **Fixed 2027-01-01:** a taken map spawn is back after 100 ticks less the players online (`obj_respawn_ticks`); spawn points have times of their own (torirs_server_obj_respawn.h).
 - The balloon duration (still up at logout, 48+ ticks) and the ladder's (39+)
   are LostCity's 200, unverified.
 - Omad's extra `[facing] coord=` on K+1 [614] is not sent by ours.

@@ -6,6 +6,7 @@
 
 #include "rsprot_buf.h"
 #include "rsprot_exec.h"
+#include "packets/if_opensub.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -395,6 +396,25 @@ ToriRSServer_WireReadIfOpensub(
     assert(out_uid);
     assert(out_type);
 
+    /* From 240 on every revision has a layout of its own; the writer's table reads
+     * it back. */
+    if( wire->revision >= 240 )
+    {
+        MsgIfOpenSub m = { 0 };
+        RsprotExec x;
+        RsprotRev const rev = { RSPROT_OSRS_ID(wire->revision) };
+        RsprotCodecFn const read =
+            rsprot_version_pick(rsprot_if_opensub_out, rsprot_if_opensub_out_count, rev);
+
+        assert(read);
+        rsprot_buf_wrap_read(&buf, (uint8_t*)data, (size_t)(len < 0 ? 0 : len));
+        rsprot_exec_decode(&x, &buf);
+        read(&x, &m);
+        *out_group = m.interface_id;
+        *out_uid = m.destination_combined_id;
+        *out_type = m.type;
+        return rsprot_buf_ok(&buf);
+    }
     rsprot_buf_wrap_read(&buf, (uint8_t*)data, (size_t)(len < 0 ? 0 : len));
     if( wire->payload == ToriRSServer_Wire239()->payload )
     {

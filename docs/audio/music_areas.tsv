@@ -22,3 +22,461 @@ x1	z1	x2	z2	level_min	level_max	track_name	source
 # lair bounds it; the rectangle is the lair's floor (LostCity's lair zone,
 # 2847..2863, 9628..9646).
 2847	9628	2863	9646	0	0	Attack 2	RSProx 4558
+# Squares two areas share, by 8x8 zone: the area in force where players stood in 1,550
+# sessions (two or more in each zone; an unvisited zone is like its nearest).
+1256	3072	1279	3135	0	3	Call of the Tlati	RSProx, by 8x8 zone
+1240	3120	1255	3135	0	3	Call of the Tlati	RSProx, by 8x8 zone
+1248	3104	1255	3119	0	3	Call of the Tlati	RSProx, by 8x8 zone
+1232	3128	1239	3135	0	3	Call of the Tlati	RSProx, by 8x8 zone
+1216	3520	1279	3551	0	3	Ascent	RSProx, by 8x8 zone
+1264	3552	1279	3559	0	3	Ascent	RSProx, by 8x8 zone
+1216	3552	1223	3559	0	3	Ascent	RSProx, by 8x8 zone
+1272	3560	1279	3567	0	3	Ascent	RSProx, by 8x8 zone
+1248	3712	1279	3719	0	3	Getting Down to Business	RSProx, by 8x8 zone
+1272	3720	1279	3727	0	3	Getting Down to Business	RSProx, by 8x8 zone
+1280	9344	1343	9407	0	3	A Desolate Past	RSProx, by 8x8 zone
+1344	3760	1407	3775	0	3	Burning Desire	RSProx, by 8x8 zone
+1376	3736	1407	3759	0	3	On the Frontline	RSProx, by 8x8 zone
+1392	3720	1407	3735	0	3	On the Frontline	RSProx, by 8x8 zone
+1352	3752	1375	3759	0	3	On the Frontline	RSProx, by 8x8 zone
+1368	3744	1375	3751	0	3	On the Frontline	RSProx, by 8x8 zone
+1384	3728	1391	3735	0	3	On the Frontline	RSProx, by 8x8 zone
+1400	3712	1407	3719	0	3	On the Frontline	RSProx, by 8x8 zone
+1464	2928	1471	2943	0	3	Time Out	RSProx, by 8x8 zone
+1424	3128	1471	3135	0	3	The Guidance of Ralos	RSProx, by 8x8 zone
+1440	3120	1463	3127	0	3	The Guidance of Ralos	RSProx, by 8x8 zone
+1520	3248	1535	3263	0	3	Whispering Wind	RSProx, by 8x8 zone
+1528	3232	1535	3247	0	3	Whispering Wind	RSProx, by 8x8 zone
+1512	3256	1519	3263	0	3	Whispering Wind	RSProx, by 8x8 zone
+1472	3624	1527	3647	0	3	Military Life	RSProx, by 8x8 zone
+1488	3584	1535	3607	0	3	The Militia	RSProx, by 8x8 zone
+1472	3608	1503	3623	0	3	Military Life	RSProx, by 8x8 zone
+1512	3608	1535	3623	0	3	The Militia	RSProx, by 8x8 zone
+1472	3584	1487	3591	0	3	The Militia	RSProx, by 8x8 zone
+1472	3592	1479	3607	0	3	Military Life	RSProx, by 8x8 zone
+1528	3632	1535	3647	0	3	Military Life	RSProx, by 8x8 zone
+1480	3592	1487	3599	0	3	The Militia	RSProx, by 8x8 zone
+1480	3600	1487	3607	0	3	Military Life	RSProx, by 8x8 zone
+1504	3608	1511	3615	0	3	The Militia	RSProx, by 8x8 zone
+1504	3616	1511	3623	0	3	Military Life	RSProx, by 8x8 zone
+1528	3624	1535	3631	0	3	The Militia	RSProx, by 8x8 zone
+1536	3776	1567	3823	0	3	Dwarven Domain	RSProx, by 8x8 zone
+1536	3824	1551	3839	0	3	Dwarven Domain	RSProx, by 8x8 zone
+1568	3776	1583	3791	0	3	Dwarven Domain	RSProx, by 8x8 zone
+1552	3824	1559	3831	0	3	Dwarven Domain	RSProx, by 8x8 zone
+1568	3792	1575	3799	0	3	Dwarven Domain	RSProx, by 8x8 zone
+1600	3072	1623	3111	0	3	The Undying Light	RSProx, by 8x8 zone
+1600	3112	1615	3127	0	3	The Undying Light	RSProx, by 8x8 zone
+1600	3128	1607	3135	0	3	The Undying Light	RSProx, by 8x8 zone
+1600	3224	1639	3263	0	3	Whispering Wind	RSProx, by 8x8 zone
+1600	3200	1615	3223	0	3	Whispering Wind	RSProx, by 8x8 zone
+1616	3208	1623	3223	0	3	Whispering Wind	RSProx, by 8x8 zone
+1624	3216	1631	3223	0	3	Whispering Wind	RSProx, by 8x8 zone
+1600	3456	1655	3519	0	3	A Walk in the Woods	RSProx, by 8x8 zone
+1656	3456	1663	3487	0	3	A Walk in the Woods	RSProx, by 8x8 zone
+1600	3840	1663	3855	0	3	Arcane	RSProx, by 8x8 zone
+1664	3480	1695	3519	0	3	Beyond the Meadow	RSProx, by 8x8 zone
+1696	3496	1711	3519	0	3	Beyond the Meadow	RSProx, by 8x8 zone
+1664	3456	1671	3479	0	3	Beyond the Meadow	RSProx, by 8x8 zone
+1672	3472	1687	3479	0	3	Beyond the Meadow	RSProx, by 8x8 zone
+1712	3504	1719	3519	0	3	Beyond the Meadow	RSProx, by 8x8 zone
+1696	3488	1703	3495	0	3	Beyond the Meadow	RSProx, by 8x8 zone
+1720	3512	1727	3519	0	3	Beyond the Meadow	RSProx, by 8x8 zone
+1664	3528	1687	3583	0	3	Beyond the Meadow	RSProx, by 8x8 zone
+1664	3520	1679	3527	0	3	Beyond the Meadow	RSProx, by 8x8 zone
+1712	3584	1727	3599	0	3	The Forlorn Homestead	RSProx, by 8x8 zone
+1720	3600	1727	3607	0	3	The Forlorn Homestead	RSProx, by 8x8 zone
+1728	3072	1751	3087	0	3	The Undying Light	RSProx, by 8x8 zone
+1752	3072	1767	3079	0	3	The Undying Light	RSProx, by 8x8 zone
+1752	3520	1791	3551	0	3	Country Jig	RSProx, by 8x8 zone
+1736	3520	1751	3535	0	3	Country Jig	RSProx, by 8x8 zone
+1768	3552	1791	3559	0	3	Country Jig	RSProx, by 8x8 zone
+1728	3520	1735	3527	0	3	Country Jig	RSProx, by 8x8 zone
+1744	3536	1751	3543	0	3	Country Jig	RSProx, by 8x8 zone
+1784	3560	1791	3567	0	3	Country Jig	RSProx, by 8x8 zone
+1728	3656	1783	3703	0	3	Kourend the Magnificent	RSProx, by 8x8 zone
+1752	3648	1791	3655	0	3	The Forlorn Homestead	RSProx, by 8x8 zone
+1784	3656	1791	3695	0	3	Kourend the Magnificent	RSProx, by 8x8 zone
+1728	3648	1751	3655	0	3	Kourend the Magnificent	RSProx, by 8x8 zone
+1728	3704	1751	3711	0	3	Kourend the Magnificent	RSProx, by 8x8 zone
+1776	3880	1791	3903	0	3	Soul Fall	RSProx, by 8x8 zone
+1784	3872	1791	3879	0	3	Soul Fall	RSProx, by 8x8 zone
+1824	3072	1855	3103	0	3	The Burning Sun	RSProx, by 8x8 zone
+1792	3080	1807	3135	0	3	Prospering Fortune	RSProx, by 8x8 zone
+1808	3072	1823	3087	0	3	The Burning Sun	RSProx, by 8x8 zone
+1840	3104	1855	3119	0	3	The Burning Sun	RSProx, by 8x8 zone
+1792	3072	1799	3079	0	3	Prospering Fortune	RSProx, by 8x8 zone
+1800	3072	1807	3079	0	3	The Burning Sun	RSProx, by 8x8 zone
+1816	3088	1823	3095	0	3	The Burning Sun	RSProx, by 8x8 zone
+1832	3104	1839	3111	0	3	The Burning Sun	RSProx, by 8x8 zone
+1848	3120	1855	3127	0	3	The Burning Sun	RSProx, by 8x8 zone
+1824	3584	1855	3631	0	3	Country Jig	RSProx, by 8x8 zone
+1840	3632	1855	3647	0	3	Country Jig	RSProx, by 8x8 zone
+1800	3584	1823	3591	0	3	Country Jig	RSProx, by 8x8 zone
+1832	3632	1839	3639	0	3	Country Jig	RSProx, by 8x8 zone
+2176	3136	2183	3151	0	3	Exposed	RSProx, by 8x8 zone
+2184	3136	2191	3143	0	3	Exposed	RSProx, by 8x8 zone
+2368	3392	2423	3407	0	3	Tree Spirits	RSProx, by 8x8 zone
+2368	3432	2383	3455	0	3	Eagles' Peak	RSProx, by 8x8 zone
+2368	3408	2383	3423	0	3	Tree Spirits	RSProx, by 8x8 zone
+2384	3440	2391	3455	0	3	Eagles' Peak	RSProx, by 8x8 zone
+2368	3424	2375	3431	0	3	Tree Spirits	RSProx, by 8x8 zone
+2384	3408	2391	3415	0	3	Tree Spirits	RSProx, by 8x8 zone
+2392	3448	2399	3455	0	3	Eagles' Peak	RSProx, by 8x8 zone
+2424	3392	2431	3399	0	3	Tree Spirits	RSProx, by 8x8 zone
+2368	3456	2383	3503	0	3	Eagles' Peak	RSProx, by 8x8 zone
+2384	3472	2391	3495	0	3	Eagles' Peak	RSProx, by 8x8 zone
+2432	2816	2479	2855	0	3	Mythical	RSProx, by 8x8 zone
+2480	2816	2495	2839	0	3	Mythical	RSProx, by 8x8 zone
+2432	2856	2463	2863	0	3	Mythical	RSProx, by 8x8 zone
+2480	2840	2487	2847	0	3	Mythical	RSProx, by 8x8 zone
+2464	3008	2495	3047	0	3	Grumpy	RSProx, by 8x8 zone
+2440	3032	2463	3063	0	3	Romper Chomper	RSProx, by 8x8 zone
+2472	3048	2495	3071	0	3	Serenade	RSProx, by 8x8 zone
+2432	3008	2439	3047	0	3	Romper Chomper	RSProx, by 8x8 zone
+2448	3008	2463	3023	0	3	Grumpy	RSProx, by 8x8 zone
+2448	3064	2471	3071	0	3	Serenade	RSProx, by 8x8 zone
+2440	3016	2447	3031	0	3	Romper Chomper	RSProx, by 8x8 zone
+2440	3008	2447	3015	0	3	Grumpy	RSProx, by 8x8 zone
+2448	3024	2455	3031	0	3	Romper Chomper	RSProx, by 8x8 zone
+2456	3024	2463	3031	0	3	Grumpy	RSProx, by 8x8 zone
+2464	3048	2471	3055	0	3	Romper Chomper	RSProx, by 8x8 zone
+2464	3056	2471	3063	0	3	Serenade	RSProx, by 8x8 zone
+2432	3200	2495	3223	0	3	Serenade	RSProx, by 8x8 zone
+2496	2824	2527	2879	0	3	Grumpy	RSProx, by 8x8 zone
+2528	2840	2535	2879	0	3	Grumpy	RSProx, by 8x8 zone
+2496	2816	2519	2823	0	3	Grumpy	RSProx, by 8x8 zone
+2536	2856	2543	2863	0	3	Grumpy	RSProx, by 8x8 zone
+2496	3008	2559	3055	0	3	Gaol	RSProx, by 8x8 zone
+2536	3056	2559	3071	0	3	In the Manor	RSProx, by 8x8 zone
+2496	3056	2535	3063	0	3	Gaol	RSProx, by 8x8 zone
+2496	3072	2535	3095	0	3	Serenade	RSProx, by 8x8 zone
+2496	3096	2511	3111	0	3	Serenade	RSProx, by 8x8 zone
+2536	3072	2551	3079	0	3	In the Manor	RSProx, by 8x8 zone
+2496	3112	2503	3119	0	3	Serenade	RSProx, by 8x8 zone
+2512	3096	2519	3103	0	3	Serenade	RSProx, by 8x8 zone
+2496	3168	2511	3191	0	3	Serenade	RSProx, by 8x8 zone
+2536	3192	2559	3199	0	3	Attack 1	RSProx, by 8x8 zone
+2496	3160	2503	3167	0	3	Serenade	RSProx, by 8x8 zone
+2496	3392	2527	3423	0	3	Tree Spirits	RSProx, by 8x8 zone
+2496	3424	2503	3439	0	3	Tree Spirits	RSProx, by 8x8 zone
+2528	3392	2535	3407	0	3	Tree Spirits	RSProx, by 8x8 zone
+2544	3440	2559	3447	0	3	Desert Heat	RSProx, by 8x8 zone
+2504	3424	2511	3431	0	3	Tree Spirits	RSProx, by 8x8 zone
+2552	3432	2559	3439	0	3	Desert Heat	RSProx, by 8x8 zone
+2560	3008	2623	3039	0	3	Grumpy	RSProx, by 8x8 zone
+2584	3160	2607	3175	0	3	Attack 4	RSProx, by 8x8 zone
+2608	3160	2615	3167	0	3	Attack 4	RSProx, by 8x8 zone
+2568	3256	2583	3263	0	3	Baroque	RSProx, by 8x8 zone
+2568	3200	2575	3207	0	3	Fanfare 3	RSProx, by 8x8 zone
+2568	3368	2623	3391	0	3	Mellow	RSProx, by 8x8 zone
+2560	3344	2599	3359	0	3	Tree Spirits	RSProx, by 8x8 zone
+2600	3344	2623	3367	0	3	Mellow	RSProx, by 8x8 zone
+2560	3360	2583	3367	0	3	Tree Spirits	RSProx, by 8x8 zone
+2560	3376	2567	3391	0	3	Mellow	RSProx, by 8x8 zone
+2584	3360	2599	3367	0	3	Mellow	RSProx, by 8x8 zone
+2560	3368	2567	3375	0	3	Tree Spirits	RSProx, by 8x8 zone
+2560	3456	2591	3495	0	3	Mellow	RSProx, by 8x8 zone
+2592	3488	2623	3519	0	3	Overture	RSProx, by 8x8 zone
+2592	3456	2607	3479	0	3	Mellow	RSProx, by 8x8 zone
+2560	3496	2575	3511	0	3	Mellow	RSProx, by 8x8 zone
+2576	3504	2591	3519	0	3	Overture	RSProx, by 8x8 zone
+2608	3472	2623	3487	0	3	Overture	RSProx, by 8x8 zone
+2608	3456	2615	3471	0	3	Mellow	RSProx, by 8x8 zone
+2560	3512	2567	3519	0	3	Mellow	RSProx, by 8x8 zone
+2568	3512	2575	3519	0	3	Overture	RSProx, by 8x8 zone
+2576	3496	2583	3503	0	3	Mellow	RSProx, by 8x8 zone
+2584	3496	2591	3503	0	3	Overture	RSProx, by 8x8 zone
+2592	3480	2599	3487	0	3	Mellow	RSProx, by 8x8 zone
+2600	3480	2607	3487	0	3	Overture	RSProx, by 8x8 zone
+2616	3456	2623	3463	0	3	Mellow	RSProx, by 8x8 zone
+2616	3464	2623	3471	0	3	Overture	RSProx, by 8x8 zone
+2648	3232	2687	3263	0	3	Baroque	RSProx, by 8x8 zone
+2664	3216	2687	3231	0	3	Baroque	RSProx, by 8x8 zone
+2640	3240	2647	3263	0	3	Baroque	RSProx, by 8x8 zone
+2672	3208	2687	3215	0	3	Baroque	RSProx, by 8x8 zone
+2656	3224	2663	3231	0	3	Baroque	RSProx, by 8x8 zone
+2680	3200	2687	3207	0	3	Baroque	RSProx, by 8x8 zone
+2640	3328	2663	3343	0	3	Baroque	RSProx, by 8x8 zone
+2624	3328	2639	3335	0	3	Baroque	RSProx, by 8x8 zone
+2624	3376	2631	3391	0	3	Mellow	RSProx, by 8x8 zone
+2648	3344	2663	3351	0	3	Baroque	RSProx, by 8x8 zone
+2624	3584	2687	3599	0	3	Monarch Waltz	RSProx, by 8x8 zone
+2712	3264	2751	3319	0	3	The Mollusc Menace	RSProx, by 8x8 zone
+2688	3264	2711	3295	0	3	The Mollusc Menace	RSProx, by 8x8 zone
+2720	3320	2751	3327	0	3	The Mollusc Menace	RSProx, by 8x8 zone
+2704	3296	2711	3303	0	3	The Mollusc Menace	RSProx, by 8x8 zone
+2744	3504	2751	3519	0	3	Camelot	RSProx, by 8x8 zone
+2776	3056	2807	3071	0	3	Tribal Background	RSProx, by 8x8 zone
+2792	3048	2807	3055	0	3	Tribal Background	RSProx, by 8x8 zone
+2808	3064	2815	3071	0	3	Tribal Background	RSProx, by 8x8 zone
+2784	3072	2815	3111	0	3	Tribal Background	RSProx, by 8x8 zone
+2776	3072	2783	3095	0	3	Tribal Background	RSProx, by 8x8 zone
+2752	3136	2791	3151	0	3	Tribal 2	RSProx, by 8x8 zone
+2784	3184	2815	3199	0	3	Landlubber	RSProx, by 8x8 zone
+2784	3152	2799	3167	0	3	Landlubber	RSProx, by 8x8 zone
+2760	3152	2783	3159	0	3	Tribal 2	RSProx, by 8x8 zone
+2792	3136	2807	3143	0	3	Tribal 2	RSProx, by 8x8 zone
+2776	3192	2783	3199	0	3	Landlubber	RSProx, by 8x8 zone
+2792	3144	2799	3151	0	3	Landlubber	RSProx, by 8x8 zone
+2792	3456	2815	3495	0	3	Lightwalk	RSProx, by 8x8 zone
+2776	3472	2783	3487	0	3	Overture	RSProx, by 8x8 zone
+2784	3464	2791	3479	0	3	Lightwalk	RSProx, by 8x8 zone
+2784	3480	2791	3495	0	3	Overture	RSProx, by 8x8 zone
+2800	3496	2815	3503	0	3	Lightwalk	RSProx, by 8x8 zone
+2792	3496	2799	3503	0	3	Overture	RSProx, by 8x8 zone
+2832	3072	2879	3135	0	3	Tribal 2	RSProx, by 8x8 zone
+2816	3104	2831	3135	0	3	Tribal 2	RSProx, by 8x8 zone
+2824	3080	2831	3095	0	3	Tribal 2	RSProx, by 8x8 zone
+2824	3176	2879	3199	0	3	Sea Shanty 2	RSProx, by 8x8 zone
+2864	3160	2879	3175	0	3	Sea Shanty 2	RSProx, by 8x8 zone
+2816	3184	2823	3199	0	3	Sea Shanty 2	RSProx, by 8x8 zone
+2856	3168	2863	3175	0	3	Sea Shanty 2	RSProx, by 8x8 zone
+2872	3152	2879	3159	0	3	Sea Shanty 2	RSProx, by 8x8 zone
+2832	3520	2871	3551	0	3	Warriors' Guild	RSProx, by 8x8 zone
+2816	3552	2839	3583	0	3	Sojourn	RSProx, by 8x8 zone
+2840	3552	2871	3559	0	3	Warriors' Guild	RSProx, by 8x8 zone
+2840	3560	2847	3583	0	3	Sojourn	RSProx, by 8x8 zone
+2816	3544	2831	3551	0	3	Sojourn	RSProx, by 8x8 zone
+2824	3536	2831	3543	0	3	Warriors' Guild	RSProx, by 8x8 zone
+2816	3712	2839	3775	0	3	Sojourn	RSProx, by 8x8 zone
+2840	3712	2847	3735	0	3	Sojourn	RSProx, by 8x8 zone
+2856	3936	2879	3967	0	3	Lumbering	RSProx, by 8x8 zone
+2864	3920	2879	3935	0	3	Lumbering	RSProx, by 8x8 zone
+2872	3912	2879	3919	0	3	Lumbering	RSProx, by 8x8 zone
+2840	5312	2879	5327	0	3	Armageddon	RSProx, by 8x8 zone
+2864	5328	2879	5343	0	3	Armageddon	RSProx, by 8x8 zone
+2832	5312	2839	5319	0	3	Armageddon	RSProx, by 8x8 zone
+2856	5328	2863	5335	0	3	Armageddon	RSProx, by 8x8 zone
+2880	3176	2935	3199	0	3	Jungle Island	RSProx, by 8x8 zone
+2880	3160	2903	3175	0	3	Jungle Island	RSProx, by 8x8 zone
+2904	3168	2919	3175	0	3	Jungle Island	RSProx, by 8x8 zone
+2936	3184	2943	3199	0	3	Jungle Island	RSProx, by 8x8 zone
+2880	3328	2927	3391	0	3	Nightfall	RSProx, by 8x8 zone
+2928	3328	2943	3343	0	3	Nightfall	RSProx, by 8x8 zone
+2928	3360	2935	3367	0	3	Nightfall	RSProx, by 8x8 zone
+2928	3448	2943	3455	0	3	Lightness	RSProx, by 8x8 zone
+2976	3136	3007	3183	0	3	Tomorrow	RSProx, by 8x8 zone
+2944	3184	2983	3199	0	3	Attention	RSProx, by 8x8 zone
+2992	3184	3007	3199	0	3	Tomorrow	RSProx, by 8x8 zone
+2968	3160	2975	3183	0	3	Tomorrow	RSProx, by 8x8 zone
+2952	3176	2967	3183	0	3	Attention	RSProx, by 8x8 zone
+2960	3168	2967	3175	0	3	Tomorrow	RSProx, by 8x8 zone
+2984	3184	2991	3191	0	3	Tomorrow	RSProx, by 8x8 zone
+2984	3192	2991	3199	0	3	Attention	RSProx, by 8x8 zone
+2992	3200	3007	3207	0	3	Tomorrow	RSProx, by 8x8 zone
+2992	3256	3007	3263	0	3	Nightfall	RSProx, by 8x8 zone
+3000	3216	3007	3231	0	3	Sea Shanty 2	RSProx, by 8x8 zone
+3000	3248	3007	3255	0	3	Sea Shanty 2	RSProx, by 8x8 zone
+2944	3312	2959	3327	0	3	Workshop	RSProx, by 8x8 zone
+2960	3320	2967	3327	0	3	Workshop	RSProx, by 8x8 zone
+2952	3480	2967	3519	0	3	Goblin Village	RSProx, by 8x8 zone
+2984	3464	3007	3487	0	3	Alone	RSProx, by 8x8 zone
+2944	3504	2951	3519	0	3	Goblin Village	RSProx, by 8x8 zone
+2992	3456	3007	3463	0	3	Dwarf Theme	RSProx, by 8x8 zone
+2992	3488	3007	3495	0	3	Alone	RSProx, by 8x8 zone
+2968	3504	2975	3511	0	3	Goblin Village	RSProx, by 8x8 zone
+2984	3456	2991	3463	0	3	Alone	RSProx, by 8x8 zone
+3000	3496	3007	3503	0	3	Alone	RSProx, by 8x8 zone
+3008	3136	3039	3183	0	3	Tomorrow	RSProx, by 8x8 zone
+3040	3136	3063	3159	0	3	Tomorrow	RSProx, by 8x8 zone
+3008	3184	3023	3199	0	3	Tomorrow	RSProx, by 8x8 zone
+3064	3136	3071	3151	0	3	Tomorrow	RSProx, by 8x8 zone
+3024	3184	3031	3191	0	3	Tomorrow	RSProx, by 8x8 zone
+3040	3160	3047	3167	0	3	Tomorrow	RSProx, by 8x8 zone
+3048	3328	3071	3351	0	3	Lightness	RSProx, by 8x8 zone
+3056	3352	3071	3359	0	3	Lightness	RSProx, by 8x8 zone
+3040	3328	3047	3335	0	3	Lightness	RSProx, by 8x8 zone
+3032	3408	3063	3423	0	3	Barbarian Workout	RSProx, by 8x8 zone
+3048	3400	3071	3407	0	3	Barbarian Workout	RSProx, by 8x8 zone
+3008	3448	3023	3455	0	3	Dwarf Theme	RSProx, by 8x8 zone
+3024	3408	3031	3415	0	3	Barbarian Workout	RSProx, by 8x8 zone
+3064	3392	3071	3399	0	3	Barbarian Workout	RSProx, by 8x8 zone
+3008	3472	3039	3511	0	3	Alone	RSProx, by 8x8 zone
+3008	3456	3023	3471	0	3	Dwarf Theme	RSProx, by 8x8 zone
+3008	3512	3023	3519	0	3	Alone	RSProx, by 8x8 zone
+3024	3464	3039	3471	0	3	Alone	RSProx, by 8x8 zone
+3024	3512	3039	3519	0	3	Knightmare	RSProx, by 8x8 zone
+3024	3456	3031	3463	0	3	Dwarf Theme	RSProx, by 8x8 zone
+3040	3472	3047	3479	0	3	Alone	RSProx, by 8x8 zone
+3064	3512	3071	3519	0	3	Forever	RSProx, by 8x8 zone
+3120	3328	3135	3343	0	3	Start	RSProx, by 8x8 zone
+3112	3328	3119	3335	0	3	Start	RSProx, by 8x8 zone
+3128	3344	3135	3351	0	3	Start	RSProx, by 8x8 zone
+3072	3392	3095	3455	0	3	Barbarianism	RSProx, by 8x8 zone
+3096	3408	3103	3455	0	3	Barbarianism	RSProx, by 8x8 zone
+3104	3424	3111	3447	0	3	Barbarianism	RSProx, by 8x8 zone
+3112	3432	3119	3439	0	3	Barbarianism	RSProx, by 8x8 zone
+3120	3456	3135	3463	0	3	Doorways	RSProx, by 8x8 zone
+3072	3584	3119	3647	0	3	Wilderness	RSProx, by 8x8 zone
+3120	3584	3127	3631	0	3	Wilderness	RSProx, by 8x8 zone
+3136	3216	3143	3255	0	3	Start	RSProx, by 8x8 zone
+3144	3224	3151	3239	0	3	Start	RSProx, by 8x8 zone
+3136	3312	3151	3327	0	3	Start	RSProx, by 8x8 zone
+3136	3264	3143	3279	0	3	Start	RSProx, by 8x8 zone
+3136	3304	3143	3311	0	3	Start	RSProx, by 8x8 zone
+3152	3320	3159	3327	0	3	Start	RSProx, by 8x8 zone
+3136	3328	3151	3391	0	3	Start	RSProx, by 8x8 zone
+3152	3328	3167	3351	0	3	Start	RSProx, by 8x8 zone
+3184	3384	3199	3391	0	3	Garden	RSProx, by 8x8 zone
+3168	3328	3175	3335	0	3	Start	RSProx, by 8x8 zone
+3136	3392	3167	3431	0	3	Doorways	RSProx, by 8x8 zone
+3136	3432	3151	3447	0	3	Doorways	RSProx, by 8x8 zone
+3168	3392	3175	3423	0	3	Doorways	RSProx, by 8x8 zone
+3136	3448	3143	3455	0	3	Doorways	RSProx, by 8x8 zone
+3176	3392	3183	3399	0	3	Doorways	RSProx, by 8x8 zone
+3136	3456	3199	3471	0	3	Garden	RSProx, by 8x8 zone
+3192	3472	3199	3503	0	3	Garden	RSProx, by 8x8 zone
+3160	3584	3199	3647	0	3	Wilderness	RSProx, by 8x8 zone
+3136	3584	3159	3607	0	3	Wilderness	RSProx, by 8x8 zone
+3144	3608	3159	3615	0	3	Wilderness	RSProx, by 8x8 zone
+3152	3616	3159	3623	0	3	Wilderness	RSProx, by 8x8 zone
+3200	3336	3263	3375	0	3	Doorways	RSProx, by 8x8 zone
+3200	3376	3239	3383	0	3	Doorways	RSProx, by 8x8 zone
+3232	3328	3263	3335	0	3	Doorways	RSProx, by 8x8 zone
+3208	3328	3231	3335	0	3	Autumn Voyage	RSProx, by 8x8 zone
+3200	3328	3207	3335	0	3	Doorways	RSProx, by 8x8 zone
+3256	3440	3263	3455	0	3	Looking Back	RSProx, by 8x8 zone
+3224	9600	3263	9663	0	3	The Lost Tribe	RSProx, by 8x8 zone
+3216	9648	3223	9663	0	3	The Lost Tribe	RSProx, by 8x8 zone
+3216	9600	3223	9607	0	3	The Lost Tribe	RSProx, by 8x8 zone
+3264	2752	3327	2791	0	3	City of the Dead	RSProx, by 8x8 zone
+3264	2808	3303	2815	0	3	Desert Heat	RSProx, by 8x8 zone
+3288	2792	3327	2799	0	3	City of the Dead	RSProx, by 8x8 zone
+3312	2800	3327	2807	0	3	City of the Dead	RSProx, by 8x8 zone
+3320	2808	3327	2815	0	3	City of the Dead	RSProx, by 8x8 zone
+3288	3008	3327	3047	0	3	Lonesome	RSProx, by 8x8 zone
+3312	3048	3327	3063	0	3	Lonesome	RSProx, by 8x8 zone
+3280	3016	3287	3039	0	3	Lonesome	RSProx, by 8x8 zone
+3304	3048	3311	3055	0	3	Lonesome	RSProx, by 8x8 zone
+3320	3064	3327	3071	0	3	Lonesome	RSProx, by 8x8 zone
+3264	3072	3327	3119	0	3	Desert Heat	RSProx, by 8x8 zone
+3264	3120	3279	3135	0	3	Desert Heat	RSProx, by 8x8 zone
+3264	3232	3271	3255	0	3	Autumn Voyage	RSProx, by 8x8 zone
+3320	3224	3327	3247	0	3	The Emir's Arena	RSProx, by 8x8 zone
+3272	3232	3279	3239	0	3	Autumn Voyage	RSProx, by 8x8 zone
+3312	3232	3319	3239	0	3	The Emir's Arena	RSProx, by 8x8 zone
+3312	3328	3327	3391	0	3	Venture	RSProx, by 8x8 zone
+3264	3376	3303	3391	0	3	Garden	RSProx, by 8x8 zone
+3304	3360	3311	3391	0	3	Venture	RSProx, by 8x8 zone
+3280	3368	3303	3375	0	3	Garden	RSProx, by 8x8 zone
+3304	3392	3327	3455	0	3	Venture	RSProx, by 8x8 zone
+3280	3408	3303	3455	0	3	Doorways	RSProx, by 8x8 zone
+3264	3448	3279	3455	0	3	Looking Back	RSProx, by 8x8 zone
+3272	3432	3279	3447	0	3	Doorways	RSProx, by 8x8 zone
+3272	3416	3279	3423	0	3	Doorways	RSProx, by 8x8 zone
+3312	3456	3327	3463	0	3	Parade	RSProx, by 8x8 zone
+3320	3472	3327	3487	0	3	Parade	RSProx, by 8x8 zone
+3328	2928	3367	2943	0	3	Dynasty	RSProx, by 8x8 zone
+3328	2920	3343	2927	0	3	Dynasty	RSProx, by 8x8 zone
+3368	2936	3375	2943	0	3	Dynasty	RSProx, by 8x8 zone
+3328	4736	3391	4799	0	3	Clan Wars	RSProx, by 8x8 zone
+3392	2856	3407	2879	0	3	Desert Heat	RSProx, by 8x8 zone
+3408	2872	3431	2879	0	3	Desert Heat	RSProx, by 8x8 zone
+3408	2864	3415	2871	0	3	Desert Heat	RSProx, by 8x8 zone
+3392	2880	3407	2895	0	3	Desert Heat	RSProx, by 8x8 zone
+3392	2896	3399	2903	0	3	Desert Heat	RSProx, by 8x8 zone
+3408	2880	3415	2887	0	3	Desert Heat	RSProx, by 8x8 zone
+3392	3264	3439	3319	0	3	Bone Dance	RSProx, by 8x8 zone
+3440	3264	3455	3303	0	3	Bone Dance	RSProx, by 8x8 zone
+3392	3320	3431	3327	0	3	Bone Dance	RSProx, by 8x8 zone
+3440	3304	3447	3311	0	3	Bone Dance	RSProx, by 8x8 zone
+3440	3328	3455	3343	0	3	Natural	RSProx, by 8x8 zone
+3432	3336	3439	3343	0	3	Natural	RSProx, by 8x8 zone
+3392	3456	3415	3519	0	3	Parade	RSProx, by 8x8 zone
+3416	3472	3423	3511	0	3	Parade	RSProx, by 8x8 zone
+3416	3456	3447	3463	0	3	Dead Quiet	RSProx, by 8x8 zone
+3392	3544	3455	3583	0	3	The Terrible Tower	RSProx, by 8x8 zone
+3392	3520	3415	3543	0	3	The Terrible Tower	RSProx, by 8x8 zone
+3416	3528	3423	3543	0	3	The Terrible Tower	RSProx, by 8x8 zone
+3424	3536	3431	3543	0	3	The Terrible Tower	RSProx, by 8x8 zone
+3464	3248	3503	3263	0	3	Shadowland	RSProx, by 8x8 zone
+3456	3200	3471	3231	0	3	Bone Dance	RSProx, by 8x8 zone
+3456	3232	3463	3247	0	3	Bone Dance	RSProx, by 8x8 zone
+3456	3256	3463	3263	0	3	Shadowland	RSProx, by 8x8 zone
+3472	3216	3479	3223	0	3	Bone Dance	RSProx, by 8x8 zone
+3504	3256	3511	3263	0	3	Shadowland	RSProx, by 8x8 zone
+3456	3456	3479	3479	0	3	Morytania	RSProx, by 8x8 zone
+3456	3480	3463	3519	0	3	Morytania	RSProx, by 8x8 zone
+3464	3504	3471	3519	0	3	Morytania	RSProx, by 8x8 zone
+3464	3480	3471	3487	0	3	Morytania	RSProx, by 8x8 zone
+3472	3512	3479	3519	0	3	Morytania	RSProx, by 8x8 zone
+3512	3456	3519	3463	0	3	Deadlands	RSProx, by 8x8 zone
+3512	3512	3519	3519	0	3	Morytania	RSProx, by 8x8 zone
+3520	3264	3543	3295	0	3	Shadowland	RSProx, by 8x8 zone
+3544	3264	3551	3287	0	3	Shadowland	RSProx, by 8x8 zone
+3520	3296	3527	3311	0	3	Shadowland	RSProx, by 8x8 zone
+3528	3296	3535	3303	0	3	Shadowland	RSProx, by 8x8 zone
+3520	3544	3559	3583	0	3	Fenkenstrain's Refrain	RSProx, by 8x8 zone
+3560	3552	3567	3583	0	3	Fenkenstrain's Refrain	RSProx, by 8x8 zone
+3536	3536	3559	3543	0	3	Fenkenstrain's Refrain	RSProx, by 8x8 zone
+3568	3568	3575	3583	0	3	Fenkenstrain's Refrain	RSProx, by 8x8 zone
+3576	3576	3583	3583	0	3	Fenkenstrain's Refrain	RSProx, by 8x8 zone
+3528	5288	3583	5311	0	3	Test of Isolation	RSProx, by 8x8 zone
+3536	5248	3575	5279	0	3	Test of Isolation	RSProx, by 8x8 zone
+3536	5280	3551	5287	0	3	Test of Isolation	RSProx, by 8x8 zone
+3560	5280	3575	5287	0	3	Test of Isolation	RSProx, by 8x8 zone
+3520	5304	3527	5311	0	3	Test of Isolation	RSProx, by 8x8 zone
+3552	5376	3583	5439	0	3	A Mother's Curse	RSProx, by 8x8 zone
+3536	5424	3551	5439	0	3	A Mother's Curse	RSProx, by 8x8 zone
+3544	5376	3551	5407	0	3	A Mother's Curse	RSProx, by 8x8 zone
+3528	5432	3535	5439	0	3	A Mother's Curse	RSProx, by 8x8 zone
+3544	5416	3551	5423	0	3	A Mother's Curse	RSProx, by 8x8 zone
+3616	3352	3639	3375	0	3	Arboretum	RSProx, by 8x8 zone
+3584	3328	3607	3335	0	3	Night of the Vampyre	RSProx, by 8x8 zone
+3584	3336	3591	3343	0	3	Night of the Vampyre	RSProx, by 8x8 zone
+3592	3552	3631	3583	0	3	Shipwrecked	RSProx, by 8x8 zone
+3608	3536	3631	3551	0	3	Shipwrecked	RSProx, by 8x8 zone
+3584	3560	3591	3583	0	3	Shipwrecked	RSProx, by 8x8 zone
+3600	3544	3607	3551	0	3	Shipwrecked	RSProx, by 8x8 zone
+3632	3576	3639	3583	0	3	Shipwrecked	RSProx, by 8x8 zone
+3584	9664	3623	9727	0	3	The Terrible Tunnels	RSProx, by 8x8 zone
+3624	9664	3647	9679	0	3	The Terrible Tunnels	RSProx, by 8x8 zone
+3624	9712	3639	9727	0	3	The Terrible Tunnels	RSProx, by 8x8 zone
+3624	9680	3631	9687	0	3	The Terrible Tunnels	RSProx, by 8x8 zone
+3640	9720	3647	9727	0	3	The Terrible Tunnels	RSProx, by 8x8 zone
+3648	3248	3687	3263	0	3	Bloodbath	RSProx, by 8x8 zone
+3688	3200	3711	3215	0	3	Lament for the Hallowed	RSProx, by 8x8 zone
+3656	3240	3679	3247	0	3	Bloodbath	RSProx, by 8x8 zone
+3696	3216	3711	3223	0	3	Lament for the Hallowed	RSProx, by 8x8 zone
+3680	3200	3687	3207	0	3	Lament for the Hallowed	RSProx, by 8x8 zone
+3688	3256	3695	3263	0	3	Bloodbath	RSProx, by 8x8 zone
+3648	3328	3671	3375	0	3	Darkmeyer	RSProx, by 8x8 zone
+3672	3360	3695	3391	0	3	Deadlands	RSProx, by 8x8 zone
+3648	3376	3663	3391	0	3	Darkmeyer	RSProx, by 8x8 zone
+3672	3328	3679	3359	0	3	Darkmeyer	RSProx, by 8x8 zone
+3664	3376	3671	3391	0	3	Deadlands	RSProx, by 8x8 zone
+3680	3352	3687	3359	0	3	Deadlands	RSProx, by 8x8 zone
+3696	3384	3703	3391	0	3	Deadlands	RSProx, by 8x8 zone
+3672	5248	3695	5311	0	3	Test of Strength	RSProx, by 8x8 zone
+3656	5248	3671	5255	0	3	Test of Strength	RSProx, by 8x8 zone
+3656	5304	3671	5311	0	3	Test of Strength	RSProx, by 8x8 zone
+3664	5256	3671	5263	0	3	Test of Strength	RSProx, by 8x8 zone
+3664	5296	3671	5303	0	3	Test of Strength	RSProx, by 8x8 zone
+3696	5304	3703	5311	0	3	Test of Strength	RSProx, by 8x8 zone
+3648	5376	3695	5439	0	3	Sands of Time	RSProx, by 8x8 zone
+3696	5376	3703	5383	0	3	Sands of Time	RSProx, by 8x8 zone
+3696	5432	3703	5439	0	3	Sands of Time	RSProx, by 8x8 zone
+3776	3008	3791	3039	0	3	In the Brine	RSProx, by 8x8 zone
+3776	3040	3783	3047	0	3	In the Brine	RSProx, by 8x8 zone
+3800	5248	3823	5311	0	3	Test of Companionship	RSProx, by 8x8 zone
+3776	5296	3799	5311	0	3	Test of Companionship	RSProx, by 8x8 zone
+3784	5288	3799	5295	0	3	Test of Companionship	RSProx, by 8x8 zone
+3824	5248	3831	5263	0	3	Test of Companionship	RSProx, by 8x8 zone
+3824	5304	3831	5311	0	3	Test of Companionship	RSProx, by 8x8 zone
+3832	5248	3839	5255	0	3	Test of Companionship	RSProx, by 8x8 zone
+3792	5376	3839	5407	0	3	Ape-ex Predator	RSProx, by 8x8 zone
+3800	5408	3815	5439	0	3	Ape-ex Predator	RSProx, by 8x8 zone
+3936	5248	3951	5311	0	3	Test of Resourcefulness	RSProx, by 8x8 zone
+3904	5248	3935	5263	0	3	Test of Resourcefulness	RSProx, by 8x8 zone
+3904	5304	3935	5311	0	3	Test of Resourcefulness	RSProx, by 8x8 zone
+3952	5296	3967	5311	0	3	Test of Resourcefulness	RSProx, by 8x8 zone
+3920	5264	3935	5271	0	3	Test of Resourcefulness	RSProx, by 8x8 zone
+3920	5296	3935	5303	0	3	Test of Resourcefulness	RSProx, by 8x8 zone
+3928	5272	3935	5279	0	3	Test of Resourcefulness	RSProx, by 8x8 zone
+3928	5288	3935	5295	0	3	Test of Resourcefulness	RSProx, by 8x8 zone
+3952	5248	3959	5255	0	3	Test of Resourcefulness	RSProx, by 8x8 zone
+3952	5288	3959	5295	0	3	Test of Resourcefulness	RSProx, by 8x8 zone
+3904	5376	3943	5439	0	3	Jaws of Gluttony	RSProx, by 8x8 zone
+3944	5408	3951	5439	0	3	Jaws of Gluttony	RSProx, by 8x8 zone
+3944	5376	3951	5391	0	3	Jaws of Gluttony	RSProx, by 8x8 zone
