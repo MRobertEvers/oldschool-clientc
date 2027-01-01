@@ -283,13 +283,16 @@ RS_Chat_NodeFriendState(
     struct RS_ChatNode const* node,
     struct RS_Social const* social)
 {
+    char const* speaker;
+
     assert(node);
-    if( !node->sender[0] )
+    speaker = RS_Chat_Uncrowned(node->name);
+    if( !speaker[0] )
         return 0;
     assert(social);
-    if( RS_Social_IsFriend(social, node->sender) )
+    if( RS_Social_IsFriend(social, speaker) )
         return 1;
-    if( RS_Social_IsIgnored(social, node->sender) )
+    if( RS_Social_IsIgnored(social, speaker) )
         return 2;
     return 0;
 }

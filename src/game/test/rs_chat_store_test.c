@@ -220,6 +220,15 @@ main(void)
         node = RS_Chat_NodeByUid(&chat, 2);
         CHECK(node && RS_Chat_NodeFriendState(node, &social) == 0, "no sender reads 0");
 
+        /* A friends chat line has its channel where others have the sender. */
+        RS_Chat_AddMessage(
+            &chat, RS_CHAT_TYPE_FRIENDS_CHAT, "<img=22>Bob", "bobs_channel", "hi", 4);
+        node = RS_Chat_NodeByUid(&chat, 3);
+        CHECK(node && RS_Chat_NodeFriendState(node, &social) == 1, "a friend in a channel reads 1");
+        RS_Chat_AddMessage(&chat, RS_CHAT_TYPE_FRIENDS_CHAT, "Stranger", "bob", "hi", 5);
+        node = RS_Chat_NodeByUid(&chat, 4);
+        CHECK(node && RS_Chat_NodeFriendState(node, &social) == 0, "not by the channel's name");
+
         RS_Chat_Free(&chat);
     }
 

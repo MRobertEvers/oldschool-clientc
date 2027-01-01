@@ -294,6 +294,58 @@ function QD.ui._click(sym)
     return "ok", string.format("ui._click: %s at %d, %d", tostring(sym), x, y)
 end
 
+-- ui.menu(sym) -> result, texts
+-- The right button pressed in a component's left end, where a chat line has its
+-- text: the rows of the menu that opens, from the top, "Report Bob" and so on.
+-- ui.menu_pick(text) then presses the row whose text begins with `text`, or
+-- "Cancel". Live client only.
+function QD.ui.menu(sym)
+    if api_drive.widget_bounds == nil then
+        return "unsupported", "ui.menu: no pointer on this lane"
+    end
+    local found, widget = QD.ui.widget(sym)
+    if found ~= "ok" then
+        return found, "ui.menu: no component " .. tostring(sym)
+    end
+    local result, box = api_drive.widget_bounds(widget)
+    if result ~= "ok" then
+        return result, "ui.menu: " .. tostring(sym) .. " has no place on screen"
+    end
+    local x, y = box.x + math.min(40, box.width // 2), box.y + math.min(6, box.height // 2)
+    QD.drive.pointer_to(x, y)
+    QD.ui._frames(2, "ui.menu")
+    api_drive.mouse_button("right", 1, x, y)
+    api_drive.mouse_button("right", 0, x, y)
+    QD.ui._frames(3, "ui.menu")
+    local rows_result, rows = api_drive.menu_rows()
+    if rows_result ~= "ok" then
+        return rows_result, "ui.menu: no menu at " .. x .. ", " .. y
+    end
+    local texts = {}
+    for i, row in ipairs(rows) do
+        texts[i] = string.gsub(row.text, "<[^>]*>", "")
+    end
+    return "ok", texts
+end
+
+function QD.ui.menu_pick(text)
+    local result, rows = api_drive.menu_rows()
+    if result ~= "ok" then
+        return result, "ui.menu_pick: no menu is open"
+    end
+    for _, row in ipairs(rows) do
+        local plain = string.gsub(row.text, "<[^>]*>", "")
+        if string.sub(plain, 1, #text) == text then
+            QD.drive.pointer_to(row.centre_x, row.centre_y)
+            QD.ui._frames(1, "ui.menu_pick")
+            QD.drive.left_click(row.centre_x, row.centre_y)
+            QD.ui._frames(2, "ui.menu_pick")
+            return "ok", "ui.menu_pick: " .. plain
+        end
+    end
+    return "not_found", "ui.menu_pick: no row begins with " .. text
+end
+
 -- ui.close_modal() -> result, detail
 -- Close whatever main modal is open, the way the client's own close does
 -- (CLOSE_MODAL), on both lanes.

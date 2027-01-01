@@ -1304,7 +1304,7 @@ static const struct SSVM_OpcodeMeta g_ss_opcode_meta[11381] = {
 };
 
 /* Trigger names, for script-name parsing and diagnostics. */
-static const char* const g_ss_trigger_names[184] = {
+static const char* const g_ss_trigger_names[185] = {
     [0] = "proc",
     [1] = "label",
     [2] = "debugproc",
@@ -1472,4 +1472,5 @@ static const char* const g_ss_trigger_names[184] = {
     [181] = "playerdeath",
     [182] = "locstep",
     [183] = "ai_hunt",
+    [184] = "opplayer8",
 };

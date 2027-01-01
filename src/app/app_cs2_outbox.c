@@ -75,15 +75,11 @@ app_out_send(
          * Local echo of the sent line, the reference's own behaviour
          * (Client.ts socialInputType 3): the "To Bob: ..." row appears
          * on send, not on a server round trip — the server never
-         * echoes a private message back to its sender.
+         * echoes a private message back to its sender. The name as the
+         * friends list or the line has it: "_Bob" is not "Bob", and the
+         * line's own "Report" names whoever stands on it.
          */
-        {
-            char shown[RS_SOCIAL_NAME_LEN];
-
-            RS_Social_DisplayName(send->name, shown, (int)sizeof(shown));
-            RS_CS2Host_ChatAdd(
-                &app->host, RS_CHAT_TYPE_PRIVATE_TO, shown, send->name, send->text);
-        }
+        RS_CS2Host_ChatAdd(&app->host, RS_CHAT_TYPE_PRIVATE_TO, send->name, send->name, send->text);
         RedrawRequest_Raise(&app->redraw_request);
         break;
     /*

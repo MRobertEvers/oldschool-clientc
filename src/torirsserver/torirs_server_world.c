@@ -13765,6 +13765,36 @@ handle_opplayert_packet(
     handle_opplayert(srv, payload, len);
 }
 
+/* OPPLAYER8: `p2 player index`, "Report" on a player in the world. Not an
+ * approach as the other player ops are: nobody has to walk up to somebody to
+ * report them (RSProx 4548 [4312]: the form in the tick of the click). */
+static void
+handle_opplayer8_packet(
+    struct ToriRSServer* srv,
+    int name,
+    const uint8_t* payload,
+    int len)
+{
+    struct RsprotBuf buf;
+    int pid;
+
+    (void)name;
+    rsprot_buf_wrap_read(&buf, (void*)payload, (size_t)len);
+    pid = rsprot_g2_12(&buf);
+    if( !rsprot_buf_ok(&buf) )
+        return;
+    if( srv->verbose )
+        fprintf(stderr, "torirsserver: <- OPPLAYER8 pid=%d\n", pid);
+    for( int i = 0; i < srv->player_count; i++ )
+    {
+        if( !srv->players[i].active || &srv->players[i] == srv->active_player ||
+            ToriRSServer_WirePlayerIndex(srv->players[i].pid) != pid )
+            continue;
+        ToriRSServer_ScriptsRunPlayerTrigger(srv, SS_TRIGGER_OPPLAYER8, -1, -1, i);
+        return;
+    }
+}
+
 static void
 handle_cheat_packet(
     struct ToriRSServer* srv,
@@ -14062,6 +14092,7 @@ handle_if_button_op(
     /* A click on the live gameframe's own component (a side stone on the Fixed
      * frame) reaches triggers on content's one spelling of it. */
     uid = ToriRSServer_CanonicalGameframeUid(srv->active_player, uid);
+    uid = ToriRSServer_CanonicalChatLineUid(uid);
     if( srv->verbose )
         fprintf(stderr, "torirsserver: <- IF_BUTTON%d %d:%d sub=%d\n", op_num, uid >> 16,
                 uid & 0xffff, sub);
@@ -15656,7 +15687,12 @@ handle_message_private(
     target_player = social_player_by_name37(srv, target);
     if( target_player )
         ToriRSServer_SendMessagePrivate(
-            target_player, me, ToriRSServer_FriendsNextPmId(), player_chat_crown(player), text);
+            target_player,
+            me,
+            player->display_name,
+            ToriRSServer_FriendsNextPmId(),
+            player_chat_crown(player),
+            text);
 
     if( srv->verbose )
     {
@@ -16056,6 +16092,7 @@ static const struct ToriRSServerPacketRoute k_packet_routes[] = {
     { PKTOUT_NAME_OPOBJT, handle_opobjt_packet },
     { PKTOUT_NAME_OPPLAYERT, handle_opplayert_packet },
     { PKTOUT_NAME_OPPLAYERU, handle_opplayeru_packet },
+    { PKTOUT_NAME_OPPLAYER8, handle_opplayer8_packet },
 
     { PKTOUT_NAME_IF_BUTTON, handle_if_button },
     { PKTOUT_NAME_IF_BUTTON1, handle_if_button_op },

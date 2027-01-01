@@ -294,8 +294,10 @@ RS_Chat_NextUid(
     struct RS_Chat* chat,
     int uid);
 
-/** Friend/ignore state of a node's `sender`, as chat_gethistoryex_* reports
- *  it: 1 friend, 2 ignored, 0 neither. `social` may be NULL (answers 0). */
+/** Friend/ignore state of a node's speaker, as chat_gethistoryex_* reports
+ *  it: 1 friend, 2 ignored, 0 neither. By the name without its crown (deob
+ *  class76.method2615): a channel's line has the channel in `sender`.
+ *  `social` may be NULL for a line that nobody spoke. */
 int
 RS_Chat_NodeFriendState(
     struct RS_ChatNode const* node,

@@ -40,7 +40,7 @@ struct SS_TriggerSubject
     unsigned char global;   /* `_` allowed */
 };
 
-static const struct SS_TriggerSubject g_ss_trigger_subjects[184] = {
+static const struct SS_TriggerSubject g_ss_trigger_subjects[185] = {
     [0] = { SS_SUBJECT_NAME, SS_SUBJTYPE_NONE, 0, 0 }, /* proc */
     [1] = { SS_SUBJECT_NAME, SS_SUBJTYPE_NONE, 0, 0 }, /* label */
     [2] = { SS_SUBJECT_NAME, SS_SUBJTYPE_NONE, 0, 0 }, /* debugproc */
@@ -208,6 +208,7 @@ static const struct SS_TriggerSubject g_ss_trigger_subjects[184] = {
     [181] = { SS_SUBJECT_NONE, SS_SUBJTYPE_NONE, 0, 1 }, /* playerdeath */
     [182] = { SS_SUBJECT_TYPE, SS_SUBJTYPE_LOC, 1, 1 }, /* locstep */
     [183] = { SS_SUBJECT_TYPE, SS_SUBJTYPE_NPC, 1, 1 }, /* ai_hunt */
+    [184] = { SS_SUBJECT_NONE, SS_SUBJTYPE_NONE, 0, 1 }, /* opplayer8 */
 };
 
 #endif
