@@ -10630,6 +10630,18 @@ test-torirsserver-host-reattach: $(TORIRSSERVER_BIN) $(OBJ_DIR) $(NET_CORE_OBJS)
 		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_HostReattachTest ./src/$(TORIRSSERVER_BIN) ./src/$(OBJ_DIR)
 
+# Who a GAMERECONNECT gives a character to: the web login it was played under,
+# behind the sign-in gate; a seed that is the system's random bytes, where only
+# passwords are checked (torirs_server_session_key.h). The rule alone, then the
+# real server binary on a loopback port, with a gate and without.
+.PHONY: test-torirsserver-session-key
+test-torirsserver-session-key: $(TORIRSSERVER_BIN) $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
+	$(CC) $(CFLAGS) -UNDEBUG $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/ToriRSServer_SessionKeyTest \
+		torirsserver/test/session_key_test.c $(filter-out net/proto/proto_info.c,$(TORIRSSERVER_CORE_SRCS)) \
+		net/net_out.c \
+		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
+	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_SessionKeyTest ./src/$(TORIRSSERVER_BIN) ./src/$(OBJ_DIR)
+
 # Passwords (torirs_server_auth.h): PBKDF2-HMAC-SHA256 against published
 # vectors, then logins through the real client login machine -- a first login
 # sets the password, a wrong one is refused with response 3 and does not take

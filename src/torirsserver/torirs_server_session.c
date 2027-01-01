@@ -21,6 +21,7 @@
 
 #include "torirs_server.h"
 #include "torirs_server_auth.h"
+#include "torirs_server_claim.h"
 #include "torirs_server_oauth.h"
 #include "torirs_server_revconfig.h"
 
@@ -727,6 +728,21 @@ login_refused(
     return 0;
 }
 
+/* On a world that checks passwords, a name longer than the session keeps is
+ * refused before anything is asked for it: `display_name` would hold only its
+ * beginning, and the account checked would not be the character played.
+ * Returns 1 when the login was refused. */
+static int
+login_name_refused(
+    struct ToriRSServerSession* session,
+    const struct ToriRSServer* srv,
+    const char* user)
+{
+    if( !srv->check_passwords || strlen(user) < sizeof(session->display_name) )
+        return 0;
+    return login_refused(session, user, TORIRSSERVER_AUTH_UNUSABLE, OSRS_LOGIN_AUTH_PASSWORD);
+}
+
 /*
  * The login block's reference-table CRCs against the client cache this world
  * serves, when its server revconfig says `[login] check_crcs = 1`
@@ -1166,6 +1182,8 @@ step_login_os1(
         return 1;
     }
 
+    if( login_name_refused(session, srv, user) )
+        return 1;
     if( srv->check_passwords && session->auth_async )
     {
         snprintf(session->auth_user, sizeof(session->auth_user), "%s", user);
@@ -1280,8 +1298,12 @@ step_login(
         session->torirs_control =
             sub == TORIRS_CONTROL_LOGIN_SUBVERSION || session->client_fresh;
     }
+    /* serverVersion, new at revision 237: what a ToriRS client says of its seed
+     * (net/torirs_control.h). */
+    session->seed_is_system_random = 0;
     if( login_is_239(srv) )
-        (void)rsprot_g4_1234(&in); /* serverVersion, new at revision 237 */
+        session->seed_is_system_random =
+            rsprot_g4_1234(&in) == TORIRS_CONTROL_LOGIN_SYSTEM_SEED && session->torirs_control;
     session->client_type = rsprot_g1(&in);   /* clientType (LoginClientType) */
     session->platform_type = rsprot_g1(&in); /* platformType (LoginPlatformType) */
     (void)rsprot_g1(&in);                    /* externalAuth */
@@ -1346,7 +1368,7 @@ step_login(
          * previous session's cipher seed, and nothing else — no OTP block, no
          * auth type, no password. Kept for the host, which hands a character
          * back only to the session that presents the seed it was playing on
-         * (torirs_server_host.c, host_claim_character).
+         * (torirs_server_claim.c).
          */
         for( int i = 0; i < 4; i++ )
             session->presented_seed[i] = rsprot_g4_1234(&in);
@@ -1429,6 +1451,9 @@ step_login(
         rsprot_gjstr_copy(&in, user, sizeof(user));
         rsprot_gjstr_copy(&in, pass, sizeof(pass));
     }
+
+    if( login_name_refused(session, srv, user) )
+        return 1;
 
     /*
      * The password, on a server that checks them (torirs_server_auth.h).
@@ -1637,6 +1662,8 @@ step_online(
             session->pending_opcode =
                 (session->in[0] - isaac_next(session->cipher_in)) & 0xff;
             consume(session, 1);
+            if( session->player && session->player->session_key.has_shown_seed )
+                ToriRSServer_ClaimForgetShownSeed(session->player);
         }
 
         /* Not an opcode: a ToriRS client's control frame follows

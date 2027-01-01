@@ -28,6 +28,7 @@
 #include "cmd/cmdbus.h"
 #include "net/net.h"
 #include "net/net_out.h"
+#include "net/torirs_control.h"
 #include "net/rev/gameproto_revisions.h"
 #include "net/rev/pktnames.h"
 #include "net/rev/rev_list.h"
@@ -198,6 +199,22 @@ client_drop(struct Client* client)
     ToriRS_Network_HandleCmd(&client->net, TORIRS_CMD_NET_STATUS, &status, 1);
 }
 
+/* This world checks passwords and has no gate (torirs_server_session_key.h): the
+ * login has to carry TORIRS_CONTROL_LOGIN_SYSTEM_SEED, which a client with a
+ * stated seed does not write. It goes into the block's serverVersion, behind the
+ * opcode, the length, the version and the subVersion. */
+static void
+vouch_for_seed(
+    struct Client* client,
+    uint8_t* data,
+    int len)
+{
+    if( client->net.state != TORIRS_NET_LOGIN || len < 20 || (data[0] != 16 && data[0] != 18) )
+        return;
+    for( int i = 0; i < 4; i++ )
+        data[11 + i] = (uint8_t)(TORIRS_CONTROL_LOGIN_SYSTEM_SEED >> (24 - 8 * i));
+}
+
 /* One round of bytes both ways, and the packets the client parsed. A
  * REBUILD is acknowledged as the client's world builder would. */
 static void
@@ -212,6 +229,7 @@ client_pump(struct Client* client)
     {
         if( header.type != TORIRS_NET_OUT_SEND_DATA || client->fd < 0 )
             continue;
+        vouch_for_seed(client, payload, (int)header.length);
         for( int off = 0; off < (int)header.length; )
         {
             ssize_t n = write(client->fd, payload + off, header.length - off);

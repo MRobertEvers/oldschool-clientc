@@ -13,13 +13,17 @@
  *   - A GAMERECONNECT. It presents the cipher seed of the session it wants
  *     back instead of a password, and RECONNECT_OK states no index, so the
  *     client keeps the slot that session was told. The character has to come
- *     back in that slot, and only to a session holding that seed.
+ *     back in that slot, and only to a session holding that seed -- from the
+ *     web login it was played under, where the world is behind the sign-in
+ *     gate (torirs_server_session_key.h has the whole rule).
  *
  * Identity is the save path, because that is the character: two names that
  * sanitise to the same file are the same character on disk.
  */
 #ifndef TORIRS_SERVER_CLAIM_H
 #define TORIRS_SERVER_CLAIM_H
+
+#include "torirs_server_session_key.h"
 
 #include <stdint.h>
 
@@ -49,15 +53,16 @@ struct ToriRSServerSession;
  * A client that loses its link closes the old socket before it redials, and a
  * reloaded tab has lost its socket outright -- so when a reconnect arrives the
  * character has usually already been removed and saved. What it needs back is
- * the slot, and the right to it is the seed that session played on. One per
- * host, zero-initialised.
+ * the slot, and the right to it is the key that session played on. One record
+ * per character at most: the last session's. One table per host,
+ * zero-initialised.
  */
 struct ToriRSServerClaims
 {
     struct ToriRSServerClaimDeparted
     {
         char save_path[1024];
-        int32_t seed[4];
+        struct ToriRSServerSessionKey key;
         int pid;
         long left_ms;
     } departed[TORIRSSERVER_CLAIM_DEPARTED_MAX];
@@ -72,6 +77,33 @@ void
 ToriRSServer_ClaimNoteDeparted(
     struct ToriRSServerClaims* claims,
     const struct ToriRSServerPlayer* player,
+    long now_ms);
+
+/** Keep `session`'s key on the player it has just been given to. Every host
+ *  calls it where it seats a player; ToriRSServer_WorldAttachPlayer does. */
+void
+ToriRSServer_ClaimKeepKey(
+    struct ToriRSServerPlayer* player,
+    const struct ToriRSServerSession* session);
+
+/** The client of `player` was heard from in the game stream, so it knows this
+ *  session's key: the one it showed for its reconnect is over. */
+void
+ToriRSServer_ClaimForgetShownSeed(struct ToriRSServerPlayer* player);
+
+/**
+ * 1 when `session`, a GAMERECONNECT, matches the key of the character `name`,
+ * online or recently gone; for a host that has more to ask (the account
+ * server) before it can seat the login. Spends nothing but, on a wrong seed,
+ * one of the key's tries. The answer is not kept: ToriRSServer_ClaimSlot asks
+ * again when the login is seated.
+ */
+int
+ToriRSServer_ClaimAllowed(
+    struct ToriRSServerClaims* claims,
+    struct ToriRSServer* srv,
+    const struct ToriRSServerSession* session,
+    const char* name,
     long now_ms);
 
 /**
@@ -95,7 +127,7 @@ ToriRSServer_ClaimNoteDeparted(
 int
 ToriRSServer_ClaimSlot(
     struct ToriRSServerClaims* claims,
-    const struct ToriRSServer* srv,
+    struct ToriRSServer* srv,
     const struct ToriRSServerSession* session,
     long now_ms,
     struct ToriRSServerPlayer** out_evict,

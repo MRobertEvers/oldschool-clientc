@@ -298,21 +298,12 @@ ToriRSMapEdSession_NewToken(char out[TORIRSMAPED_SESSION_TOKEN_LEN + 1])
         }
     }
 #endif
-    /* No system source: a token nobody can read off the disk is still
-     * better than none, so fall back to the clock and the pid. */
+    /* The token opens the session: without the system's random bytes there is
+     * none to give. */
     if( got < sizeof(bytes) )
     {
-        unsigned long seed = (unsigned long)time(NULL) ^ ((unsigned long)clock() << 16);
-#ifdef _WIN32
-        seed ^= (unsigned long)GetCurrentProcessId() << 8;
-#else
-        seed ^= (unsigned long)getpid() << 8;
-#endif
-        for( size_t i = got; i < sizeof(bytes); i++ )
-        {
-            seed = seed * 1103515245ul + 12345ul;
-            bytes[i] = (unsigned char)(seed >> 16);
-        }
+        fprintf(stderr, "torirsmaped: the system gives no random bytes; no session token\n");
+        abort();
     }
     for( size_t i = 0; i < sizeof(bytes); i++ )
     {

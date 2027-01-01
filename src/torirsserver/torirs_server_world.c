@@ -37,6 +37,7 @@
 #include "torirs_server_save.h"
 #include "torirs_server_hiscoreslog.h"
 #include "torirs_server_auth.h"
+#include "torirs_server_claim.h"
 #include "torirs_server_session.h"
 #include "torirs_server_scene.h"
 #include "torirs_server_servcache.h"
@@ -19197,7 +19198,7 @@ ToriRSServer_WorldAttachPlayer(
     player->detached = 0;
     player->logout_requested = 0;
     player->logout_trigger_ran = 0;
-    memcpy(player->session_seed, session->seed, sizeof(player->session_seed));
+    ToriRSServer_ClaimKeepKey(player, session);
     player->client_type = session->client_type;
     player->platform_type = session->platform_type;
     /* Coming back to the tab is the person at the client: the idle clock

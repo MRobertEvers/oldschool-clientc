@@ -158,6 +158,7 @@ ToriRSServer_SetCacheRevisionName(const char* name);
 #include "torirs_server_interface_state.h"
 #include "torirs_server_poh.h"
 #include "torirs_server_report.h"
+#include "torirs_server_session_key.h"
 #include "torirs_server_wire.h"
 #include "torirsserver/wire/core/wire_runclientscript.h"
 #include "streams/player_info_write.h"
@@ -4326,9 +4327,10 @@ struct ToriRSServerPlayer
      * forced after srv->logout_no_response_ticks.
      */
     int detached;
-    /** The cipher seed of the session last attached: what a GAMERECONNECT
-     *  must present to have this player back, connected or not. */
-    int32_t session_seed[4];
+    /** The key of the session last attached: what a GAMERECONNECT must match
+     *  to have this player back, connected or not. Written by
+     *  ToriRSServer_ClaimKeepKey alone. */
+    struct ToriRSServerSessionKey session_key;
     /** The session's end is a logout -- the button's p_logout, the idle
      *  logout, the control link -- and not a lost link: the host removes
      *  the player rather than detaching it. Set by the world's logout phase
