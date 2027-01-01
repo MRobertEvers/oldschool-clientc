@@ -5,7 +5,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 5140	20	20	1280	1280	Maws, Jaws & Claws	maws_jaws_claws
 5395	21	19	1344	1216	Maws, Jaws & Claws	maws_jaws_claws
 6234	24	90	1536	5760	Close Quarters	close quarters
-6454	25	54	1600	3456	Country Jig	unknown
+6454	25	54	1600	3456	Beyond the Meadow	song_707
 6461	25	61	1600	3904	The Doors of Dinh	477
 6462	25	62	1600	3968	Ice and Fire	483
 6475	25	75	1600	4800	Grimly Fiendish	grimly_fiendish
@@ -56,8 +56,8 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 9267	36	51	2304	3264	Overpass	overpass
 9268	36	52	2304	3328	Tree Spirits	tree spirits
 9269	36	53	2304	3392	Gnome Village 2	gnome village2
-9270	36	54	2304	3456	Gnomeball	gnomeball
-9272	36	56	2304	3584	Making Waves	making waves
+9270	36	54	2304	3456	Eagles' Peak	song_366
+9272	36	56	2304	3584	Joy of the Hunt	joy_of_the_hunt
 9273	36	57	2304	3648	Making Waves	making waves
 9275	36	59	2304	3776	Volcanic Vikings	volcanic vikings
 9293	36	77	2304	4928	Claustrophobia	claustrophobia
@@ -75,7 +75,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 9620	37	148	2368	9472	Ready for Battle	ready for battle
 9621	37	149	2368	9536	Underground Pass	upass
 9623	37	151	2368	9664	Cursed	cursed
-9774	38	46	2432	2944	Soundscape	soundscape
+9774	38	46	2432	2944	Grumpy	grumpy
 9775	38	47	2432	3008	Zogre Dance	zogre dance
 9776	38	48	2432	3072	Melodrama	melodrama
 9778	38	50	2432	3200	Expecting	expecting
@@ -83,7 +83,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 9781	38	53	2432	3392	Gnome Village	gnome village
 9782	38	54	2432	3456	Gnome King	gnome king
 9796	38	68	2432	4352	Chickened Out	chickened out
-9797	38	69	2432	4416	Crystal Castle	crystal castle
+9797	38	69	2432	4416	Crystal Cave	crystal_cave
 9802	38	74	2432	4736	Frogland	frogland
 9803	38	75	2432	4800	Righteousness	righteousness
 9805	38	77	2432	4928	The Chosen	the chosen
@@ -93,7 +93,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 9878	38	150	2432	9600	Expecting	expecting
 9882	38	154	2432	9856	Narnode's Theme	narnode's theme
 9886	38	158	2432	10112	The Monsters Below	the monsters below
-10031	39	47	2496	3008	Gaol	gaol
+10031	39	47	2496	3008	Soundscape	soundscape
 10032	39	48	2496	3072	Big Chords	big chords
 10033	39	49	2496	3136	Emotion	emotion
 10034	39	50	2496	3200	Attack 1	attack1
@@ -121,7 +121,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 10286	40	46	2560	2944	Grumpy	grumpy
 10287	40	47	2560	3008	In The Manor	in the manor
 10288	40	48	2560	3072	Magic Dance	magic dance
-10289	40	49	2560	3136	Attack 4	attack4
+10289	40	49	2560	3136	Fanfare 3	fanfare3
 10290	40	50	2560	3200	Ballad Of Enchantment	ballad of enchantment
 10291	40	51	2560	3264	Knightly	knightly
 10292	40	52	2560	3328	The Tower	the tower
@@ -148,7 +148,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 10548	41	52	2624	3328	Wonderous	wonderous
 10549	41	53	2624	3392	Lasting	lasting
 10550	41	54	2624	3456	Talking Forest	talking forest
-10551	41	55	2624	3520	Lullaby	lullaby
+10551	41	55	2624	3520	Monarch Waltz	monarch_waltz
 10569	41	73	2624	4672	Miles Away	miles away
 10571	41	75	2624	4800	Down To Earth	down to earth
 10575	41	79	2624	5056	Path of Peril	path of peril
@@ -162,10 +162,10 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 10653	41	157	2624	10048	Warrior	warrior
 10794	42	42	2688	2688	Island Life	island life
 10795	42	43	2688	2752	Anywhere	anywhere
-10801	42	49	2688	3136	Landlubber	landlubber
-10802	42	50	2688	3200	Jungly 2	jungly2
-10803	42	51	2688	3264	Riverside	riverside
-10804	42	52	2688	3328	Trinity	trinity
+10801	42	49	2688	3136	High Seas	high_seas
+10802	42	50	2688	3200	Jolly R	song_6
+10803	42	51	2688	3264	Wonderous	wonderous
+10804	42	52	2688	3328	Wonderous	wonderous
 10805	42	53	2688	3392	Magical Journey	magical journey
 10806	42	54	2688	3456	Overture	overture
 10807	42	55	2688	3520	Monarch Waltz	monarch waltz
@@ -188,7 +188,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 11053	43	45	2752	2880	Spooky Jungle	spookyjungle
 11054	43	46	2752	2944	Jungly 1	jungly1
 11055	43	47	2752	3008	Jungly 3	jungly3
-11056	43	48	2752	3072	Nomad	nomad
+11056	43	48	2752	3072	Reggae	reggae
 11057	43	49	2752	3136	High Seas	high seas
 11058	43	50	2752	3200	Jolly R	jollyr
 11059	43	51	2752	3264	Fruits de Mer	fruits de mer
@@ -252,7 +252,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 11591	45	71	2880	4544	Time Out	time out
 11595	45	75	2880	4800	Rune Essence	rune essence
 11599	45	79	2880	5056	Rat a Tat Tat	rat a tat tat
-11602	45	82	2880	5248	Camelot	camelot
+11602	45	82	2880	5248	Armageddon	armageddon
 11665	45	145	2880	9280	Voodoo Cult	voodoo cult
 11666	45	146	2880	9344	Oriental	oriental
 11668	45	148	2880	9472	Spooky Jungle	spookyjungle
@@ -265,8 +265,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 11823	46	47	2944	3008	Fanfare 2	fanfare2
 11824	46	48	2944	3072	Mudskipper Melody	mudskipper melody
 11825	46	49	2944	3136	Sea Shanty	sea shanty
-11826	46	50	2944	3200	Courage	courage
-11826	46	50	2944	3200	Long Way Home	long way home
+11826	46	50	2944	3200	Attention	attention
 11827	46	51	2944	3264	Nightfall	nightfall
 11828	46	52	2944	3328	Fanfare	fanfare
 11829	46	53	2944	3392	Scape Soft	scape soft
@@ -275,7 +274,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 11833	46	57	2944	3648	Troubled	troubled
 11834	46	58	2944	3712	Wilderness 3	wilderness3
 11835	46	59	2944	3776	Deep Wildy	deep wildy
-11837	46	61	2944	3904	Serene	serene
+11837	46	61	2944	3904	Undercurrent	undercurrent
 11853	46	77	2944	4928	The Rogues' Den	the rogues den
 11924	46	148	2944	9472	Davy Jones' Locker	davy jones locker
 11925	46	149	2944	9536	Starlight	starlight
@@ -283,26 +282,26 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 11929	46	153	2944	9792	Cave Background	cave background
 11930	46	154	2944	9856	Too Many Cooks...	too many cooks
 11936	46	160	2944	10240	Serene	serene
-12081	47	49	3008	3136	Tomorrow	tomorrow
+12081	47	49	3008	3136	Sea Shanty 2	sea_shanty2
 12082	47	50	3008	3200	Sea Shanty 2	sea shanty2
 12083	47	51	3008	3264	Wander	wander
 12084	47	52	3008	3328	Workshop	workshop
-12085	47	53	3008	3392	Dwarf Theme	dwarf theme
-12086	47	54	3008	3456	Alone	alone
-12087	47	55	3008	3520	Inspiration	inspiration
+12085	47	53	3008	3392	Lightness	lightness
+12086	47	54	3008	3456	Lightness	lightness
+12087	47	55	3008	3520	Forever	forever
 12088	47	56	3008	3584	Army Of Darkness	army of darkness
 12089	47	57	3008	3648	Legion	legion
 12090	47	58	3008	3712	Gaol	gaol
 12091	47	59	3008	3776	Wilderness 2	wilderness2
 12092	47	60	3008	3840	Wild Side	wild side
-12093	47	61	3008	3904	Pirates of Peril	pirates of peril
+12093	47	61	3008	3904	Dark	dark
 12105	47	73	3008	4672	Pharaoh's Tomb	pharoah's tomb
 12107	47	75	3008	4800	Into the Abyss	into the abyss
 12109	47	77	3008	4928	The Rogues' Den	the rogues den
 12111	47	79	3008	5056	The Far Side	the far side
 12113	47	81	3008	5184	No Way Out	no way out
 12117	47	85	3008	5440	Marooned	marooned
-12181	47	149	3008	9536	Woe of the Wyvern	woe of the wyvern
+12181	47	149	3008	9536	Starlight	starlight
 12184	47	152	3008	9728	Cave Background	cave background
 12192	47	160	3008	10240	Attack 3	attack3
 12193	47	161	3008	10304	Cavern	cavern
@@ -310,21 +309,20 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 12338	48	50	3072	3200	Unknown Land	unknown land
 12339	48	51	3072	3264	Start	start
 12340	48	52	3072	3328	Spooky	spooky
-12341	48	53	3072	3392	Barbarianism	barbarianism
+12341	48	53	3072	3392	Expanse	expanse
 12342	48	54	3072	3456	Forever	forever
-12343	48	55	3072	3520	Dangerous	dangerous
-12343	48	55	3072	3520	Lightness	lightness
+12343	48	55	3072	3520	Forever	forever
 12344	48	56	3072	3584	Enclave, The	enclave, the
 12345	48	57	3072	3648	Undercurrent	undercurrent
 12346	48	58	3072	3712	Wilderness	wilderness
-12349	48	61	3072	3904	Mage Arena	mage arena
+12349	48	61	3072	3904	Wildwood	wildwood
 12369	48	81	3072	5184	No Way Out	no way out
 12433	48	145	3072	9280	Lament	lament
 12436	48	148	3072	9472	Scape Cave	scape cave
-12437	48	149	3072	9536	Scape Ape	scape_ape
+12437	48	149	3072	9536	Vision	vision
 12438	48	150	3072	9600	Down Below	down below
 12440	48	152	3072	9728	Tiptoe	tiptoe
-12441	48	153	3072	9792	Barbarianism	barbarianism
+12441	48	153	3072	9792	Forever	forever
 12589	49	45	3136	2880	Scarab	scarab
 12590	49	46	3136	2944	Bandit Camp	bandit camp
 12591	49	47	3136	3008	The Desert	the desert
@@ -334,8 +332,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 12596	49	52	3136	3328	Greatness	greatness
 12597	49	53	3136	3392	Spirit	spirit
 12598	49	54	3136	3456	The Trade Parade	the trade parade
-12599	49	55	3136	3520	Doorways	doorways
-12599	49	55	3136	3520	Lightness	lightness
+12599	49	55	3136	3520	Forever	forever
 12600	49	56	3136	3584	Enclave, The	enclave, the
 12601	49	57	3136	3648	Dead Can Dance	dead can dance
 12602	49	58	3136	3712	Close Quarters	close quarters
@@ -345,14 +342,14 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 12694	49	150	3136	9600	Monster Melee	monster melee
 12696	49	152	3136	9728	Victory is Mine	victory is mine
 12697	49	153	3136	9792	Cellar Song	cellar song
-12698	49	154	3136	9856	Scape Ape	scape_ape
+12698	49	154	3136	9856	Scape Cave	scape_cave
 12843	50	43	3200	2752	City of the Dead	city of the dead
 12846	50	46	3200	2944	Sunburn	sunburn
 12848	50	48	3200	3072	Arabian 3	arabian3
 12849	50	49	3200	3136	Yesteryear	yesteryear
 12850	50	50	3200	3200	Harmony	harmony
 12851	50	51	3200	3264	Autumn Voyage	autumn voyage
-12852	50	52	3200	3328	Expanse	expanse
+12852	50	52	3200	3328	Medieval	medieval
 12853	50	53	3200	3392	Garden	garden
 12854	50	54	3200	3456	Adventure	adventure
 12855	50	55	3200	3520	Crystal Sword	crystal sword
@@ -363,13 +360,13 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 12945	50	145	3200	9280	Sarcophagus	sarcophagus
 12946	50	146	3200	9344	Bone Dry	bone dry
 12948	50	148	3200	9472	Tears of Guthix	tears of guthix
-12949	50	149	3200	9536	Starlight	starlight
+12949	50	149	3200	9536	Cave of the Goblins	cave_of_the_goblins
 12950	50	150	3200	9600	Harmony 2	harmony2
 12952	50	152	3200	9728	Expanse	expanse
-13099	51	43	3264	2752	City of the Dead	city of the dead
+13099	51	43	3264	2752	Back to Life	back_to_life
 13100	51	44	3264	2816	Sphinx	sphinx
 13102	51	46	3264	2944	Desert Voyage	desert voyage
-13104	51	48	3264	3072	Egypt	egypt
+13104	51	48	3264	3072	Al Kharid	al_kharid
 13105	51	49	3264	3136	Al Kharid	al kharid
 13106	51	50	3264	3200	Arabian	arabian
 13107	51	51	3264	3264	Arabian 2	arabian2
@@ -383,9 +380,9 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 13131	51	75	3264	4800	Altar Ego	altar_ego
 13199	51	143	3264	9152	Mirage	mirage
 13203	51	147	3264	9408	Lonesome	lonesome
-13206	51	150	3264	9600	The Lost Melody	the lost melody
+13206	51	150	3264	9600	The Lost Tribe	song_420
 13209	51	153	3264	9792	No Way Out	no way out
-13356	52	44	3328	2816	Pharaoh's Tomb	pharoah's tomb
+13356	52	44	3328	2816	The Desert	the_desert
 13357	52	45	3328	2880	Sunburn	sunburn
 13358	52	46	3328	2944	Dynasty	dynasty
 13359	52	47	3328	3008	Desert Voyage	desert voyage
@@ -402,14 +399,14 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 13464	52	152	3328	9728	Venture 2	venture2
 13613	53	45	3392	2880	Over to Nardah	over to nardah
 13614	53	46	3392	2944	Desert Heat	desert heat
-13616	53	48	3392	3072	The Golem	the golem
-13617	53	49	3392	3136	Arabian	arabian
-13618	53	50	3392	3200	Shadowland	shadowland
-13619	53	51	3392	3264	Bone Dance	bone dance
-13620	53	52	3392	3328	Natural	natural
+13616	53	48	3392	3072	Sunburn	sunburn
+13617	53	49	3392	3136	Sunburn	sunburn
+13618	53	50	3392	3200	Bone Dance	bone_dance
+13619	53	51	3392	3264	Dead Quiet	dead_quiet
+13620	53	52	3392	3328	Dead Quiet	dead_quiet
 13621	53	53	3392	3392	Dead Quiet	dead quiet
 13622	53	54	3392	3456	Morytania	morytania
-13623	53	55	3392	3520	The Terrible Tower	the terrible tower
+13623	53	55	3392	3520	Morytania	morytania
 13718	53	150	3392	9600	Spooky 2	spooky2
 13720	53	152	3392	9728	Grotto	grotto
 13722	53	154	3392	9856	Mausoleum	mausoleum
@@ -419,7 +416,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 13876	54	52	3456	3328	Stagnant	stagnant
 13877	54	53	3456	3392	Waterlogged	waterlogged
 13878	54	54	3456	3456	Village	village
-13879	54	55	3456	3520	Fenkenstrain's Refrain	fenkenstrain's refrain
+13879	54	55	3456	3520	Morytania	morytania
 13972	54	148	3456	9472	Insect Queen	insect queen
 13975	54	151	3456	9664	Lair	lair
 13977	54	153	3456	9792	Stillness	stillness
@@ -427,7 +424,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 14131	55	51	3520	3264	Dance of Death	dance of death
 14131	55	51	3520	3264	Dance of the Undead	dance of the undead
 14134	55	54	3520	3456	Deadlands	deadlands
-14135	55	55	3520	3520	Fenkenstrain's Refrain	fenkenstrain's refrain
+14135	55	55	3520	3520	Morytania	morytania
 14231	55	151	3520	9664	Dangerous Way	dangerous way
 14234	55	154	3520	9856	Barking Mad	barking mad
 14390	56	54	3584	3456	Deadlands	deadlands
@@ -545,7 +542,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 4912	19	48	1216	3072	Teklan	teklan
 4913	19	49	1216	3136	Call of the Tlati	call_of_the_tlati
 4916	19	52	1216	3328	Over the Mountains	over_the_mountains
-4918	19	54	1216	3456	Ascent	ascent
+4918	19	54	1216	3456	Rugged Terrain	rugged_terrain
 4919	19	55	1216	3520	Desolate Mage, The	desolate_mage_the
 4920	19	56	1216	3584	Stuck in the Mire	stuck_in_the_mire
 4921	19	57	1216	3648	Newbie Farming	newbie_farming
@@ -575,7 +572,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 5430	21	54	1344	3456	Rugged Terrain	rugged_terrain
 5431	21	55	1344	3520	March of the Shayzien	march_of_the_shayzien
 5433	21	57	1344	3648	On the Frontline	on_the_frontline
-5434	21	58	1344	3712	On the Frontline	on_the_frontline
+5434	21	58	1344	3712	Getting Down to Business	song_617
 5435	21	59	1344	3776	Rugged Terrain	rugged_terrain
 5446	21	70	1344	4480	Guardian of Tapoyauik, The	guardian_of_tapoyauik_the
 5524	21	148	1344	9472	Lost to Time	lost_to_time
@@ -1004,7 +1001,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 14148	55	68	3520	4352	Dusk in Yu'biusk	dusk_in_yu_biusk
 14149	55	69	3520	4416	Dusk in Yu'biusk	dusk_in_yu_biusk
 14160	55	80	3520	5120	Beneath Cursed Sands	beneath_cursed_sands
-14164	55	84	3520	5376	Mother's Curse, A	mother_s_curse_a
+14164	55	84	3520	5376	Beneath Cursed Sands	song_730
 14174	55	94	3520	6016	Last Man Standing	last_man_standing
 14175	55	95	3520	6080	Last Man Standing	last_man_standing
 14176	55	96	3520	6144	Last Man Standing	last_man_standing
@@ -1031,10 +1028,10 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 14644	57	52	3648	3328	Bloodbath	bloodbath
 14645	57	53	3648	3392	Deadlands	deadlands
 14650	57	58	3648	3712	Preserved	preserved
-14651	57	59	3648	3776	Preserved	preserved
+14651	57	59	3648	3776	Preservation	song_512
 14652	57	60	3648	3840	Preservation	preservation
 14672	57	80	3648	5120	Laid to Rest	laid_to_rest
-14676	57	84	3648	5376	Sands of Time	sands_of_time
+14676	57	84	3648	5376	Beneath Cursed Sands	song_730
 14744	57	152	3648	9728	Stillness	stillness
 14745	57	153	3648	9792	Itsy Bitsy...	itsy_bitsy
 14899	58	51	3712	3264	Bloodbath	bloodbath
@@ -1057,7 +1054,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 15163	59	59	3776	3776	Preserved	preserved
 15164	59	60	3776	3840	Preservation	preservation
 15184	59	80	3776	5120	Amascut's Promise	amascut_s_promise
-15188	59	84	3776	5376	Ape-ex Predator	ape_ex_predator
+15188	59	84	3776	5376	Beneath Cursed Sands	song_730
 15248	59	144	3776	9216	Zombiism	zombiism
 15251	59	147	3776	9408	Little Cave of Horrors	little_cave_of_horrors
 15255	59	151	3776	9664	Everlasting Slumber, The	everlasting_slumber_the
@@ -1073,7 +1070,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 15512	60	152	3840	9728	Everlasting Slumber, The	everlasting_slumber_the
 15513	60	153	3840	9792	Everlasting Slumber, The	everlasting_slumber_the
 15515	60	155	3840	9920	Bane of Ashihama, The	bane_of_ashihama_the
-15700	61	84	3904	5376	Jaws of Gluttony	jaws_of_gluttony
+15700	61	84	3904	5376	Beneath Cursed Sands	song_730
 16457	64	73	4096	4672	Black of Knight	black_of_knight
 16458	64	74	4096	4736	Black of Knight	black_of_knight
 16459	64	75	4096	4800	Black of Knight	black_of_knight
@@ -1095,7 +1092,7 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 # Goblin Village", music_current_track to the track's row, midi_song 313
 # (fades 0/60/60/0); the same track re-sent on every return from the
 # quest's cutscene copies ([481], [539], [622]).
-11830	46	54	2944	3456	Goblin Village	goblin_village
+11830	46	54	2944	3456	Scape Soft	scape_soft
 #
 # 5274, 5532, 5276, 5785 -- The Garden of Death's four ruins (under the camp,
 # Molch Island, Xeric's Shrine, the Ruins of Morra), newer than Kronos. RSProx
@@ -1173,3 +1170,87 @@ region_id	square_x	square_z	sw_tile_x	sw_tile_z	track_name	song_archive_name
 #   10552 Saga (2 sessions, first idx3941[1379])
 #   12581 Elder Wisdom (2 sessions, first idx4127[734])
 #   14388 Darkmeyer (3 sessions, first idx1139[2464])
+4922	19	58	1216	3712	A Farmer's Grind	song_609
+5178	20	58	1280	3712	Getting Down to Business	song_617
+5279	20	159	1280	10176	Way of the Wyrm	song_595
+5421	21	45	1344	2880	Isle of Serenity	song_805
+5422	21	46	1344	2944	Peace and Prosperity	song_804
+5424	21	48	1344	3072	Call of the Tlati	song_825
+5677	22	45	1408	2880	Isle of Serenity	song_805
+5680	22	48	1408	3072	The Undying Light	song_783
+5686	22	54	1408	3456	The Forests of Shayzien	song_706
+5958	23	70	1472	4480	Sea Shanty 2	sea_shanty2
+6192	24	48	1536	3072	The Undying Light	song_783
+6199	24	55	1536	3520	The Militia	song_449
+6446	25	46	1600	2944	The Undying Light	song_783
+6448	25	48	1600	3072	Prospering Fortune	song_811
+6703	26	47	1664	3008	Creatures of Varlamore	song_808
+6704	26	48	1664	3072	The City of Sun	song_787
+6705	26	49	1664	3136	The City of Sun	song_787
+6710	26	54	1664	3456	Country Jig	song_456
+6959	27	47	1728	3008	The Undying Light	song_783
+6960	27	48	1728	3072	The City of Sun	song_787
+6966	27	54	1728	3456	Country Jig	song_456
+6971	27	59	1728	3776	Down by the Docks	song_450
+7216	28	48	1792	3072	Prospering Fortune	song_811
+7223	28	55	1792	3520	Country Jig	song_456
+7224	28	56	1792	3584	The Forlorn Homestead	song_452
+7225	28	57	1792	3648	Down by the Docks	song_450
+7227	28	59	1792	3776	Down by the Docks	song_450
+7316	28	148	1792	9472	The City of Sun	song_787
+7475	29	51	1856	3264	In the Brine	song_530
+7534	29	110	1856	7040	Home Sweet Home	home_sweet_home
+7723	30	43	1920	2752	Life at Sea	song_844
+7790	30	110	1920	7040	Home Sweet Home	home_sweet_home
+8234	32	42	2048	2688	Life at Sea	song_844
+8253	32	61	2048	3904	The Lunar Isle	the_lunar_isle
+8302	32	110	2048	7040	Home Sweet Home	home_sweet_home
+8496	33	48	2112	3072	Riverside	riverside
+8508	33	60	2112	3840	Isle of Everywhere	isle_of_everywhere
+8509	33	61	2112	3904	Isle of Everywhere	isle_of_everywhere
+8516	33	68	2112	4352	Labyrinth	labyrinth
+8754	34	50	2176	3200	Woodland	woodland
+8756	34	52	2176	3328	Crystal Castle	crystal_castle
+9524	37	52	2368	3328	Tree Spirits	tree_spirits
+9525	37	53	2368	3392	Gnome Village 2	gnome_village2
+9526	37	54	2368	3456	Gnome Village 2	gnome_village2
+9541	37	69	2368	4416	Faerie	faerie
+9544	37	72	2368	4608	The Last Shanty	the_last_shanty
+9770	38	42	2432	2688	Zealot	zealot
+9773	38	45	2432	2880	Jungle Hunt	jungle_hunt
+9777	38	49	2432	3136	Serenade	serenade
+10028	39	44	2496	2816	On the Shore	on_the_shore
+10030	39	46	2496	2944	Chompy Hunt	chompy_hunt
+10810	42	58	2688	3712	Saga	saga
+11062	43	54	2752	3456	Camelot	camelot
+11064	43	56	2752	3584	Legend	legend
+11577	45	57	2880	3648	Sojourn	sojourn
+11679	45	159	2880	10176	Land of the Dwarves	land_of_the_dwarves
+11836	46	60	2944	3840	Wilderness	wilderness
+12078	47	46	3008	2944	Yo Ho Ho!	song_857
+12582	49	38	3136	2432	The Tortugan Way	song_839
+12845	50	45	3200	2880	Egypt	egypt
+12847	50	47	3200	3008	Egypt	egypt
+12894	50	94	3200	6016	Iorwerth's Lament	song_644
+13101	51	45	3264	2880	Egypt	egypt
+13103	51	47	3264	3008	The Desert	the_desert
+13130	51	74	3264	4736	Clan Wars	clanwars
+13361	52	49	3328	3136	Arabian	arabian
+13874	54	50	3456	3200	Distant Land	song_501
+14129	55	49	3520	3136	Distant Land	song_501
+14133	55	53	3520	3392	Stagnant	stagnant
+14151	55	71	3520	4544	Undead Army	undead_army
+14162	55	82	3520	5248	Beneath Cursed Sands	song_730
+14385	56	49	3584	3136	Night of the Vampyre	song_646
+14386	56	50	3584	3200	Night of the Vampyre	song_646
+14387	56	51	3584	3264	Night of the Vampyre	song_646
+14486	56	150	3584	9600	Lament of Meiyerditch	lament_of_meiyerditch
+14487	56	151	3584	9664	Night of the Vampyre	song_646
+14641	57	49	3648	3136	Lament for the Hallowed	song_665
+14674	57	82	3648	5248	Beneath Cursed Sands	song_730
+14894	58	46	3712	2944	Life's a Beach!	life_s_a_beach
+14895	58	47	3712	3008	Life's a Beach!	life_s_a_beach
+15186	59	82	3776	5248	Beneath Cursed Sands	song_730
+15696	61	80	3904	5120	Amascut's Promise	song_735
+15698	61	82	3904	5248	Beneath Cursed Sands	song_730
+16471	64	87	4096	5568	The Archive Guardian	song_887

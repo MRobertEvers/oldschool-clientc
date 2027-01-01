@@ -7126,14 +7126,29 @@ ground_tick(struct ToriRSServer* srv)
 }
 
 /*
+ * How long a taken map spawn stays away: 100 ticks, scaled down by the players
+ * online as content's `~scale_by_playercount` scales a rock. At the recorded
+ * worlds' populations that is 74 to 88 ticks (RSProx: red spiders' eggs 88 in 35
+ * of 61 takes, swamp tar 79 in 28 of 28, a bucket 78, a spade 87, planks 77 to 79).
+ */
+#define TORIRSSERVER_OBJ_RESPAWN_TICKS 100
+
+static int
+obj_respawn_ticks(const struct ToriRSServer* srv)
+{
+    int const online = srv->player_count < 2000 ? srv->player_count : 2000;
+
+    return TORIRSSERVER_OBJ_RESPAWN_TICKS * (4000 - online) / 4000;
+}
+
+/*
  * Remove a ground obj, telling every client that has it and arming its respawn
  * if it was a map spawn.
  *
- * This is `World.removeObj(obj, duration)` with one substitution, and the
- * substitution predates this function's export: the reference's duration is
- * `ObjType.respawnrate`, a *per-obj* server-band field that this tree has no
- * decoder and no `fields/obj.ini` row for. `^lootdrop_duration` — content's
- * own constant, resolved through `ToriRSServer_Ids()` — stands in for all of them.
+ * This is `World.removeObj(obj, duration)`, whose duration is the reference's
+ * `ObjType.respawnrate`: 100 ticks unless the record says otherwise, and less the
+ * more players are on (`obj_respawn_ticks`). No record of ours carries a rate
+ * yet, so the quick ones are slow: a wine of Zamorak (15) and snape grass (10).
  * Both of the reference's callers (`OBJ_DEL`, and `OBJ_TAKEITEM`'s removal
  * half) reduce to exactly this here, because `removeObj` ignores its duration
  * entirely unless the obj is a RESPAWN one.
@@ -7152,7 +7167,7 @@ ToriRSServer_WorldGroundTake(
         return;
     obj = &srv->ground[slot];
     ground_clear(srv, slot);
-    obj->respawn_tick = obj->is_spawn ? srv->tick + ToriRSServer_Ids()->lootdrop_duration : -1;
+    obj->respawn_tick = obj->is_spawn ? srv->tick + obj_respawn_ticks(srv) : -1;
 }
 
 int

@@ -161,7 +161,7 @@ counted from the tick log's `hit_player` + `npc_anim` rows directly.
    blow (D+0, recorded D+1 with the death seq) and re-adds with no
    `[sequence] id=-1` / `enabled_ops 0b11111` (recorded 2/2).
 3. **Engine: death sound to bystanders.** `npc_sound_nearby` synths it to every
-   player within 12 tiles; two bystanders 9-10 tiles off heard nothing (2/2).
+   player within 12 tiles; two bystanders 9-10 tiles off heard nothing (2/2). **Fixed 2027-01-01:** only the player who dealt the killing hit hears it (`npc_death_sound`).
 4. **Engine: single-way re-hunt.** The npc that let a player go may take him
    again inside 8 ticks (recorded: no, 3136 [5821]..[5829]).
 5. **Engine: an npc on its target's tile** never steps off in the

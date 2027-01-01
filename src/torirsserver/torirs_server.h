@@ -3888,6 +3888,9 @@ struct ToriRSServerNpc
      *  script's `_other` splat). Its hit sound went out as an area sound, and
      *  so does the death it causes. See `hit_has_player_dealer`. */
     int last_hit_unowned;
+    /** The pid + 1 of the player who dealt the last hit, 0 when none did: who
+     *  hears the death (`npc_death_sound`). */
+    int last_hit_dealer;
 };
 
 /*
