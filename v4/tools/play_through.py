@@ -345,17 +345,25 @@ def chat(t):
         p.key("escape", .6)
 
 
+PRIVATE_LINES = (3, 7)  # RS_CHAT_TYPE_PRIVATE_FROM, and of a moderator: src/game/rs_chat.h
+
+
+def befriend(t, hand, name):
+    """`hand` has the player called `name` on the friends list, and the list is open."""
+    hand.tab("Friends List")
+    if not any(c.get("text") == name for c in hand.components(429)):
+        hand.click_component(next(c for c in hand.components(429) if c["ops"] == ["Add Friend"]))
+        t.check(hand.until(lambda: with_words(hand, 162, "Enter name of friend"), 4), "it asks for a name")
+        hand.type(name + "\n", 1.5)
+    t.check(any(c.get("text") == name for c in hand.components(429)), name + " is a friend")
+
+
 @step
 def private_messages(t):
     """With a second client, in which bert plays."""
     p = t.hand
     t.settle("0_50_50_22_18")
-    p.tab("Friends List")
-    if not any(c.get("text") == "bert" for c in p.components(429)):
-        p.click_component(next(c for c in p.components(429) if c["ops"] == ["Add Friend"]))
-        t.check(p.until(lambda: with_words(p, 162, "Enter name of friend"), 4), "it asks for a name")
-        p.type("bert\n", 1.5)
-    t.check(any(c.get("text") == "bert" for c in p.components(429)), "bert is a friend")
+    befriend(t, p, "bert")
     other = t.world.client("bert", window=t.options.window)
     q = attach(t.world.folder, "bert")
     try:
@@ -367,9 +375,14 @@ def private_messages(t):
         p.click(name["rect"][0] + 12, name["rect"][1] + 7, rest=1)
         p.type("hello bert\n", 1.5)
         t.check("hello bert" in " ".join(q.said()[-3:]).lower(), "a message gets there", q.said()[-3:])
+        # Tab answers somebody on the friends list alone (clientscript chatdefault_onkey).
+        q.key("tab", .8)
+        t.check("not found on your friends list" in " ".join(q.said()[-2:]).lower(), "Tab: she is no friend yet", q.said()[-2:])
+        befriend(t, q, "anna")
         q.key("tab", .8)
         q.type("hello anna\n", 1.5)
-        t.check("hello anna" in " ".join(p.said()[-3:]).lower(), "and Tab answers it", p.said()[-3:])
+        said = p.game(chat_lines=3)["chat"]
+        t.check(any("hello anna" in l["text"].lower() and l["type"] in PRIVATE_LINES for l in said), "and Tab answers it, in private", said)
         p.shot("private_messages")
     finally:
         other.end()
