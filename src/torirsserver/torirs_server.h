@@ -10686,6 +10686,14 @@ ToriRSServer_CanonicalGameframeUid(
     int uid);
 
 /**
+ * `chatbox:line0` for each of the chatbox's 500 lines (`chatbox:line0` to
+ * `line499`), anything else unchanged. Which line a message stands on is the
+ * client's alone, so content has one trigger for them all.
+ */
+int
+ToriRSServer_CanonicalChatLineUid(int uid);
+
+/**
  * Keep the enemy health overlay (interface `hpbar_hud`) in step with what this
  * player is fighting: open it, feed it, close it. Once per tick, after the
  * combat tick has settled the target. See torirs_server_hpbar.c.
@@ -11138,11 +11146,14 @@ ToriRSServer_SendFriendlistLoaded(
     int status);
 
 /** An incoming private message. `message_id` must be non-zero — the client
- *  dedupes against a zero-filled ring and drops a 0. */
+ *  dedupes against a zero-filled ring and drops a 0. `from_name` is the sender's
+ *  name as it is shown: base 37 makes one of "_Bob" and "Bob", and a report names
+ *  whoever the line names. A 2004 wire sends `from37` alone. */
 void
 ToriRSServer_SendMessagePrivate(
     struct ToriRSServerPlayer* player,
     int64_t from37,
+    const char* from_name,
     int32_t message_id,
     int staff_mod,
     const char* text);

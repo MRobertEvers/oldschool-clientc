@@ -6,7 +6,6 @@
 #include "game/interface_changes.h"
 #include "game/plugin_changes.h"
 #include "game/rs_cs2_host.h"
-#include "game/rs_social.h"
 #include "game/scripts_changes.h"
 #include "game/sound_changes.h"
 #include "interface/component_values.h"
@@ -24,18 +23,17 @@
 
 #define OUT net->rev, net->opcode_cipher, buf, sizeof(buf)
 
-/* A private line is shown at once: the server does not say it back to its sender. */
+/* A private line is shown at once: the server does not say it back to its sender. The name is as
+ * the friends list or the line has it: "_Bob" is not "Bob", and the line's own "Report" names
+ * whoever stands on it. */
 static void
 send_private(
     struct GameCore* core,
     struct RS_CS2SocialSend const* s,
     int64_t name)
 {
-    char shown[RS_SOCIAL_NAME_LEN];
-
     SESSION_SEND(core->session, net_out_message_private(OUT, name, s->text));
-    RS_Social_DisplayName(s->name, shown, (int)sizeof(shown));
-    GameCore_AddChatLine(core, RS_CHAT_TYPE_PRIVATE_TO, shown, s->name, s->text);
+    GameCore_AddChatLine(core, RS_CHAT_TYPE_PRIVATE_TO, s->name, s->name, s->text);
 }
 
 static void

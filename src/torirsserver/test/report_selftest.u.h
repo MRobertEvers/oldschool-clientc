@@ -103,6 +103,108 @@ report_selftest_newest(
     return count;
 }
 
+/* Does the capture open the report form, its init (script 5084) told to keep the
+ * name that the client has (`fill` 0), or to fill in `name`? */
+static int
+report_selftest_form(
+    struct ToriRSServerCapture* cap,
+    int fill,
+    const char* name)
+{
+    uint8_t body[64];
+    struct RsprotBuf w;
+
+    /* The types, then the arguments from the last to the first, then the id. */
+    rsprot_buf_wrap(&w, body, sizeof(body));
+    rsprot_pjstr(&w, "iis");
+    rsprot_pjstr(&w, name);
+    rsprot_p4_1234(&w, fill);
+    rsprot_p4_1234(&w, 1);
+    rsprot_p4_1234(&w, 5084);
+    if( ToriRSServer_CaptureFindNamed(cap, PKT_NAME_IF_OPENSUB, 0) < 0 )
+        return 0;
+    for( int i = 0; i < cap->count; i++ )
+    {
+        if( cap->packets[i].name == PKT_NAME_RUNCLIENTSCRIPT &&
+            cap->packets[i].len == (int)w.wpos && memcmp(cap->packets[i].data, body, w.wpos) == 0 )
+            return 1;
+    }
+    return 0;
+}
+
+static void
+report_selftest_press(
+    struct ToriRSServerPlayer* player,
+    struct ToriRSServerCapture* cap,
+    const char* component,
+    int op)
+{
+    int const uid = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, component);
+    uint8_t button[6] = {
+        (uint8_t)(uid >> 24), (uint8_t)(uid >> 16), (uint8_t)(uid >> 8), (uint8_t)uid, 0xff, 0xff,
+    };
+
+    SELFTEST_CHECK(uid > 0, "%s is a component", component);
+    ToriRSServer_CaptureBegin(player->world, cap);
+    selftest_handle(player, PKTOUT_NAME_IF_BUTTON1 + op - 1, button, sizeof(button));
+    ToriRSServer_CaptureEnd(player->world);
+}
+
+/* Each way to the form of "Report abuse": the button, the name on any line of the
+ * chatbox and of the split private chat, and a player in the world. */
+static void
+report_selftest_ways_in(
+    struct ToriRSServerPlayer* reporter,
+    struct ToriRSServerPlayer* talker,
+    struct ToriRSServerCapture* cap)
+{
+    static const char* const lines[] = { "chatbox:line0", "chatbox:line37", "chatbox:line499" };
+    static const char* const split[] = { "pm_chat:pm1", "pm_chat:pm5" };
+    struct ToriRSServer* const srv = reporter->world;
+    int const pid = ToriRSServer_WirePlayerIndex(talker->pid);
+    uint8_t body[2] = { (uint8_t)(pid >> 8), (uint8_t)pid };
+
+    if( !ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir()) &&
+        !ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir_from_src()) )
+    {
+        fprintf(stderr, "  skip: the ways in, no compiled script pack\n");
+        return;
+    }
+
+    report_selftest_press(reporter, cap, "chatbox:reportabuse", 2);
+    SELFTEST_CHECK(report_selftest_form(cap, 1, ""), "the button: an empty form");
+    for( size_t i = 0; i < sizeof(lines) / sizeof(lines[0]); i++ )
+    {
+        report_selftest_press(reporter, cap, lines[i], 8);
+        SELFTEST_CHECK(report_selftest_form(cap, 0, ""), "Report on %s keeps the name", lines[i]);
+    }
+    for( size_t i = 0; i < sizeof(split) / sizeof(split[0]); i++ )
+    {
+        report_selftest_press(reporter, cap, split[i], 9);
+        SELFTEST_CHECK(report_selftest_form(cap, 0, ""), "Report on %s keeps the name", split[i]);
+    }
+    report_selftest_press(reporter, cap, "chatbox:line37", 7);
+    SELFTEST_CHECK(!report_selftest_form(cap, 0, ""), "another row of a line opens no form");
+
+    ToriRSServer_CaptureBegin(srv, cap);
+    selftest_handle(reporter, PKTOUT_NAME_OPPLAYER8, body, sizeof(body));
+    ToriRSServer_CaptureEnd(srv);
+    SELFTEST_CHECK(
+        report_selftest_form(cap, 1, talker->display_name), "Report on a player: their name");
+
+    /* Just sent one: no form that would be lost. */
+    reporter->reports.counted = 1;
+    reporter->reports.day = (long long)time(NULL) / 86400;
+    reporter->reports.last[TORIRSSERVER_REPORT_ABUSE] = (long long)time(NULL);
+    report_selftest_press(reporter, cap, "chatbox:line0", 8);
+    SELFTEST_CHECK(
+        !report_selftest_form(cap, 0, "") &&
+            report_selftest_told(cap, "before you send another abuse report."),
+        "too soon after the last: said instead");
+    ToriRSServer_ScriptsFree(srv);
+    memset(&reporter->reports, 0, sizeof(reporter->reports));
+}
+
 static void
 selftest_report(struct ToriRSServer* srv)
 {
@@ -149,6 +251,7 @@ selftest_report(struct ToriRSServer* srv)
     reporter->account_admin = 0;
     reporter->staff_level = 0;
     memset(&reporter->reports, 0, sizeof(reporter->reports));
+    report_selftest_ways_in(reporter, talker, &cap);
 
     /* A bug report, kept. The line feed and what follows it stay one line. */
     SELFTEST_CHECK(
@@ -291,6 +394,25 @@ selftest_report(struct ToriRSServer* srv)
                     strcmp(r.reported_account, "loudaccount") == 0 && r.said_count > 0 &&
                     strcmp(r.said[r.said_count - 1].text, "line 11") == 0,
                 "Loud One is not charged with _Loud One's line");
+            /* The name a private line stands under is the one "Report" on it
+             * fills in. */
+            {
+                uint8_t body[8 + CHAT_HUFFMAN_PACK_CAP(CHAT_HUFFMAN_TEXT_MAX)];
+                uint64_t const to = (uint64_t)strtobase37(reporter->display_name);
+                int const packed = chat_huffman_pack(body + 8, (int)sizeof(body) - 8, "psst");
+                int at;
+                int found = 0;
+
+                for( int i = 0; i < 8; i++ )
+                    body[i] = (uint8_t)(to >> (56 - 8 * i));
+                ToriRSServer_CaptureBegin(srv, &cap);
+                selftest_handle(other, PKTOUT_NAME_MESSAGE_PRIVATE, body, 8 + packed);
+                ToriRSServer_CaptureEnd(srv);
+                at = ToriRSServer_CaptureFindNamed(&cap, PKT_NAME_MESSAGE_PRIVATE, 0);
+                for( int i = 0; at >= 0 && i + 9 <= cap.packets[at].len; i++ )
+                    found |= memcmp(cap.packets[at].data + i, "_Loud One", 9) == 0;
+                SELFTEST_CHECK(found, "a private line from _Loud One is not Loud One's");
+            }
             snprintf(other->display_name, sizeof(other->display_name), "Third");
             other->name37 = (int64_t)strtobase37("Third");
             report_selftest_say(other, 0, "said as Third");

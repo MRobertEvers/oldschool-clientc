@@ -2061,6 +2061,10 @@ EXTRA_TRIGGERS: dict[str, int] = {
     # Darkmeyer's guards leave a player in the vyre noble disguise alone
     # (RSProx 1621 [5297]..[5850]) and take one without it [wiki].
     "AI_HUNT": 183,
+    # "Report" on another player. LostCity's player ops end at 5; the client has
+    # had eight since. The clicked player is active_player2, and nobody walks:
+    # the form opens in the tick of the click (RSProx 4548 [4312]).
+    "OPPLAYER8": 184,
 }
 
 # The subject of each trigger RuneScriptTS does not declare: (mode, type,
@@ -2084,6 +2088,8 @@ EXTRA_TRIGGER_SUBJECTS: dict[str, tuple[str, str, bool, bool]] = {
     "LOCSTEP": ("type", "loc", True, True),
     # The hunting npc, as every other ai_ trigger.
     "AI_HUNT": ("type", "npc", True, True),
+    # As OPPLAYER1..5: a player has no type.
+    "OPPLAYER8": ("none", "", False, True),
 }
 
 # Opcodes whose operand is the script id / an index rather than the dot flag.

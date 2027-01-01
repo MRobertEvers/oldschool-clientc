@@ -14,7 +14,7 @@ silent, whatever the caller's environment says.
 
 "known" is said of what the server or v3 does wrong too (check's `not_ours` says what). It does not count as failed.
 """
-import argparse, os, random, re, signal, subprocess, sys, time, traceback
+import argparse, glob, os, random, re, signal, subprocess, sys, time, traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from play_hand import ROOT, World, attach
@@ -341,8 +341,7 @@ def chat(t):
         before = {c["group"] for c in p.components()}
         p.click_component(report, rest=1.5)
         p.shot("report")
-        t.check({c["group"] for c in p.components()} - before, "it opens something",
-                not_ours="no script of the server answers it")
+        t.check({c["group"] for c in p.components()} - before, "it opens something")
         p.key("escape", .6)
 
 
@@ -375,6 +374,145 @@ def private_messages(t):
     finally:
         other.end()
         t.world.clients.remove(other)
+
+
+def chat_line(hand, *words):
+    """The newest line of the chat box, or of the private chat above it, that has these words: its middle. The text
+    stands over the component that has the menu."""
+    for group in (162, 163):
+        for c in sorted(hand.components(group), key=lambda c: -c["rect"][1]):
+            text = c.get("text", "").lower()
+            if all(w.lower() in text for w in words) and not text.endswith("*") and not c.get("scrolled_out"):
+                return c["rect"][0] + 8, c["rect"][1] + c["rect"][3] // 2
+    return None
+
+
+JOIN_CHANNEL, SET_UP_CHANNEL = 18, 20  # chatchannel_current
+CHANNEL_NAME = 10  # chatchannel_setup
+
+
+class SecondPlayer:
+    """Somebody whom anna does not know yet, in a client of their own, for the steps about a name in the chat."""
+
+    def __init__(self, t, name):
+        self.t, self.name = t, name
+        t.world.save(name, 3224, 3218)
+        self.client = t.world.client(name, window=t.options.window)
+        self.hand = attach(t.world.folder, name)
+
+    def leave(self):
+        self.client.end()
+        self.t.world.clients.remove(self.client)
+
+
+def rows_of_line(t, hand, name, *words):
+    """The rows of the menu of the line with these words, without the name that each ends with. A picture shows it."""
+    at = hand.until(lambda: chat_line(hand, *words), 6)
+    if not t.check(at, name + ": the line is there"):
+        return None, []
+    rows = [r["text"] for r in hand.rows(*at)]
+    hand.shot("chat_line_" + name)
+    hand.close_menu()
+    return at, [r for r in rows if r != "Cancel" and not r.startswith("Crown Info")]
+
+
+def report_line(t, hand, name, who, *words):
+    """Report on that line: the form opens with the name in it. It is left open."""
+    at, rows = rows_of_line(t, hand, name, *words)
+    if not at:
+        return False
+    hand.choose(*at, "Report", who, rest=1.5)
+    field = hand.component(875, 12)
+    hand.shot("chat_line_%s_form" % name)
+    return t.check(field and field.get("text", "").lower() == who, name + ": the form, with the name", (rows, field))
+
+
+def shut_report(t, hand):
+    hand.click_component(hand.component(875, 23), rest=1)
+    t.check(not hand.components(875), "the form is shut")
+
+
+@step
+def chat_line_menu(t):
+    """The rows of a name in the chat: aloud and in private, one's own, and when they have left. The server keeps the
+    report with what was said aloud."""
+    p = t.hand
+    t.settle("0_50_50_22_18")
+    cara = SecondPlayer(t, "cara")
+    q = cara.hand
+    try:
+        t.check(q.login("cara"), "cara is in the game too")
+        q.say("buy my very fine gold", 1.5)
+        if report_line(t, p, "public", "cara", "very fine gold"):
+            shut_report(t, p)
+        at, rows = rows_of_line(t, p, "stranger", "very fine gold")
+        t.check({" ".join(r.split()[:2]) for r in rows} == {"Add friend", "Add ignore", "Report cara"}, "a stranger's rows",
+                rows)
+        p.choose(*at, "Add friend", "cara", rest=1.5)
+        at, rows = rows_of_line(t, p, "friend", "very fine gold")
+        t.check(not any(r.startswith("Add") for r in rows), "a friend's rows", rows)
+        p.choose(*at, "Message", "cara", rest=1)
+        p.type("psst\n", 1.5)
+        t.check("psst" in " ".join(q.said()[-2:]).lower(), "Message gets there", q.said()[-3:])
+        t.check(any(c.get("text", "").replace("\xa0", " ") == "To cara:" for c in p.components(162)), "the name as it is written, not Cara")
+
+        if report_line(t, q, "private", "anna", "from", "anna"):
+            shut_report(t, q)
+        q.say("::setvar varp_option_pm 1", 1.5)
+        t.check(any("psst" in c.get("text", "").lower() for c in q.components(163)), "the private chat is split off")
+        if report_line(t, q, "split", "anna", "from", "anna"):
+            shut_report(t, q)
+
+        p.say("so I say", 1.5)
+        at, rows = rows_of_line(t, p, "own", "so i say")
+        t.check(not any(r.startswith(("Report", "Add", "Message")) for r in rows), "one's own line offers none", rows)
+        at, rows = rows_of_line(t, q, "ignore", "so i say")
+        q.choose(*at, "Add ignore", "anna", rest=1.5)
+        p.say("can you hear me", 1.5)
+        t.check(not chat_line(q, "can you hear me"), "Add ignore: the next line is not shown")
+        q.shot("chat_line_ignored")
+        q.say("last words", 1.5)
+    finally:
+        cara.leave()
+    t.check(p.until(lambda: not p.players("cara"), 20), "cara has left")
+    if report_line(t, p, "left", "cara", "last words"):
+        p.type("2", 1.5)
+        t.check(not p.components(875), "a rule picked sends it")
+        t.check("abuse report has been received" in " ".join(p.said()[-3:]), "the server has it", p.said()[-3:])
+        kept = [open(f, encoding="utf-8").read() for f in glob.glob(t.world.folder + "/saves/reports/anna/*")]
+        t.check(any("cara" in k and "ast words" in k for k in kept), "kept with what cara said", kept)
+
+
+@step
+def chat_channel_menu(t):
+    """The rows of a name in a friends chat: Report, and Kick for whose channel it is."""
+    p = t.hand
+    t.settle("0_50_50_22_18")
+    dora = SecondPlayer(t, "dora")
+    q = dora.hand
+
+    def join(hand):
+        hand.tab("Chat-channel")
+        hand.click_component(hand.component(7, JOIN_CHANNEL), rest=1)
+        hand.type("anna\n", 4)
+
+    try:
+        t.check(q.login("dora"), "dora is in the game too")
+        p.tab("Chat-channel")
+        p.click_component(p.component(7, SET_UP_CHANNEL), rest=1.5)
+        p.click_component(p.component(94, CHANNEL_NAME), rest=1)
+        p.type("fine gold\n", 1.5)
+        t.close_windows()
+        join(p)
+        join(q)
+        q.type("/for sale\n", 1.5)
+        if report_line(t, p, "channel", "dora", "for sale"):
+            shut_report(t, p)
+        at, rows = rows_of_line(t, p, "kick", "for sale")
+        p.choose(*at, "Kick", "dora", rest=2)
+        t.check("kicked from the channel" in " ".join(q.said()[-3:]), "Kick", (rows, q.said()[-3:]))
+    finally:
+        dora.leave()
 
 
 # ---- things ----

@@ -2126,6 +2126,15 @@ ToriRSServer_CanonicalGameframeUid(
     return found > 0 ? found : uid;
 }
 
+int
+ToriRSServer_CanonicalChatLineUid(int uid)
+{
+    int const first = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, "chatbox:line0");
+    int const last = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT, "chatbox:line499");
+
+    return first > 0 && uid > first && uid <= last ? first : uid;
+}
+
 static int
 ToriRSServer_RemapGameframeSlotUid(
     struct ToriRSServerPlayer* player,
@@ -4298,6 +4307,7 @@ void
 ToriRSServer_SendMessagePrivate(
     struct ToriRSServerPlayer* player,
     int64_t from37,
+    const char* from_name,
     int32_t message_id,
     int staff_mod,
     const char* text)
@@ -4317,22 +4327,26 @@ ToriRSServer_SendMessagePrivate(
     uint8_t packed[CHAT_HUFFMAN_PACK_CAP(CHAT_HUFFMAN_TEXT_MAX)];
     int packed_len;
 
+    assert(from_name);
     assert(text);
     /* What the server read, cut at the chatbox's length (handle_message_private). */
     assert(strlen(text) <= CHAT_HUFFMAN_TEXT_MAX);
     packed_len = chat_huffman_pack(packed, (int)sizeof(packed), text);
 
-    open_packet(&buf, 16 + 13 + packed_len);
+    open_packet(&buf, 16 + (int)strlen(from_name) + 1 + packed_len);
     {
         const struct ToriRSServerWirePayload* pl = wire_payload(player);
 
         if( pl && pl->message_private )
         {
-            char from[13];
-
-            base37tostr((uint64_t)from37, from, (int)sizeof(from));
-            pl->message_private(&buf, from, ToriRSServer_FriendsWorld(from37), message_id,
-                                staff_mod > 3 ? 3 : staff_mod, packed, packed_len);
+            pl->message_private(
+                &buf,
+                from_name,
+                ToriRSServer_FriendsWorld(from37),
+                message_id,
+                staff_mod > 3 ? 3 : staff_mod,
+                packed,
+                packed_len);
         }
         else
         {

@@ -3421,6 +3421,7 @@ trigger_is_player_initiated(int trigger)
            (trigger >= SS_TRIGGER_APOBJ1 && trigger <= SS_TRIGGER_OPOBJT) ||
            (trigger >= SS_TRIGGER_APLOC1 && trigger <= SS_TRIGGER_OPLOCT) ||
            (trigger >= SS_TRIGGER_APPLAYER1 && trigger <= SS_TRIGGER_OPPLAYERT) ||
+           trigger == SS_TRIGGER_OPPLAYER8 ||
            (trigger >= SS_TRIGGER_OPHELD1 && trigger <= SS_TRIGGER_OPHELDT) ||
            trigger == SS_TRIGGER_IF_BUTTON || trigger == SS_TRIGGER_IF_CLOSE ||
            (trigger >= SS_TRIGGER_INV_BUTTON1 && trigger <= SS_TRIGGER_INV_BUTTOND);
