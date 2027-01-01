@@ -270,6 +270,30 @@ function QD.ui.invoke(widget, op)
     return result, detail
 end
 
+-- ui._click(sym) -> result, detail
+-- The mouse pressed and let go in the middle of a component: for a button that
+-- has an onclick and no option of its own, which ui.invoke cannot press (the
+-- bug report form's Continue). Live client only; scriptrun has no pointer.
+function QD.ui._click(sym)
+    if api_drive.widget_bounds == nil then
+        return "unsupported", "ui._click: no pointer on this lane"
+    end
+    local found, widget = QD.ui.widget(sym)
+    if found ~= "ok" then
+        return found, "ui._click: no component " .. tostring(sym)
+    end
+    local result, box = api_drive.widget_bounds(widget)
+    if result ~= "ok" then
+        return result, "ui._click: " .. tostring(sym) .. " has no place on screen"
+    end
+    local x, y = box.x + box.width // 2, box.y + box.height // 2
+    QD.drive.pointer_to(x, y)
+    QD.ui._frames(1, "ui._click")
+    QD.drive.left_click(x, y)
+    QD.ui._frames(1, "ui._click")
+    return "ok", string.format("ui._click: %s at %d, %d", tostring(sym), x, y)
+end
+
 -- ui.close_modal() -> result, detail
 -- Close whatever main modal is open, the way the client's own close does
 -- (CLOSE_MODAL), on both lanes.

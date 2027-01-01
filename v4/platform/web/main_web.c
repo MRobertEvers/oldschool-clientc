@@ -180,6 +180,7 @@ run_frame(bool is_seen)
 {
     struct FrameLoop* const loop = &g_client.loop;
     bool const hurries = is_fast_forward();
+    struct SessionToKeep kept;
 
     if( !PlatformX_IsRunning(loop->px) )
         return CLIENT_ENDED;
@@ -191,6 +192,8 @@ run_frame(bool is_seen)
     WebClient_Step();
     WebClient_DrawFrame(is_seen);
     LoginFields_PlaceOverForm(loop->px, loop->core);
+    if( GameCore_TakeSessionToKeep(loop->core, &kept) )
+        BrowserPage_KeepSession(kept.user, kept.key);
     if( hurries ) /* the rest of the frame is left out: its Tasks have their time before */
     {
         PlatformX_PumpIO(loop->px, loop->io);

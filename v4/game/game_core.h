@@ -49,6 +49,7 @@ struct PlatformCredentialForm;
 struct PlatformFeatures;
 struct PluginWindowContent;
 struct ToriRS_ClientMonitor;
+struct SessionToKeep;
 struct ToriRS_CmdBus;
 struct ToriRS_Network;
 
@@ -161,6 +162,13 @@ bool
 GameCore_TakeLoginForm(
     struct GameCore* core,
     struct PlatformCredentialForm* form);
+/* A login was accepted, a lost link was taken up again, or the session has ended: what is to be
+ * kept for the next run of the client, where that can come of itself. Asked once a frame, after the
+ * picture. False: it is still the same. */
+bool
+GameCore_TakeSessionToKeep(
+    struct GameCore* core,
+    struct SessionToKeep* kept);
 /* What is in the window of the plugins beside the game (pluginwindow/plugin_window.h): once a
  * frame, after GameCore_Step; good until the next. NULL: this run has none. What is done in it
  * comes over the command bus. */

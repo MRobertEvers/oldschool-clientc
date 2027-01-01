@@ -2,6 +2,7 @@
 
 #include "net/jbase37.h"
 #include "net/net.h"
+#include "net/system_random.h"
 
 #include <assert.h>
 #include <rsbuffer.h>
@@ -35,10 +36,13 @@ login_lc_default_seed(
     void* user,
     int32_t* seed)
 {
+    uint32_t drawn[2];
+
     (void)user;
     assert(seed);
-    seed[0] = rand() % 99999999;
-    seed[1] = rand() % 99999999;
+    SystemRandom_FillBytes(drawn, sizeof(drawn));
+    seed[0] = (int32_t)(drawn[0] % 99999999);
+    seed[1] = (int32_t)(drawn[1] % 99999999);
 }
 
 void

@@ -738,6 +738,162 @@ test_refused_at_the_start(void)
     OK("refused at the start: the form says why, with the name in it");
 }
 
+/* ---- a session of an earlier run: --user and --resume, as a page that was loaded again has them
+ * ---- */
+
+static struct GameCore*
+start_client_with_key(
+    struct Server* server,
+    char const* key)
+{
+    struct GameConfig config = { .canvas_width = 765,
+                                 .canvas_height = 503,
+                                 .user = NAME,
+                                 .password = PASSWORD,
+                                 .session_key = key };
+    static struct GameHost host = { .now_us = now_us };
+    struct GameCore* core;
+
+    g_revision = load_revision(MANIFEST);
+    config.revision = g_revision;
+    core = GameCore_New(&config, &host);
+    server_start(server, core);
+    for( int i = 0; i < 4000 && !GameCore_IsLoggingIn(core); i++ )
+        frames(core, 1);
+    return core;
+}
+
+static bool
+says_reconnecting(struct GameCore const* core)
+{
+    struct Picture const* const picture = &core->picture; /* the last one that was made */
+
+    return !Title_IsOpen(&core->title) && picture->loading_percent == 100 &&
+           picture->loading_text && strstr(picture->loading_text, "Reconnecting");
+}
+
+/* Up to the request, which has to be one for the lost session. */
+static void
+answer_until_request(struct Server* server)
+{
+    struct GameCore* const core = server->core;
+    struct SessionToKeep kept;
+
+    CHECK(GameCore_IsLoggingIn(core));
+    CHECK(says_reconnecting(core));
+    link_status(server, TORIRS_NET_STATUS_CONNECTED);
+    frames(core, 1);
+    answer(server, k_session_id, 9);
+    frames(core, 1);
+    listen_to(server);
+    CHECK(g_heard.bytes[0] == 18);
+    CHECK(says_reconnecting(core));
+    /* Loaded again in this moment, it needs the key that the server may have now. */
+    CHECK(GameCore_TakeSessionToKeep(core, &kept));
+    CHECK(strcmp(kept.user, NAME) == 0);
+    CHECK(kept.key[0]);
+    start_ciphers(server);
+}
+
+static void
+test_earlier_session(void)
+{
+    static uint8_t bytes[3 + 4608] = { 15, 4608 >> 8, 4608 & 255 };
+    struct SessionToKeep first;
+    struct SessionToKeep second;
+    struct Server server;
+    struct GameCore* core = start_client(&server);
+    uint8_t ok[64];
+
+    CHECK(!GameCore_TakeSessionToKeep(core, &first));
+    bring_to(&server, REQUEST_SENT);
+    CHECK(!GameCore_TakeSessionToKeep(core, &first));
+    answer(&server, ok, ok_answer(ok));
+    frames(core, 2);
+    CHECK(GameCore_TakeSessionToKeep(core, &first));
+    CHECK(!GameCore_TakeSessionToKeep(core, &second));
+    CHECK(strcmp(first.user, NAME) == 0);
+    CHECK(!strstr(first.key, PASSWORD));
+    stop_client(&server);
+
+    core = start_client_with_key(&server, first.key);
+    answer_until_request(&server);
+    send_bytes(&server, bytes, (int)sizeof(bytes));
+    send_named(&server, PKT_NAME_SERVER_TICK_END, 0, 0);
+    server_give(&server, 1 << 20);
+    frames(core, 2);
+    CHECK(Session_IsInGame(core->session));
+    CHECK(!Title_IsOpen(&core->title));
+    CHECK(core->loading_percent == -1);
+    CHECK(Session_Player(core->session).slot == g_rec.local_player_index);
+    CHECK(Session_Player(core->session).staff_mod_level == 2);
+    CHECK(Session_Player(core->session).member);
+    CHECK(GameCore_TakeSessionToKeep(core, &second));
+    CHECK(strcmp(second.user, NAME) == 0);
+    CHECK(strcmp(second.key, first.key) != 0);
+    log_out(&server);
+    CHECK(GameCore_TakeSessionToKeep(core, &second));
+    CHECK(second.user[0] == '\0');
+    CHECK(second.key[0] == '\0');
+    stop_client(&server);
+    OK("a session of an earlier run goes on under the loading bar, with no title; each login gives "
+       "another key, and a logout says to forget it");
+
+    core = start_client_with_key(&server, first.key);
+    answer_until_request(&server);
+    link_status(&server, TORIRS_NET_STATUS_DISCONNECTED); /* ours refuses so */
+    wait_for_title(core);
+    frames(core, 2);
+    CHECK(shows(core, "Your session has ended."));
+    CHECK(shows(core, "Password: "));
+    CHECK(!shows(core, NAME));
+    CHECK(!GameCore_IsLoggingIn(core));
+    CHECK(core->loading_percent == -1);
+    CHECK(GameCore_TakeSessionToKeep(core, &second));
+    CHECK(second.user[0] == '\0');
+    frames(core, 600);
+    CHECK(!GameCore_IsLoggingIn(core));
+    listen_to(&server);
+    CHECK(g_heard.dialled == 0);
+    stop_client(&server);
+    OK("the server does not give it back: an empty form, which says that it has ended; nobody logs "
+       "in by himself");
+
+    core = start_client_with_key(&server, first.key);
+    answer_until_request(&server);
+    answer(&server, (uint8_t const[1]){ 14 }, 1);
+    wait_for_title(core);
+    frames(core, 2);
+    CHECK(shows(core, "The server is being updated."));
+    stop_client(&server);
+    OK("and what else the server says of it is said");
+
+    core = start_client_with_key(&server, first.key);
+    for( int i = 0; i < 1000 && !Title_IsOpen(&core->title); i++ )
+    {
+        if( GameCore_IsLoggingIn(core) )
+        {
+            CHECK(says_reconnecting(core));
+            link_status(&server, TORIRS_NET_STATUS_FAILED);
+        }
+        frames(core, 1);
+    }
+    wait_for_title(core);
+    frames(core, 2);
+    CHECK(shows(core, "Connection lost."));
+    CHECK(GameCore_TakeSessionToKeep(core, &second));
+    CHECK(second.user[0] == '\0');
+    stop_client(&server);
+    OK("nobody is there: it asks a few times, and the form says that the connection is lost");
+
+    core = start_client_with_key(&server, "no key");
+    CHECK(GameCore_IsLoggingIn(core));
+    CHECK(Session_IsNewLogin(core->session));
+    CHECK(core->loading_percent == -1);
+    stop_client(&server);
+    OK("what is no key: a login as ever");
+}
+
 int
 main(void)
 {
@@ -776,6 +932,7 @@ main(void)
     stop_client(&server);
 
     test_refused_at_the_start();
+    test_earlier_session();
 
     /* The disk keeps some of what it has read. */
     (void)start_client(&server);

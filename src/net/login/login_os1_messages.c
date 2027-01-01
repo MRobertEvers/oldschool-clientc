@@ -1,6 +1,7 @@
 #include "login_os1_messages.h"
 
 #include "net/net.h"
+#include "net/system_random.h"
 
 #include <assert.h>
 #include <rsbuffer.h>
@@ -32,6 +33,8 @@ login_os1_make_seed(
     struct ToriRS_Network const* net,
     int32_t seed[4])
 {
+    uint32_t drawn[4];
+
     assert(net);
     assert(seed);
     if( net->seed_fn )
@@ -44,8 +47,9 @@ login_os1_make_seed(
         return;
     }
     /* Client.loginPoll: four of (int)(Math.random() * 99999999). */
+    SystemRandom_FillBytes(drawn, sizeof(drawn));
     for( int i = 0; i < 4; i++ )
-        seed[i] = rand() % 99999999;
+        seed[i] = (int32_t)(drawn[i] % 99999999);
 }
 
 /* --- what the client writes ---------------------------------------------- */

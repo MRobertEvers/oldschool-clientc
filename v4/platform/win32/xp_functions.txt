@@ -1,7 +1,7 @@
 # What the 32-bit client may import, by library (check_image.py): each is in Windows XP SP3. A new one is added by hand,
 # when somebody has looked up that XP has it. The first list was read through by name on 2026-12-31, with no XP to
 # try it on.
-advapi32.dll: CryptAcquireContextA CryptGenRandom
+advapi32.dll: CryptAcquireContextA CryptGenRandom CryptReleaseContext
 d3d9.dll: Direct3DCreate9
 gdi32.dll: BitBlt CreateBitmap CreateCompatibleDC CreateDIBSection DeleteDC DeleteObject GdiFlush
 gdi32.dll: GetStockObject SelectObject SetBrushOrgEx SetDIBitsToDevice SetStretchBltMode StretchBlt

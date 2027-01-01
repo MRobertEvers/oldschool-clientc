@@ -39,8 +39,11 @@ enum LoginProtoState
     LOGINPROTO_SUCCESS,
 };
 
-/** Client-seed source: fills seed[0] and seed[1] (seed[2]/[3] come from the
- *  server seed). NULL = rand()-based default. */
+/** A cipher seed stated by the caller, for a run that must be the same every
+ *  time (a test, a recording): fills seed[0] and seed[1]. Where the login has
+ *  no server seed for the other two (login_osrs.c) it may fill all four, and a
+ *  word it leaves is the system's random bytes. NULL, as every client runs:
+ *  SystemRandom_FillBytes. */
 typedef void (*loginproto_seed_fn)(void* user, int32_t* seed);
 
 struct LoginProto

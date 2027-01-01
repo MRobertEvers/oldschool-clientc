@@ -20,6 +20,7 @@
 #include "torirs_server.h"
 #include "torirs_server_ge.h"
 #include "torirs_server_recording.h"
+#include "torirs_server_report.h"
 #include "torirs_server_debug.h"
 #include "torirs_server_gwd_manifest.gen.h"
 #include "torirs_server_music_regions.gen.h"
@@ -36,6 +37,7 @@
 #include "torirs_server_save.h"
 #include "torirs_server_hiscoreslog.h"
 #include "torirs_server_auth.h"
+#include "torirs_server_claim.h"
 #include "torirs_server_session.h"
 #include "torirs_server_scene.h"
 #include "torirs_server_servcache.h"
@@ -15787,8 +15789,26 @@ handle_message_public(
                 payload[1],
                 payload[2],
                 text);
+        ToriRSServer_ReportRememberSaid(player, text);
         ToriMem_Free(ToriMem_Net(), text); /* chat_huffman_unpack's */
     }
+}
+
+/* The chatbox's Report button (torirs_server_report.h). */
+static void
+handle_report(
+    struct ToriRSServer* srv,
+    int name,
+    const uint8_t* payload,
+    int len)
+{
+    struct ToriRSServerPlayer* player = srv->active_player;
+
+    assert(player);
+    if( name == PKTOUT_NAME_BUG_REPORT )
+        ToriRSServer_ReportBug(player, payload, len);
+    else
+        ToriRSServer_ReportAbuse(player, payload, len);
 }
 
 /*
@@ -16086,6 +16106,8 @@ static const struct ToriRSServerPacketRoute k_packet_routes[] = {
     { PKTOUT_NAME_FRIENDCHAT_JOIN_LEAVE, handle_friendchat },
     { PKTOUT_NAME_FRIENDCHAT_KICK, handle_friendchat },
     { PKTOUT_NAME_FRIENDCHAT_SETRANK, handle_friendchat },
+    { PKTOUT_NAME_BUG_REPORT, handle_report },
+    { PKTOUT_NAME_SEND_SNAPSHOT, handle_report },
     { PKTOUT_NAME_WINDOW_STATUS, handle_window_status },
 };
 
@@ -16119,7 +16141,10 @@ world_packet_is_game_input(int name)
 {
     return name != PKTOUT_NAME_MAP_BUILD_COMPLETE && name != PKTOUT_NAME_WINDOW_STATUS &&
            name != PKTOUT_NAME_IDLE_TIMER && name != PKTOUT_NAME_NO_TIMEOUT &&
-           name != PKTOUT_NAME_EVENT_MOUSE_MOVE && name != PKTOUT_NAME_EVENT_APPLET_FOCUS;
+           name != PKTOUT_NAME_EVENT_MOUSE_MOVE && name != PKTOUT_NAME_EVENT_APPLET_FOCUS &&
+           /* A report touches nothing a loading scene is without, and the client
+            * has said that it was submitted. */
+           name != PKTOUT_NAME_BUG_REPORT && name != PKTOUT_NAME_SEND_SNAPSHOT;
 }
 
 static int
@@ -17951,6 +17976,7 @@ ToriRSServer_WorldShutdown(struct ToriRSServer* srv)
 {
     assert(srv);
     ToriRSServer_WorldReset(srv);
+    ToriRSServer_ReportShutdown(srv);
     ToriRSServer_SceneWindowsShutdown();
     ToriMem_Free(ToriMem_ServerWorld(), srv->death_handoffs);
     srv->death_handoffs = NULL;
@@ -19172,7 +19198,7 @@ ToriRSServer_WorldAttachPlayer(
     player->detached = 0;
     player->logout_requested = 0;
     player->logout_trigger_ran = 0;
-    memcpy(player->session_seed, session->seed, sizeof(player->session_seed));
+    ToriRSServer_ClaimKeepKey(player, session);
     player->client_type = session->client_type;
     player->platform_type = session->platform_type;
     /* Coming back to the tab is the person at the client: the idle clock
@@ -23501,6 +23527,8 @@ phase_cleanup(struct ToriRSServer* srv)
     ToriRSServer_WorldPlayerReap(srv);
     /* The tick's packets are all out: recordings write them as whole records. */
     ToriRSServer_RecordingTick();
+    /* Once a day: the reports that have been kept long enough go. */
+    ToriRSServer_ReportTick(srv);
 
     /* The zones' event buffers, now that every client has been given them. The
      * state they hold — loc records, obj and npc membership — is not touched. */

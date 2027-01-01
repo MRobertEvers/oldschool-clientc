@@ -97,6 +97,14 @@
  */
 #define TORIRS_CONTROL_LOGIN_SUBVERSION_FRESH 0x544F5246
 
+/**
+ * The login block's serverVersion from a ToriRS client: its cipher seed is the
+ * operating system's random bytes. "SEED", big-endian; 0 where the seed was
+ * stated by the caller (ToriRS_Network_SetSeedFn). Read only beside one of the
+ * two subVersions above.
+ */
+#define TORIRS_CONTROL_LOGIN_SYSTEM_SEED 0x53454544
+
 enum TorirsControlType
 {
     /**

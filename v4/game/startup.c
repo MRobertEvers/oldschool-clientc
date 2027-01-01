@@ -125,6 +125,8 @@ finish_startup(struct GameCore* core)
     GameCore_InitPlugins(core);
     GameCore_SetLoadingPercent(core, -1);
     GameCore_OpenAccounts(core);
+    if( GameCore_ResumeEarlierSession(core) )
+        return;
     if( core->config.user && core->config.user[0] && !core->accounts )
         GameCore_LogIn(core, core->config.user, core->config.password);
     else

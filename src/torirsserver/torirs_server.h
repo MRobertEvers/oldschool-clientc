@@ -157,6 +157,8 @@ ToriRSServer_SetCacheRevisionName(const char* name);
 #include "torirs_server_save_kept.h"
 #include "torirs_server_interface_state.h"
 #include "torirs_server_poh.h"
+#include "torirs_server_report.h"
+#include "torirs_server_session_key.h"
 #include "torirs_server_wire.h"
 #include "torirsserver/wire/core/wire_runclientscript.h"
 #include "streams/player_info_write.h"
@@ -4325,9 +4327,10 @@ struct ToriRSServerPlayer
      * forced after srv->logout_no_response_ticks.
      */
     int detached;
-    /** The cipher seed of the session last attached: what a GAMERECONNECT
-     *  must present to have this player back, connected or not. */
-    int32_t session_seed[4];
+    /** The key of the session last attached: what a GAMERECONNECT must match
+     *  to have this player back, connected or not. Written by
+     *  ToriRSServer_ClaimKeepKey alone. */
+    struct ToriRSServerSessionKey session_key;
     /** The session's end is a logout -- the button's p_logout, the idle
      *  logout, the control link -- and not a lost link: the host removes
      *  the player rather than detaching it. Set by the world's logout phase
@@ -4376,6 +4379,8 @@ struct ToriRSServerPlayer
      *  (torirs_server_recording.h); NULL otherwise. Set at login after the
      *  init clears the slot, cleared when the player leaves it. */
     struct ToriRSServerRecording* recording;
+    /** The bug and abuse reports this account has sent (torirs_server_report.h). */
+    struct ToriRSServerReportTally reports;
 
     /**
      * 1 while this slot holds a player.
@@ -6345,6 +6350,11 @@ struct ToriRSServer
      * `hiscores_log` by torirs_server_main.c, and never touched by the world.
      */
     struct ToriRSServerHiscoresLink* hiscores_link;
+    /** What was last said aloud, for an abuse report's evidence
+     *  (torirs_server_report.h); NULL until somebody speaks. */
+    struct ToriRSServerSaid* said;
+    /** The UTC day the old reports were last deleted (ToriRSServer_ReportTick). */
+    long long reports_swept_day;
 
     /**
      * Behind io_server's sign-in gate (`--gate`, TORIRSSERVER_GATE=1;

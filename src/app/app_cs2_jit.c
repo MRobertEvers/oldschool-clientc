@@ -112,7 +112,7 @@ app_cs2jit_frame(struct App* app)
  * At exit, on the desktop: whatever was built since the last store is
  * written now, rather than lost to the STORE_MS delay, so the next session
  * starts from everything this one ran. Run by hand against a private IO, as
- * app_prefs_flush is (the App's queues may hold tasks that will never
+ * app_settings_save_at_exit is (the App's queues may hold tasks that will never
  * finish); the desktop answers a derived write inside Process. Not on the
  * web: its answers come after an await, and App_Shutdown is not where a tab
  * ends (docs/archive/2026-11/CS2_JIT.md 2.7 item 7). A store already in flight is left be.

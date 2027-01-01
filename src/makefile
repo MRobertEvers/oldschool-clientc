@@ -995,8 +995,10 @@ PROTO_OBJS = $(patsubst net/proto/%.c,$(OBJ_DIR)/%.o,$(PROTO_SRCS))
 # tools/rev_exec_gen.py: each calls its revision's own RSProt codecs.
 REV_EXEC_SRCS = $(sort $(wildcard net/rev/*/*_exec.c))
 REV_EXEC_OBJS = $(patsubst %.c,$(OBJ_DIR)/%.o,$(notdir $(REV_EXEC_SRCS)))
+# system_random.c is the login's source of random numbers.
 LOGIN_SRCS = net/login/login_lc.c net/login/login_lc_messages.c net/login/login_osrs.c \
-	net/login/login_osrs_messages.c net/login/login_os1.c net/login/login_os1_messages.c
+	net/login/login_osrs_messages.c net/login/login_os1.c net/login/login_os1_messages.c \
+	net/system_random.c
 
 # The client process: main() and the main/ modules it is split into
 # (main/main_internal.h). Test binaries link the client's objects WITHOUT
@@ -1538,7 +1540,7 @@ TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	torirsserver/torirs_server_friends.c torirsserver/torirs_server_friendchat.c \
 	torirsserver/torirs_server_ge.c \
 	torirsserver/torirs_server_ids.c \
-	torirsserver/torirs_server_boot.c torirsserver/torirs_server_save.c torirsserver/torirs_server_savefile.c torirsserver/torirs_server_hiscoreslog.c torirsserver/torirs_server_recording.c torirsserver/torirs_server_transport.c torirsserver/torirs_server_session.c \
+	torirsserver/torirs_server_boot.c torirsserver/torirs_server_save.c torirsserver/torirs_server_savefile.c torirsserver/torirs_server_hiscoreslog.c torirsserver/torirs_server_recording.c torirsserver/torirs_server_report.c torirsserver/torirs_server_reportfile.c torirsserver/torirs_server_transport.c torirsserver/torirs_server_session.c \
 	torirsserver/torirs_server_embed.c torirsserver/torirs_server_claim.c torirsserver/torirs_server_auth.c torirsserver/torirs_server_oauth.c net/flat_json.c content/content_register.c content/content_fields.c $(INI_SRC) \
 	torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c torirsserver/torirs_server_mapinstance.c torirsserver/torirs_server_vessel.c \
 	world/wev.c \
@@ -2580,6 +2582,7 @@ IO_SERVER_SRCS = $(TORIMEM_SRCS) ioserver/io_server_main.c $(IO_SERVER_CORE_SRCS
 WEBSITE_CORE_SRCS = websiteserver/website_gate.c websiteserver/website_links.c \
 	websiteserver/website_site.c websiteserver/website_ctl.c websiteserver/website_users.c \
 	websiteserver/website_users_db.c websiteserver/website_deploy.c torirsserver/torirs_server_oauth.c \
+	torirsserver/torirs_server_reportfile.c \
 	torirsmaped/torirs_maped_acctsave.c net/flat_json.c
 WEBSITE_SERVER_SRCS = $(TORIMEM_SRCS) websiteserver/website_server_main.c \
 	$(WEBSITE_CORE_SRCS) $(IO_SERVER_CORE_SRCS) $(ACCOUNT_SERVER_CORE_SRCS) \
@@ -5971,7 +5974,7 @@ NET_CORE_OBJS = $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/ringbuf.o \
 	$(OBJ_DIR)/proto_info.o $(OBJ_DIR)/pkt_player_appearance.o \
 	$(OBJ_DIR)/sha256.o $(OBJ_DIR)/pow_sha256.o \
 	$(OBJ_DIR)/login_osrs.o $(OBJ_DIR)/login_osrs_messages.o $(OBJ_DIR)/login_os1.o \
-	$(OBJ_DIR)/login_os1_messages.o $(OBJ_DIR)/login_lc_messages.o $(REV_EXEC_OBJS) \
+	$(OBJ_DIR)/login_os1_messages.o $(OBJ_DIR)/login_lc_messages.o $(OBJ_DIR)/system_random.o $(REV_EXEC_OBJS) \
 	\
 	$(OBJ_DIR)/revpacket.o $(OBJ_DIR)/tommath.o \
 	$(RSPROT_PARSE_OBJS) \
@@ -6088,6 +6091,15 @@ test-login-osrs-golden: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/login_osrs_golden_test $(TORIMEM_SRCS) \
 		net/test/login_osrs_golden_test.c $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
 	./$(OBJ_DIR)/login_osrs_golden_test
+
+# Two fresh processes log in on every generation's wire: no two cipher seeds
+# are the same (net/system_random.h), and the OSRS block says so only
+# of a seed that is the system's.
+.PHONY: test-login-seed
+test-login-seed: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/login_seed_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
+		net/test/login_seed_test.c $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
+	python3 net/test/login_seed_test.py $(TEST_RUNNER) ./$(OBJ_DIR)/login_seed_test$(PLATFORM_EXE_SUFFIX)
 
 test-net-login: $(OBJ_DIR) $(NET_CORE_OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/net_login_test $(TORIMEM_SRCS) \
@@ -8726,7 +8738,7 @@ SCRIPTRUN_SRCS = torirsserver/torirs_server_scriptrun.c scriptrun/scriptrun_core
 	scriptrun/scriptrun_stubs.c ui/uitree_if_events.c \
 	net/rev/revpacket.c net/proto/proto_adapt.c $(REV_EXEC_SRCS) net/rev/gameproto_rev_params.c \
 	net/login/login_osrs.c net/login/login_osrs_messages.c net/login/login_os1.c net/login/login_os1_messages.c \
-	net/login/login_lc.c net/login/login_lc_messages.c net/pow_sha256.c net/sha256.c \
+	net/login/login_lc.c net/login/login_lc_messages.c net/system_random.c net/pow_sha256.c net/sha256.c \
 	net/rev/packets/pkt_player_appearance.c \
 	world/world.c world/world_cycle.c world/wev_deck.c world/entity_pool.c world/world_entity.c \
 	world/entity_pathing.c world/entity_registry.c game/rs_entity_sync.c game/rs_entity_apply.c \
@@ -10476,6 +10488,31 @@ test-wide-ids-wire: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_uni
 		$(OBJ_DIR)/xteas.o -lm
 	./$(OBJ_DIR)/wide_ids_wire_test
 
+# The chatbox's two reports, as each revision's client writes them, on every wire
+# the server has: BUG_REPORT's fields change places at almost every revision.
+.PHONY: test-wire-report
+test-wire-report: $(OBJ_DIR) $(RSPROT_TEST_DEPS) $(OBJ_DIR)/rsprot_packets_unity.o \
+		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o \
+		$(OBJ_DIR)/xteas.o
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG $(RSPROT_INCLUDES) -o $(OBJ_DIR)/wire_report_test $(TORIMEM_SRCS) \
+		torirsserver/test/wire_report_test.c \
+		$(TORIRSSERVER_WIRE_SRCS) torirsserver/torirs_server_loc_ops.c \
+		torirsserver/torirs_server_interface_state.c torirsserver/torirs_server_mapkeys.c \
+		net/wordpack.c \
+		$(OBJ_DIR)/rsprot_packets_unity.o $(RSPROT_TEST_DEPS) \
+		$(OBJ_DIR)/jbase37.o $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o \
+		$(OBJ_DIR)/xteas.o -lm
+	./$(OBJ_DIR)/wire_report_test
+
+# The chatbox's reports in the world: kept, too soon, too many, empty, over the
+# term (torirsserver/test/report_selftest.u.h).
+# Boots from the live world's pair (make torirsserver-servcache-torirs).
+.PHONY: test-server-report
+test-server-report: torirsserver
+	cd $(REPO_ROOT) && TORIRSSERVER_SELFTEST_REPORT_ONLY=1 TORIRSSERVER_REV=osrs243 \
+		TORIRSSERVER_SERVER_CACHE=build/servcache/torirs/server TORIRSSERVER_CACHE=build/servcache/torirs/client \
+		./src/$(OBJ_DIR)/torirsserver --selftest
+
 # The Grand Exchange's offer slot goes out under the number of the body that is
 # written, on every wire the server has.
 .PHONY: test-wire-stockmarket-slot
@@ -10606,6 +10643,18 @@ test-torirsserver-host-reattach: $(TORIRSSERVER_BIN) $(OBJ_DIR) $(NET_CORE_OBJS)
 		net/net_out.c \
 		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_HostReattachTest ./src/$(TORIRSSERVER_BIN) ./src/$(OBJ_DIR)
+
+# Who a GAMERECONNECT gives a character to: the web login it was played under,
+# behind the sign-in gate; a seed that is the system's random bytes, where only
+# passwords are checked (torirs_server_session_key.h). The rule alone, then the
+# real server binary on a loopback port, with a gate and without.
+.PHONY: test-torirsserver-session-key
+test-torirsserver-session-key: $(TORIRSSERVER_BIN) $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
+	$(CC) $(CFLAGS) -UNDEBUG $(PLATFORM_STRIP_LDFLAGS) -o $(OBJ_DIR)/ToriRSServer_SessionKeyTest \
+		torirsserver/test/session_key_test.c $(filter-out net/proto/proto_info.c,$(TORIRSSERVER_CORE_SRCS)) \
+		net/net_out.c \
+		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
+	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_SessionKeyTest ./src/$(TORIRSSERVER_BIN) ./src/$(OBJ_DIR)
 
 # Passwords (torirs_server_auth.h): PBKDF2-HMAC-SHA256 against published
 # vectors, then logins through the real client login machine -- a first login

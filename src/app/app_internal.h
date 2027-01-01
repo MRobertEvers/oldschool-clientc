@@ -3163,6 +3163,10 @@ App_TexturePublishPending(
 /** Whether the tiles that are marked now are the player's own, to be kept. */
 bool
 app_saves_marked_tiles(struct App const* app);
+
+/** Writes the settings and marked tiles that are not on disk yet, as the client ends. */
+void
+app_settings_save_at_exit(struct App* app);
 APP_WASM_OWN_FUNCTION(app_tick_clock) int
 app_tick_clock(struct App* app);
 

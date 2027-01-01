@@ -219,6 +219,34 @@ app_saves_marked_tiles(struct App const* app)
     return app->host.tables && !(app->net && ToriRS_Network_IsReplay(app->net));
 }
 
+/*
+ * Write out a settings change that has not reached its settle window yet, and
+ * the same for a tile that was marked less than half a second ago.
+ *
+ * Quitting is exactly when that happens: the player turns the music down and
+ * closes the client, and the tick that would have queued the save never comes.
+ *
+ * Stepped here against a private IO rather than handed to the App's runner:
+ * that queue may hold tasks parked on state a shutting-down client will never
+ * produce, so draining it could return with the save still queued. One task
+ * against one IO list terminates on both backends — the platform answers a
+ * client-file item inline in Process.
+ */
+void
+app_settings_save_at_exit(struct App* app)
+{
+    assert(app);
+    if( RS_Prefs_File(&app->prefs) &&
+        RS_SaveDebounce_Take(&app->prefs.save, RS_Prefs_CaptureFromHost(&app->prefs, &app->host)) )
+        TaskRunner_RunAlone(
+            app->load_queue.px, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
+    if( app_saves_marked_tiles(app) &&
+        RS_MarkedTiles_TakeUnsaved(&app->marked_tiles, &app->host.tables->highlight) )
+        TaskRunner_RunAlone(
+            app->load_queue.px,
+            CreateTask_MarkedTilesSave(&app->marked_tiles, &app->host.tables->highlight));
+}
+
 void
 App_SavePending(struct App* app)
 {

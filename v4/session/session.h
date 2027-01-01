@@ -33,6 +33,7 @@ struct GameProtoRevTable;
 struct Isaac;
 struct RevPacket;
 struct Session;
+struct SessionKey;
 struct ToriRS_Network;
 
 enum SessionEvent
@@ -52,6 +53,9 @@ enum SessionEvent
     SESSION_KICKED,           /* the same, with the title screen's words for it */
     SESSION_SERVER_UPDATING,  /* the same: the servers are being updated */
     SESSION_RECONNECT_FAILED, /* it dialled in vain. All goes; the title screen, saying so */
+    /* The server does not give the lost session back, and there is no password for a new one
+     * (Session_ResumeFromKey). Session_LoginReply says why. All goes; the title screen */
+    SESSION_RECONNECT_REFUSED,
 };
 
 /* What the server said about the session and the account. GameCore writes it from the packets. All
@@ -101,6 +105,12 @@ void
 Session_SetClient(
     struct Session* s,
     struct SessionClient const* client);
+/* Words of the system's random generator: the seeds of all logins are made of them. Before the
+ * first login. A session that is played again is given none. */
+void
+Session_SetRandom(
+    struct Session* s,
+    uint32_t const words[8]);
 void
 Session_Free(struct Session* s); /* NULL is fine */
 
@@ -148,6 +158,33 @@ Session_Connect(
  * see the requests below. Else it is a new login, and so is a hop. */
 void
 Session_Reconnect(struct Session* s);
+/* ---- a session of an earlier run of the client (session/session_key.h) ----
+ *
+ * Old School's alone, from osrs222 on: it asks for a lost session by the key of that. The older
+ * ones ask with the password, which nobody keeps. */
+
+bool
+Session_CanResumeFromKey(struct Session const* s);
+/* The link of that session counts as lost from now on: SESSION_RECONNECT_NOW follows, and what
+ * comes after a lost link (Session_IsReconnecting). But the server is told that this client has
+ * nothing of the session, so it sends everything as at a login; and if it refuses, nobody logs in
+ * by himself: SESSION_RECONNECT_REFUSED. */
+void
+Session_ResumeFromKey(
+    struct Session* s,
+    char const* user,
+    struct SessionKey const* key);
+/* That of the running session: another one after each login, and after each time that a lost link
+ * was taken up again. Also while a lost one is asked for, once Session_SendOsrsLoginRequest has
+ * sent its new seed. False: there is none, or this revision knows none. */
+bool
+Session_FindKey(
+    struct Session const* s,
+    struct SessionKey* key);
+/* Whose session it is, as the login said it. */
+char const*
+Session_GetUser(struct Session const* s);
+
 /* False as soon as the connection is closed. */
 bool
 Session_IsLoggingIn(struct Session const* s);

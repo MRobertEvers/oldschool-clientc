@@ -103,6 +103,8 @@ GameCore_New(
     core->protocol = GameCore_FindProtocolTable(core->revision);
     server = RevisionRules_MakeSessionServer(core->revision, core->protocol);
     core->session = Session_New(&server);
+    if( config->has_random_words )
+        Session_SetRandom(core->session, config->random_words);
     GameCore_InitLogin(core);
     core->player_data = PlayerData_New();
     core->settings = Settings_New();

@@ -13,6 +13,13 @@ BrowserPage_ReadGpuName(
     char* out,
     int size);
 
+/* What the page needs to go on with this session if it is loaded again (kept_session.js). `user`
+ * "": nothing, and what it has is to be forgotten. */
+void
+BrowserPage_KeepSession(
+    char const* user,
+    char const* key);
+
 /* ---- fullscreen (fullscreen.js) ---- */
 
 enum BrowserFullscreen

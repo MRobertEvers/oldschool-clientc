@@ -3,6 +3,7 @@
 #include "cmd/cmdbus.h"
 #include "game/rs_server_tick.h"
 #include "mem/torirs_mem.h"
+#include "net/isaac.h"
 #include "net/login/login_lc_messages.h"
 #include "net/login/login_os1_messages.h"
 #include "net/login/login_osrs_messages.h"
@@ -13,6 +14,7 @@
 #include "net/rev/gameproto_revisions.h"
 #include "net/rev/revpacket.h"
 #include "net/session_end.h"
+#include "session/session_key.h"
 #include "telemetry/telemetry.h"
 
 #include <assert.h>
@@ -58,6 +60,7 @@ struct Session
     int login_count;
     int login_capacity;
     int32_t seed[4];                        /* that the last request said */
+    struct Isaac* seed_source;              /* Session_SetRandom. NULL: not given */
     struct SessionAccepted const* accepted; /* while Session_EnterGame runs */
 
     /* Not told yet, in this order: a session is dialled again only after it was lost. */
@@ -65,8 +68,11 @@ struct Session
     enum SessionEvent pending_event;
     bool reconnect_pending;
 
-    bool is_new_login;      /* Session_IsNewLogin */
-    bool previous_key_sent; /* the server has seen the old session's key in this login */
+    bool is_new_login;             /* Session_IsNewLogin */
+    bool previous_key_sent;        /* the server has seen the old session's key in this login */
+    bool has_no_password;          /* the session was begun by its key: Session_ResumeFromKey */
+    struct SessionKey resumed_key; /* that one */
+    int other_seed_attempts;       /* use_other_seed */
     int game_streams;
     /* Bytes of the game stream came since the last cycle. */
     bool received_bytes;
@@ -242,12 +248,42 @@ Session_SetClient(
     s->net.lowmem = client->low_memory;
 }
 
+/* The first `count` words of a login's new seed. False: they stay as they are, for no random words
+ * were given, or a test states the seed itself. */
+static bool
+fill_random_seed(
+    struct Session* s,
+    int count)
+{
+    if( !s->seed_source || s->net.seed_fn )
+        return false;
+    for( int i = 0; i < count; i++ )
+        s->seed[i] = isaac_next(s->seed_source);
+    return true;
+}
+
+void
+Session_SetRandom(
+    struct Session* s,
+    uint32_t const words[8])
+{
+    int seed[8];
+
+    assert(s);
+    assert(words);
+    assert(!s->seed_source);
+    memcpy(seed, words, sizeof(seed));
+    s->seed_source = isaac_new(seed, 8);
+}
+
 void
 Session_Free(struct Session* s)
 {
     if( !s )
         return;
     ToriRS_Network_Free(&s->net);
+    if( s->seed_source )
+        isaac_free(s->seed_source);
     ToriMem_Free(ToriMem_Net(), s->login_bytes);
     MapFiles_Clear(&s->map_files);
     ToriMem_Free(ToriMem_Net(), s);
@@ -477,6 +513,7 @@ Session_Connect(
     assert(account->user[0]);
     assert(s->net.state == TORIRS_NET_DISCONNECTED);
     NetLinkWatch_Reset(&s->link_watch);
+    s->has_no_password = false;
     if( account->with_token )
         ToriRS_Network_ConnectLoginToken(&s->net, s->host, account->user, account->secret);
     else
@@ -496,6 +533,76 @@ Session_Reconnect(struct Session* s)
     assert(dialled && "somebody was logged in");
     (void)dialled;
     reset_login(s);
+}
+
+/* ---- a session of an earlier run ---- */
+
+bool
+Session_CanResumeFromKey(struct Session const* s)
+{
+    assert(s);
+    return s->table.reconnect_kind == NET_RECONNECT_SEED;
+}
+
+/* The network is left as it stands after that session has lost its link. */
+void
+Session_ResumeFromKey(
+    struct Session* s,
+    char const* user,
+    struct SessionKey const* key)
+{
+    struct ToriRS_Network* const net = &s->net;
+
+    assert(s);
+    assert(user);
+    assert(user[0]);
+    assert(key);
+    assert(Session_CanResumeFromKey(s));
+    assert(net->state == TORIRS_NET_DISCONNECTED);
+    snprintf(net->host, sizeof(net->host), "%s", s->host);
+    snprintf(net->username, sizeof(net->username), "%s", user);
+    net->password[0] = '\0';
+    memcpy(net->prev_seed, key->seed, sizeof(net->prev_seed));
+    net->has_prev_seed = 1;
+    net->local_index = key->player.slot;
+    net->staff_mod_level = key->player.staff_mod_level;
+    net->member = key->player.member;
+    net->resume_in_flight = 1; /* the request says that this client has nothing of the session */
+    s->has_no_password = true;
+    s->resumed_key = *key;
+    s->other_seed_attempts = key->has_older_seed ? 2 : 0;
+    NetLinkWatch_Reset(&s->link_watch);
+    (void)NetLinkWatch_Drop(&s->link_watch);
+}
+
+bool
+Session_FindKey(
+    struct Session const* s,
+    struct SessionKey* key)
+{
+    assert(s);
+    assert(key);
+    *key = (struct SessionKey){ .player = Session_Player(s) };
+    if( !Session_CanResumeFromKey(s) || !s->net.has_prev_seed )
+        return false;
+    if( Session_IsInGame(s) )
+    {
+        memcpy(key->seed, s->net.prev_seed, sizeof(key->seed));
+        return true;
+    }
+    if( !Session_IsLoggingIn(s) || !s->previous_key_sent )
+        return false;
+    memcpy(key->seed, s->seed, sizeof(key->seed));
+    memcpy(key->older_seed, s->net.prev_seed, sizeof(key->older_seed));
+    key->has_older_seed = true;
+    return true;
+}
+
+char const*
+Session_GetUser(struct Session const* s)
+{
+    assert(s);
+    return s->net.username;
 }
 
 bool
@@ -577,6 +684,7 @@ Session_SendOsrsLoginRequest(
     assert(s);
     login_osrs_make_seed(&s->net, s->seed);
     request = login_osrs_request_from(&s->net);
+    request.has_system_seed = fill_random_seed(s, 4);
     request.seed = s->seed;
     request.session_id = session_id;
     s->previous_key_sent = login_osrs_can_present_seed(&s->net);
@@ -593,6 +701,7 @@ Session_SendOsrs1LoginRequest(struct Session* s)
 
     assert(s);
     login_os1_make_seed(&s->net, s->seed);
+    (void)fill_random_seed(s, 4);
     request = login_os1_request_from(&s->net);
     request.seed = s->seed;
     send_login_request(s, bytes, login_os1_write_request(&request, bytes));
@@ -617,6 +726,7 @@ Session_SendLostCityLoginRequest(
 
     assert(s);
     login_lc_make_own_seed(&s->net, s->seed);
+    (void)fill_random_seed(s, 2); /* the other two are the server's */
     login_lc_take_server_seed(server_seed, s->seed);
     request = login_lc_request_from(&s->net);
     request.seed = s->seed;
@@ -647,6 +757,7 @@ Session_EnterGame(
         net->member = accepted->player.member;
     }
     login_osrs_seed_ciphers(s->seed, net->random_out, net->random_in); /* alike in all three */
+    s->other_seed_attempts = 0;
     s->accepted = accepted;
     ToriRS_Network_HandleCmd(net, TORIRS_CMD_NET_RECV, s->login_bytes, s->login_count);
     s->accepted = NULL;
@@ -659,7 +770,33 @@ _Static_assert(
     SESSION_REPLY_NO_CONNECTION == TORIRS_NET_LOGIN_REPLY_CONNECT_FAILED,
     "v3's own");
 
-/* If the server has seen the old session's key, the next one is a new login. */
+static void
+end_session(
+    struct Session* s,
+    enum SessionEvent why);
+
+/* The server has refused the key of an earlier run's session. If that run did not live to hear what
+ * became of its last request, it left two seeds, and the other one may be the right one: so that is
+ * shown in the next attempt, and then the first one again, for the server may still have been busy
+ * with that request. */
+static bool
+use_other_seed(struct Session* s)
+{
+    struct SessionKey* const key = &s->resumed_key;
+    int32_t refused[4];
+
+    if( s->other_seed_attempts == 0 )
+        return false;
+    s->other_seed_attempts--;
+    memcpy(refused, key->seed, sizeof(refused));
+    memcpy(key->seed, key->older_seed, sizeof(key->seed));
+    memcpy(key->older_seed, refused, sizeof(key->older_seed));
+    memcpy(s->net.prev_seed, key->seed, sizeof(s->net.prev_seed));
+    s->net.has_prev_seed = 1;
+    return true;
+}
+
+/* If the server has seen the old session's key, the next one is a new login, or there is none. */
 void
 Session_FailLogin(
     struct Session* s,
@@ -677,6 +814,8 @@ Session_FailLogin(
     s->net.login_reply = reply;
     if( !Session_IsReconnecting(s) )
         s->pending_event = SESSION_LOGIN_FAILED;
+    else if( s->has_no_password && !s->net.has_prev_seed && !use_other_seed(s) )
+        end_session(s, SESSION_RECONNECT_REFUSED);
 }
 
 void

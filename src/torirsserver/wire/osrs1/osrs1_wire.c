@@ -127,6 +127,7 @@
 #include "packets/resume_p_stringdialog.h"
 #include "packets/resume_pausebutton.h"
 #include "packets/runclientscript.h"
+#include "packets/send_snapshot.h"
 #include "packets/set_player_op.h"
 #include "packets/synth_sound.h"
 #include "packets/update_inv_full.h"
@@ -1704,6 +1705,16 @@ w1_inbound_translate(int wire_opcode, int name, uint8_t const* in, int in_len, u
         if( !m.name )
             return PKTOUT_NAME_NONE;
         return w1_modern_string_body(name, m.name, NULL, 0, out, out_cap, out_len);
+    }
+
+    /* The 2007 client's report form; it has no bug report. */
+    case PKTOUT_NAME_SEND_SNAPSHOT:
+    {
+        MsgSendSnapshot m = { 0 };
+        DECODE1(send_snapshot, m);
+        if( !wire_in_send_snapshot(&w, m.name, m.rule_id, m.mute) )
+            return PKTOUT_NAME_NONE;
+        break;
     }
 
     /* Empty, or the same three bytes at every revision (CHAT_SETMODE). */

@@ -154,6 +154,7 @@ async function startClient() {
   ];
   const server = page.asked.get('ws');
   const cache = page.asked.get('js5') || server;
+  const keptSession = new KeptSession(`${manifest} ${server || ''}`);
 
   reads.manifestFolder = manifest ? manifest.slice(0, manifest.lastIndexOf('/') + 1) : '';
   reads.delayMs = Number(page.asked.get('js5_delay')) || 0;
@@ -170,6 +171,7 @@ async function startClient() {
       lowMemory.on || chosen.flat || chosen.renderer === SOFTWARE || memory.why || page.asked.getAll('arg').includes('soft'), notes),
     reads,
     rendererMemory: memory,
+    keptSession,
     fullscreen,
     torirsCredentialForm: (form) => loginFields.update(form), /* v3's window calls it so */
     websocket: server ? { url: server } : undefined, /* for emscripten, whose sockets these are */
@@ -201,7 +203,8 @@ async function startClient() {
   reads.onAnswer = () => frames.wake();
   frames.onEnd = () => page.say('The client has ended.');
   window.torirs4 = { client, reads, frames, page, screen, notes, memory, lowMemory }; /* for whoever looks at it from the console */
-  if (client.callMain(['--manifest', manifest, ...page.asked.getAll('arg')]) !== 0)
+  const typed = page.asked.getAll('arg');
+  if (client.callMain(['--manifest', manifest, ...typed, ...await keptSession.findArguments(typed)]) !== 0)
     throw new Error('the client did not start; the console says why');
   page.say('');
   if (lowMemory.source === 'previous_death')

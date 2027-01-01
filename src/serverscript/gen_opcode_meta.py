@@ -1977,6 +1977,20 @@ EXTRA_OPCODES: dict[str, tuple[int, int, int, int, int]] = {
     # `finduid(uid)` cannot ask it: `uid` itself needs the player. No require
     # mask, for the same reason.
     "PLAYER_ACTIVE": (11378, 0, 0, 1, 0),
+
+    # report_ready(int $kind)(boolean)
+    #
+    # Would a report from the active player be kept now? `kind` 0 is a bug
+    # report, 1 an abuse report (torirs_server_report.h). False says why in the
+    # player's chatbox: asked before a report window opens.
+    "REPORT_READY": (11379, 1, 0, 1, 0),
+
+    # report_sent(int $kind)(boolean)
+    #
+    # Did the client send a report of `kind` since this was last asked? It
+    # sends none for a description it finds too short, and says "submitted"
+    # all the same (clientscript bugreport_submit).
+    "REPORT_SENT": (11380, 1, 0, 1, 0),
 }
 
 # ---------------------------------------------------------------------------
@@ -2218,6 +2232,8 @@ EXTRA_POINTERS: dict[str, tuple[int, int]] = {
     "NPC_SETBLOCKWALK": (1 << POINTER_BITS["active_npc"], 0),
     "NPC_SETPASSTHRU": (1 << POINTER_BITS["active_npc"], 0),
     "ADVENTURE_LOG": (1 << POINTER_BITS["active_player"], 0),
+    "REPORT_READY": (1 << POINTER_BITS["active_player"], 0),
+    "REPORT_SENT": (1 << POINTER_BITS["active_player"], 0),
     "DISPLAYNAME_CHECK": (1 << POINTER_BITS["active_player"], 0),
     "DISPLAYNAME_SET": (1 << POINTER_BITS["active_player"], 0),
     "NPC_SETBASESTAT": (1 << POINTER_BITS["active_npc"], 0),

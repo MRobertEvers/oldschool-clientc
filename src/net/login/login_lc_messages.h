@@ -33,7 +33,7 @@ enum
     LOGIN_LC_WRITTEN_MAX = 512
 };
 
-/** The client's two words of the seed, from rand(). A loginproto_seed_fn. */
+/** The client's two words of the seed, from the system. A loginproto_seed_fn. */
 void
 login_lc_default_seed(
     void* user,

@@ -192,6 +192,8 @@ login_step(
     {
         TASK_YIELD_IF_SPENT(self);
         Session_SendOsrsLoginRequest(self->core->session, self->session_id);
+        if( !Session_IsNewLogin(self->core->session) )
+            GameCore_KeepSessionKey(self->core);
         while( !read_answer(self) )
             AWAIT_LINK_EVENT(self);
     }

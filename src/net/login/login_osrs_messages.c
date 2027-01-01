@@ -3,6 +3,7 @@
 #include "log/torirs_log.h"
 #include "net/isaac.h"
 #include "net/net.h"
+#include "net/system_random.h"
 #include "net/torirs_control.h"
 
 #include <assert.h>
@@ -35,15 +36,9 @@ login_osrs_make_seed(
 {
     assert(net);
     assert(seed);
+    SystemRandom_FillBytes(seed, 4 * sizeof(*seed));
     if( net->seed_fn )
         net->seed_fn(net->seed_user, seed);
-    else
-    {
-        seed[0] = rand();
-        seed[1] = rand();
-    }
-    seed[2] = rand();
-    seed[3] = rand();
 }
 
 void
@@ -102,6 +97,7 @@ login_osrs_request_from(struct ToriRS_Network* net)
         .password = net->password,
         .auth_type = net->login_auth_type == 2 ? OSRS_LOGIN_AUTH_TOKEN : OSRS_LOGIN_AUTH_PASSWORD,
         .holds_no_state = net->resume_in_flight,
+        .has_system_seed = !net->seed_fn,
     };
 }
 
@@ -306,7 +302,10 @@ login_osrs_write_request(
         request->stock                                  ? OSRS_LOGIN_STOCK_SUBVERSION
         : request->prev_seed && request->holds_no_state ? TORIRS_CONTROL_LOGIN_SUBVERSION_FRESH
                                                         : TORIRS_CONTROL_LOGIN_SUBVERSION);
-    p4_1234(&obuf, 0);                 /* serverVersion */
+    /* serverVersion: a ToriRS server reads it (net/torirs_control.h). */
+    p4_1234(
+        &obuf,
+        request->has_system_seed && !request->stock ? TORIRS_CONTROL_LOGIN_SYSTEM_SEED : 0);
     p1(&obuf, request->client_type);   /* clientType (LoginClientType) */
     p1(&obuf, request->platform_type); /* platformType (LoginPlatformType) */
     p1(&obuf, 0);                      /* externalAuthType */

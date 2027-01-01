@@ -1177,6 +1177,28 @@ host_conn_release(
     fprintf(stderr, "torirsserver: client disconnected\n");
 }
 
+/* The connection, not `c`, whose login for the character `name` has been let in
+ * and has no player yet; NULL for none. Between its claim and its seat the
+ * character is in no table: the session before it is gone, and its own key is
+ * on no player. */
+static struct ToriRSServerHostConn*
+host_find_unseated_login(
+    struct ToriRSServerHost* host,
+    const struct ToriRSServerHostConn* c,
+    const char* name)
+{
+    for( int i = 0; i < TORIRSSERVER_HOST_CONN_CAP; i++ )
+    {
+        struct ToriRSServerHostConn* other = host->conns[i];
+
+        if( other && other != c && other->state == TORIRSSERVER_HOST_CONN_LIVE &&
+            other->session.state == TORIRSSERVER_SESSION_ONLINE && !other->session.player &&
+            host_account_key(other->session.display_name) == host_account_key(name) )
+            return other;
+    }
+    return NULL;
+}
+
 /*
  * One connection's whole life. A coroutine (torirs_server_core.h): resumed
  * when its socket has something, when a job it waits on is done, or when the
@@ -1210,6 +1232,7 @@ host_conn_step(
     ToriRSServer_TransportSocket(&c->transport, &c->conn);
     ToriRSServer_SessionInit(&c->session, &c->transport, host->srv->verbose);
     c->session.auth_async = 1;
+    snprintf(c->session.web_login, sizeof(c->session.web_login), "%s", c->conn.ticket_name);
     c->state = TORIRSSERVER_HOST_CONN_LIVE;
 
     for( ;; )
@@ -1226,6 +1249,24 @@ host_conn_step(
         {
             /* A refused login's answer is already queued; give it one try. */
             ToriRSServer_ConnFlush(&c->conn);
+            host_conn_kill(host, c);
+            PT_EXIT(&co->pt);
+        }
+
+        /*
+         * A reconnect is held to its key before anything is asked for the
+         * character it names: a refused one takes no lease, and ends the same
+         * way whether that character is online, has left, plays on another
+         * world or does not exist. While another login of the character is on
+         * its way to a seat there is no key to hold it to yet: the login stage
+         * asks then (host_stage_login).
+         */
+        if( c->session.state == TORIRSSERVER_SESSION_AUTH &&
+            c->session.auth_kind == TORIRSSERVER_SESSION_AUTH_RECONNECT &&
+            !host_find_unseated_login(host, c, c->session.auth_user) &&
+            !ToriRSServer_ClaimAllowed(
+                &host->claims, host->srv, &c->session, c->session.auth_user, now_ms()) )
+        {
             host_conn_kill(host, c);
             PT_EXIT(&co->pt);
         }
@@ -1582,6 +1623,24 @@ host_stage_login(
         return;
     }
 
+    if( c->session.reconnect && !c->claim_held )
+    {
+        struct ToriRSServerHostConn* ahead =
+            host_find_unseated_login(host, c, c->session.display_name);
+
+        /* A page reloaded twice at once: the login ahead has its claim and
+         * reads the save again. What this one presents may be that login's own
+         * key, so it comes back, by way of a read of its own, once the other
+         * has its player or its connection is gone. */
+        if( ahead && ahead->claim_held )
+        {
+            c->refetch = 1;
+            c->awaiting_login = 0;
+            ToriRSServer_CoreReady(&host->core, &c->co);
+            return;
+        }
+    }
+
     if( c->claim_held )
     {
         claim = c->claim;
@@ -1717,9 +1776,9 @@ host_stage_login(
     }
     c->session.player = player;
     ToriRSServer_WorldPlayerInit(player);
-    /* What a GAMERECONNECT presents to have this player back, kept on the
+    /* What a GAMERECONNECT must match to have this player back, kept on the
      * player because the session goes with the connection. */
-    memcpy(player->session_seed, c->session.seed, sizeof(player->session_seed));
+    ToriRSServer_ClaimKeepKey(player, &c->session);
     ToriRSServer_WorldSetDisplayName(player, c->session.display_name);
     player->staff_level = c->session.staff_level;
     player->account_admin = c->session.account_admin;

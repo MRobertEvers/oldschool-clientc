@@ -4,9 +4,6 @@
 # under "MISSING". A reason says where v4 does it, in words that a player would use: a row for "v3's network" hid that a
 # page which is loaded again lost its session. All were read against v3's callers on 2026-12-31.
 
-MISSING, and being built apart: a page that is loaded again comes back into its session
-    ToriRS_Network_ArmResume ToriRS_Network_TakeResumeRefused RS_TitleSession_ArmResume RS_TitleSession_ResumeRefused
-
 A manifest that states a light of its own. None does; the light of a revision is ToriDraw's, and what the types say of it is in recipes/
     ToriDraw_LightSetProfiles
 
@@ -154,6 +151,9 @@ v3's clocks, pacer and frame. Here: timing/, platform/frame_loop.c, session/ (wh
     FrameClockSerial_NoteFrameAt FrameClockSerial_NoteLogicCycle FrameClockSerial_NoteRunOnce FrameClockStep_FrameMs
     FrameClockStep_PayHeld FrameClockStep_Skip FrameHistory_NewestUs UITreeRefresh_Pending UITreeRefresh_Raise
     UITreeRefresh_Take
+
+v3's way of a page that was loaded again back into its session. Here: Session_ResumeFromKey, GameCore_TakeSessionToKeep, and what the title says when the server refuses it, in game/title_changes.c
+    ToriRS_Network_ArmResume ToriRS_Network_TakeResumeRefused RS_TitleSession_ArmResume RS_TitleSession_ResumeRefused
 
 v3's network, login and title. Here: session/, title/, game/login*.c, game/accounts.c, platform/transport.c, platform/net_replay.c
     RS_AccountsLoad_TakeShow RS_ClientPhase_BakeSettled RS_ClientPhase_BakeStarted RS_ClientPhase_BootBake

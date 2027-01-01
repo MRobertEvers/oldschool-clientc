@@ -171,10 +171,18 @@ struct ToriRSServerSession
      */
     int32_t seed[4];
 
+    /** The web login of this connection at the sign-in gate, from the ticket
+     *  the host checked; "" where there is no gate. Set by the host. */
+    char web_login[64];
+
+    /** The login stated that `seed` is the operating system's random bytes
+     *  (TORIRS_CONTROL_LOGIN_SYSTEM_SEED). */
+    int seed_is_system_random;
+
     /**
      * What a GAMERECONNECT presented as the previous session's seed. Zero for
      * a fresh login. The host compares it against the session being reclaimed
-     * (torirs_server_host.c, host_claim_character).
+     * (torirs_server_claim.c).
      */
     int32_t presented_seed[4];
 
@@ -374,8 +382,9 @@ enum ToriRSServerSessionAuthKind
     /** `auth_pass` is a one-time login token (auth type TOKEN), for the
      *  host to redeem (ToriRSServer_OAuthRedeemOtl) before the lease. */
     TORIRSSERVER_SESSION_AUTH_TOKEN,
-    /** A GAMERECONNECT: no password, only the lease. The host's claim still
-     *  gives the character back only to the session key it played on. */
+    /** A GAMERECONNECT: no password, only the lease. The host asks for that
+     *  only once the session key opens the character it names
+     *  (ToriRSServer_ClaimAllowed). */
     TORIRSSERVER_SESSION_AUTH_RECONNECT,
 };
 

@@ -105,6 +105,7 @@ RULE_FILES := $(PAGE)/low_memory_rules.js $(PAGE)/screenshot_rules.js $(PAGE)/de
 .PHONY: page test clean
 test: $(RULE_FILES)
 	node $(HERE)/test/low_memory_test.js $(PAGE)
+	node $(HERE)/test/kept_session_test.js
 	node $(HERE)/test/old_server_test.js
 	node $(HERE)/test/screenshots_test.js $(PAGE)
 	node $(HERE)/test/plugin_window_test.js

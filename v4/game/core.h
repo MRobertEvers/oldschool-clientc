@@ -187,8 +187,10 @@ struct GameCore
     struct Title title;               /* title_changes.h */
     bool login_form_moved;            /* for GameCore_TakeLoginForm: in the window, or it is gone */
     struct RS_TitleMusic title_music; /* v3's: when its song begins and ends */
-    struct RS_TitleAccounts* accounts; /* accounts.h. NULL: a password is one */
-    bool connection_lost;              /* and not taken up again yet */
+    struct RS_TitleAccounts* accounts;    /* accounts.h. NULL: a password is one */
+    bool connection_lost;                 /* and not taken up again yet */
+    struct SessionToKeep session_to_keep; /* GameCore_TakeSessionToKeep */
+    bool session_to_keep_changed;
 
     /* interface_changes.h */
     struct Interface* interface; /* NULL until Configs has started */

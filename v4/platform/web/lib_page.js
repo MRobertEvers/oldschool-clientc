@@ -12,6 +12,7 @@ addToLibrary({
     stringToUTF8((wrapped ? wrapped[1] : whole).trim(), out, size);
     return whole ? 1 : 0;
   },
+  BrowserPage_KeepSession: (user, key) => Module.keptSession.keep(UTF8ToString(user), UTF8ToString(key)),
 
   BrowserPage_PutFullscreenOnRail: () => Module.fullscreen.putOnRail((state) => Module._WebClient_SetFullscreen(state)),
   BrowserPage_TakeFullscreenOffRail: () => Module.fullscreen.takeOffRail(),

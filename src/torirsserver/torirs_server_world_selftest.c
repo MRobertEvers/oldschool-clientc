@@ -4699,6 +4699,7 @@ selftest_canoes(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
 #include "test/sailing_server_selftest.u.h"
 #include "test/friendchat_selftest.u.h"
 #include "test/chat_bound_selftest.u.h"
+#include "test/report_selftest.u.h"
 #include "test/sailing_multiplayer_selftest.u.h"
 #include "test/npc_add_face_selftest.u.h"
 #include "test/debug_halt_selftest.u.h"
@@ -7535,6 +7536,15 @@ ToriRSServer_WorldSelftest(void)
         fprintf(stderr, "ToriRSServer chat bound selftest: %lu checks, %d failures\n",
                 g_selftest_checks, g_selftest_failures);
         selftest_evidence_end("chat_bound");
+        return g_selftest_failures;
+    }
+
+    if( getenv("TORIRSSERVER_SELFTEST_REPORT_ONLY") )
+    {
+        selftest_report(srv);
+        fprintf(stderr, "ToriRSServer report selftest: %lu checks, %d failures\n",
+                g_selftest_checks, g_selftest_failures);
+        selftest_evidence_end("report");
         return g_selftest_failures;
     }
 
@@ -50910,7 +50920,8 @@ ToriRSServer_WorldSelftest(void)
         int whip_before = 0;
         int whip_after = 0;
         int bones_after = 0;
-        struct ToriRSServerCapture* const loot_capture = calloc(1, sizeof(*loot_capture));
+        struct ToriRSServerCapture* const loot_capture =
+            ToriMem_Calloc(ToriMem_ServerWorld(), 1, sizeof(*loot_capture));
         int loaded = ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir());
 
         assert(loot_capture);
@@ -50960,7 +50971,7 @@ ToriRSServer_WorldSelftest(void)
             "and of the next kill as well");
         srv->loot_credit_drop_count = 0;
         srv->loot_credit_armed = 0;
-        free(loot_capture);
+        ToriMem_Free(ToriMem_ServerWorld(), loot_capture);
         ToriRSServer_PidSetClear(&srv->loot_credit);
         whip_after = 0;
         for( int i = 0; i < row->slots; i++ )
@@ -54789,6 +54800,7 @@ ToriRSServer_WorldSelftest(void)
 
     selftest_friendchat(srv);
     selftest_chat_bound(srv);
+    selftest_report(srv);
 
     fprintf(stderr, "ToriRSServer selftest: charged item vars survive container moves\n");
     {

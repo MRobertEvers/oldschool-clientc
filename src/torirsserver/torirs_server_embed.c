@@ -1983,6 +1983,7 @@ pump_client(
             return 0;
         client->session.player = player;
         ToriRSServer_WorldPlayerInit(player);
+        ToriRSServer_ClaimKeepKey(player, &client->session);
         ToriRSServer_WorldSetDisplayName(player, client->session.display_name);
         player->staff_level = client->session.staff_level;
         player->account_admin = client->session.account_admin;

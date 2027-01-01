@@ -1,6 +1,7 @@
 /* A session begins or ends: what goes with it. */
 #include "game/core.h"
 #include "game/device_lock.h"
+#include "game/game_core.h"
 #include "game/paint.h"
 #include "game/rs_cs2_host.h"
 #include "game/rs_interaction_mode.h"
@@ -15,9 +16,11 @@
 #include "playerdata/inventories.h"
 #include "revision/revision.h"
 #include "session/session.h"
+#include "session/session_key.h"
 #include "world/appearance_cache.h"
 
 #include <assert.h>
+#include <stdio.h>
 #include <string.h>
 
 /* The real client does it as the next login is accepted (rev-239 Statics.method9200), but nothing
@@ -66,6 +69,50 @@ reset_world_of_resumed_session(struct GameCore* core)
     AppearanceCache_HandleWorldReset(core->appearance_cache);
 }
 
+/* ---- what the next run of the client needs ---- */
+
+_Static_assert(
+    sizeof(((struct SessionToKeep*)0)->key) == SESSION_KEY_TEXT_SIZE,
+    "the platform sees this size alone");
+
+static void
+forget_kept_session(struct GameCore* core)
+{
+    core->session_to_keep = (struct SessionToKeep){ .user = "" };
+    core->session_to_keep_changed = true;
+}
+
+/* In every login that the server accepts there is another key, and the one before opens nothing any
+ * more. */
+void
+GameCore_KeepSessionKey(struct GameCore* core)
+{
+    struct SessionToKeep* const kept = &core->session_to_keep;
+    struct SessionKey key;
+
+    forget_kept_session(core);
+    if( core->config.is_recording || !Session_FindKey(core->session, &key) )
+        return;
+    snprintf(kept->user, sizeof(kept->user), "%s", Session_GetUser(core->session));
+    SessionKey_WriteText(&key, kept->key);
+}
+
+bool
+GameCore_TakeSessionToKeep(
+    struct GameCore* core,
+    struct SessionToKeep* kept)
+{
+    assert(core);
+    assert(kept);
+    if( !core->session_to_keep_changed )
+        return false;
+    core->session_to_keep_changed = false;
+    *kept = core->session_to_keep;
+    return true;
+}
+
+/* ---- */
+
 /* A recording that is over has nobody who would log in again. */
 static void
 show_title_screen(
@@ -108,6 +155,8 @@ handle_session_event(
             reset_player_data(core); /* what was open is opened anew */
         core->connection_lost = false;
         GameCore_ReportDeviceScore(core);
+        GameCore_KeepSessionKey(core);
+        GameCore_SetLoadingPercent(core, -1); /* GameCore_ResumeEarlierSession */
         /* The servers of 225 to 245.2 never say that the list of friends is there: it always is. */
         if( core->protocol->packetin_wire(PKT_NAME_FRIENDLIST_LOADED) < 0 )
             PlayerData_MarkFriendListLoaded(core->player_data);
@@ -134,7 +183,10 @@ handle_session_event(
     case SESSION_KICKED:
     case SESSION_SERVER_UPDATING:
     case SESSION_RECONNECT_FAILED:
+    case SESSION_RECONNECT_REFUSED:
         core->connection_lost = false; /* nobody dials any more */
+        forget_kept_session(core);
+        GameCore_SetLoadingPercent(core, -1);
         GameCore_CancelLogin(core);
         reset_world(core);
         reset_player_data(core);

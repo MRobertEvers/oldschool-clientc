@@ -9,6 +9,7 @@
 #include "revision/revision.h"
 #include "scheduler/game_core_scheduler.h"
 #include "session/session.h"
+#include "session/session_key.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -140,6 +141,32 @@ GameCore_LogInWithToken(
     char const* token)
 {
     log_in(core, user, token, true);
+}
+
+bool
+GameCore_ResumeEarlierSession(struct GameCore* core)
+{
+    struct GameConfig* const config = &core->config;
+    char const* const text = config->session_key;
+    char const* words;
+    struct SessionKey key;
+
+    config->session_key = NULL;
+    if( !text )
+        return false;
+    if( !config->user || !config->user[0] || !SessionKey_ReadText(text, &key) ||
+        !Session_CanResumeFromKey(core->session) )
+    {
+        TORIRS_ERR("login: the key of the session is good for nothing here: a login as ever\n");
+        return false;
+    }
+    Session_ResumeFromKey(core->session, config->user, &key);
+    config->user =
+        NULL; /* if the server refuses, the form is empty, and nobody logs in by himself */
+    words = RS_LoginReplies_String(&core->revision->texts, "reconnecting");
+    GameCore_SetLoadingPercent(core, 100);
+    GameCore_ShowTextScreen(core, words ? words : "");
+    return true;
 }
 
 /* The link of the attempt before is not closed first: the new one takes its place. */

@@ -8,6 +8,7 @@
 #include "game/settings_changes.h"
 #include "game/sound_changes.h"
 #include "game/title_fire.h"
+#include "log/torirs_log.h"
 #include "platform/platform_credential_form.h"
 #include "revision/revision.h"
 #include "session/session.h"
@@ -43,6 +44,40 @@ show_login_reply(
     }
     snprintf(unknown, sizeof(unknown), "The server refused: %d.", reply);
     Title_ShowMessage(&core->title, -1, unknown, NULL, NULL);
+}
+
+/* A player who has loaded the page again has asked for no login: "wrong password" would speak of
+ * one that they have not typed. What else a server says is of use to them. */
+static void
+show_session_refused(
+    struct GameCore* core,
+    int reply)
+{
+    enum
+    {
+        WRONG_PASSWORD = 3,
+        BAD_SESSION_ID = 10
+    };
+    bool const says_more = reply >= 0 && reply != WRONG_PASSWORD && reply != BAD_SESSION_ID &&
+                           RS_LoginReplies_Get(&core->revision->texts, reply);
+
+    TORIRS_LOG("login: the server does not give the session back, reply %d\n", reply);
+    if( says_more )
+        show_login_reply(core, reply);
+    else if( core->accounts ) /* theirs may have no password: Play Now, or the menu */
+        Title_ShowMessage(
+            &core->title,
+            -1,
+            get_revision_text(core, "session_expired"),
+            get_revision_text(core, "choose_account"),
+            NULL);
+    else
+        Title_ShowMessage(
+            &core->title,
+            RS_TITLE_LOGIN_FORM,
+            get_revision_text(core, "session_expired"),
+            get_revision_text(core, "enter_credentials"),
+            NULL);
 }
 
 /* ---- it comes and goes ---- */
@@ -264,6 +299,9 @@ GameCore_ShowLoginMessage(
     case SESSION_LOGIN_FAILED:
         show_login_reply(core, Session_LoginReply(core->session));
         break;
+    case SESSION_RECONNECT_REFUSED:
+        show_session_refused(core, Session_LoginReply(core->session));
+        break;
     case SESSION_KICKED:
     case SESSION_SERVER_UPDATING:
         for( int i = 0; i < 3; i++ )
@@ -279,7 +317,13 @@ GameCore_ShowLoginMessage(
         Title_ShowMessage(title, RS_TITLE_INFO, line[0], line[1], line[2]);
         break;
     case SESSION_RECONNECT_FAILED:
-        Title_ShowMessage(title, -1, "Connection lost.", "Please log in again.", NULL);
+        /* The menu has no line for it. */
+        Title_ShowMessage(
+            title,
+            core->accounts ? -1 : RS_TITLE_LOGIN_FORM,
+            "Connection lost.",
+            "Please log in again.",
+            NULL);
         break;
     default:
         break;

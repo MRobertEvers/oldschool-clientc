@@ -7636,6 +7636,32 @@ script_command(
         return 1;
     }
 
+    /* `[command,report_ready](int $kind)(boolean)` and
+     * `[command,report_sent](int $kind)(boolean)`: the chatbox's Report button
+     * (torirs_server_report.h). */
+    case SS_OP_REPORT_READY:
+    case SS_OP_REPORT_SENT:
+    {
+        int32_t kind;
+
+        if( !SSVM_PopInt(state, &kind) )
+            return 1;
+        if( !player )
+        {
+            SSVM_Abort(state, "report_ready or report_sent with no active player");
+            return 1;
+        }
+        if( kind < 0 || kind >= TORIRSSERVER_REPORT_KINDS )
+        {
+            SSVM_Abort(state, "report kind %d: not one the engine knows", (int)kind);
+            return 1;
+        }
+        SSVM_PushInt(state, opcode == SS_OP_REPORT_READY
+                                ? ToriRSServer_ReportReady(player, (enum ToriRSServerReportKind)kind)
+                                : ToriRSServer_ReportSent(player, (enum ToriRSServerReportKind)kind));
+        return 1;
+    }
+
     /*
      * `[command,displayname_check](string $name)(int)` and
      * `[command,displayname_set](string $name)(boolean)`: Tutorial Island's

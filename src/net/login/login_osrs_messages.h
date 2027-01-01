@@ -43,7 +43,7 @@ enum
 #define LOGIN_OSRS_POW_MAX_ATTEMPTS 10000000ull
 
 /** Four words that the session's ciphers run on: two from the network's seed
- *  function if it has one, the rest from rand(). */
+ *  function if it has one, the rest from the system (net/system_random.h). */
 void
 login_osrs_make_seed(
     struct ToriRS_Network const* net,
@@ -86,6 +86,9 @@ struct LoginOsrsRequest
     /** With prev_seed: this client has nothing of that session any more, so the
      *  server is to say everything anew. */
     int holds_no_state;
+    /** All four words of `seed` are the system's (torirs_control.h). Never said
+     *  by a stock login. */
+    int has_system_seed;
 };
 
 /** What `net` knows of it: all but the seeds and the session's id. */

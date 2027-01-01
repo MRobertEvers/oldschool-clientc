@@ -27,11 +27,6 @@
 #include "ui/torirs_chrome_exec_web.h"
 #endif
 
-
-/* Private to this unit, declared up front so definition order is free. */
-static void
-app_prefs_flush(struct App* app);
-
 /* A/B probe for the world painter: 0 = default (bucket, or world3d under
  * TORIRS_PAINTER_W3D=1), 1 = force world3d, 2 = force bucket. Set by the
  * TORIRS_PAINTER_ALT same-frame BMP pair in main.c. */
@@ -998,40 +993,6 @@ App_UiLogic(struct App const* app)
     return app->cfg.cache_kind == APP_CACHE_DAT1 ? APP_UI_LOGIC_CS1 : APP_UI_LOGIC_CS2;
 }
 
-/*
- * Write out a settings change that has not reached its settle window yet.
- *
- * Quitting is exactly when that happens: the player turns the music down and
- * closes the client, and the tick that would have queued the save never comes.
- *
- * Stepped here against a private IO rather than handed to the App's runner:
- * that queue may hold tasks parked on state a shutting-down client will never
- * produce, so draining it could return with the save still queued. One task
- * against one IO list terminates on both backends — the platform answers a
- * client-file item inline in Process.
- */
-static void
-app_prefs_flush(struct App* app)
-{
-    if( !RS_Prefs_File(&app->prefs) )
-        return;
-    if( !RS_SaveDebounce_Take(&app->prefs.save, RS_Prefs_CaptureFromHost(&app->prefs, &app->host)) )
-        return; /* everything the player chose is already on disk */
-
-    TaskRunner_RunAlone(app->load_queue.px, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
-}
-
-/* The same for a tile that was marked less than half a second ago. */
-static void
-app_marked_tiles_flush(struct App* app)
-{
-    if( app_saves_marked_tiles(app) &&
-        RS_MarkedTiles_TakeUnsaved(&app->marked_tiles, &app->host.tables->highlight) )
-        TaskRunner_RunAlone(
-            app->load_queue.px,
-            CreateTask_MarkedTilesSave(&app->marked_tiles, &app->host.tables->highlight));
-}
-
 void
 App_Shutdown(struct App* app)
 {
@@ -1045,8 +1006,7 @@ App_Shutdown(struct App* app)
     App_WorldStreamsClose(app);
     App_PendingTrace(app, "at exit");
     app_tick_trace();
-    app_prefs_flush(app);
-    app_marked_tiles_flush(app);
+    app_settings_save_at_exit(app);
     /* Before the editor and the plugins go: a save they detached reads them. */
     App_WorkLaterSavesFinish(app);
     app_render_skip_shutdown(app);

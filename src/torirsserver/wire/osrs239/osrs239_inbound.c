@@ -3,7 +3,9 @@
 #include "net/rev/pktnames.h"
 #include "torirsserver/wire/core/wire_in.h"
 
+#include "packets/bug_report.h"
 #include "packets/friendchat_setrank.h"
+#include "packets/send_snapshot.h"
 #include "packets/opnpc6.h"
 #include "packets/opworldentity1.h"
 #include "packets/opworldentity2.h"
@@ -379,6 +381,23 @@ osrs239_inbound_translate(
             return PKTOUT_NAME_NONE;
         break;
     }
+    /* The chatbox's two reports: BUG_REPORT's three fields are in another order
+     * at almost every revision (RSProt BugReport), SEND_SNAPSHOT's never. */
+    case PKTOUT_NAME_BUG_REPORT:
+    {
+        MsgBugReport m = {0};
+        DECODE(packet_bug_report_osrs239_in, m);
+        wire_in_bug_report(&w, m.type, m.description, m.instructions);
+        break;
+    }
+    case PKTOUT_NAME_SEND_SNAPSHOT:
+    {
+        MsgSendSnapshot m = {0};
+        DECODE(packet_send_snapshot_osrs239_in, m);
+        if( !wire_in_send_snapshot(&w, m.name, m.rule_id, m.mute) )
+            return PKTOUT_NAME_NONE;
+        break;
+    }
     case PKTOUT_NAME_SET_HEADING:
     {
         MsgSetHeading m = {0};
@@ -398,7 +417,7 @@ osrs239_inbound_translate(
         break;
     }
 
-    /* BUG_REPORT is not routed. Everything else is a body that is the same at
+    /* Everything else is a body that is the same at
      * 239..242, or is dropped: passing an untranslated body to a handler is
      * the failure this file exists to remove -- it frames, it validates, and
      * it acts on numbers that came out of the wrong bytes. */

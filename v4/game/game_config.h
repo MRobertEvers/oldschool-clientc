@@ -2,6 +2,7 @@
 #define V4_GAME_GAME_CONFIG_H
 
 #include <stdbool.h>
+#include <stdint.h>
 
 struct Revision;
 
@@ -18,6 +19,12 @@ struct GameConfig
     struct Revision const* revision;
     char const* user;
     char const* password;
+    /* Of `user`'s session, which an earlier run of the client left: it goes on with that one
+     * (SessionToKeep.key). NULL: none. */
+    char const* session_key;
+    /* Of the system's random generator (Session_SetRandom). What is played again has none. */
+    uint32_t random_words[8];
+    bool has_random_words;
     bool is_recording; /* what is played was recorded: there is no server */
     /* What the recorder's client was, for the server wrote to that one. 0: not said. */
     int recorded_client_type;
@@ -49,6 +56,15 @@ struct GameConfig
     int max_fps;         /* a second, whatever the settings say; 0: as they say */
     bool strict_lookups; /* TORIRS_SCAN_METER_STRICT=1 (scan_meter.c) */
     int camera_distance; /* and how far back it sits; 0: as the game has it */
+};
+
+/* What GameConfig is to have in another run of the client, so that it goes on with the session that
+ * runs now: GameCore_TakeSessionToKeep. The key goes into no log and is
+ * sent nowhere. */
+struct SessionToKeep
+{
+    char user[64]; /* "": there is none, and what was kept is to be forgotten */
+    char key[144];
 };
 
 #endif

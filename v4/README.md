@@ -149,6 +149,10 @@ holds here. A machine that is too slow for the game is offered flat colours: `TO
 face in one colour by the software renderer, and has no plugins.
 Below a score of 5 our own server keeps the window fixed at 765 x 503 (`game/device_lock.h`).
 
+A page that is loaded again goes on with its session: the client gives it a key after each login (`GameCore_TakeSessionToKeep`),
+the tab keeps that (`platform/web/kept_session.js`), and the next page starts the client with it, `--user NAME --resume KEY`,
+which every platform takes. Only Old School's servers know such a key; in 2004 the login form comes.
+
 **For Windows**, made on a Mac or on Linux (needs MinGW: `brew install mingw-w64`):
 
     make -C v4/platform/win32 -j3 check-image              32-bit, Windows XP and later: v4/build/win32/torirs4.exe

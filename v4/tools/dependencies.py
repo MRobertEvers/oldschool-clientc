@@ -62,7 +62,7 @@ MOST = {
     "scene": 9,
     "scheduler": 2,
     "scripts": 9,
-    "session": 23,
+    "session": 24,
     "settings": 2,
     "settingspickers": 15,
     "sound": 3,

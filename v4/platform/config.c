@@ -7,6 +7,7 @@
 #include "mem/torirs_mem.h"
 #include "net/rev/gameproto_revisions.h"
 #include "net/rsprox_recording.h"
+#include "net/system_random.h"
 #include "platform/renderer_run.h"
 #include "plugin/plugin_boot_config.h"
 #include "plugin/task_plugin_io.h"
@@ -22,7 +23,8 @@
 static char const k_usage[] =
     "torirs4 --manifest <boot.ini> [--replay <recording.bin>] [--window WxH] [--renderer "
     "gl3|gles3|d3d9|soft|null]\n"
-    "        [--user NAME] [--password TEXT] [--unlocked] [--frames N] [--present-bmp "
+    "        [--user NAME [--password TEXT | --resume KEY]] [--unlocked] [--frames N] "
+    "[--present-bmp "
     "PATH[@FRAME]]\n"
     "        [--digest] [--replay-from TICK] [--turn-camera]\n"
     "        [--worker 0|1] [--slower N] [--seconds N] [--zoom N] [--play INPUT [--sent FILE]]\n"
@@ -30,6 +32,9 @@ static char const k_usage[] =
     "        [--agent-port N [--agent-port-file FILE]]\n"
     "  --show           a recording, or a run that ends by itself, is neither seen nor heard "
     "without this\n"
+    "  --resume         goes on with NAME's session of an earlier run, by the key that this one "
+    "kept; "
+    "no password\n"
     "  --unlocked       one step of the game a frame, as fast as the machine goes\n"
     "  --frames N       stop after N\n"
     "  --present-bmp    what is on the screen after that frame (at the end, if none is named)\n"
@@ -216,6 +221,7 @@ apply_recording(
         config->game.recorded_window_mode = RsproxRecording_WindowModeBefore(recording, rev, 0);
     config->game.user = "replay";
     config->game.password = "replay";
+    config->game.session_key = NULL;
     return true;
 }
 
@@ -448,6 +454,8 @@ PlatformConfig_ReadCommandLine(
             user = value;
         else if( strcmp(name, "--password") == 0 )
             password = value;
+        else if( strcmp(name, "--resume") == 0 )
+            config->game.session_key = value;
         else if( strcmp(name, "--frames") == 0 )
             good = read_count(value, &config->frames);
         else if( strcmp(name, "--seconds") == 0 )
@@ -531,6 +539,11 @@ PlatformConfig_ReadCommandLine(
         config,
         !show && (replay || config->play_path || config->frames || config->seconds ||
                   config->bmp_path[0]));
+    if( !replay && !config->play_path )
+    {
+        SystemRandom_FillBytes(config->game.random_words, sizeof(config->game.random_words));
+        config->game.has_random_words = true;
+    }
     config->game.strict_lookups = read_env_number("TORIRS_SCAN_METER_STRICT") == 1;
     config->renderer_failed = read_env_number("TORIRS_RENDERER_FAILED") == 1;
     config->low_memory = config->revision->low_memory;
