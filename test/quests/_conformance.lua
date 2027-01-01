@@ -69,7 +69,7 @@
 -- a verb added to the driver with no row here fails a make gate rather than
 -- being quietly never called.  The count is asserted in the harness too, so
 -- editing this file alone cannot drift either.
--- @verb-count 338
+-- @verb-count 340
 -- ---------------------------------------------------------------------------
 --
 -- SEAM ROWS -- `seam("seam.<name>", ...)`, counted separately.
@@ -7734,6 +7734,34 @@ return {
 
         -- The list menu (~menu_pick) on ::conform_test_menu (chat_test_prompts.rs2):
         -- row 1 pressed, the content's own line reads the row it was given.
+        step("ui.menu", function()
+            local fn = verb("ui", "menu")
+            if not fn then return missing("ui", "menu") end
+            local result, rows = fn("toplevel_osrs_stretch:stone11")
+            if result ~= "ok" then
+                return result, describe(rows)
+            end
+            if #rows < 2 or rows[1] ~= "Cancel" then
+                return "mismatch", "the settings stone's menu reads " .. table.concat(rows, " | ") .. " (want Cancel first)"
+            end
+            return "ok", table.concat(rows, " | ")
+        end)
+
+        step("ui.menu_pick", function()
+            local fn = verb("ui", "menu_pick")
+            if not fn then return missing("ui", "menu_pick") end
+            local result, detail = fn("Cancel")
+            if result ~= "ok" then
+                return result, describe(detail)
+            end
+            settle(1)
+            local again = fn("Cancel")
+            if again == "ok" then
+                return "mismatch", "Cancel left the menu open"
+            end
+            return "ok", describe(detail)
+        end)
+
         step("ui.press_row", function()
             local fn = verb("ui", "press_row")
             if not fn then return missing("ui", "press_row") end
