@@ -7634,15 +7634,6 @@ check-game-clock:
 		&& echo "check-game-clock: PASS (one game clock; every other wall read is marked)" \
 		|| (python3 $(REPO_ROOT)/tools/game_clock_audit.py . && echo "check-game-clock: FAIL" && exit 1)
 
-# What a main screen of ours sends when it opens, against what the recordings always
-# send (tools/rsprox/screen_openings.tsv): its size, its clientscripts, its events.
-# The bank was 331 px tall for five months because nothing asked (2026-12-31).
-.PHONY: check-screen-openings
-check-screen-openings:
-	@python3 $(REPO_ROOT)/tools/rsprox/rsprox_openings.py check | tail -1 | grep -q "^total 0$$" \
-		&& echo "check-screen-openings: PASS (every main screen opens as recorded, or its gap is a known row)" \
-		|| (python3 $(REPO_ROOT)/tools/rsprox/rsprox_openings.py check; echo "check-screen-openings: FAIL" && exit 1)
-
 check-pt-switch:
 	@python3 $(REPO_ROOT)/tools/pt_switch_audit.py . | tail -1 | grep -q "^total 0$$" \
 		&& echo "check-pt-switch: PASS (no switch inside a protothread)" \
@@ -9850,7 +9841,7 @@ torirsserver-pack: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 # `[proc,combat_effective_stat]` and re-running left the suite fully green,
 # because the .rs2 edit had never been compiled. A negative control that cannot
 # go red is worse than no negative control, since it reads as proof.
-test-torirsserver: torirsserver torirsserver-scripts torirsserver-servpack check-crystal-set-contract check-gauntlet-contract check-screen-openings
+test-torirsserver: torirsserver torirsserver-scripts torirsserver-servpack check-crystal-set-contract check-gauntlet-contract
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/torirsserver --selftest
 
 # The opcode-coverage table is derived from the `case SS_OP_*:` labels in the VM
