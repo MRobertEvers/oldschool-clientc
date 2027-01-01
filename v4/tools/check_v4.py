@@ -27,6 +27,7 @@
   names       a function says what it does and to what: no verb alone, no `x_of`, `of_x` or `tell_of_x`, and
               no word that says nothing (REFUSED_WORDS), in the names of files and structs either
   format      the repository's .clang-format (v4/tools/format.py writes it)
+  readme      README.md has every module, in its layer, and names nothing that is gone (v4/tools/readme.py)
 """
 import os, re, subprocess, sys
 
@@ -61,6 +62,7 @@ FILLS_FOR_GAME = {("platform/status_report.c", "plugin/torirs_plugin_api.h")}  #
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from layers import MAY, PLATFORM_HEADERS
 import boundaries
+import readme
 
 # A module calls nobody back. The function pointers in the headers of all but the platform, whose own drivers are tables.
 # Besides these the game answers v3's scripts (HostExec) and v3's component tree (UITreeHost), with v3's own types.
@@ -298,6 +300,7 @@ for tool in ("tree_walk_audit.py", "pt_switch_audit.py"):
 said = subprocess.run([sys.executable, os.path.join(V4, "tools", "format.py"), "--check"], capture_output=True, text=True)
 if said.returncode:
     bad.append(("tools/format.py", 0, "format", "run it: " + said.stdout.strip().split("\n")[-1]))
+bad += [("README.md", i, "readme", what) for i, what in readme.find_faults()]
 for row in sorted(boundaries.OWED - owed):
     bad.append(("tools/boundaries.py", 0, "mended", "take %s: %s out of OWED" % row))
 for row in bad:

@@ -425,3 +425,9 @@ The window of the plugins in v3's browser asks whether its server of files is th
 
 v3's step of the followed point toward the focus, in a file that needs all of the world. Here: Camera_StepTowardFocus (camera/)
     Wev_SmoothCameraFocus
+
+A model that is let go of while a zone is made from it. Here Scene lets go only when the renderer has heard of it (scene/deferred_free.c, test/held_test.c)
+    trspk_host_hide_changed
+
+From where the squares of an instance are copied, for the scripts and the plugins that mark a tile. Here: GameWorld_GetInstanceGrid (game/scripts_world.c)
+    RS_RebuildRegion_ShownGrid

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Tests under ASan and UBSan, side by side:   v4/tools/test_asan.sh "scheduler configs" scheduler configs
+# Tests under ASan and UBSan, side by side:   v4/tools/test_asan.sh "scheduler configs" scheduler_alone configs_alone
 # First the directories to compile (MODS; "all": every one but the platform), then the tests.
 # B=name: your own object directory (it holds v3's modules built so too: 30 s the first time).
 # T=seconds: how long a test may take (60).

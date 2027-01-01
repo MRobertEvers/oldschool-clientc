@@ -1,11 +1,22 @@
 # The v4 client
 
-A client for Old School RuneScape and for four revisions of 2004 (225, 245.2, 254, 289), in C. It runs on a desktop, on
-Android and in a browser.
+A client for Old School RuneScape and for four revisions of 2004 (225, 245.2, 254, 289), in C. It runs on a Mac, on Linux,
+on Windows, on Android and in a browser.
 
 It is built beside v3 (`src/`, `3rd/`): it links v3's libraries unchanged (the world, the component tree, the script
 machine, the network, the cache, the renderers) and has code of its own in place of `src/app` and `src/main`. What is in
 `v4/` is that code. A file of v3's is not changed for it.
+
+Where to begin:
+
+| To know | Read |
+|---|---|
+| what the client does in a frame | `game/game_core.h`, then `game/step.c` |
+| what GameCore has | `game/core.h` |
+| what a packet does | the switches in `game/packets_data.c`, `game/packets_interface.c`, `game/packets_world.c`, then `game/changes.c` |
+| what a module is for | the comment at the top of its header. `settings/settings.h` and `maploading/map_loading.h` are good first ones |
+| how a file or an upload is asked for | `scheduler/io_queue.h` |
+| what may call what | `tools/layers.py`, `tools/boundaries.py` |
 
 ## The main loop
 
@@ -26,6 +37,40 @@ returns. The platform does what it can, and returns. The game reads what is done
 - It returns false: the picture is made, with what has come by then. Draw it.
 
 The game never calls the platform for a file, a socket or the GPU, and never waits for one.
+
+### What crosses between the game and the platform
+
+All of it is data, but for two functions that the platform hands in: the clock, and the makers of vertices (rule 1).
+
+| From | What | Where |
+|---|---|---|
+| platform | keys, pointer, bytes of the server, the size of the window, what was done in the plugins' window | records on the command bus, `GameCore_CommandBus` |
+| platform | what it has and can: renderer, thread, sound, touch | `struct PlatformFeatures`, `GameCore_SetFeatures` |
+| platform | what it has measured: memory, and the Status page's numbers while that is open | `GameCore_SetMemoryUsed`, `GameCore_SetClientStatus` |
+| platform | random words for the seeds of logins, once at the start | `game/game_config.h` |
+| game | reads, writes, downloads, uploads to the GPU | the queue, `scheduler/io_queue.h` |
+| game | the picture | `GameCore_GetPicture` |
+| game | a zone is shown or released, somebody has moved, a sound plays | two buffers of commands, `scene/commands.h` |
+| game | what the plugins' window shows | `GameCore_GetPluginWindowContent` |
+| game | a page to open, the on-screen keyboard, where the login form is, the session to keep | `GameCore_TakePageToOpen`, `GameCore_TakeKeyboardRequest`, `GameCore_TakeLoginForm`, `GameCore_TakeSessionToKeep` |
+
+### How things travel
+
+**A packet.** Its bytes come over the command bus. Session makes packets of them, and keeps those until the server's tick
+is whole. In a step GameCore posts each packet on the main strand (`game/step.c`), and there it runs at once, to its end
+(`game/packet.c`). It calls the one function of GameCore for what changes, such as `GameCore_SetStat`: that writes the
+module and tells everyone whom it concerns.
+
+**A click.** Device has the button, Pointer finds what is under it, and `game/click.c` makes of that scripts to run and
+packets to send.
+
+**A model that is not loaded.** Whoever shows it locks an id in Scene and goes on. Scene has a request ready. GameCore
+starts a Task for it (`game/scene_loads.c`), which puts a read into the queue and sleeps; the platform reads; the Task
+decodes, makes the vertices that the renderer wants, and puts the upload into the same queue. Then the id is ready, and
+the next picture shows it.
+
+**A new map.** MapLoading says what is next, one Task does it (`game/map_loading_task.c`). The background thread makes
+the map from a parcel of bytes, the main strand puts it in.
 
 ## The layers
 
@@ -121,10 +166,44 @@ picture, the kinds of background work. They are listed there too. What a module 
 
 `test/` has the tests, `tools/` the checks and the comparisons with v3.
 
+## The platforms
+
+Each has one renderer for the GPU, the software renderer, and one that draws nothing, for tests. One that does not start is
+replaced by the software renderer.
+
+| | Renderer for the GPU | Sound | Window for the plugins |
+|---|---|---|---|
+| Mac | `gl3`: OpenGL 3 | SDL | beside the game |
+| Linux | `gl3` | SDL | none |
+| Windows: 32-bit for XP and later, 64-bit for 10 and 11 | `d3d9`: Direct3D 9. The 32-bit client starts with the software renderer | none | beside the game |
+| Android 5 and later | `gles3`: OpenGL ES 3 | v3's device | in the app |
+| Browser with WebAssembly SIMD | `gles3`: WebGL 2 | v3's device | in the page |
+
+What differs between machines, compilers and browsers, and why the code is as it is there, is in
+`docs/platform_quirks.md`. What a platform does in another way stands in a folder of its own, `web/`, `android/`, `win32/`;
+Linux is the Mac's code.
+
+## What is not here
+
+- The map editor, the driver for quest tests, the script debugger, the panels for developers and HD models: they are v3's.
+- On Linux the window of the plugins, and on Windows sound.
+- WebGL 1, and v3's client in plain JavaScript for a browser without WebAssembly.
+- In a browser, Old School's caches before revision 237: the keys of their maps are not sent to a page.
+- The brightness of the Display settings: the setting is kept, and the picture does not change.
+- v3's translation of often used scripts into machine code.
+
+What is v3's still: some 600 of its files are linked, most of them because of `game/`, which hands v3's structs to v3's
+functions. The largest of these structs is the host of the scripts (`core->cs2`): what each script listens for, the marks
+of what has changed, the clans and the exchange lie in it side by side, and many files of `game/` name it.
+
+`make dependencies` says how many of v3's files each module needs to be linked by itself. The heaviest are `mapmaking/`
+(65: v3's builder of a map), `pluginwindow/` (38: its panel, and the controls that are drawn in it), `pointer/` (36: its
+walk over the components), `revision/` (32: its readers of RevConfig) and `configs/` (31: its tables of types).
+
 ## Build and run
 
-On a Mac, with SDL2 from Homebrew (`brew install sdl2`), or on Linux with gcc (`libsdl2-dev libgl-dev zlib1g-dev`). On
-Linux there is no plugins' window beside the game: v3 has none there. `B` names an object directory; take one of your own.
+On a Mac, with SDL2 from Homebrew (`brew install sdl2`), or on Linux with gcc (`libsdl2-dev libgl-dev zlib1g-dev`). `B`
+names an object directory; take one of your own.
 
     make -C v4 -j8 B=mine              v4/build/mine/torirs4
     v4/build/mine/torirs4 --manifest manifests/manifest_osrs243.ini
@@ -133,9 +212,10 @@ Linux there is no plugins' window beside the game: v3 has none there. `B` names 
 Or, built and with a server of its own: `./launch run osrs243 --v4`, `./launch run osrs243-web --v4` for the page, and
 `--v4 --client android` for a phone (`profiles/README.md`, "The v4 client").
 
-The manifest says which cache, which revision and which server. `--renderer gl3|gles3|d3d9|soft|null` chooses the renderer,
-`--mobile WxH@D` runs the client as on a phone, and `--replay FILE` plays a recording in place of a server. Asserts are
-on; `RELEASE=1` turns them off. `TELEMETRY=0` compiles out all that only measures; give either a `B` of its own.
+The manifest says which cache (`dir`), which revision and which server (`host`, `port`: this computer, in this one and in
+most others). No cache is in the repository. `--renderer` chooses one of the platform's renderers, `--mobile WxH@D` runs the
+client as on a phone, and `--replay FILE` plays a recording in place of a server. Asserts are on; `RELEASE=1` turns them
+off. `TELEMETRY=0` compiles out all that only measures; give either a `B` of its own.
 
 On Linux a release can be built for what it does most, from recordings that are played in it:
 
@@ -153,6 +233,10 @@ On Linux a release can be built for what it does most, from recordings that are 
     make -C v4/platform/web -j3 PROFILE=none    without what runs have counted (platform/web/profile/README.md)
     make -C v4/platform/web test                the tests of its JavaScript (Node)
     python3 v4/platform/web/serve.py --port 8470     serves the page, on 127.0.0.1 alone
+    python3 v4/platform/web/make_folder.py FOLDER    the page as a folder for any web server
+
+That folder can stand under any address, beside another client's page: it keeps its files in a browser database of its
+own. The game's server is then `/ws` of the same host, and a world with accounts asks the host that the page came from.
 
 Before the client starts the page measures the device and asks for the renderer, the frame rate and low memory mode, once
 a tab (`platform/web/device_check.js`; `?devicecheck=0` does not ask, `=1` always does). What a player answered on v3's page
@@ -175,7 +259,6 @@ lists at the end who holds the memory.
 
     v4/platform/win32/make_trial.sh FOLDER             a folder to be copied onto a Windows machine, with a page of steps
 
-
 **For Android** (needs the SDK and the NDK; `NDK=` names another one):
 
     make -C v4/platform/android -j8                      v4/build/android/ToriRS-v4.apk, both ABIs
@@ -186,13 +269,13 @@ lists at the end who holds the memory.
 
     make -C v4 -j8 B=mine test-x       one test: v4/test/x_test.c
     make -C v4 -j8 B=mine MODS="timing" test-frame_tier     compiles only those directories
-    make -C v4 check                   the rules below that a machine can check. Seconds, and no build
+    make -C v4 check                   the rules below that a machine can check, and the lists of this file. Seconds, no build
     make -C v4 B=mine dependencies     what each module needs to be linked by itself; none may need more than before
     make -C v4 B=mine uncalled         functions of v3 that v3's app called and nobody calls now, if they are new
     make -C v4 -j8 B=mine test         all of the above and every test
 
 A test `x_alone_test.c` links the module `x` with what it needs and nothing else. Many tests of the whole game need a
-cache beside the repository. `v4/tools/test_asan.sh "scheduler configs" scheduler` runs tests under ASan and UBSan.
+cache beside the repository. `v4/tools/test_asan.sh "scheduler configs" scheduler_alone` runs tests under ASan and UBSan.
 
 While you work, run the one test that is about your change, and `check`. Tests run hidden and silent with
 `TORIRS_WINDOW_HIDDEN=1 SDL_AUDIODRIVER=dummy`.
@@ -201,8 +284,8 @@ While you work, run the one test that is about your change, and `check`. Tests r
 
 plays the client against a server of its own, with the mouse and the keys, through quests, shops, fights, skills, settings
 and cities, and says pass or fail for each thing it tries. A picture of each is in the folder: look at them.
-`--only bank fight` plays those steps alone. It drives the client through `--agent-port N`, as you can with
-`v4/tools/play_hand.py`.
+`--only bank fight` plays those steps alone. It needs v3's server, built (`src/build_opt/torirsserver`, or `--server`),
+and its content. It drives the client through `--agent-port N`, as you can with `v4/tools/play_hand.py`.
 
 ## Compare with v3
 
@@ -223,8 +306,8 @@ committed.
 A revision's profile says it, `[memory]` in its RevConfig (`revconfig/README.md` has every key). What v4 does
 with a key where v3 does something else, or less:
 
-- `world_ahead_mb=0`: the zones of the map in use are freed before
-  those of the next one are made, one at a time (`GameCore_HasRoomForTwoMaps`). Any other value: both maps.
+- `world_ahead_mb=0`: the zones of the map in use are freed before those of the next one are made, one at a time
+  (`GameCore_HasRoomForTwoMaps`). Any other value: both maps.
 - `cache_npc_bodies_kb`: four times as much is what Scene keeps of all assets that nothing shows now, npcs'
   bodies among them: models, icons, sprites, animations, sounds (`RevisionRules_CacheLimits`).
 
@@ -232,6 +315,18 @@ Low memory mode is the revision's `[..@lowmemory]` sections: `[memory@lowmemory]
 `[detail@lowmemory]` (what the original client of the revision left out in its own). It is on by the player's switch
 (`TORIRS_LOW_MEMORY=1`), by `--low-memory`, or by a manifest with `[client:args] arg=--low-memory`. No key says that it
 draws with the processor: that is decided before RevConfig is read (`platform/renderer_run.c`).
+
+Measured on 2026-12-31. The client says both at its end: what the process holds, and what of it ToriMem has given out.
+
+| What | Where | The process | ToriMem |
+|---|---|---|---|
+| Revision 243, a recording with many interfaces, 45 s at 1280 x 720, the camera turning, asserts on | Mac, `gl3` | 450 MB | 119 MB |
+| the same | Mac, `soft` | 281 MB | 119 MB |
+| the same | Mac, low memory mode | 282 MB | 116 MB |
+| Revision 289, 100 players in Varrock, the highest of three runs | Windows 11, the 32-bit client | 54.8 MB | |
+
+So for Old School low memory mode saves what the GPU would take, and little else.
+<!-- Speed beside v3: here, when it has been measured again. -->
 
 ## The rules
 
@@ -253,11 +348,10 @@ draws with the processor: that is decided before RevConfig is read (`platform/re
    than a request. What has state of its own is a module; a calculation without state may be called by anyone.
 
    What a module has inside is its own. GameCore asks and changes the components through `interface/*.h`, not by a
-   `UITree_` function of v3's, the world through `world/*.h`, what the player has
-   through `playerdata/*.h`, and what the player has set through `settings/*.h`; what those find is handed out as `const`. v3's own code that
-   wants the whole tree or the whole world is handed it (`Interface_GetTree`, `GameWorld_GetV3World`,
-   `PlayerData_GetV3Data`). `make check` refuses these calls elsewhere; the
-   few exceptions are in `tools/boundaries.py`, each with its reason.
+   `UITree_` function of v3's, the world through `world/*.h`, what the player has through `playerdata/*.h`, and what the
+   player has set through `settings/*.h`; what those find is handed out as `const`. v3's own code that wants the whole
+   tree or the whole world is handed it (`Interface_GetTree`, `GameWorld_GetV3World`, `PlayerData_GetV3Data`).
+   `make check` refuses these calls elsewhere; the few exceptions are in `tools/boundaries.py`, each with its reason.
 2. **Who changes something calls one GameCore function, and that function tells whom it concerns, there and then.**
    Nothing finds a change by comparing with what was.
 3. **What takes time is a Task** (v3's `struct ToriRS_Task`). It has no guarantee of when it ends, but every Task that can
