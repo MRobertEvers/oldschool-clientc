@@ -775,6 +775,57 @@ test_attack_options(struct GameCore* core)
     OK("the attack options: a left click, a row of the menu, or no row");
 }
 
+/* A button whose script sends something: the server has that when it hears of the click ("Look up
+ * name" sends the name, and was deaf to the first click). Any component serves: the script is the
+ * real button's. */
+static void
+test_script_sends_before_button(
+    struct GameCore* core,
+    struct Server* server,
+    struct UIMinimenuOption const* row)
+{
+    enum
+    {
+        COMMIT_NAME = 4146, /* torirs_search_commit_hook: it sends the name that was typed */
+        TYPED_NAME = 436,
+        LAST_NAME = 437
+    };
+    static char const k_name[] = "zorblax";
+    int const id = row->pick.id;
+    int const arguments[6] = { id, id, id, id, id, 1 };
+    char sent[sizeof(server->sent) + 1] = { 0 };
+    char const* name = NULL;
+    int from;
+    int count;
+
+    CHECK(UITree_ApplyRuntimeHook(
+        Interface_GetTree(core->interface),
+        id,
+        UITREE_HOOK_ON_OP,
+        COMMIT_NAME,
+        arguments,
+        6,
+        0,
+        NULL,
+        0));
+    PlayerData_SetVarcText(core->player_data, LAST_NAME, "");
+    PlayerData_SetVarcText(core->player_data, TYPED_NAME, k_name);
+    frame(core, server);
+    from = server->sent_in_game;
+    GameCore_RunMenuOption(core, row, 0, 0);
+    frame(core, server);
+    count = server->sent_in_game - from;
+    CHECK(count > (int)sizeof(k_name) && count < (int)sizeof(server->sent));
+    for( int i = 0; i < count; i++ )
+        sent[i] = (char)server->sent[(size_t)(from + i) % sizeof(server->sent)];
+    for( int i = 0; i + (int)sizeof(k_name) <= count && !name; i++ )
+        name = memcmp(sent + i, k_name, sizeof(k_name)) == 0 ? sent + i : NULL;
+    CHECK(name);
+    CHECK(name - sent < 9);                             /* no IF_BUTTONX before it */
+    CHECK(sent + count - (name + sizeof(k_name)) >= 9); /* but behind it */
+    OK("what a button's script sends goes before the button");
+}
+
 /* A plugin clicks a component by its number (if_click): there was no menu, so no row says what the
  * server let one do when it was opened. */
 static void
@@ -805,7 +856,8 @@ test_click_by_number(
     GameCore_RunMenuOption(core, &row, 0, 0);
     frame(core, server);
     CHECK(server->sent_in_game - sent >= 9); /* IF_BUTTONX */
-    row.pick.has_native_events = 1;          /* a menu that was opened when he might do nothing */
+    test_script_sends_before_button(core, server, &row);
+    row.pick.has_native_events = 1; /* a menu that was opened when he might do nothing */
     CHECK(!Interface_IsMenuOptionValid(core->interface, &core->tree_host, &row.pick));
     OK("a component that is clicked by its number");
 }

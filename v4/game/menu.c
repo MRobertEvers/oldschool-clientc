@@ -395,6 +395,8 @@ send_use_on_item(
                 Interface_FindItemCell(core->interface, armed->target.component_id).component));
 }
 
+/* The script first, then the server (rev-239 Statics.method3476): what the script sends is there
+ * when the server hears of the click. "Look up name" sends the name that was typed so. */
 static void
 run_item_option(
     struct GameCore* core,
@@ -417,12 +419,12 @@ run_item_option(
     events = (unsigned)Interface_GetSlotEvents(core->interface, cell.component, cell.sub);
     if( !events )
         events = Interface_GetEvents(core->interface, cell.component);
-    if( events & (1u << op) )
-        send_operation(core, op, &cell);
     (void)run_click_hook(
         core,
         Interface_FindMenuOptionNode(core->interface, pick),
         &(struct ScriptsEvent){ .op = op, .key_code = -1 });
+    if( events & (1u << op) )
+        send_operation(core, op, &cell);
 }
 
 static void
@@ -440,19 +442,21 @@ run_component_option(
     };
     struct InterfaceCell cell;
     unsigned events;
-    bool sent;
+    bool sends;
+    bool has_run;
 
     if( node < 0 )
         return;
     cell = Interface_FindItemCell(core->interface, component);
     events = Interface_GetEvents(core->interface, component);
     /* A row of a choice is armed for the click alone, and named by its place. */
-    sent = op >= 1 && op <= 10 &&
-           ((events & (1u << op)) || (row->action == REVCONFIG_MINIMENU_IF_BUTTON && op == 1 &&
-                                      (events & RS_MINIMENU_EVENT_CLICK) && cell.sub >= 0));
-    if( sent )
+    sends = op >= 1 && op <= 10 &&
+            ((events & (1u << op)) || (row->action == REVCONFIG_MINIMENU_IF_BUTTON && op == 1 &&
+                                       (events & RS_MINIMENU_EVENT_CLICK) && cell.sub >= 0));
+    has_run = run_click_hook(core, node, &event);
+    if( sends )
         send_operation(core, op, &cell);
-    if( run_click_hook(core, node, &event) || sent || GameCore_PressButton2004(core, row, node) ||
+    if( has_run || sends || GameCore_PressButton2004(core, row, node) ||
         row->action != REVCONFIG_MINIMENU_RESUME_PAUSEBUTTON ||
         Interface_IsPausePending(core->interface) )
         return;

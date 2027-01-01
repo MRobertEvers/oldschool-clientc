@@ -57,8 +57,9 @@ struct Server
     uint8_t from_client[8192];
     int from_client_count;
     int connects;
-    int sent_in_game; /* bytes: a keepalive is one */
-    int logged_in_as; /* the login's opcode: 16 or 18. 0: not yet */
+    int sent_in_game;   /* bytes: a keepalive is one */
+    uint8_t sent[4096]; /* the last of them: byte n is at n % sizeof(sent) */
+    int logged_in_as;   /* the login's opcode: 16 or 18. 0: not yet */
 
     uint8_t* bytes;
     int count;
@@ -178,7 +179,8 @@ serve(struct Server* r)
         else if( header.type == TORIRS_NET_OUT_DISCONNECT )
             r->count = r->given = 0;
         else if( r->logged_in_as )
-            r->sent_in_game += header.length;
+            for( int i = 0; i < header.length; i++ )
+                r->sent[r->sent_in_game++ % sizeof(r->sent)] = payload[i];
         else
         {
             CHECK(r->from_client_count + header.length <= (int)sizeof(r->from_client));
