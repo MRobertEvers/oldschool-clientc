@@ -1398,6 +1398,26 @@ that layout. A lane on another format refuses the flag at parse time.
   [`src/platform/platform_check.mk`](../src/platform/platform_check.mk),
   [`tools/webgl_lane_audit.py`](../tools/webgl_lane_audit.py)
 
+### WEB-GL2-001 - glGetError waits for the browser's GPU process
+
+- **Status:** Resolved in v4; v3 asks once for each buffer of a zone
+- **Applies to:** Web build with WebGL 2 (Chrome; any browser whose GPU work is done in another process)
+- **Behavior:** Almost every WebGL call only writes a command down and returns. `getError` has an
+  answer, so it returns when the GPU process has done all that was sent before: 0.2 ms as a rule,
+  5 ms when it is in the middle of a picture.
+- **Failure mode:** v3's `es3_bake_buffer_create` asks after every `bufferData` whether the GPU had
+  room. A new map has some 400 buffers, and half of the time that v4's page spent on a map was this
+  question (430 of 830 ms over five maps, 2026-12-31). A wait of 5 ms cannot be interrupted, so the
+  frame that it fell into was long.
+- **Required implementation:** v4 makes the buffers of zones without asking, and asks once for all
+  of them, before the next picture. Nothing of them was drawn by then. If one was refused, that
+  picture is left out, and the page takes the renderer down as before (`gpu_world_alloc`, `ok:0`).
+- **Diagnostics:** `TORIRS_REBUILD_TIMING=1` prints a line for each buffer that is made or deleted.
+  In a page each line costs as much as the buffer: measure the length of frames without it.
+- **Verification:** `make -C v4 test-browser_buffers`.
+- **Sources:** [`v4/platform/web/es3_context_webgl.c`](../v4/platform/web/es3_context_webgl.c),
+  [`3rd/trspk/es3/es3_zone.u.c`](../3rd/trspk/es3/es3_zone.u.c)
+
 ### WEB-GL1-001 - WebGL1 means no extensions
 
 - **Status:** Contract

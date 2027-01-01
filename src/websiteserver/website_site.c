@@ -367,6 +367,7 @@ static char const k_css[] =
     ".hero h1{margin:0;font:normal clamp(40px,8vw,58px)/1.1 Petrock,Georgia,serif;color:var(--title);"
     "text-shadow:1px 1px 1px #000}"
     ".hero p{margin:8px 0 18px;font-size:15px}"
+    ".hero p.beta{margin:12px 0 0;font-size:13px}"
     ".content a.play,a.play{display:inline-flex;align-items:center;justify-content:center;width:152px;"
     "height:126px;padding:0 18px;font:bold 19px/1.2 Arial,sans-serif;color:#fff;"
     "text-shadow:1px 1px 0 #000;background:url(/site-art/stone_plate.gif) no-repeat center}"
@@ -416,6 +417,20 @@ static char const*
 site_landing(struct WebsiteGate const* gate)
 {
     return gate->landing;
+}
+
+/* The page of the beta client, where a world has it beside its own
+ * (v4/platform/web/make_folder.py). Looked for at each visit: it is put there
+ * and taken away without a restart. */
+#define SITE_BETA_ADDRESS "/v4/"
+#define SITE_BETA_FILE "build-web/v4/index.html"
+
+static int
+site_has_beta_client(void)
+{
+    struct stat info;
+
+    return stat(SITE_BETA_FILE, &info) == 0 && S_ISREG(info.st_mode);
 }
 
 /* Staff: a web login one of whose linked player accounts is `admin = 1`.
@@ -885,7 +900,11 @@ page_home(
                  "<p>An old world, kept by a few. Pick up where you left off.</p>"
                  "<a class=\"play\" href=\"");
     buf_esc(&b, site_landing(gate));
-    buf_puts(&b, "\">Play Now</a></section>\n<div class=\"grid\">\n");
+    buf_puts(&b, "\">Play Now</a>");
+    if( site_has_beta_client() )
+        buf_puts(&b, "<p class=\"beta\"><a href=\"" SITE_BETA_ADDRESS "\">Try the beta client (v4)</a><br>"
+                     "The same world and characters, with settings of its own.</p>");
+    buf_puts(&b, "</section>\n<div class=\"grid\">\n");
 
     buf_puts(&b, "<section class=\"panel\"><h2>Your accounts</h2>");
     if( mine_count > 0 )

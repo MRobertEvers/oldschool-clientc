@@ -24,6 +24,11 @@ Es3Context_DetachWindow(struct Es3Context* context);
 /* There is a window again. */
 void
 Es3Context_AttachWindow(struct Es3Context* context);
+/* Before a picture: whether the GPU had room for the buffers that were made since the last one,
+ * where that is not asked after each of them. False: nothing is drawn, and another renderer
+ * begins. */
+bool
+Es3Context_CheckNewBuffers(struct Es3Context* context);
 /* After a picture. True from then on: everything on the GPU is gone. */
 bool
 Es3Context_IsLost(struct Es3Context* context);

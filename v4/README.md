@@ -335,12 +335,11 @@ counted (2026-12-31).
 
 | | OpenGL | Software | Browser, WebGL 2 | Browser, software |
 |---|---|---|---|---|
-| Work for a picture, the median | 2.30 -> 2.09 | 3.59 -> 3.28 | 1.66 -> 1.32 | 6.17 -> 4.78 |
-| 99 of 100 pictures take less than | 6.7 -> 4.4 | 5.1 -> 4.8 | 13.2 -> 17.9 | 8.8 -> 8.2 |
+| Work for a picture, the median | 2.30 -> 2.09 | 3.59 -> 3.28 | 1.64 -> 1.31 | 6.17 -> 4.78 |
+| 99 of 100 pictures take less than | 6.7 -> 4.4 | 5.1 -> 4.8 | 12.4 -> 7.5 | 8.8 -> 8.2 |
 | From a teleport to the whole map | 331 -> 133 | 105 -> 96 | | |
 
-With WebGL 2 v4 has more long frames than v3 in the seconds after a teleport: it hands the GPU the new map in larger
-pieces. v4 draws 50 pictures a second at most.
+The longest frame with WebGL 2, in the seconds after a teleport: 26.3 -> 15.0. v4 draws 50 pictures a second at most.
 
 ## The rules
 

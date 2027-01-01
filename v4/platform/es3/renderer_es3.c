@@ -245,6 +245,8 @@ renderer_es3_draw(
 
     if( self->lost )
         return; /* the next frame begins with another */
+    if( !Es3Context_CheckNewBuffers(self->context) )
+        return;
     RendererGpu_FreeUnusedZones();
     TRSPK_Renderer_ES3_SetViewport(self->es3, picture->width, picture->height);
     TRSPK_Renderer_ES3_SetClientScaling(self->es3, &picture->scaling); /* a phone's has none */

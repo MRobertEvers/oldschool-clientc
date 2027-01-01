@@ -76,6 +76,14 @@ Es3Context_AttachWindow(struct Es3Context* c)
                eglGetError() == EGL_CONTEXT_LOST;
 }
 
+/* v3 has asked after each of them: here that waits for nobody. */
+bool
+Es3Context_CheckNewBuffers(struct Es3Context* c)
+{
+    assert(c);
+    return true;
+}
+
 bool
 Es3Context_IsLost(struct Es3Context* c)
 {
