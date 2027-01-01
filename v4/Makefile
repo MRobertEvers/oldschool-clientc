@@ -10,30 +10,55 @@
 #   make -C v4 commands               compile_commands.json, for the editor's "go to definition"
 #   make -C v4 B=mine clean
 #
-# Asserts are on. RELEASE=1 turns them off. TELEMETRY=0 compiles telemetry out, v3's and v4's, and with
+# On a Mac or on Linux (gcc or clang; SDL2, OpenGL and zlib with their headers: libsdl2-dev, libgl-dev,
+# zlib1g-dev). Asserts are on. RELEASE=1 turns them off, and on Linux links with LTO, as v3 does. TELEMETRY=0 compiles telemetry out, v3's and v4's, and with
 # it all that only measures (docs/TELEMETRY.md): give it a B of its own.
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/..)
 B ?= dev
 OBJ := $(ROOT)/v4/build/$(B)
 CC := cc
 TELEMETRY ?= 1
-OPT := $(if $(RELEASE),-O3 -DNDEBUG,-O2 -g)$(if $(filter 0,$(TELEMETRY)), -DTORIRS_TELEMETRY=0)
+IS_LINUX := $(filter Linux,$(shell uname -s))
+# With gcc, a client that is built for what it does most: PROFILE=make builds one that counts as it runs, into
+# PROFILE_DIR, and PROFILE=use builds with those counts. gcc finds them by the object's path, so both have the
+# same B, with a `clean` between them (README.md, "Build and run").
+PROFILE_DIR ?= $(OBJ).profile
+PROFILE_make := -fprofile-generate=$(PROFILE_DIR) -fprofile-update=atomic
+PROFILE_use := -fprofile-use=$(PROFILE_DIR) -Wno-missing-profile -Wno-coverage-mismatch
+RELEASE_OPT := -O3 -DNDEBUG$(if $(IS_LINUX), -fomit-frame-pointer -flto=auto) $(PROFILE_$(PROFILE))
+OPT := $(if $(RELEASE),$(RELEASE_OPT),-O2 -g)$(if $(filter 0,$(TELEMETRY)), -DTORIRS_TELEMETRY=0)
 V3_CC := $(CC)
 V3_OPT := $(OPT) -MMD -MP -w
 V3_OBJS :=
 
 .DEFAULT_GOAL := all
+# Which of v3's files, and with which flags: in the repository for a Mac, made anew elsewhere.
+ifneq ($(IS_LINUX),)
+-include $(OBJ)/v3_lib.mk
+$(OBJ)/v3_lib.mk: $(ROOT)/src/makefile $(ROOT)/src/platform/platform.mk $(ROOT)/v4/tools/gen_v3_lib.py
+	@mkdir -p $(OBJ)
+	cd $(ROOT) && python3 v4/tools/gen_v3_lib.py linux $@
+else
 include $(ROOT)/v4/v3_lib.mk
+endif
 
+ifneq ($(IS_LINUX),)
+SYSTEM_INC := $(shell sdl2-config --cflags)
+SYSTEM_FLAGS := -D_GNU_SOURCE -DTORIRS_CHROME_SURFACE_SDL=1
+SYSTEM_LIBS := $(shell sdl2-config --libs) -lGL
+else
+SYSTEM_INC := -I/opt/homebrew/include -I/opt/homebrew/include/SDL2
+SYSTEM_FLAGS := -DTORIRS_CHROME_NATIVE_AVAILABLE=1 -D_THREAD_SAFE
+SYSTEM_LIBS := -L/opt/homebrew/lib -lSDL2 -framework OpenGL -framework Cocoa -framework WebKit \
+  -framework UniformTypeIdentifiers -framework Carbon
+endif
 INC := -I$(ROOT)/v4 -I$(ROOT)/src -I$(ROOT)/src/cs2vm2 -I$(ROOT) \
   -I$(ROOT)/3rd/rscache/include -I$(ROOT)/3rd/rscache/src -I$(ROOT)/3rd/toridraw -I$(ROOT)/3rd/trspk \
   -I$(ROOT)/3rd/bmp -I$(ROOT)/3rd/hmap -I$(ROOT)/3rd/miniz -I$(ROOT)/3rd/xteas -I$(ROOT)/3rd/sqlite -I$(ROOT)/3rd/stb \
-  -I$(ROOT)/3rd/rsprot/src -I$(ROOT)/3rd/rsprot/include -I$(ROOT)/3rd/rsprot \
-  -I/opt/homebrew/include -I/opt/homebrew/include/SDL2
+  -I$(ROOT)/3rd/rsprot/src -I$(ROOT)/3rd/rsprot/include -I$(ROOT)/3rd/rsprot $(SYSTEM_INC)
 CFLAGS := -std=c11 $(OPT) -Wall -Wextra -Wno-unused-parameter -Werror=incompatible-pointer-types \
-  -Werror=implicit-function-declaration -MMD -MP -DTORIRS_HAVE_GL3=1 -DTORIRS_CHROME_NATIVE_AVAILABLE=1 -DTORIRS_LOC_PROVENANCE=0 -D_THREAD_SAFE $(INC)
-LIBS := -L/opt/homebrew/lib -lSDL2 -framework OpenGL -framework Cocoa -framework WebKit \
-  -framework UniformTypeIdentifiers -framework Carbon -lpthread -lm -lz
+  -Werror=implicit-function-declaration -MMD -MP -DTORIRS_HAVE_GL3=1 $(SYSTEM_FLAGS) -DTORIRS_LOC_PROVENANCE=0 $(INC)
+LIBS := $(SYSTEM_LIBS) -lpthread -lm -lz
 
 # MODS="scheduler" compiles only those directories: another's half-written file is not yours to wait for.
 MODS ?= $(filter-out test build tools,$(patsubst $(ROOT)/v4/%/,%,$(wildcard $(ROOT)/v4/*/)))

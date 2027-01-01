@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Gives out the page of v4/platform/web, on 127.0.0.1 alone.
 
-  python3 v4/platform/web/serve.py [--port 8470] [--debug] [--recording FILE] [--world PORT]
+  python3 v4/platform/web/serve.py [--port 8470] [--debug | --page FOLDER] [--recording FILE] [--world PORT]
 
-  /             the page (v4/build/web/page)
+  /             the page (v4/build/web/page, or another build's)
   /boot         ?manifest=...: which files the client opens by name before it runs, as JSON
   /files/...    those, and what the client asks for as it runs: manifests, revconfigs, scripts
   /recording    the file of --recording. It holds a player's name: nobody else is given it, and no
@@ -91,10 +91,11 @@ def main():
     ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ask.add_argument("--port", type=int, default=8470)
     ask.add_argument("--debug", action="store_true", help="the page of DEBUG=1")
+    ask.add_argument("--page", metavar="FOLDER", help="the page of another build, as v4/build/web_plain/page")
     ask.add_argument("--recording")
     ask.add_argument("--world", type=int, metavar="PORT")
     said = ask.parse_args()
-    Handler.page = os.path.join(ROOT, "v4", "build", "web_debug" if said.debug else "web", "page")
+    Handler.page = os.path.abspath(said.page or os.path.join(ROOT, "v4", "build", "web_debug" if said.debug else "web", "page"))
     Handler.recording = said.recording and os.path.abspath(said.recording)
     Handler.world = said.world
     http.server.ThreadingHTTPServer(("127.0.0.1", said.port), Handler).serve_forever()

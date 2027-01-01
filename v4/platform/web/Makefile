@@ -1,6 +1,7 @@
 # v4 in a browser: v4/build/web/page/, a folder that a web server gives out as it is.
 #
 #   make -C v4/platform/web -j3                 the page
+#   make -C v4/platform/web -j3 PROFILE=none    without what a run counted, in v4/build/web_plain/
 #   make -C v4/platform/web -j3 DEBUG=1         with asserts and names, in v4/build/web_debug/
 #   python3 v4/platform/web/serve.py --help     and somebody to give it out, on 127.0.0.1 alone
 #
@@ -8,11 +9,21 @@
 # writes nothing outside v4/build. No ASYNCIFY and no threads: nothing in C is ever put to sleep.
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST)))/../../..)
 HERE := $(ROOT)/v4/platform/web
-OBJ := $(ROOT)/v4/build/$(if $(DEBUG),web_debug,web)
+OBJ := $(ROOT)/v4/build/$(if $(DEBUG),web_debug,$(if $(filter make,$(PROFILE)),web_counting,$(if $(filter none,$(PROFILE)),web_plain,web)))
 PAGE := $(OBJ)/page
 V3_CC := emcc
 TELEMETRY ?= 1
-OPT := $(if $(DEBUG),-O1 -gline-tables-only,-O3 -DNDEBUG -flto)$(if $(filter 0,$(TELEMETRY)), -DTORIRS_TELEMETRY=0)
+# What a run counted: how often each function and branch ran, for a faster page (profile/README.md). The
+# release build uses profile/web.profdata if it is there. PROFILE=none builds without it; PROFILE=make
+# builds the page that counts, in v4/build/web_counting, and needs PROFILE_RUNTIME=<object>.
+PROFILE ?= $(if $(DEBUG),none,use)
+PROFILE_FILE ?= $(wildcard $(HERE)/profile/web.profdata)
+PROFILE_NAMES := -mllvm -static-func-full-module-prefix=false
+PROFILE_use := $(if $(PROFILE_FILE),-fprofile-use=$(PROFILE_FILE) $(PROFILE_NAMES) -Wno-profile-instr-out-of-date \
+  -Wno-profile-instr-unprofiled -Wno-profile-instr-missing -Wno-backend-plugin)
+PROFILE_make := -fprofile-generate $(PROFILE_NAMES)
+RELEASE_LTO := $(if $(filter make,$(PROFILE)),,-flto)
+OPT := $(if $(DEBUG),-O1 -gline-tables-only,-O3 -DNDEBUG $(RELEASE_LTO) $(PROFILE_$(PROFILE)))$(if $(filter 0,$(TELEMETRY)), -DTORIRS_TELEMETRY=0)
 V3_OPT := $(OPT) -MMD -MP -w
 V3_OBJS :=
 comma := ,
@@ -52,8 +63,11 @@ JS_LIBS := $(wildcard $(HERE)/lib_*.js) $(ROOT)/src/platform/platform_worker_web
 # became one of 149,000 bytes, and Safari optimizes none of more than 100,000. So only up to here
 # (binaryen's measure, about two bytes each).
 FOLDED_MOST := 4000
-LINK_OPT := $(if $(DEBUG),-O1 -gline-tables-only -sASSERTIONS=1 --profiling-funcs,-O3 -g0 -flto \
-  -Wl$(comma)-u$(comma)ntohs -Wl$(comma)-u$(comma)htonl \
+PROFILE_LINK := $(if $(filter make,$(PROFILE)),$(PROFILE_RUNTIME) -Wl$(comma)--unresolved-symbols=ignore-all)
+# NAMES=1 keeps the functions' names, for a sampling profiler. The code is the same.
+NAMES_KEPT := $(if $(NAMES),--profiling-funcs,-g0)
+LINK_OPT := $(if $(DEBUG),-O1 -gline-tables-only -sASSERTIONS=1 --profiling-funcs,-O3 $(NAMES_KEPT) $(RELEASE_LTO) $(PROFILE_$(PROFILE)) \
+  -Wl$(comma)-u$(comma)ntohs -Wl$(comma)-u$(comma)htonl $(PROFILE_LINK) \
   -sBINARYEN_EXTRA_PASSES=--one-caller-inline-max-function-size=$(FOLDED_MOST))
 # The heap never shrinks, and to grow it a browser may need both the old and the new one for a
 # moment. The page makes it, as large as this renderer is known to need (client.js); the module says
@@ -115,11 +129,13 @@ test: $(RULE_FILES)
 page: $(PAGE)/torirs4.js $(PAGE)/torirs_worker_module.js $(RULE_FILES) $(PAGE_FILES)
 	@cp $(PAGE_FILES) $(PAGE)/
 	@ls -l $(PAGE)/torirs4.wasm
+	@echo '$(if $(DEBUG),,$(if $(filter use,$(PROFILE)),$(if $(PROFILE_FILE),with the profile $(PROFILE_FILE),without a profile: there is no $(HERE)/profile/web.profdata),profile: $(PROFILE)))'
 $(OBJ)/v4/%.o: $(ROOT)/v4/%.c
 	@mkdir -p $(dir $@)
 	$(V3_CC) $(CFLAGS) -c $< -o $@
 $(JAG_OBJ): $(ROOT)/src/platform/platform_x_io_jag.c
 	$(V3_CC) $(CFLAGS) -w -c $< -o $@
+$(OBJS) $(WORKER_OBJS) $(V3_OBJS): $(if $(filter use,$(PROFILE)),$(PROFILE_FILE))
 $(V3_OBJS): | $(OBJ)/v3
 $(OBJ)/v3:
 	@mkdir -p $@

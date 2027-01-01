@@ -123,7 +123,8 @@ picture, the kinds of background work. They are listed there too. What a module 
 
 ## Build and run
 
-On a Mac, with SDL2 from Homebrew (`brew install sdl2`). `B` names an object directory; take one of your own.
+On a Mac, with SDL2 from Homebrew (`brew install sdl2`), or on Linux with gcc (`libsdl2-dev libgl-dev zlib1g-dev`). On
+Linux there is no plugins' window beside the game: v3 has none there. `B` names an object directory; take one of your own.
 
     make -C v4 -j8 B=mine              v4/build/mine/torirs4
     v4/build/mine/torirs4 --manifest manifests/manifest_osrs243.ini
@@ -133,6 +134,12 @@ The manifest says which cache, which revision and which server. `--renderer gl3|
 `--mobile WxH@D` runs the client as on a phone, and `--replay FILE` plays a recording in place of a server. Asserts are
 on; `RELEASE=1` turns them off. `TELEMETRY=0` compiles out all that only measures; give either a `B` of its own.
 
+On Linux a release can be built for what it does most, from recordings that are played in it:
+
+    make -C v4 -j8 B=fast RELEASE=1 PROFILE=make      a client that counts, into v4/build/fast.profile
+    v4/build/fast/torirs4 --manifest ... --replay FILE --turn-camera --seconds 60      several, with each renderer
+    make -C v4 B=fast clean && make -C v4 -j8 B=fast RELEASE=1 PROFILE=use
+
     make -C v4 commands                compile_commands.json, for an editor
     make -C v4 B=mine clean
 
@@ -140,6 +147,7 @@ on; `RELEASE=1` turns them off. `TELEMETRY=0` compiles out all that only measure
 
     make -C v4/platform/web -j3                 the page, in v4/build/web/page
     make -C v4/platform/web -j3 DEBUG=1         with asserts and names, in v4/build/web_debug
+    make -C v4/platform/web -j3 PROFILE=none    without what runs have counted (platform/web/profile/README.md)
     make -C v4/platform/web test                the tests of its JavaScript (Node)
     python3 v4/platform/web/serve.py --port 8470     serves the page, on 127.0.0.1 alone
 

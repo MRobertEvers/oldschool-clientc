@@ -2,7 +2,8 @@
  * `TORIRS_WINDOW_HIDDEN=1 SDL_AUDIODRIVER=dummy make -C v4 test-held`. While its recording stays in
  * one place, other windows are wanted of the game: a step of eight tiles and back, and far away and
  * back. What comes back as it was is not made or sent again. One of which a loc has gone is. What
- * is held stays in v3's budget, and the farthest go first. If the GPU is lost all is sent again.
+ * is held stays in v3's budget, and the farthest go first. If the GPU is lost all is sent again;
+ * and of a loc that goes while its zone is under way nothing is read that has been freed.
  *
  * All of it is done twice, frame by frame the same: the second renderer holds nothing. Each picture
  * of the one is that of the other. */
@@ -68,6 +69,10 @@ static struct Zone g_let_go[8192];
 static int g_let_go_count;
 static bool g_has_room;
 static int g_must_have;
+static struct Run* g_opens_doors; /* locs of this one go while their zones are sent */
+static int g_locs_taken;
+static int g_models_checked;     /* of records that a part is made from */
+static int g_hidden_records;     /* whose loc had gone */
 static struct Zone g_changed[9]; /* a loc of it has gone: when it comes again it is not held */
 static int g_changed_came;
 
@@ -107,18 +112,85 @@ take_let_go(struct Zone const* zone)
     return false;
 }
 
+/* v3 makes a part from the models that its records name: each is the one that its loc has still, or
+ * the record is hidden. */
+static void
+check_part_models(struct SceneUploadRequest const* part)
+{
+    struct TRSPK_ZoneTable const* const table = trspk_bake_host_active()->zones;
+
+    for( uint32_t z = 0; z < table->high; z++ )
+    {
+        struct TRSPK_Zone const* const zone = &table->zones[z];
+
+        if( zone->state != TRSPK_ZONE_WAITING || zone->zone_x != part->upload->corner.x >> 10 ||
+            zone->zone_z != part->upload->corner.z >> 10 )
+            continue;
+        for( uint32_t i = 0; i < zone->record_count; i++ )
+        {
+            struct TRSPK_ZoneRecord const* const r = trspk_zone_record(table, zone->records[i]);
+            struct ToriDraw_ModelHandle model;
+            struct ToriDraw_Position place;
+
+            g_hidden_records += r->hidden;
+            if( r->hidden )
+                continue;
+            g_models_checked++;
+            CHECK_QUIET(
+                Scene_FindInstance(g_opens_doors->core->scene, r->element_id, &model, &place));
+            CHECK_QUIET(ToriDraw_ModelRead(model) == ToriDraw_ModelRead(r->model));
+        }
+    }
+}
+
+/* A loc of each zone that the renderer is being sent just now goes from the map. */
+static int
+take_locs_under_way(struct Run* r)
+{
+    struct PainterMap* const drawn = r->core->painter_maps[WORLDVIEW_ROOT];
+    struct TRSPK_ZoneTable const* const table = trspk_bake_host_active()->zones;
+    int count = 0;
+
+    for( uint32_t z = 0; z < table->high; z++ )
+    {
+        int const x = table->zones[z].zone_x - drawn->base_x;
+        int const row = table->zones[z].zone_z - drawn->base_z;
+        struct PainterMapZone* zone;
+        int k = 0;
+
+        if( table->zones[z].state != TRSPK_ZONE_WAITING || x < 0 || x >= drawn->side || row < 0 ||
+            row >= drawn->side )
+            continue;
+        zone = &drawn->zones[row * drawn->side + x];
+        while( k < zone->loc_count && !zone->locs[k].instance )
+            k++;
+        if( k == zone->loc_count )
+            continue;
+        Scene_RemoveInstance(r->core->scene, zone->locs[k].instance);
+        zone->locs[k].instance = 0;
+        count++;
+    }
+    return count;
+}
+
 static bool
 fragile_upload(
     void* self,
     struct SceneUploadRequest const* part)
 {
     struct SceneUpload const* const what = part->upload;
-    bool const done = Renderer_GL3.upload(self, part);
+    bool done;
     struct Zone zone = { 0 };
     bool must;
 
+    if( g_opens_doors && what->id && part->step == UPLOAD_SEND_CHUNK )
+        check_part_models(part);
+    done = Renderer_GL3.upload(self, part);
     if( !done || part->step != UPLOAD_PREPARE_CHUNKS )
         return done;
+    /* The renderer knows its records, and has made nothing of them yet. */
+    if( g_opens_doors )
+        g_locs_taken += take_locs_under_way(g_opens_doors);
     zone.x = what->corner.x >> 10;
     zone.z = what->corner.z >> 10;
     zone.content = what->content_hash;
@@ -459,6 +531,30 @@ loses_all_with_the_gpu(
     CHECK(work.held == 0 && work.sent > 0, "all is sent again");
 }
 
+/* All is sent again, and the game has it all: doors open meanwhile. */
+static void
+locs_go_while_all_is_sent(
+    struct Run* r,
+    struct Place home)
+{
+    (void)go_to(r, home, "home");
+    g_opens_doors = r;
+    g_lost = true;
+    settle(r);
+    g_opens_doors = NULL;
+    settle(r);
+    compare_picture(r);
+    CHECK(g_locs_taken > 0, "%d locs went while their zones were sent", g_locs_taken);
+    g_locs_taken = 0;
+    CHECK(
+        g_hidden_records > 0 && g_models_checked > 0,
+        "%d times their records were hidden by then, and the models of %d others were there",
+        g_hidden_records,
+        g_models_checked);
+    g_hidden_records = g_models_checked = 0;
+    CHECK(Scene_GetCounts(r->core->scene).deferred_frees == 0, "and the models are freed");
+}
+
 static void
 run_all(bool holds)
 {
@@ -481,6 +577,7 @@ run_all(bool holds)
     walks_out_and_back(&r, home);
     goes_far_and_comes_back(&r, home, far);
     loses_all_with_the_gpu(&r, home, far);
+    locs_go_while_all_is_sent(&r, home);
     CHECK(GameCore_ServerTickCount(r.core) < 260, "the recording is still there");
     close_client(&r);
 }

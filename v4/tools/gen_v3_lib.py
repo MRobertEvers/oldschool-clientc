@@ -10,6 +10,7 @@ module that still needs one of those is a link error in v4.
   python3 v4/tools/gen_v3_lib.py                  (from the repository; run after v3 moves a source)
   python3 v4/tools/gen_v3_lib.py ABI OUT.mk       the same for Android (v4/platform/android/Makefile runs it)
   python3 v4/tools/gen_v3_lib.py web OUT.mk       and for a browser (v4/platform/web/Makefile)
+  python3 v4/tools/gen_v3_lib.py linux OUT.mk     and for Linux, on Linux (v4/Makefile)
   python3 v4/tools/gen_v3_lib.py win32 OUT.mk     and for Windows, win32 or win64 (v4/platform/win32/Makefile)
 """
 import os, re, subprocess, sys
@@ -26,7 +27,7 @@ WINDOWS_CC = {"win32": "i686-w64-mingw32-gcc", "win64": "x86_64-w64-mingw32-gcc"
 
 
 def main(abi=None, out=OUT):
-    platform = ["PLATFORM=web", "WEB_LTO=0", "PGO=0"] if abi == "web" else \
+    platform = ["PLATFORM=web", "WEB_LTO=0", "PGO=0"] if abi == "web" else ["PLATFORM=linux"] if abi == "linux" else \
         ["PLATFORM=" + abi, "CC=" + WINDOWS_CC[abi], "OS=Windows_NT"] if abi in WINDOWS_CC else \
         ["PLATFORM=android", "ANDROID_ABI=" + abi] if abi else []
     dry = subprocess.run(["make", "-C", "src", "-n", "OPT=1", *platform, "PLATFORM_OBJ_BASE=build_v4dry",

@@ -75,4 +75,41 @@ PluginWindow_CloseSurfaces(struct PluginWindow* w)
 {
     assert(!w); /* there is none to open */
 }
+
+/* What the window's own code asks v3's surfaces. On Linux v3 has none, so there is no window, and
+ * nobody calls these. */
+int
+ToriRSChromeExec_NativeWantsBlocked(void)
+{
+    assert(!"no surfaces");
+    return 0;
+}
+
+int
+ToriRSChromeExec_NativeWindowSize(
+    int* out_w,
+    int* out_h)
+{
+    (void)out_w;
+    (void)out_h;
+    assert(!"no surfaces");
+    return 0;
+}
+
+int
+ToriRSChromeExec_NativeScaleQ(void)
+{
+    assert(!"no surfaces");
+    return TORIRS_CHROME_SCALEQ_ONE;
+}
+
+void
+ToriRSChromeExec_NativeSetBlocked(
+    struct ToriRSChromeHandleBox const* blocked,
+    int count)
+{
+    (void)blocked;
+    (void)count;
+    assert(!"no surfaces");
+}
 #endif
