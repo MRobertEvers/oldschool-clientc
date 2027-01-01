@@ -336,9 +336,9 @@ ToriRSServer_WireReadRunClientscript(
     assert(out_script_id);
     assert(types_cap > 0);
 
-    terminator = (wire->payload == ToriRSServer_Wire239()->payload)
-                     ? 0
-                     : '\n';
+    /* One layout from 239 on (wosrs_run_clientscript), whatever the payload
+     * table: comparing tables read a newline at 241, 242 and 243. */
+    terminator = wire->revision >= 239 ? 0 : '\n';
     rsprot_buf_wrap_read(&buf, (uint8_t*)data, (size_t)(len < 0 ? 0 : len));
     for( ;; )
     {

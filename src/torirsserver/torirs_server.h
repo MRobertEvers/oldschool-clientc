@@ -4546,6 +4546,11 @@ struct ToriRSServerPlayer
      *  `if_openmain` stayed on screen forever. */
     int mainmodal_group;
     int sidemodal_group;
+    /** Has the client been told the shape of the main modal that is about to
+     *  mount (TORIRSSERVER_CLIENTSCRIPT_MAINMODAL_BACKGROUND)? The client keeps
+     *  the last shape it was told, so a screen that names none would take the
+     *  one before it: see ToriRSServer_SendIfOpensub. */
+    int mainmodal_shape_told;
     /** What is mounted as a modal in toplevel_display's `displaymodal` (0 =
      *  nothing): the welcome screen, and the fullscreen world map's
      *  floater_blankmodal. Only `busy` reads it: Jagex holds busy = 1 for both
@@ -10444,6 +10449,14 @@ ToriRSServer_SendIfClearinv(
  * any IF_CLOSESUB belonging to an interrupted dialogue. */
 void
 ToriRSServer_SendTriggerOndialogabort(struct ToriRSServerPlayer* player);
+/** Tell the client the shape of the main modal about to mount, without a
+ *  backdrop: TORIRSSERVER_MAINMODAL_SHAPE_*. Nothing is sent to a client older
+ *  than revision 239. */
+void
+ToriRSServer_SendMainmodalShape(
+    struct ToriRSServerPlayer* player,
+    int shape);
+
 /** RUNCLIENTSCRIPT: run a CS2 clientscript on the client with int arguments.
  *  The world map's `worldmap_transmitdata` is the one the mock needs — it is
  *  how the server tells the map where the player is standing. */
@@ -10783,6 +10796,18 @@ ToriRSServer_NoteModalMount(
 /** Cache clientscript `messagebox_bind_actions` (content's
  *  ^clientscript_messagebox_bind_actions, interface_chat/osrs243/chat.constant). */
 #define TORIRSSERVER_CLIENTSCRIPT_MESSAGEBOX_BIND_ACTIONS 1508
+
+/**
+ * toplevel_mainmodal_background(colour, trans) and its older twin
+ * toplevel_mainmodal_open: what the main modal looks like, sent before it
+ * mounts. A `trans` of -1 or more is a 512x334 slot (with that backdrop if
+ * both are 0 or more); -2 is 512 wide and as tall as the game view; -3 is the
+ * whole game view (clientscript toplevel_resize_909).
+ */
+#define TORIRSSERVER_CLIENTSCRIPT_MAINMODAL_BACKGROUND 917
+#define TORIRSSERVER_CLIENTSCRIPT_MAINMODAL_OPEN 2524
+#define TORIRSSERVER_MAINMODAL_SHAPE_SMALL (-1)
+#define TORIRSSERVER_MAINMODAL_SHAPE_TALL (-2)
 
 /** A messagebox leaving the chat modal: clientscript 1508
  *  (`messagebox_bind_actions`) with "0" when `messagebox` is what the chat

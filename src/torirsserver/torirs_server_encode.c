@@ -2722,6 +2722,17 @@ ToriRSServer_SendIfOpensub(
     parent = (uid >> 16) & 0xffff;
     child = uid & 0xffff;
 
+    /* Every main modal mounts with a shape: 16,431 of the 16,467 openings in
+     * the recordings send one just before. A screen whose script names none is
+     * the small one, and must say so, or it would be as tall as a bank that was
+     * open before it. */
+    if( type == 0 && uid == ToriRSServer_PlayerMainmodal(player) )
+    {
+        if( !player->mainmodal_shape_told )
+            ToriRSServer_SendMainmodalShape(player, TORIRSSERVER_MAINMODAL_SHAPE_SMALL);
+        player->mainmodal_shape_told = 0;
+    }
+
     if( !ToriRSServer_IfStateOpenSub(&player->interfaces, uid, group, type) )
     {
         fprintf(stderr,
@@ -2758,6 +2769,31 @@ ToriRSServer_SendIfOpensub(
      * (`ToriRSServer_ScriptsEngineMounted`) when the engine mounted it on its
      * own. It was an `[if_open]` trigger run inside whichever script's command
      * reached here, where the script debugger could not stop in it. */
+}
+
+void
+ToriRSServer_SendMainmodalShape(
+    struct ToriRSServerPlayer* player,
+    int shape)
+{
+    int const args[2] = { -1, shape };
+
+    assert(player);
+    if( !wire_is_v5(player) )
+        return;
+    ToriRSServer_SendRunClientscript(
+        player, TORIRSSERVER_CLIENTSCRIPT_MAINMODAL_BACKGROUND, args, 2);
+}
+
+/* A clientscript that names the main modal's shape, whoever sends it. */
+static void
+note_mainmodal_shape(
+    struct ToriRSServerPlayer* player,
+    int script_id)
+{
+    if( script_id == TORIRSSERVER_CLIENTSCRIPT_MAINMODAL_BACKGROUND ||
+        script_id == TORIRSSERVER_CLIENTSCRIPT_MAINMODAL_OPEN )
+        player->mainmodal_shape_told = 1;
 }
 
 /*
@@ -2803,6 +2839,7 @@ ToriRSServer_SendRunClientscriptMixed(
         }
     }
     flush(player, &buf, OP_RUNCLIENTSCRIPT, 2);
+    note_mainmodal_shape(player, script_id);
 }
 
 void
@@ -2839,6 +2876,7 @@ ToriRSServer_SendRunClientscriptTyped(
         return 0;
     }
     flush(player, &buf, OP_RUNCLIENTSCRIPT, 2);
+    note_mainmodal_shape(player, script_id);
     return 1;
 }
 

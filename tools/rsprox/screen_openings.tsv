@@ -1,0 +1,2028 @@
+# Written by tools/rsprox/rsprox_openings.py gather, from 1550 transcripts. Not edited by hand.
+# interface	openings	sessions	kind	key	seen in	most common value
+adventurepath	1	1	shape	-1, -1	1	
+ahoy_islandmap	3	1	shape	0, 0	3	
+ahoy_runedraw	6	1	shape	-1, -1	6	
+ahoy_runedraw	6	1	if_sethide	ahoy_runedraw:runedraw_layer_draw	6	hide=false
+ahoy_runedraw	6	1	if_sethide	ahoy_runedraw:runedraw_layer_hold	6	hide=false
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_1	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_10	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_11	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_12	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_13	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_14	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_15	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_16	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_17	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_18	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_19	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_2	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_20	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_3	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_4	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_5	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_6	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_7	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_8	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_setobject	ahoy_runedraw:runedraw_slot_9	6	id=65535, zoomorcount=0
+ahoy_runedraw	6	1	if_settext	ahoy_runedraw:runedraw_score_l	6	text=""
+ahoy_runedraw	6	1	if_settext	ahoy_runedraw:runedraw_score_r	6	text=""
+ahoy_runedraw	6	1	if_settext	ahoy_runedraw:runedraw_totalscore_l	6	text=""
+ahoy_runedraw	6	1	if_settext	ahoy_runedraw:runedraw_totalscore_r	6	text=""
+aide_compass	2	1	shape	-1, -1	2	
+aide_compass	2	1	clientscript	143:cam_forceangle	2	280, 0
+aide_compass	2	1	if_settext	aide_compass:aide_east_text_2	2	text="East to Al Kharid mine and follow the path north to Varrock east gate."
+aide_compass	2	1	if_settext	aide_compass:aide_north_text_2	2	text="North to Varrock mine and Varrock east gate."
+aide_compass	2	1	if_settext	aide_compass:aide_south_text_2	2	text="South through farms to Al Kharid and Lumbridge."
+aide_compass	2	1	if_settext	aide_compass:aide_west_text_2	2	text="West to Champions' Guild and Varrock south gate."
+aide_map	1	1	shape	-1, -1	1	
+aluft_cooking	6	1	shape	-1, -1	6	
+aluft_cooking	6	1	if_setevents	aluft_cooking:cuisine_clickzone	6	0..7 OP1
+anma_reward	4	1	shape	-1, -1	4	
+anma_reward	4	1	clientscript	915:toplevel_sidebutton_switch	4	3
+anma_reward	4	1	if_settext	anma_reward:30_contents	4	text="999 coins"
+anma_reward	4	1	if_settext	anma_reward:50_contents	4	text="999 coins OR an <str>Attractor</str>,<br>AND 75 steel arrows"
+anma_reward	4	1	if_settext	anma_reward:assembler_contents	4	text="4999 coins OR an <str>Accumulator</str>,<br>AND <str>75 mithril arrows</str>,<br>AND the head of Vorkath"
+anma_rgb	4	1	shape	7562576, 50	4	
+apothecary_potions	6	2	shape	-1, -1	6	
+apothecary_potions	6	2	clientscript	915:toplevel_sidebutton_switch	6	3
+apothecary_potions	6	2	if_setobject	apothecary_potions:antipoison_pic	6	id=4doseantipoison (2446), zoomorcount=380
+apothecary_potions	6	2	if_setobject	apothecary_potions:energy_pic	6	id=4dose1energy (3008), zoomorcount=380
+apothecary_potions	6	2	if_setobject	apothecary_potions:strength_pic	6	id=strength4 (113), zoomorcount=380
+apothecary_potions	6	2	if_settext	apothecary_potions:antipoison_contents	6	text="<str>Cadava berry</str><br><str>Limpwurt root</str><br>5 coins"
+apothecary_potions	6	2	if_settext	apothecary_potions:antipoison_title	6	text="Antipoison potion"
+apothecary_potions	6	2	if_settext	apothecary_potions:energy_contents	6	text="<str>Chocolate dust</str><br><str>2 limpwurt roots</str>"
+apothecary_potions	6	2	if_settext	apothecary_potions:energy_title	6	text="Energy potion"
+apothecary_potions	6	2	if_settext	apothecary_potions:strength_contents	6	text="<str>Red spiders' eggs</str><br><str>Limpwurt root</str><br>5 coins"
+apothecary_potions	6	2	if_settext	apothecary_potions:strength_title	6	text="Strength potion"
+araxxor_scoreboard	28	1	shape	-1, -1	28	
+araxxor_scoreboard	28	1	if_settext	araxxor_scoreboard:gbt_content	28	text="0:39.60"
+araxxor_scoreboard	28	1	if_settext	araxxor_scoreboard:gd_content	28	text="3,344,500"
+araxxor_scoreboard	28	1	if_settext	araxxor_scoreboard:gkc_content	28	text="151,916,804"
+araxxor_scoreboard	28	1	if_settext	araxxor_scoreboard:pbt_content	28	text="2:12.60"
+araxxor_scoreboard	28	1	if_settext	araxxor_scoreboard:pd_content	28	text="0"
+araxxor_scoreboard	28	1	if_settext	araxxor_scoreboard:pkc_content	28	text="3"
+araxxor_scoreboard	28	1	if_settext	araxxor_scoreboard:title_text	28	text="Araxxor Statistics"
+ballot	3	3	shape	none	3	
+ballot	3	3	clientscript	8324:script8324	3	
+ballot	3	3	if_setevents	ballot:exit_overview	3	-1..-1 IF_SCRIPT_TRIGGER
+ballot	3	3	if_setevents	ballot:exit_voting	3	-1..-1 OP1
+ballot	3	3	if_setevents	ballot:frame	3	-1..-1 IF_SCRIPT_TRIGGER
+ballot	3	3	if_setevents	ballot:list	3	-1..-1 IF_SCRIPT_TRIGGER
+ballot	3	3	if_setevents	ballot:list_filters	3	-1..-1 IF_SCRIPT_TRIGGER
+ballot	3	3	if_setevents	ballot:list_years_content	3	-1..-1 IF_SCRIPT_TRIGGER
+ballot	3	3	if_setevents	ballot:matrix	3	-1..-1 IF_SCRIPT_TRIGGER
+ballot	3	3	if_setevents	ballot:multiple_choice	3	-1..-1 IF_SCRIPT_TRIGGER
+ballot	3	3	if_setevents	ballot:ranked	3	-1..-1 IF_SCRIPT_TRIGGER
+ballot	3	3	if_setevents	ballot:single_choice	3	-1..-1 IF_SCRIPT_TRIGGER
+ballot	3	3	if_setevents	ballot:text	3	-1..-1 IF_SCRIPT_TRIGGER
+bank_depositbox	187	26	shape	-1, -1	187	
+bank_depositbox	187	26	if_setevents	bank_depositbox:inventory	187	0..27 OP1, OP2, OP3, OP4, OP5, OP6, OP9, OP10, DEPTH1, DRAGTARGET
+bankmain	4955	656	shape	-1, -2	4953	
+bankmain	4955	656	shape	none	2	
+bankmain	4955	656	clientscript	1495:script1495	4944	"Members' capacity: 900<br>A banker can sell you up to 450 more.<br>Set a PIN for 20 more.<br>+40 as a Jagex Account.", bankmain:capacity_layer (12:7), bankmain
+bankmain	4955	656	clientscript	7065:stat_group_tooltip	4951	bankmain:tooltip (12:111), bankmain:typemultiplier (12:99), "Increases your effective accuracy and damage against undead creatures. For multi-target Ranged and 
+bankmain	4955	656	if_setevents	bankmain:dropdown_content	4949	0..8 OP1
+bankmain	4955	656	if_setevents	bankmain:incinerator_confirm	4953	1..1410 OP1
+bankmain	4955	656	if_setevents	bankmain:items	4953	0..1409 OP1, OP2, OP3, OP4, OP5, OP6, OP7, OP8, OP9, OP10, OP11, DEPTH2, DRAGTARGET, TARGET
+bankmain	4955	656	if_setevents	bankmain:potionstore_items	4927	0..578 OP1, OP2, OP3, OP4, OP5, OP6, OP7, OP8, OP9
+bankmain	4955	656	if_setevents	bankmain:tabs	4953	10..10 OP1, OP7, DRAGTARGET
+bankmain	4955	656	if_settext	bankmain:attackspeedactual	4953	text="Actual: 2.4s"
+bankmain	4955	656	if_settext	bankmain:attackspeedbase	4949	text="Base: 2.4s"
+bankmain	4955	656	if_settext	bankmain:capacity	4955	text="940"
+bankmain	4955	656	if_settext	bankmain:crushatt	4953	text="Crush: +0"
+bankmain	4955	656	if_settext	bankmain:crushdef	4953	text="Crush: +0"
+bankmain	4955	656	if_settext	bankmain:magicatt	4953	text="Magic: +0"
+bankmain	4955	656	if_settext	bankmain:magicdamage	4953	text="Magic DMG: +0.0%"
+bankmain	4955	656	if_settext	bankmain:magicdef	4953	text="Magic: +0"
+bankmain	4955	656	if_settext	bankmain:meleestrength	4949	text="Melee STR: +0"
+bankmain	4955	656	if_settext	bankmain:prayer	4953	text="Prayer: +0"
+bankmain	4955	656	if_settext	bankmain:rangeatt	4953	text="Range: +0"
+bankmain	4955	656	if_settext	bankmain:rangedef	4953	text="Range: +0"
+bankmain	4955	656	if_settext	bankmain:rangestrength	4953	text="Ranged STR: +0"
+bankmain	4955	656	if_settext	bankmain:slashatt	4953	text="Slash: +0"
+bankmain	4955	656	if_settext	bankmain:slashdef	4953	text="Slash: +0"
+bankmain	4955	656	if_settext	bankmain:slayermultiplier	4953	text="Slayer: 0%"
+bankmain	4955	656	if_settext	bankmain:stabatt	4949	text="Stab: +0"
+bankmain	4955	656	if_settext	bankmain:stabdef	4949	text="Stab: +0"
+bankmain	4955	656	if_settext	bankmain:typemultiplier	4949	text="Undead: 0% "
+bankmain	4955	656	inv	bank	4955	
+bankmain	4955	656	inv	league_secondinv	4953	
+bankmain	4955	656	inv	looting_bag	4955	
+bankmain	4955	656	inv	prepot_device_inv	4953	
+bankpin_keypad	258	242	shape	-1, -1	257	
+bankpin_keypad	258	242	shape	none	1	
+bankpin_keypad	258	242	if_sethide	bankpin_keypad:forgotten_container	258	hide=false
+bankpin_keypad	258	242	if_settext	bankpin_keypad:instruction	258	text="Please enter your PIN using the buttons below."
+bankpin_keypad	258	242	if_settext	bankpin_keypad:title	258	text="Bank of Gielinor"
+bankside	4955	656	shape	-1, -2	4953	
+bankside	4955	656	shape	none	2	
+bankside	4955	656	clientscript	1495:script1495	4944	"Members' capacity: 900<br>A banker can sell you up to 450 more.<br>Set a PIN for 20 more.<br>+40 as a Jagex Account.", bankmain:capacity_layer (12:7), bankmain
+bankside	4955	656	clientscript	7065:stat_group_tooltip	4951	bankmain:tooltip (12:111), bankmain:typemultiplier (12:99), "Increases your effective accuracy and damage against undead creatures. For multi-target Ranged and 
+bankside	4955	656	if_setevents	bankside:items	4953	0..27 OP1, OP2, OP3, OP4, OP5, OP6, OP7, OP8, OP9, OP10, DEPTH1, DRAGTARGET
+bankside	4955	656	if_setevents	bankside:league_secondinv_items	4953	0..27 OP1, OP2, OP3, OP4, OP5, OP6, OP7, OP10
+bankside	4955	656	if_setevents	bankside:lootingbag_items	4953	0..27 OP1, OP2, OP3, OP4, OP5, OP6, OP7, OP10
+bankside	4955	656	if_setevents	bankside:wornops	4953	0..27 OP1, OP9, OP10, DEPTH1, DRAGTARGET
+bankside	4955	656	inv	bank	4955	
+bankside	4955	656	inv	league_secondinv	4953	
+bankside	4955	656	inv	looting_bag	4955	
+bankside	4955	656	inv	prepot_device_inv	4953	
+barrows_puzzle	5	3	shape	-1, -1	5	
+barrows_reward	36	4	shape	-1, -1	36	
+barrows_reward	36	4	if_setevents	barrows_reward:items	36	0..11 OP10
+barrows_reward	36	4	inv	trail_rewardinv	36	
+bingo_overlay	203	22	shape	none	203	
+bingo_overlay	203	22	if_setevents	bingo_overlay:frame	203	11..11 OP1
+bingo_overlay	203	22	if_setevents	bingo_overlay:inner_overlay	203	-1..-1 IF_SCRIPT_TRIGGER
+bingo_overlay	203	22	if_setevents	bingo_overlay:tutorial_layer	203	-1..-1 IF_SCRIPT_TRIGGER
+bingo_welcome	2	1	shape	-1, -1	2	
+bingo_welcome	2	1	clientscript	1974:mesoverlay	2	""
+bingo_welcome	2	1	if_sethide	bingo_welcome:tut_1_layer	2	hide=false
+bingo_welcome	2	1	if_sethide	bingo_welcome:tut_2_layer	2	hide=false
+bond_main	15	3	shape	-1, -2	15	
+bond_main	15	3	clientscript	1278:script1278	15	"Membership Credit"
+bond_main	15	3	clientscript	1279:script1279	15	0, "14 days membership", 1, 5253, (39, 34, 0), ""
+bond_main	15	3	clientscript	1924:script1924	15	
+bond_main	15	3	clientscript	2498:account_info_update	14	1, true, false
+bond_management	3	2	shape	-1, -1	3	
+bond_management	3	2	clientscript	2498:account_info_update	3	1, true, false
+bond_management	3	2	inv	bonds_pouch	3	
+book	527	45	shape	-1, -1	527	
+book	527	45	if_sethide	book:page_left_button	527	hide=false
+book	527	45	if_sethide	book:page_left_model_1	527	hide=true
+book	527	45	if_sethide	book:page_left_model_10	527	hide=true
+book	527	45	if_sethide	book:page_left_model_11	527	hide=true
+book	527	45	if_sethide	book:page_left_model_12	527	hide=true
+book	527	45	if_sethide	book:page_left_model_13	527	hide=true
+book	527	45	if_sethide	book:page_left_model_14	527	hide=true
+book	527	45	if_sethide	book:page_left_model_15	527	hide=true
+book	527	45	if_sethide	book:page_left_model_2	527	hide=true
+book	527	45	if_sethide	book:page_left_model_3	527	hide=true
+book	527	45	if_sethide	book:page_left_model_4	527	hide=true
+book	527	45	if_sethide	book:page_left_model_5	527	hide=true
+book	527	45	if_sethide	book:page_left_model_6	527	hide=true
+book	527	45	if_sethide	book:page_left_model_7	527	hide=true
+book	527	45	if_sethide	book:page_left_model_8	527	hide=true
+book	527	45	if_sethide	book:page_left_model_9	527	hide=true
+book	527	45	if_sethide	book:page_right_button	527	hide=false
+book	527	45	if_sethide	book:page_right_model_1	527	hide=true
+book	527	45	if_sethide	book:page_right_model_10	527	hide=true
+book	527	45	if_sethide	book:page_right_model_11	527	hide=true
+book	527	45	if_sethide	book:page_right_model_12	527	hide=true
+book	527	45	if_sethide	book:page_right_model_13	527	hide=true
+book	527	45	if_sethide	book:page_right_model_14	527	hide=true
+book	527	45	if_sethide	book:page_right_model_15	527	hide=true
+book	527	45	if_sethide	book:page_right_model_2	527	hide=true
+book	527	45	if_sethide	book:page_right_model_3	527	hide=true
+book	527	45	if_sethide	book:page_right_model_4	527	hide=true
+book	527	45	if_sethide	book:page_right_model_5	527	hide=true
+book	527	45	if_sethide	book:page_right_model_6	527	hide=true
+book	527	45	if_sethide	book:page_right_model_7	527	hide=true
+book	527	45	if_sethide	book:page_right_model_8	527	hide=true
+book	527	45	if_sethide	book:page_right_model_9	527	hide=true
+book	527	45	if_settext	book:page_left_number	527	text="1"
+book	527	45	if_settext	book:page_left_text_1	527	text="This page is empty."
+book	527	45	if_settext	book:page_left_text_10	527	text=""
+book	527	45	if_settext	book:page_left_text_11	527	text=""
+book	527	45	if_settext	book:page_left_text_12	527	text=""
+book	527	45	if_settext	book:page_left_text_13	527	text=""
+book	527	45	if_settext	book:page_left_text_14	527	text=""
+book	527	45	if_settext	book:page_left_text_15	527	text=""
+book	527	45	if_settext	book:page_left_text_2	527	text=""
+book	527	45	if_settext	book:page_left_text_3	527	text=""
+book	527	45	if_settext	book:page_left_text_4	527	text=""
+book	527	45	if_settext	book:page_left_text_5	527	text=""
+book	527	45	if_settext	book:page_left_text_6	527	text=""
+book	527	45	if_settext	book:page_left_text_7	527	text=""
+book	527	45	if_settext	book:page_left_text_8	527	text=""
+book	527	45	if_settext	book:page_left_text_9	527	text=""
+book	527	45	if_settext	book:page_right_number	527	text="2"
+book	527	45	if_settext	book:page_right_text_1	527	text=""
+book	527	45	if_settext	book:page_right_text_10	527	text=""
+book	527	45	if_settext	book:page_right_text_11	527	text=""
+book	527	45	if_settext	book:page_right_text_12	527	text=""
+book	527	45	if_settext	book:page_right_text_13	527	text=""
+book	527	45	if_settext	book:page_right_text_14	527	text=""
+book	527	45	if_settext	book:page_right_text_15	527	text=""
+book	527	45	if_settext	book:page_right_text_2	527	text=""
+book	527	45	if_settext	book:page_right_text_3	527	text=""
+book	527	45	if_settext	book:page_right_text_4	527	text=""
+book	527	45	if_settext	book:page_right_text_5	527	text=""
+book	527	45	if_settext	book:page_right_text_6	527	text=""
+book	527	45	if_settext	book:page_right_text_7	527	text=""
+book	527	45	if_settext	book:page_right_text_8	527	text=""
+book	527	45	if_settext	book:page_right_text_9	527	text=""
+bookofscrolls	21	6	shape	-1, -1	21	
+brooch_closeup	6	1	shape	-1, -1	6	
+bugreport	4	2	shape	-1, -1	4	
+bugreport	4	2	clientscript	1095:bugreport_info	4	"Please check the <col=ffffff>official OSRS client</col> (also known as the '<col=ffffff>vanilla</col>' client) before reporting issues, as Jagex cannot help wi
+burgh_map	4	1	shape	1713178, 0	4	
+ca_overview	1	1	shape	-1, -1	1	
+ca_tasks	1	1	shape	-1, -2	1	
+canoe_map_dougne	15	2	shape	-1, -1	15	
+canoe_map_lum	8	3	shape	-1, -1	8	
+canoeing	21	4	shape	3612928, 0	21	
+canoeing	21	4	if_setevents	canoeing:close	21	0..0 OP1
+canoeing	21	4	if_setevents	canoeing:dugout	21	0..0 OP1
+canoeing	21	4	if_setevents	canoeing:log	21	0..0 OP1
+canoeing	21	4	if_setevents	canoeing:stable_dugout	21	0..0 OP1
+canoeing	21	4	if_setevents	canoeing:waka	21	0..0 OP1
+castle_drakan_book	8	1	shape	-1, -1	8	
+castle_drakan_book	8	1	if_sethide	castle_drakan_book:page_left_button	8	hide=false
+castle_drakan_book	8	1	if_sethide	castle_drakan_book:page_right_button	8	hide=false
+castle_drakan_bookcase	2	1	shape	-1, -1	2	
+castle_drakan_bookcase	2	1	if_setevents	castle_drakan_bookcase:shelf	2	0..7 OP1, DEPTH1, DRAGTARGET
+castle_drakan_clock	2	1	shape	-1, -1	2	
+castle_drakan_map	3	1	shape	-1, -1	3	
+castle_drakan_world_map	17	1	shape	none	17	
+cave_goblin_markers	21	3	shape	0, 0	21	
+cba_plaque	1	1	shape	-1, -1	1	
+chartering_menu_side	16	12	shape	-1, -1	16	
+chartering_menu_side	16	12	if_setevents	chartering_menu_side:list_content	16	0..47 OP1
+chatchannel_setup	28	19	shape	-1, -1	28	
+chatchannel_setup	28	19	if_settext	chatchannel_setup:opt_enter	28	text="Anyone"
+chatchannel_setup	28	19	if_settext	chatchannel_setup:opt_kick	28	text="General+"
+chatchannel_setup	28	19	if_settext	chatchannel_setup:opt_prefix	28	text="Blur"
+chatchannel_setup	28	19	if_settext	chatchannel_setup:opt_talk	28	text="Anyone"
+collection	9	8	shape	none	9	
+collection	9	8	clientscript	7797:collection_draw	9	0, collection:boss_container (621:10), collection:boss_background (621:11), collection:boss_text (621:12), collection:boss_scrollbar (621:13), 471, 0
+collection	9	8	if_setevents	collection:a	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:b	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:backspace	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:boss_background	9	0..54 OP1
+collection	9	8	if_setevents	collection:burger_menu_frame	9	10..12 OP1
+collection	9	8	if_setevents	collection:c	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:d	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:e	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:f	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:g	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:h	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:i	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:j	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:k	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:l	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:m	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:n	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:o	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:p	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:q	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:r	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:s	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:search_button	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:search_toggle	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:space	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:t	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:tab	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:u	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:v	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:w	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:x	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:y	9	-1..-1 OP1
+collection	9	8	if_setevents	collection:z	9	-1..-1 OP1
+collection	9	8	inv	collection_transmit	9	
+collection_overview	1	1	shape	none	1	
+colosseum_intermission_2	598	57	shape	-1, -1	598	
+colosseum_intermission_2	598	57	clientscript	4931:colosseum_intermission_2_init	598	0, 4, 5, 12, 0, 44560, 0, 0
+colosseum_intermission_2	598	57	if_setevents	colosseum_intermission_2:left_loot	598	0..3 OP1
+colosseum_intermission_2	598	57	if_setevents	colosseum_intermission_2:right_loot	598	0..3 OP1
+colosseum_intermission_2	598	57	if_setevents	colosseum_intermission_2:tab_content_1_mod_list_content	598	0..26 OP1
+colosseum_intermission_2	598	57	if_setevents	colosseum_intermission_2:tab_content_2_content	598	0..30 OP1
+colosseum_intermission_2	598	57	inv	colosseum_rewards	598	
+colosseum_intermission_2	598	57	inv	colosseum_rewards_future	598	
+colosseum_intermission_2	598	57	inv	colosseum_rewards_previous	598	
+colosseum_reward_chest_2	78	49	shape	-1, -1	78	
+colosseum_reward_chest_2	78	49	clientscript	149:interface_inv_init	78	colosseum_reward_chest:items (246:11), colosseum_rewards (843), 4, 4, 0, -1:-1, "Take", "Take-5", "Take-All", "Take-X", ""
+colosseum_reward_chest_2	78	49	clientscript	4923:colosseum_reward_chest_2_init	78	1, 16
+colosseum_reward_chest_2	78	49	clientscript	4929:colosseum_reward_chest_2_rewards_update	78	44560
+colosseum_reward_chest_2	78	49	if_setevents	colosseum_reward_chest_2:tab_content_1_mod_list_content	78	0..26 OP1
+colosseum_reward_chest_2	78	49	if_setevents	colosseum_reward_chest_2:tab_content_2_content	78	0..30 OP1, OP2, OP3, OP4, OP5
+colosseum_reward_chest_2	78	49	inv	colosseum_rewards	78	
+colosseum_scoreboard	4	4	shape	-1, -1	4	
+colosseum_scoreboard	4	4	if_sethide	colosseum_scoreboard:glory_content	4	hide=true
+colosseum_scoreboard	4	4	if_sethide	colosseum_scoreboard:stats_content	4	hide=false
+colosseum_scoreboard	4	4	if_settext	colosseum_scoreboard:gbt_content	4	text="-"
+colosseum_scoreboard	4	4	if_settext	colosseum_scoreboard:gd_content	4	text="0"
+colosseum_scoreboard	4	4	if_settext	colosseum_scoreboard:gkc2_content	4	text="0"
+colosseum_scoreboard	4	4	if_settext	colosseum_scoreboard:gkc_content	4	text="0"
+colosseum_scoreboard	4	4	if_settext	colosseum_scoreboard:pbt_content	4	text="4:54.00"
+colosseum_scoreboard	4	4	if_settext	colosseum_scoreboard:pd_content	4	text="13"
+colosseum_scoreboard	4	4	if_settext	colosseum_scoreboard:pkc2_content	4	text="575"
+colosseum_scoreboard	4	4	if_settext	colosseum_scoreboard:pkc_content	4	text="33"
+colosseum_scoreboard	4	4	if_settext	colosseum_scoreboard:title_text	4	text="Colosseum Statistics"
+combination_lock	31	3	shape	-1, -1	31	
+combination_lock	31	3	clientscript	6963:combination_lock_setup	31	combination_lock:contents (809:1), combination_lock:lock (809:4), 3, combination_lock_dataset_symbolic (3414), 1, -1
+cr_ui	6	5	shape	none	6	
+cr_ui	6	5	clientscript	2493:cr_quests_update_data	6	"27||5||5||1||218||1||320||6||1||42||1||305||3||1||168||1||290||4||2||61||1||325||1||2||164||1||305||1"
+cr_ui	6	5	if_setevents	cr_ui:quests_journal_buttons	6	0..224 OP1
+cr_ui	6	5	if_setevents	cr_ui:quests_members_tabs	6	0..1 OP1
+cr_ui	6	5	if_setevents	cr_ui:quests_refresh_button	6	0..0 OP1
+crafting_gold	33	11	shape	-1, -1	33	
+crm_surprisepopup_main	10	10	shape	none	10	
+crm_surprisepopup_main	10	10	clientscript	1189:script1189	10	785, 4, -1, "", null, (443, 5, 0)
+crm_surprisepopup_main	10	10	if_setevents	crm_surprisepopup_main:crmcanvas	10	0..0 CRMTARGET
+csat	1	1	shape	none	1	
+cws_doomsayer	2	2	shape	-1, -1	2	
+cws_warning_10	15	8	shape	-1, -1	15	
+cws_warning_11	3	2	shape	-1, -1	3	
+cws_warning_12	4	1	shape	-1, -1	4	
+cws_warning_14	1	1	shape	-1, -1	1	
+cws_warning_17	1	1	shape	-1, -1	1	
+cws_warning_2	4	1	shape	-1, -1	4	
+cws_warning_20	8	4	shape	-1, -1	8	
+cws_warning_24	8	4	shape	-1, -1	8	
+cws_warning_4	8	2	shape	-1, -1	8	
+cws_warning_9	2	1	shape	-1, -1	2	
+death_coffer	2	2	shape	-1, -1	2	
+death_coffer	2	2	clientscript	149:interface_inv_init	2	death_coffer_side:items (671:0), inv (93), 4, 7, 0, -1:-1, "Select", "", "", "", ""
+death_coffer	2	2	if_setobject	death_coffer:display	2	id=blankobject (6512), zoomorcount=400
+death_coffer	2	2	inv	inv	2	
+death_coffer_side	2	2	shape	-1, -1	2	
+death_coffer_side	2	2	clientscript	149:interface_inv_init	2	death_coffer_side:items (671:0), inv (93), 4, 7, 0, -1:-1, "Select", "", "", "", ""
+death_coffer_side	2	2	if_setevents	death_coffer_side:items	2	0..27 OP1, OP10
+death_coffer_side	2	2	inv	inv	2	
+death_dice	4	1	shape	-1, -1	4	
+death_dice	4	1	if_setanim	death_dice:death_gamble_harold_dice1	4	id=dice_idle (1149)
+death_dice	4	1	if_setanim	death_dice:death_gamble_harold_dice2	4	id=dice_idle (1149)
+death_dice	4	1	if_setanim	death_dice:death_gamble_player_dice1	4	id=dice_idle (1149)
+death_dice	4	1	if_setanim	death_dice:death_gamble_player_dice2	4	id=dice_idle (1149)
+death_dice	4	1	if_sethide	death_dice:death_gamble_continue	4	hide=true
+death_dice	4	1	if_sethide	death_dice:death_gamble_roll	4	hide=true
+death_dice	4	1	if_settext	death_dice:death_gamble_harold_stake	4	text="20"
+death_dice	4	1	if_settext	death_dice:death_gamble_player_stake	4	text="20"
+death_dice	4	1	if_settext	death_dice:death_gamble_playername	4	text="LoveTori"
+death_dice	4	1	if_settext	death_dice:death_gamble_result	4	text="Harold rolls..."
+death_office	4	3	shape	-1, -1	4	
+death_office	4	3	if_setevents	death_office:items	4	0..119 OP1, OP10
+death_office	4	3	inv	death_permanent	4	
+deathkeep	21	13	shape	-1, -1	21	
+deathkeep	21	13	clientscript	972:deathkeep_init	21	0, 0, 0, 0, "", 3, bow_of_faerdhinen (25865), pegasian_boots (13237), zenyte_necklace_ornament (22249), -1
+deathkeep	21	13	if_setevents	deathkeep:right	21	0..3 PAUSEBUTTON
+deathkeep	21	13	if_settext	deathkeep:value	21	text="Guide risk value:<br><col=ffffff>108,118</col>"
+deathkeep	21	13	inv	deathkeep_items	21	
+deathkeep	21	13	inv	diango_hols_sack	21	
+directional_lock	1	1	shape	-1, -1	1	
+dizanas_quiver	4	2	shape	none	4	
+dizanas_quiver	4	2	if_settext	dizanas_quiver:charges_text	4	text="Charges: None"
+dom_end_level_ui	157	3	shape	-1, -1	157	
+dom_end_level_ui	157	3	clientscript	7927:dom_end_level_ui_init	157	4, 0, 0
+dom_end_level_ui	157	3	if_setevents	dom_end_level_ui:btn_bank_all	157	0..1 OP1
+dom_end_level_ui	157	3	if_setevents	dom_end_level_ui:btn_claim	157	0..1 OP1
+dom_end_level_ui	157	3	if_setevents	dom_end_level_ui:btn_descend	157	0..1 OP1
+dom_end_level_ui	157	3	if_setevents	dom_end_level_ui:btn_inv_all	157	0..1 OP1
+dom_end_level_ui	157	3	if_setevents	dom_end_level_ui:btn_leave	157	0..1 OP1
+dom_end_level_ui	157	3	if_setevents	dom_end_level_ui:loot_contents	157	0..27 OP1, OP2, OP3, OP4, OP5, OP10
+dom_end_level_ui	157	3	if_settext	dom_end_level_ui:loot_value	157	text="Value: 10,000 GP"
+dom_end_level_ui	157	3	inv	dom_lootpile	157	
+dom_end_level_ui	157	3	inv	dom_lootpile_during	157	
+dov_census	5	2	shape	-1, -1	5	
+dragon_slayer_qip_cr_journey	1	1	shape	-1, -1	1	
+dragon_slayer_qip_map	1	1	shape	-1, -1	1	
+dwarf_rock_cannon	1	1	shape	0, 0	1	
+dwarf_rock_schematics	1	1	shape	0, 0	1	
+dwarf_rock_schematics_control	1	1	shape	0, 0	1	
+elem2_maintenance_scroll	1	1	shape	-1, -1	1	
+elem_magicpress_pipes	2	1	shape	2299666, 200	2	
+equipment	72	42	shape	-1, -1	72	
+equipment	72	42	clientscript	149:interface_inv_init	72	equipment_side:items (85:0), inv (93), 4, 7, 1, -1:-1, "Equip", "", "", "", ""
+equipment	72	42	clientscript	7065:stat_group_tooltip	72	equipment:tooltip (84:52), equipment:typemultiplier (84:41), "Increases your effective accuracy and damage against undead creatures. For multi-target Ranged and
+equipment	72	42	if_settext	equipment:attackspeedactual	72	text="Actual: 2.4s"
+equipment	72	42	if_settext	equipment:attackspeedbase	72	text="Base: 2.4s"
+equipment	72	42	if_settext	equipment:crushatt	72	text="Crush: +0"
+equipment	72	42	if_settext	equipment:crushdef	72	text="Crush: +167"
+equipment	72	42	if_settext	equipment:magicatt	72	text="Magic: +0"
+equipment	72	42	if_settext	equipment:magicdamage	72	text="Magic DMG: +0.0%"
+equipment	72	42	if_settext	equipment:magicdef	72	text="Magic: +117"
+equipment	72	42	if_settext	equipment:meleestrength	72	text="Melee STR: +0"
+equipment	72	42	if_settext	equipment:prayer	72	text="Prayer: +4"
+equipment	72	42	if_settext	equipment:rangeatt	72	text="Range: +0"
+equipment	72	42	if_settext	equipment:rangedef	72	text="Range: +188"
+equipment	72	42	if_settext	equipment:rangestrength	72	text="Ranged STR: +0"
+equipment	72	42	if_settext	equipment:slashatt	72	text="Slash: +0"
+equipment	72	42	if_settext	equipment:slashdef	72	text="Slash: +142"
+equipment	72	42	if_settext	equipment:slayermultiplier	72	text="Slayer: 0%"
+equipment	72	42	if_settext	equipment:stabatt	72	text="Stab: +0"
+equipment	72	42	if_settext	equipment:stabdef	72	text="Stab: +159"
+equipment	72	42	if_settext	equipment:typemultiplier	72	text="Undead: 0% "
+equipment	72	42	inv	inv	72	
+equipment_side	72	42	shape	-1, -1	72	
+equipment_side	72	42	clientscript	149:interface_inv_init	72	equipment_side:items (85:0), inv (93), 4, 7, 1, -1:-1, "Equip", "", "", "", ""
+equipment_side	72	42	clientscript	7065:stat_group_tooltip	72	equipment:tooltip (84:52), equipment:typemultiplier (84:41), "Increases your effective accuracy and damage against undead creatures. For multi-target Ranged and
+equipment_side	72	42	if_setevents	equipment_side:items	72	0..27 OP1, OP10, DEPTH1, DRAGTARGET
+equipment_side	72	42	inv	inv	72	
+event_rewards	1	1	shape	-1, -1	1	
+eventscroll	1	1	shape	-1, -1	1	
+fairy2_certificate_broken	4	2	shape	-1, -1	4	
+fairy2_message	5	2	shape	4269835, 100	5	
+fairy2_runetemple_sign	2	2	shape	-1, -1	2	
+fairy_certificate	2	1	shape	-1, -1	2	
+fairyrings	151	75	shape	4212288, 50	151	
+fairyrings_log	151	75	shape	4212288, 50	151	
+fairyrings_log	151	75	if_settext	fairyrings_log:aiq	151	text="<br>Asgarnia: Mudskipper Point "
+fairyrings_log	151	75	if_settext	fairyrings_log:air	151	text="<br>Islands: South-east of Ardougne"
+fairyrings_log	151	75	if_settext	fairyrings_log:ais	125	text="<br>Varlamore: Auburn Valley"
+fairyrings_log	151	75	if_settext	fairyrings_log:ajp	151	text="<br>Varlamore: Avium Savannah"
+fairyrings_log	151	75	if_settext	fairyrings_log:ajq	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:ajr	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:ajs	151	text="<br>Islands: Penguins"
+fairyrings_log	151	75	if_settext	fairyrings_log:akp	151	text="<br>Kharidian Desert: Necropolis "
+fairyrings_log	151	75	if_settext	fairyrings_log:akq	151	text="<br>Kandarin: Piscatoris Hunter area"
+fairyrings_log	151	75	if_settext	fairyrings_log:akr	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:aks	151	text="<br>Feldip Hills: Jungle Hunter area"
+fairyrings_log	151	75	if_settext	fairyrings_log:alp	151	text="<br>Fremennik Province: Lighthouse"
+fairyrings_log	151	75	if_settext	fairyrings_log:alq	151	text="<br>Morytania: Haunted Woods "
+fairyrings_log	151	75	if_settext	fairyrings_log:alr	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:als	151	text="<br>Kandarin: McGrubor's Wood"
+fairyrings_log	151	75	if_settext	fairyrings_log:bip	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:biq	151	text="<br>Kharidian Desert: Near the Kalphite Hive "
+fairyrings_log	151	75	if_settext	fairyrings_log:bis	151	text="<br>Kandarin: Ardougne Zoo unicorns"
+fairyrings_log	151	75	if_settext	fairyrings_log:bjp	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:bjr	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:bjs	151	text="<br>Islands: Near Zul-Andra"
+fairyrings_log	151	75	if_settext	fairyrings_log:bkp	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:bkq	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:bkr	151	text="<br>Morytania: Mort Myre "
+fairyrings_log	151	75	if_settext	fairyrings_log:bks	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:blp	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:blq	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:blr	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:bls	151	text="<br>Kebos Lowlands: South of Mount Quidamortem"
+fairyrings_log	151	75	if_settext	fairyrings_log:cip	151	text="<br>Islands: Miscellania "
+fairyrings_log	151	75	if_settext	fairyrings_log:ciq	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:cir	151	text="<br>Kebos Lowlands: South of Mount Karuulm"
+fairyrings_log	151	75	if_settext	fairyrings_log:cis	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:cjr	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:ckp	151	text="<br>Other Realms: Cosmic Entity's plane"
+fairyrings_log	151	75	if_settext	fairyrings_log:ckq	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:ckr	151	text="<br>Karamja: Tai Bwo Wannai Village"
+fairyrings_log	151	75	if_settext	fairyrings_log:cks	151	text="<br>Morytania: Canifis "
+fairyrings_log	151	75	if_settext	fairyrings_log:clp	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:clr	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:cls	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:dip	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:diq	151	text="<br>Kandarin: Yanille house portal"
+fairyrings_log	151	75	if_settext	fairyrings_log:dir	151	text="<br>Other Realms: Goraks' plane"
+fairyrings_log	151	75	if_settext	fairyrings_log:dis	151	text="<br>Misthalin: Wizards' Tower"
+fairyrings_log	151	75	if_settext	fairyrings_log:djp	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:djr	151	text="<br>Great Kourend: Chasm of Fire"
+fairyrings_log	151	75	if_settext	fairyrings_log:dkp	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:dkr	151	text="<br>Misthalin: Edgeville "
+fairyrings_log	151	75	if_settext	fairyrings_log:dks	151	text="<br>Fremennik Province: Polar Hunter area"
+fairyrings_log	151	75	if_settext	fairyrings_log:dlq	151	text="<br>Kharidian Desert: North of Nardah"
+fairyrings_log	151	75	if_settext	fairyrings_log:dlr	151	text="<br>Islands: Poison Waste"
+fairyrings_log	151	75	if_settext	fairyrings_log:dls	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_1	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_10	122	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_2	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_3	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_4	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_5	122	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_6	122	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_7	122	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_8	122	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_9	122	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_code_1	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_code_10	122	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_code_2	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_code_3	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_code_4	151	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_code_5	122	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_code_6	122	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_code_7	122	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_code_8	122	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:fave_code_9	122	text=""
+fairyrings_log	151	75	if_settext	fairyrings_log:hideout	147	text="<col=ffffff>AIR</col> DLR DJQ AJS<br><col=ff981f>Fairy Queen's Hideout</col>"
+farming_tools	27	19	shape	-1, -1	27	
+farming_tools	27	19	if_setevents	farming_tools:quantity_1	27	-1..-1 OP1
+farming_tools	27	19	if_setevents	farming_tools:quantity_5	27	-1..-1 OP1
+farming_tools	27	19	if_setevents	farming_tools:quantity_all	27	-1..-1 OP1
+farming_tools	27	19	if_setevents	farming_tools:quantity_x	27	-1..-1 OP1
+farming_tools_side	27	19	shape	-1, -1	27	
+farming_view	4	2	shape	-1, -1	4	
+farming_view	4	2	clientscript	1119:farming_view_setpanel	4	8, weeds (6055), (0, 0, 0), 0, "patch"
+farming_view	4	2	if_setevents	farming_view:tabs	4	0..10 OP1
+farming_view	4	2	if_sethide	farming_view:tabs	4	hide=true
+farming_view	4	2	if_setobject	farming_view:allotment_10_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:allotment_11_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:allotment_12_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:allotment_13_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:allotment_14_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:allotment_15_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:allotment_16_pic	4	id=sweetcorn (5986), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:allotment_17_pic	4	id=potato (1942), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:allotment_1_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:allotment_2_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:allotment_3_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:allotment_4_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:allotment_5_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:allotment_6_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:allotment_7_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:allotment_8_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:allotment_9_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:anima_1_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:belladonna_2_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:belladonna_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:bush_1_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:bush_2_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:bush_3_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:bush_4_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:bush_5_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:cactus_2_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:cactus_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:calquat_2_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:calquat_3_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:calquat_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:celastrus_1_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:compost_1_pic	4	id=eadgar_fade_to_black_inv (3271), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:compost_2_pic	4	id=eadgar_fade_to_black_inv (3271), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:compost_3_pic	4	id=eadgar_fade_to_black_inv (3271), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:compost_4_pic	4	id=eadgar_fade_to_black_inv (3271), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:compost_5_pic	4	id=eadgar_fade_to_black_inv (3271), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:compost_6_pic	4	id=eadgar_fade_to_black_inv (3271), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:compost_7_pic	4	id=eadgar_fade_to_black_inv (3271), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:compost_guild_pic	4	id=eadgar_fade_to_black_inv (3271), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:coral_1_pic	4	id=blankobject (6512), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:coral_2_pic	4	id=blankobject (6512), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:crystal_tree_1_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:flower_1_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:flower_2_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:flower_3_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:flower_4_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:flower_5_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:flower_6_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:flower_7_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:flower_8_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:flower_9_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:fruittree_1_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:fruittree_2_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:fruittree_3_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:fruittree_4_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:fruittree_5_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:fruittree_6_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:fruittree_7_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:grapevine_10_pic	4	id=blankobject (6512), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:grapevine_11_pic	4	id=blankobject (6512), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:grapevine_12_pic	4	id=blankobject (6512), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:grapevine_1_pic	4	id=blankobject (6512), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:grapevine_2_pic	4	id=blankobject (6512), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:grapevine_3_pic	4	id=blankobject (6512), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:grapevine_4_pic	4	id=blankobject (6512), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:grapevine_5_pic	4	id=blankobject (6512), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:grapevine_6_pic	4	id=blankobject (6512), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:grapevine_7_pic	4	id=blankobject (6512), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:grapevine_8_pic	4	id=blankobject (6512), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:grapevine_9_pic	4	id=blankobject (6512), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:hardwood_tree_1_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:hardwood_tree_2_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:hardwood_tree_3_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:hardwood_tree_4_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:hardwood_tree_5_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:herb_1_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:herb_2_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:herb_3_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:herb_4_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:herb_5_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:herb_6_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:herb_7_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:herb_8_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:herb_my2arm_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:herb_myarm_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:hespori_1_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:hops_1_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:hops_2_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:hops_3_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:hops_4_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:hops_5_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:mushroom_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:redwood_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:seaweed_1_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:seaweed_2_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:spirittree_1_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:spirittree_2_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:spirittree_3_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:spirittree_4_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:spirittree_5_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:tree_1_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:tree_2_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:tree_3_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:tree_4_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:tree_5_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:tree_6_pic	4	id=weeds (6055), zoomorcount=400
+farming_view	4	2	if_setobject	farming_view:tree_7_pic	4	id=weeds (6055), zoomorcount=400
+favour_keyring	1	1	shape	2105376, 120	1	
+forestry_kit_main	10	6	shape	-1, -3	10	
+forestry_kit_main	10	6	if_setevents	forestry_kit_main:list	10	0..252 OP1, OP2, OP3, OP4, OP5, OP6, OP10
+forestry_kit_main	10	6	inv	forestry_kit	10	
+forestry_kit_side	10	6	shape	-1, -3	10	
+forestry_kit_side	10	6	if_setevents	forestry_kit_side:items	10	0..27 OP1, OP2, OP3, OP4, OP5, OP10, DEPTH1, DRAGTARGET
+forestry_kit_side	10	6	inv	forestry_kit	10	
+forget_puzzle1	6	1	shape	-1, -1	6	
+forget_puzzle2	7	1	shape	-1, -1	7	
+forget_puzzle3	6	1	shape	-1, -1	6	
+fossil_mushtrees	22	7	shape	-1, -1	22	
+fossil_mushtrees	22	7	if_settext	fossil_mushtrees:tree1	22	text="<col=8f8f8f>1.</col> House on the Hill"
+fossil_mushtrees	22	7	if_settext	fossil_mushtrees:tree2	22	text="<col=8f8f8f>2.</col> Verdant Valley"
+fossil_mushtrees	22	7	if_settext	fossil_mushtrees:tree3	22	text="<col=8f8f8f>3.</col> Sticky Swamp"
+fossil_mushtrees	22	7	if_settext	fossil_mushtrees:tree4	22	text="<col=8f8f8f>4.</col> Mushroom Meadow"
+fossil_pool	23	1	shape	none	23	
+fossil_pool	23	1	clientscript	2014:fossil_pool_update	23	0, 0, 0, 0, 0, 0
+fossil_pool	23	1	clientscript	2015:fossil_pool_progress_update	23	0
+fossil_storage	12	2	shape	-1, -1	12	
+fossil_storage	12	2	clientscript	149:interface_inv_init	12	fossil_storage_inv:inv (610:0), inv (93), 4, 7, 0, -1:-1, "Deposit 1", "Deposit 5", "Deposit 10", "Deposit All", "Deposit X"
+fossil_storage	12	2	if_setevents	fossil_storage:list	12	0..29 OP1, OP2, OP3, OP4, OP5, OP10
+fossil_storage	12	2	inv	inv	12	
+fossil_storage_inv	12	2	shape	-1, -1	12	
+fossil_storage_inv	12	2	clientscript	149:interface_inv_init	12	fossil_storage_inv:inv (610:0), inv (93), 4, 7, 0, -1:-1, "Deposit 1", "Deposit 5", "Deposit 10", "Deposit All", "Deposit X"
+fossil_storage_inv	12	2	if_setevents	fossil_storage_inv:inv	12	0..27 OP1, OP2, OP3, OP4, OP5, OP10
+fossil_storage_inv	12	2	inv	inv	12	
+fossil_underwater_training	8	3	shape	-1, -1	8	
+garden_list	10	1	shape	-1, -1	10	
+garden_list	10	1	if_sethide	garden_list:garden_list_arrows_1	10	hide=true
+garden_list	10	1	if_sethide	garden_list:garden_list_arrows_10	10	hide=true
+garden_list	10	1	if_sethide	garden_list:garden_list_arrows_11	10	hide=true
+garden_list	10	1	if_sethide	garden_list:garden_list_arrows_2	10	hide=true
+garden_list	10	1	if_sethide	garden_list:garden_list_arrows_3	10	hide=true
+garden_list	10	1	if_sethide	garden_list:garden_list_arrows_4	10	hide=true
+garden_list	10	1	if_sethide	garden_list:garden_list_arrows_5	10	hide=true
+garden_list	10	1	if_sethide	garden_list:garden_list_arrows_6	10	hide=true
+garden_list	10	1	if_sethide	garden_list:garden_list_arrows_7	10	hide=true
+garden_list	10	1	if_sethide	garden_list:garden_list_arrows_8	10	hide=true
+garden_list	10	1	if_sethide	garden_list:garden_list_arrows_9	10	hide=true
+garden_list	10	1	if_settext	garden_list:garden_list_1	10	text="<col=000080>Delphiniums (see Elstan near Falador)"
+garden_list	10	1	if_settext	garden_list:garden_list_10	10	text="<col=000080>A statue of Saradomin from Falador."
+garden_list	10	1	if_settext	garden_list:garden_list_11	10	text="<col=000080>A statue of a king from outside Lumbridge Castle."
+garden_list	10	1	if_settext	garden_list:garden_list_2	10	text="<col=000080>Pink orchids (see Lyra near Port Phasmatys)"
+garden_list	10	1	if_settext	garden_list:garden_list_3	10	text="<col=000080>Yellow orchids (see Lyra near Port Phasmatys)"
+garden_list	10	1	if_settext	garden_list:garden_list_4	10	text="<col=000080>Snowdrops (see Kragen near Ardougne)"
+garden_list	10	1	if_settext	garden_list:garden_list_5	10	text="<col=000080>Burthorpe Vine (see Bernald in Burthorpe)"
+garden_list	10	1	if_settext	garden_list:garden_list_6	10	text="<str>White rosebush (go to Edgeville Monastery)"
+garden_list	10	1	if_settext	garden_list:garden_list_7	10	text="<str>Pink rosebush (go to Edgeville Monastery)"
+garden_list	10	1	if_settext	garden_list:garden_list_8	10	text="<str>Red rosebush (go to Edgeville Monastery)"
+garden_list	10	1	if_settext	garden_list:garden_list_9	10	text="<str>A White Tree (see Dantaera in Catherby)."
+gauntlet_map	1	1	shape	-1, -1	1	
+gauntlet_recipes	2	1	shape	-1, -1	2	
+ge_collect	11	11	shape	-1, -1	11	
+ge_collect	11	11	if_setevents	ge_collect:collect_0	11	3..4 OP1, OP2, OP3, OP10
+ge_collect	11	11	if_setevents	ge_collect:collect_1	11	3..4 OP1, OP2, OP3, OP10
+ge_collect	11	11	if_setevents	ge_collect:collect_2	11	3..4 OP1, OP2, OP3, OP10
+ge_collect	11	11	if_setevents	ge_collect:collect_3	11	3..4 OP1, OP2, OP3, OP10
+ge_collect	11	11	if_setevents	ge_collect:collect_4	11	3..4 OP1, OP2, OP3, OP10
+ge_collect	11	11	if_setevents	ge_collect:collect_5	11	3..4 OP1, OP2, OP3, OP10
+ge_collect	11	11	if_setevents	ge_collect:collect_6	11	3..4 OP1, OP2, OP3, OP10
+ge_collect	11	11	if_setevents	ge_collect:collect_7	11	3..4 OP1, OP2, OP3, OP10
+ge_collect	11	11	inv	ge_collect_6	11	
+ge_collect	11	11	inv	ge_collect_7	11	
+ge_collect	11	11	inv	tradingpost_sell_0	11	
+ge_collect	11	11	inv	tradingpost_sell_1	11	
+ge_collect	11	11	inv	tradingpost_sell_2	11	
+ge_collect	11	11	inv	tradingpost_sell_3	11	
+ge_collect	11	11	inv	tradingpost_sell_4	11	
+ge_collect	11	11	inv	tradingpost_sell_5	11	
+ge_history	7	6	shape	-1, -1	7	
+ge_history	7	6	clientscript	1644:ge_history_init	7	
+ge_history	7	6	clientscript	1645:ge_history_addline	7	0, lunar_tablet_ice_plateau_teleport (24963), 0, 1, 1148, 0
+ge_history	7	6	clientscript	1646:ge_history_finish	7	
+ge_history	7	6	if_setevents	ge_history:list	7	0..234 OP1, OP10
+ge_offers	586	222	shape	-1, -1	586	
+ge_offers	586	222	clientscript	5730:ge_offers_setdesc	586	"Click the icon on the left to search for items.", "", ge_offers:setup_desc (465:27), ge_offers:setup_fee (465:29)
+ge_offers	586	222	clientscript	915:toplevel_sidebutton_switch	586	3
+ge_offers	586	222	if_setevents	ge_offers:collectall	586	0..1 OP1, OP2
+ge_offers	586	222	if_setevents	ge_offers:details_collect	586	2..3 OP1, OP2, OP3, OP10
+ge_offers	586	222	if_setevents	ge_offers:details_status	586	0..1 OP1
+ge_offers	586	222	if_setevents	ge_offers:index_0	586	2..2 OP1, OP2, OP3
+ge_offers	586	222	if_setevents	ge_offers:index_1	586	2..2 OP1, OP2, OP3
+ge_offers	586	222	if_setevents	ge_offers:index_2	586	2..2 OP1, OP2, OP3
+ge_offers	586	222	if_setevents	ge_offers:index_3	586	2..2 OP1, OP2, OP3
+ge_offers	586	222	if_setevents	ge_offers:index_4	586	2..2 OP1, OP2, OP3
+ge_offers	586	222	if_setevents	ge_offers:index_5	586	2..2 OP1, OP2, OP3
+ge_offers	586	222	if_setevents	ge_offers:index_6	586	2..2 OP1, OP2, OP3
+ge_offers	586	222	if_setevents	ge_offers:index_7	586	2..2 OP1, OP2, OP3
+ge_offers	586	222	if_setevents	ge_offers:setup	586	0..6 OP1
+ge_offers	586	222	if_settext	ge_offers:details_marketprice	559	text=""
+ge_offers	586	222	if_settext	ge_offers:setup_marketprice	586	text=""
+ge_offers	586	222	inv	ge_collect_6	586	
+ge_offers	586	222	inv	ge_collect_7	586	
+ge_offers	586	222	inv	tradingpost_sell_0	586	
+ge_offers	586	222	inv	tradingpost_sell_1	586	
+ge_offers	586	222	inv	tradingpost_sell_2	586	
+ge_offers	586	222	inv	tradingpost_sell_3	586	
+ge_offers	586	222	inv	tradingpost_sell_4	586	
+ge_offers	586	222	inv	tradingpost_sell_5	586	
+ge_pricechecker	13	8	shape	-1, -1	13	
+ge_pricechecker	13	8	clientscript	149:interface_inv_init	13	ge_pricechecker_side:items (238:0), inv (93), 4, 7, 0, -1:-1, "Add<col=ff9040>", "Add-5<col=ff9040>", "Add-10<col=ff9040>", "Add-All<col=ff9040>", "Add-X<col=ff
+ge_pricechecker	13	8	clientscript	600:if_settextalign	13	1, 1, 15, ge_pricechecker:output (464:12)
+ge_pricechecker	13	8	clientscript	785:ge_pricechecker_prices	13	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+ge_pricechecker	13	8	if_setevents	ge_pricechecker:items	13	0..27 OP1, OP2, OP3, OP4, OP5, OP10
+ge_pricechecker	13	8	if_setobject	ge_pricechecker:otheritem	13	id=blankobject (6512), zoomorcount=1
+ge_pricechecker	13	8	if_settext	ge_pricechecker:output	13	text="Total guide price:<br><col=ffffff>0</col>"
+ge_pricechecker	13	8	inv	inv	13	
+ge_pricechecker	13	8	inv	tradeoffer	12	
+ge_pricechecker_side	13	8	shape	-1, -1	13	
+ge_pricechecker_side	13	8	clientscript	149:interface_inv_init	13	ge_pricechecker_side:items (238:0), inv (93), 4, 7, 0, -1:-1, "Add<col=ff9040>", "Add-5<col=ff9040>", "Add-10<col=ff9040>", "Add-All<col=ff9040>", "Add-X<col=ff
+ge_pricechecker_side	13	8	clientscript	600:if_settextalign	13	1, 1, 15, ge_pricechecker:output (464:12)
+ge_pricechecker_side	13	8	clientscript	785:ge_pricechecker_prices	13	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+ge_pricechecker_side	13	8	if_setevents	ge_pricechecker_side:items	13	0..27 OP1, OP2, OP3, OP4, OP5, OP10
+ge_pricechecker_side	13	8	inv	inv	13	
+ge_pricechecker_side	13	8	inv	tradeoffer	12	
+ge_pricelist	9	2	shape	-1, -1	9	
+ge_pricelist	9	2	clientscript	799:ge_pricelist	9	smithing_mithril5 (120), "Herbs and Potions"
+ge_pricelist	9	2	if_setevents	ge_pricelist:list	9	0..79 OP10
+giants_foundry_mould	7	3	shape	-1, -3	7	
+giants_foundry_mould	7	3	if_setevents	giants_foundry_mould:content	7	0..544 OP1
+giants_foundry_mould	7	3	if_setevents	giants_foundry_mould:side_menu	7	0..63 OP1
+giants_foundry_reward_shop	4	2	shape	-1, -3	4	
+giants_foundry_reward_shop	4	2	clientscript	6082:reward_shop_init	4	
+giants_foundry_reward_shop	4	2	if_setevents	giants_foundry_reward_shop:dropdown_content	4	0..12 OP1
+giants_foundry_reward_shop	4	2	if_setevents	giants_foundry_reward_shop:list	4	0..312 OP1, OP2, OP3, OP4
+glidermap	34	13	shape	-1, -1	34	
+gravestone_generic	10	5	shape	none	10	
+gravestone_generic	10	5	clientscript	3478:gravestone_transmit_data	10	-1, -1
+gravestone_generic	10	5	if_setevents	gravestone_generic:freeitems	10	0..119 OP1, OP10
+gravestone_generic	10	5	if_setevents	gravestone_generic:payitems	10	0..119 OP1, OP10, DEPTH2
+gravestone_generic	10	5	inv	gravestone	10	
+gravestone_retrieval	16	5	shape	-1, -1	16	
+gravestone_retrieval	16	5	if_setevents	gravestone_retrieval:items	16	0..119 OP2, OP9, OP10
+gravestone_retrieval	16	5	if_settext	gravestone_retrieval:info	16	text="Stack count: <col=ffffff>6</col><br>Guide value: <col=ffffff>49,872</col> (approximately)"
+gravestone_retrieval	16	5	inv	gravestone	16	
+grim_piano	2	1	shape	2829076, 0	2	
+grim_piano	2	1	if_sethide	grim_piano:compartment_layer	2	hide=false
+grim_piano	2	1	if_sethide	grim_piano:open_compartment_layer	2	hide=true
+grim_piano	2	1	if_sethide	grim_piano:piano_open_compartment	2	hide=false
+hauntedmine_controls	52	2	shape	-1, -1	52	
+horror_metaldoor	1	1	shape	3484958, 0	1	
+horror_prayerbooks	1	1	shape	-1, -1	1	
+hosidius_seedbox	8	4	shape	none	8	
+hosidius_seedbox	8	4	clientscript	149:interface_inv_init	8	hosidius_seedbox:seed_layer (128:11), seed_box (573), 2, 3, 0, -1:-1, "Withdraw 1", "Withdraw 3", "Withdraw 4", "Withdraw X", "Withdraw All"
+hosidius_seedbox	8	4	if_setevents	hosidius_seedbox:seed_layer	8	0..5 OP1, OP2, OP3, OP4, OP5, OP10
+hosidius_seedbox	8	4	inv	seed_box	8	
+huey_scoreboard	1	1	shape	-1, -1	1	
+huntsmans_kit	7	3	shape	-1, -1	7	
+huntsmans_kit	7	3	if_setevents	huntsmans_kit:items	7	0..31 OP1, OP2, OP3, OP4, OP5, OP10, DEPTH1, DRAGTARGET
+huntsmans_kit	7	3	inv	huntsmans_kit	7	
+huntsmans_kit_side	7	3	shape	-1, -1	7	
+huntsmans_kit_side	7	3	if_setevents	huntsmans_kit_side:items	7	0..27 OP1, OP2, OP3, OP4, OP5, OP10, DEPTH1, DRAGTARGET
+huntsmans_kit_side	7	3	inv	huntsmans_kit	7	
+icthalarins_tile_game	2	1	shape	-1, -1	2	
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_1	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_10	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_11	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_12	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_13	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_14	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_15	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_16	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_17	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_18	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_19	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_2	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_20	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_21	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_22	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_23	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_24	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_25	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_3	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_4	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_5	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_6	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_7	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_8	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_9	2	id=-1
+icthalarins_tile_game	2	1	if_setanim	icthalarins_tile_game:ics_tilegame_counter	2	id=-1
+icthalarins_tile_game	2	1	synth	1178	2	
+icthalarins_tile_game	2	1	synth	1179	2	
+ii_elnock_storage	1	1	shape	-1, -1	1	
+ii_elnock_storage_side	1	1	shape	-1, -1	1	
+ii_elnocks_exchange	2	1	shape	-1, -1	2	
+ii_elnocks_exchange	2	1	if_setevents	ii_elnocks_exchange:confirm	2	9..9 OP1
+ii_elnocks_exchange	2	1	if_setevents	ii_elnocks_exchange:shop_frame	2	0..0 OP1
+indexed_book	89	6	shape	-1, -1	89	
+indexed_book	89	6	if_sethide	indexed_book:index_jump_button	89	hide=false
+indexed_book	89	6	if_sethide	indexed_book:page_left_button	89	hide=false
+indexed_book	89	6	if_sethide	indexed_book:page_left_index_1	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_index_10	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_index_11	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_index_12	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_index_13	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_index_14	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_index_15	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_index_2	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_index_3	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_index_4	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_index_5	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_index_6	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_index_7	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_index_8	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_index_9	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_model_1	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_model_10	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_model_11	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_model_12	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_model_13	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_model_14	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_model_15	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_model_2	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_model_3	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_model_4	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_model_5	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_model_6	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_model_7	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_model_8	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_left_model_9	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_button	89	hide=false
+indexed_book	89	6	if_sethide	indexed_book:page_right_index_1	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_index_10	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_index_11	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_index_12	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_index_13	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_index_14	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_index_15	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_index_2	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_index_3	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_index_4	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_index_5	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_index_6	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_index_7	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_index_8	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_index_9	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_model_1	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_model_10	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_model_11	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_model_12	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_model_13	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_model_14	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_model_15	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_model_2	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_model_3	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_model_4	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_model_5	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_model_6	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_model_7	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_model_8	89	hide=true
+indexed_book	89	6	if_sethide	indexed_book:page_right_model_9	89	hide=true
+indexed_book	89	6	if_settext	indexed_book:page_left_number	89	text="1"
+indexed_book	89	6	if_settext	indexed_book:page_left_text_1	89	text="<u>Contents</u>"
+indexed_book	89	6	if_settext	indexed_book:page_left_text_10	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_left_text_11	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_left_text_12	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_left_text_13	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_left_text_14	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_left_text_15	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_left_text_2	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_left_text_3	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_left_text_4	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_left_text_5	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_left_text_6	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_left_text_7	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_left_text_8	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_left_text_9	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_right_number	89	text="2"
+indexed_book	89	6	if_settext	indexed_book:page_right_text_1	89	text="<u>Introduction</u>"
+indexed_book	89	6	if_settext	indexed_book:page_right_text_10	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_right_text_11	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_right_text_12	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_right_text_13	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_right_text_14	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_right_text_15	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_right_text_2	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_right_text_3	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_right_text_4	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_right_text_5	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_right_text_6	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_right_text_7	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_right_text_8	89	text=""
+indexed_book	89	6	if_settext	indexed_book:page_right_text_9	89	text=""
+ironman_setup	3	2	shape	-1, -2	3	
+item_transmog	1	1	shape	-1, -1	1	
+itemsets	5	4	shape	-1, -1	5	
+itemsets	5	4	if_setevents	itemsets:itemlist	5	0..130 OP1, OP10
+itemsets_side	5	4	shape	-1, -1	5	
+itemsets_side	5	4	if_setevents	itemsets_side:items	5	0..27 OP1, OP10
+jigsaw	2	2	shape	-1, -1	2	
+jigsaw	2	2	if_setevents	jigsaw:pieces	2	0..26 IF_SCRIPT_TRIGGER
+journalscroll	41	16	shape	-1, -1	41	
+journalscroll	41	16	clientscript	6844:journal_scroll_reset	41	
+journalscroll	41	16	clientscript	6845:script6845	41	true, 69
+journalscroll	41	16	if_settext	journalscroll:qj1	41	text="<col=ffff00>Varrock Tasks"
+journalscroll	41	16	if_settext	journalscroll:qj10	41	text="<col=000000>Make a normal plank at the Sawmill."
+journalscroll	41	16	if_settext	journalscroll:qj11	41	text="<str>Enter the second level of the Stronghold of Security."
+journalscroll	41	16	if_settext	journalscroll:qj12	41	text="<col=000000>Jump over the fence south of Varrock."
+journalscroll	41	16	if_settext	journalscroll:qj13	41	text="<col=000000>Chop down a dying tree in the Lumber Yard."
+journalscroll	41	16	if_settext	journalscroll:qj14	41	text="<col=000000>Buy a newspaper."
+journalscroll	41	16	if_settext	journalscroll:qj15	41	text="<col=000000>Give a dog a bone!"
+journalscroll	41	16	if_settext	journalscroll:qj16	41	text="<col=000000>Spin a bowl on the pottery wheel and fire it in the oven in"
+journalscroll	41	16	if_settext	journalscroll:qj17	41	text="<col=000000>Barb Village."
+journalscroll	41	16	if_settext	journalscroll:qj18	41	text="<col=000000>Speak to Haig Halen after obtaining at least 50 Kudos."
+journalscroll	41	16	if_settext	journalscroll:qj19	41	text="<col=000000>Craft some Earth runes from Essence."
+journalscroll	41	16	if_settext	journalscroll:qj2	41	text=" "
+journalscroll	41	16	if_settext	journalscroll:qj20	41	text="<col=000000>Catch some trout in the River Lum at Barbarian Village."
+journalscroll	41	16	if_settext	journalscroll:qj21	41	text="<col=000000>Steal from the Tea stall in Varrock."
+journalscroll	41	16	if_settext	journalscroll:qj22	41	text=" "
+journalscroll	41	16	if_settext	journalscroll:qj23	41	text="<col=ffff00>Medium"
+journalscroll	41	16	if_settext	journalscroll:qj24	41	text="<col=000000>"
+journalscroll	41	16	if_settext	journalscroll:qj25	41	text=" "
+journalscroll	41	16	if_settext	journalscroll:qj26	41	text="<col=000000>Have the Apothecary in Varrock make you a strength"
+journalscroll	41	16	if_settext	journalscroll:qj27	41	text="<col=000000>potion."
+journalscroll	41	16	if_settext	journalscroll:qj28	41	text="<str>Enter the Champions' Guild."
+journalscroll	41	16	if_settext	journalscroll:qj29	41	text="<col=000000>Select a colour for your kitten."
+journalscroll	41	16	if_settext	journalscroll:qj3	41	text="<col=ffff00>Easy"
+journalscroll	41	16	if_settext	journalscroll:qj30	41	text="<str>Use the spirit tree north of Varrock."
+journalscroll	41	16	if_settext	journalscroll:qj31	41	text="<str>Perform the 4 emotes from the Stronghold of Security."
+journalscroll	41	16	if_settext	journalscroll:qj32	41	text="<col=000000>Enter the Tolna dungeon after completing A Soul's Bane."
+journalscroll	41	16	if_settext	journalscroll:qj33	41	text="<col=000000>Teleport to the digsite using a Digsite pendant."
+journalscroll	41	16	if_settext	journalscroll:qj34	41	text="<str>Cast the teleport to Varrock spell."
+journalscroll	41	16	if_settext	journalscroll:qj35	41	text="<col=000000>Get a Slayer task from Vannaka."
+journalscroll	41	16	if_settext	journalscroll:qj36	41	text="<col=000000>Make 20 Mahogany Planks in one go."
+journalscroll	41	16	if_settext	journalscroll:qj37	41	text="<col=000000>Pick a White tree fruit."
+journalscroll	41	16	if_settext	journalscroll:qj38	41	text="<col=000000>Use the balloon to travel from Varrock."
+journalscroll	41	16	if_settext	journalscroll:qj39	41	text="<col=000000>Complete a lap of the Varrock Agility course."
+journalscroll	41	16	if_settext	journalscroll:qj4	41	text="<col=000000>"
+journalscroll	41	16	if_settext	journalscroll:qj40	41	text=" "
+journalscroll	41	16	if_settext	journalscroll:qj41	41	text="<col=ffff00>Hard"
+journalscroll	41	16	if_settext	journalscroll:qj42	41	text="<col=000000>"
+journalscroll	41	16	if_settext	journalscroll:qj43	41	text=" "
+journalscroll	41	16	if_settext	journalscroll:qj44	40	text="<col=000000>Trade furs with the Fancy Dress Seller for a spottier cape"
+journalscroll	41	16	if_settext	journalscroll:qj45	40	text="<col=000000>and equip it."
+journalscroll	41	16	if_settext	journalscroll:qj46	39	text="<col=000000>Speak to Orlando Smith when you have achieved 153"
+journalscroll	41	16	if_settext	journalscroll:qj47	39	text="<col=000000>Kudos."
+journalscroll	41	16	if_settext	journalscroll:qj48	39	text="<col=000000>Make a Waka Canoe near Edgeville."
+journalscroll	41	16	if_settext	journalscroll:qj49	39	text="<col=000000>Teleport to Paddewwa."
+journalscroll	41	16	if_settext	journalscroll:qj5	41	text=" "
+journalscroll	41	16	if_settext	journalscroll:qj50	39	text="<col=000000>Teleport to Barbarian Village with a skull sceptre."
+journalscroll	41	16	if_settext	journalscroll:qj51	39	text="<col=000000>Chop some yew logs in Varrock and burn them at the top of"
+journalscroll	41	16	if_settext	journalscroll:qj52	38	text="<col=000000>the Varrock church."
+journalscroll	41	16	if_settext	journalscroll:qj53	38	text="<col=000000>Have the Varrock estate agent decorate your house with"
+journalscroll	41	16	if_settext	journalscroll:qj54	38	text="<col=000000>Fancy Stone."
+journalscroll	41	16	if_settext	journalscroll:qj55	38	text="<col=000000>Collect at least 2 yew roots from the Tree patch in Varrock"
+journalscroll	41	16	if_settext	journalscroll:qj56	38	text="<col=000000>Palace."
+journalscroll	41	16	if_settext	journalscroll:qj57	38	text="<col=000000>Pray at the altar in Varrock palace with Smite active."
+journalscroll	41	16	if_settext	journalscroll:qj58	38	text="<col=000000>Squeeze through an obstacle pipe in Edgeville dungeon."
+journalscroll	41	16	if_settext	journalscroll:qj59	38	text=" "
+journalscroll	41	16	if_settext	journalscroll:qj6	41	text="<str>Browse Thessalia's store."
+journalscroll	41	16	if_settext	journalscroll:qj60	38	text="<col=ffff00>Elite"
+journalscroll	41	16	if_settext	journalscroll:qj61	36	text="<str>"
+journalscroll	41	16	if_settext	journalscroll:qj62	36	text=" "
+journalscroll	41	16	if_settext	journalscroll:qj63	36	text="<col=000000>Create a super combat potion in Varrock west bank."
+journalscroll	41	16	if_settext	journalscroll:qj64	36	text="<col=000000>Use Lunar magic to make 20 mahogany planks at the"
+journalscroll	41	16	if_settext	journalscroll:qj65	36	text="<col=000000>Lumberyard."
+journalscroll	41	16	if_settext	journalscroll:qj66	34	text="<col=000000>Bake a summer pie in the Cooking Guild."
+journalscroll	41	16	if_settext	journalscroll:qj67	34	text="<col=000000>Smith and fletch ten rune darts within Varrock."
+journalscroll	41	16	if_settext	journalscroll:qj68	33	text="<col=000000>Craft 100 or more earth runes simultaneously from"
+journalscroll	41	16	if_settext	journalscroll:qj7	41	text="<str>Have Aubury teleport you to the Essence mine."
+journalscroll	41	16	if_settext	journalscroll:qj8	41	text="<str>Mine some Iron in the south east mining patch near"
+journalscroll	41	16	if_settext	journalscroll:qj9	41	text="<str>Varrock."
+journalscroll	41	16	if_settext	journalscroll:title	41	text="<col=800000>Achievement Diary - Varrock"
+keldagrim_story1	1	1	shape	-1, -1	1	
+league_info	1	1	shape	-1, -3	1	
+league_relics	43	10	shape	-1, -3	43	
+league_relics	43	10	if_setevents	league_relics:clickzones	43	0..23 OP1
+league_relics	43	10	if_setevents	league_relics:league_menu_frame	43	10..20 OP1
+league_relics	43	10	if_setevents	league_relics:toggles	42	-1..-1 IF_SCRIPT_TRIGGER
+league_rewards	1	1	shape	-1, -1	1	
+league_summary	15	3	shape	-1, -1	15	
+league_summary	15	3	clientscript	3970:summary_sidepanel_age_transmit	15	account_summary_sidepanel:summary_contents (712:2), account_summary_sidepanel:summary_click_layer (712:3), 6825
+league_summary	15	3	clientscript	7741:league_summary_override_text	15	league_summary:stats_content (529:23), 2, "4 days, 17 hours"
+league_summary	15	3	if_setevents	league_summary:stats_content	15	2..2 OP1, TGTOBJ, TGTNPC, TGTLOC, TGTPLAYER, TGTINV, TGTCOM
+league_summary	15	3	synth	2266	15	
+league_tasks	48	13	shape	none	48	
+league_tasks	48	13	clientscript	9404:league_task_override_task_wipe	47	
+league_tasks	48	13	if_setevents	league_tasks:dropdown_area	48	1..15 OP1
+league_tasks	48	13	if_setevents	league_tasks:dropdown_completed	48	1..4 OP1
+league_tasks	48	13	if_setevents	league_tasks:dropdown_mastery	48	1..4 OP1
+league_tasks	48	13	if_setevents	league_tasks:dropdown_skill	47	1..7 OP1
+league_tasks	48	13	if_setevents	league_tasks:dropdown_tier	48	1..7 OP1
+league_tasks	48	13	if_setevents	league_tasks:dropdown_type	48	1..8 OP1
+league_tasks	48	13	if_setevents	league_tasks:league_menu_frame	48	10..18 OP1
+league_tasks	48	13	if_setevents	league_tasks:tasks_background	48	0..1592 OP1
+league_tutorial_main	8	1	shape	-1, -1	8	
+league_tutorial_main	8	1	clientscript	1974:mesoverlay	8	""
+league_tutorial_main	8	1	clientscript	915:toplevel_sidebutton_switch	8	2
+letterscroll	7	5	shape	-1, -1	7	
+letterscroll	7	5	if_settext	letterscroll:lj1	7	text="I am writing to you, my brother, to ask for your aid,"
+letterscroll	7	5	if_settext	letterscroll:lj10	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj100	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj11	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj12	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj13	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj14	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj15	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj16	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj17	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj18	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj19	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj2	7	text="and to forgive me on behalf of all the poor souls that I"
+letterscroll	7	5	if_settext	letterscroll:lj20	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj21	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj22	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj23	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj24	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj25	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj26	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj27	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj28	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj29	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj3	7	text="have sacrificed to save my own neck. I have no doubt"
+letterscroll	7	5	if_settext	letterscroll:lj30	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj31	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj32	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj33	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj34	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj35	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj36	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj37	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj38	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj39	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj4	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj40	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj41	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj42	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj43	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj44	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj45	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj46	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj47	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj48	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj49	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj5	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj50	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj51	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj52	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj53	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj54	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj55	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj56	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj57	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj58	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj59	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj6	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj60	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj61	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj62	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj63	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj64	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj65	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj66	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj67	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj68	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj69	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj7	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj70	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj71	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj72	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj73	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj74	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj75	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj76	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj77	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj78	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj79	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj8	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj80	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj81	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj82	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj83	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj84	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj85	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj86	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj87	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj88	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj89	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj9	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj90	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj91	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj92	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj93	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj94	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj95	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj96	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj97	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj98	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj99	7	text=""
+letterscroll	7	5	if_settext	letterscroll:lj_title	7	text=""
+leviathan_scoreboard	2	2	shape	-1, -1	2	
+leviathan_scoreboard	2	2	if_settext	leviathan_scoreboard:gbt_content	2	text="-"
+leviathan_scoreboard	2	2	if_settext	leviathan_scoreboard:gd_content	2	text="3,687,211"
+leviathan_scoreboard	2	2	if_settext	leviathan_scoreboard:gkc_content	2	text="48,747,765"
+leviathan_scoreboard	2	2	if_settext	leviathan_scoreboard:pbt_content	2	text="-"
+leviathan_scoreboard	2	2	if_settext	leviathan_scoreboard:pd_content	2	text="0"
+leviathan_scoreboard	2	2	if_settext	leviathan_scoreboard:pkc_content	2	text="0"
+leviathan_scoreboard	2	2	if_settext	leviathan_scoreboard:title_text	2	text="Leviathan Statistics"
+lockpicking	5	1	shape	-1, -1	5	
+lockpicking	5	1	clientscript	6994:lockpicking_setup	5	lockpicking:contents (811:1), lockpicking:pins (811:9), lockpicking:pins_outer (811:4), lockpicking:attempts (811:14), lockpicking:attempts_outer (811:10), lock
+lockpicking	5	1	synth	2402	4	
+longscroll	19	11	shape	-1, -1	19	
+longscroll	19	11	clientscript	418:longscroll_setup	19	"Repairs List", "Krill's stall - a sea shell, a tortugan scute and two sets of jatoba logs.<br><br>Krill's wall - two tortugan scutes and two sets of jatoba log
+lost_property	17	4	shape	-1, -1	17	
+lost_property	17	4	clientscript	226:lost_property_init	17	-117472878, 261567, -1
+lost_property	17	4	if_setevents	lost_property:list	17	0..99 OP1, OP10
+lost_tribe_symbol_book	11	2	shape	-1, -1	11	
+lost_tribe_symbol_book	11	2	if_sethide	lost_tribe_symbol_book:lost_tribe_directions	11	hide=true
+lost_tribe_symbol_book	11	2	if_sethide	lost_tribe_symbol_book:lost_tribe_l_arrow_layer	11	hide=false
+lost_tribe_symbol_book	11	2	if_sethide	lost_tribe_symbol_book:lost_tribe_page_1	11	hide=true
+lost_tribe_symbol_book	11	2	if_sethide	lost_tribe_symbol_book:lost_tribe_page_2	11	hide=true
+lost_tribe_symbol_book	11	2	if_sethide	lost_tribe_symbol_book:lost_tribe_page_3	11	hide=true
+lost_tribe_symbol_book	11	2	if_sethide	lost_tribe_symbol_book:lost_tribe_r_arrow_layer	11	hide=false
+lost_tribe_symbol_book	11	2	if_sethide	lost_tribe_symbol_book:lost_tribe_symbols	11	hide=true
+lost_tribe_symbol_book	11	2	if_sethide	lost_tribe_symbol_book:lost_tribe_titles	11	hide=true
+lovaquest_electricity	1	1	shape	-1, -1	1	
+lovaquest_locks	1	1	shape	-1, -1	1	
+lunar_contact_npc	8	3	shape	-1, -1	8	
+macro_certer	5	5	shape	-1, -1	5	
+macro_certer	5	5	clientscript	65:set_spinner	5	-2, -3, 0, macro_certer:macro_certer_item (184:7)
+macro_certer	5	5	if_setmodel_v2	macro_certer:macro_certer_item	5	id=2807
+macro_certer	5	5	if_settext	macro_certer:macro_certer_texta	5	text="A bowl."
+macro_certer	5	5	if_settext	macro_certer:macro_certer_textb	5	text="A fish."
+macro_certer	5	5	if_settext	macro_certer:macro_certer_textc	5	text="A fish."
+macro_evil_twin	3	3	shape	none	3	
+macro_evil_twin	3	3	clientscript	2857:script2857	3	macro_evil_twin:tries (277:11), 2
+macro_evil_twin	3	3	if_setevents	macro_evil_twin:grab	3	-1..-1 OP1
+macro_evil_twin	3	3	if_setevents	macro_evil_twin:grab_evil_twin_close	3	-1..-1 OP1
+macro_evil_twin	3	3	if_setevents	macro_evil_twin:move_down	3	-1..-1 OP1
+macro_evil_twin	3	3	if_setevents	macro_evil_twin:move_left	3	-1..-1 OP1
+macro_evil_twin	3	3	if_setevents	macro_evil_twin:move_right	3	-1..-1 OP1
+macro_evil_twin	3	3	if_setevents	macro_evil_twin:move_up	3	-1..-1 OP1
+makeover	16	4	shape	-1, -2	16	
+makeover	16	4	if_setevents	makeover:burger_menu_frame	16	10..24 OP1
+makeover	16	4	if_setevents	makeover:colours	14	0..60 OP1
+makeover	16	4	if_setevents	makeover:item_area	16	0..285 OP1
+makeover	16	4	if_setevents	makeover:select	16	0..10 OP1
+makeover	16	4	if_setevents	makeover:select_and_close	16	0..10 OP1
+makeover_mage	1	1	shape	-1, -1	1	
+mcannon_interface	1	1	shape	3157031, 0	1	
+menu	1059	126	shape	-1, -1	1054	
+menu	1059	126	shape	none	5	
+menu	1059	126	clientscript	217:menu	1054	"Bank Heist teleports", "Al Kharid|Alchemy Guild|Aldarin|Ancient Prison|Ape Atoll|Arceuus|Ardougne (North)|Ardougne (South)|Auburnvale|Barbarian Outpost|<str>Bl
+menu	1059	126	if_setevents	menu:lj_layer1	1059	0..512 PAUSEBUTTON
+menu_new	108	36	shape	-1, -1	108	
+menu_new	108	36	clientscript	9142:menu_new	108	"Spirit Tree Locations", "Tree Gnome Village|Gnome Stronghold|Battlefield of Khazard|Grand Exchange|Feldip Hills|<col=5f5f5f>Prifddinas</col>|<col=5f5f5f>Port S
+menu_new	108	36	if_setevents	menu_new:text	108	0..512 PAUSEBUTTON
+messagescroll	22	9	shape	-1, -1	22	
+messagescroll	22	9	if_settext	messagescroll:messcroll1	22	text=""
+messagescroll	22	9	if_settext	messagescroll:messcroll10	22	text="<col=00ff00>Jolly Boar Inn - Completed!"
+messagescroll	22	9	if_settext	messagescroll:messcroll11	22	text=""
+messagescroll	22	9	if_settext	messagescroll:messcroll12	22	text=""
+messagescroll	22	9	if_settext	messagescroll:messcroll13	22	text=""
+messagescroll	22	9	if_settext	messagescroll:messcroll14	22	text=""
+messagescroll	22	9	if_settext	messagescroll:messcroll15	22	text=""
+messagescroll	22	9	if_settext	messagescroll:messcroll2	22	text=""
+messagescroll	22	9	if_settext	messagescroll:messcroll3	22	text=" "
+messagescroll	22	9	if_settext	messagescroll:messcroll4	22	text="<col=00ff00>Blue Moon Inn - Completed!"
+messagescroll	22	9	if_settext	messagescroll:messcroll5	22	text="<col=7f0000>Blurberry's Bar (Gnome Stronghold)"
+messagescroll	22	9	if_settext	messagescroll:messcroll6	22	text="<col=7f0000>Dead Man's Chest (Brimhaven)"
+messagescroll	22	9	if_settext	messagescroll:messcroll7	22	text="<col=7f0000>Dragon Inn (Yanille)"
+messagescroll	22	9	if_settext	messagescroll:messcroll8	22	text="<col=7f0000>Flying Horse Inn (Ardougne)"
+messagescroll	22	9	if_settext	messagescroll:messcroll9	22	text="<col=7f0000>Forester's Arms (Seers' Village)"
+messagescroll2	3	3	shape	-1, -1	3	
+messagescroll2	3	3	if_settext	messagescroll2:ms1	3	text=""
+messagescroll2	3	3	if_settext	messagescroll2:ms10	3	text="<col=ffffff>Yak in a hat, No1pk,"
+messagescroll2	3	3	if_settext	messagescroll2:ms11	3	text="<col=ffffff>& Sauron</col>"
+messagescroll2	3	3	if_settext	messagescroll2:ms12	3	text=""
+messagescroll2	3	3	if_settext	messagescroll2:ms2	3	text="<col=ffffff>Thanks to the following who made an"
+messagescroll2	3	3	if_settext	messagescroll2:ms3	3	text="<col=ffffff>offering:"
+messagescroll2	3	3	if_settext	messagescroll2:ms4	3	text=""
+messagescroll2	3	3	if_settext	messagescroll2:ms5	3	text=""
+messagescroll2	3	3	if_settext	messagescroll2:ms6	3	text="<col=ffffff>TwoTwentyTwo, OblongNoodle,"
+messagescroll2	3	3	if_settext	messagescroll2:ms7	3	text="<col=ffffff>Big Sage, A Classy Boy,"
+messagescroll2	3	3	if_settext	messagescroll2:ms8	3	text="<col=ffffff>Trick Deck, Superfire444,"
+messagescroll2	3	3	if_settext	messagescroll2:ms9	3	text="<col=ffffff>Rainwaker, DemiGoo,"
+messagescroll_handwriting	15	5	shape	-1, -1	15	
+messagescroll_handwriting	15	5	if_settext	messagescroll_handwriting:messagescroll10_hw	15	text=""
+messagescroll_handwriting	15	5	if_settext	messagescroll_handwriting:messagescroll11_hw	15	text=""
+messagescroll_handwriting	15	5	if_settext	messagescroll_handwriting:messagescroll1_hw	15	text=""
+messagescroll_handwriting	15	5	if_settext	messagescroll_handwriting:messagescroll2_hw	15	text=""
+messagescroll_handwriting	15	5	if_settext	messagescroll_handwriting:messagescroll3_hw	15	text=""
+messagescroll_handwriting	15	5	if_settext	messagescroll_handwriting:messagescroll4_hw	15	text=""
+messagescroll_handwriting	15	5	if_settext	messagescroll_handwriting:messagescroll5_hw	15	text="Visit the city of the White Knights. In the park,"
+messagescroll_handwriting	15	5	if_settext	messagescroll_handwriting:messagescroll6_hw	15	text="Saradomin points to the X which marks the spot."
+messagescroll_handwriting	15	5	if_settext	messagescroll_handwriting:messagescroll7_hw	15	text=""
+messagescroll_handwriting	15	5	if_settext	messagescroll_handwriting:messagescroll8_hw	15	text=""
+messagescroll_handwriting	15	5	if_settext	messagescroll_handwriting:messagescroll9_hw	15	text=""
+messagescroll_handwriting_2	5	3	shape	-1, -1	5	
+messagescroll_handwriting_2	5	3	if_settext	messagescroll_handwriting_2:messagescroll10_hw	5	text="Add a Grym leaf to the vial."
+messagescroll_handwriting_2	5	3	if_settext	messagescroll_handwriting_2:messagescroll11_hw	5	text="Crush ten crystal shards."
+messagescroll_handwriting_2	5	3	if_settext	messagescroll_handwriting_2:messagescroll12_hw	5	text="Add the crystal dust to the vial."
+messagescroll_handwriting_2	5	3	if_settext	messagescroll_handwriting_2:messagescroll1_hw	5	text="Those hoping to survive the Gauntlet will need to"
+messagescroll_handwriting_2	5	3	if_settext	messagescroll_handwriting_2:messagescroll2_hw	5	text="take advantage of the Grym roots found within"
+messagescroll_handwriting_2	5	3	if_settext	messagescroll_handwriting_2:messagescroll3_hw	5	text="the dungeon. The leaves that grow on these roots"
+messagescroll_handwriting_2	5	3	if_settext	messagescroll_handwriting_2:messagescroll4_hw	5	text="can be used to create Egniol potions, which are"
+messagescroll_handwriting_2	5	3	if_settext	messagescroll_handwriting_2:messagescroll5_hw	5	text="able to restore both energy and divinity."
+messagescroll_handwriting_2	5	3	if_settext	messagescroll_handwriting_2:messagescroll6_hw	5	text=""
+messagescroll_handwriting_2	5	3	if_settext	messagescroll_handwriting_2:messagescroll7_hw	5	text="To create an Egniol potion, follow these steps:"
+messagescroll_handwriting_2	5	3	if_settext	messagescroll_handwriting_2:messagescroll8_hw	5	text=""
+messagescroll_handwriting_2	5	3	if_settext	messagescroll_handwriting_2:messagescroll9_hw	5	text="Fill a vial with water."
+minigames	21	14	shape	-1, -1	21	
+misc_shipjourney	3	1	shape	4404769, 0	3	
+misc_shipjourney	3	1	if_setanim	misc_shipjourney:misc_shipmodel	3	id=shipjourney_izso_to_rellekka (5767)
+mistmyst_gem_puzzle	3	1	shape	-1, -1	3	
+mistmyst_piano	7	1	shape	-1, -1	7	
+mm_message	8	3	shape	-1, -1	8	
+mm_message	8	3	if_setcolour	mm_message:mm_ms5	8	colour=30653
+mm_message	8	3	if_settext	mm_message:mm_ms1	8	text=""
+mm_message	8	3	if_settext	mm_message:mm_ms10	8	text=""
+mm_message	8	3	if_settext	mm_message:mm_ms11	8	text=""
+mm_message	8	3	if_settext	mm_message:mm_ms2	8	text=""
+mm_message	8	3	if_settext	mm_message:mm_ms3	8	text=""
+mm_message	8	3	if_settext	mm_message:mm_ms4	8	text=""
+mm_message	8	3	if_settext	mm_message:mm_ms5	8	text=""
+mm_message	8	3	if_settext	mm_message:mm_ms6	8	text=""
+mm_message	8	3	if_settext	mm_message:mm_ms7	8	text=""
+mm_message	8	3	if_settext	mm_message:mm_ms8	8	text=""
+mm_message	8	3	if_settext	mm_message:mm_ms9	8	text=""
+mm_message	8	3	if_settext	mm_message:mm_mstitle	8	text=""
+mm_message	8	3	if_settext	mm_message:mm_upright	8	text=""
+newspaper	1	1	shape	-1, -1	1	
+nightmare_scoreboard	2	2	shape	-1, -1	2	
+nightmare_scoreboard	2	2	if_settext	nightmare_scoreboard:ms10	2	text="-"
+nightmare_scoreboard	2	2	if_settext	nightmare_scoreboard:ms12	2	text="-"
+nightmare_scoreboard	2	2	if_settext	nightmare_scoreboard:ms2	2	text="1"
+nightmare_scoreboard	2	2	if_settext	nightmare_scoreboard:ms4	2	text="0"
+nightmare_scoreboard	2	2	if_settext	nightmare_scoreboard:ms6	2	text="3:45"
+nightmare_scoreboard	2	2	if_settext	nightmare_scoreboard:ms8	2	text="-"
+nightmare_scoreboard	2	2	if_settext	nightmare_scoreboard:title_text	2	text="Phosani's Nightmare Statistics"
+note	6	6	shape	-1, -1	6	
+note	6	6	if_settext	note:line1	6	text=""
+note	6	6	if_settext	note:line10	6	text=""
+note	6	6	if_settext	note:line11	6	text=""
+note	6	6	if_settext	note:line12	6	text=""
+note	6	6	if_settext	note:line2	6	text=""
+note	6	6	if_settext	note:line3	6	text=""
+note	6	6	if_settext	note:line4	6	text=""
+note	6	6	if_settext	note:line5	6	text=""
+note	6	6	if_settext	note:line6	6	text="On that note, a few vines may not be all I have to"
+note	6	6	if_settext	note:line7	6	text="Hydrogen peroxide is directly right of Sodium hydroxide."
+note	6	6	if_settext	note:line8	6	text=""
+note	6	6	if_settext	note:line9	6	text=""
+nzone_rewards	2	1	shape	-1, -1	2	
+nzone_rewards	2	1	clientscript	915:toplevel_sidebutton_switch	2	3
+nzone_rewards	2	1	if_setevents	nzone_rewards:benefits	2	0..10 OP1, OP2, OP3, OP4, OP5, OP10
+nzone_rewards	2	1	if_setevents	nzone_rewards:resources	2	0..25 OP1, OP2, OP3, OP4, OP5, OP10
+nzone_rewards	2	1	if_setevents	nzone_rewards:upgrades	2	0..55 OP1, OP10
+nzone_rewards	2	1	inv	ranging_guild_bowshop_skillcape_trimmed	2	
+nzone_rewards	2	1	inv	smithing_iron3	2	
+omnishop_main	55	22	shape	-1, -3	53	
+omnishop_main	55	22	shape	none	2	
+omnishop_main	55	22	clientscript	7140:omnishop_main_init	53	vampyrium_consumable_shop (16873), -1
+omnishop_main	55	22	clientscript	7246:omnishop_side_init	53	vampyrium_consumable_shop (16873)
+omnishop_main	55	22	if_setevents	omnishop_main:list	55	0..228 OP1, OP2, OP3, OP4, OP5, OP6, OP10
+omnishop_side	55	22	shape	-1, -3	53	
+omnishop_side	55	22	shape	none	2	
+omnishop_side	55	22	clientscript	7140:omnishop_main_init	53	vampyrium_consumable_shop (16873), -1
+omnishop_side	55	22	clientscript	7246:omnishop_side_init	53	vampyrium_consumable_shop (16873)
+omnishop_side	55	22	if_setevents	omnishop_side:info_layer	55	0..0 OP1
+omnishop_side	55	22	if_setevents	omnishop_side:items	55	0..28 OP1, OP2, OP3, OP4, OP5, OP6, OP10, DEPTH1, DRAGTARGET
+patchy_interface	2	1	shape	-1, -1	2	
+pattern_cards	4	3	shape	-1, -1	4	
+pattern_cards	4	3	clientscript	52:pattern_cards_setmodel	4	pattern_cards:card_0 (559:21), 41187
+pattern_cards	4	3	if_settext	pattern_cards:hint	4	text="I tip my hat to this pattern."
+pattern_next	8	4	shape	-1, -1	8	
+pattern_next	8	4	clientscript	51:pattern_next_setmodel	8	pattern_next:0 (103:10), 41222
+pest_rewardshop	2	2	shape	-1, -1	2	
+pest_rewardshop	2	2	if_setevents	pest_rewardshop:confirm	2	0..31 OP1
+pet_insurance	7	3	shape	-1, -1	7	
+pet_insurance	7	3	clientscript	6126:pet_insurance_init	7	0, 524290, 0, 0, 524290, 0, 0, 0, 0, 0, 2, 0, 768, 0, 0
+pet_insurance	7	3	if_setevents	pet_insurance:buy_click	7	0..1 OP1
+pet_insurance	7	3	if_setevents	pet_insurance:confirm_click	7	0..1 OP1
+pet_insurance	7	3	if_setevents	pet_insurance:pets	7	0..686 OP1, OP10
+pillory	4	3	shape	-1, -1	4	
+pillory	4	3	clientscript	1974:mesoverlay	4	"Choose the <col=7f0000>swinging key</col> which matches the <col=7f0000>shaped hole</col> in the large spinning lock."
+pillory	4	3	clientscript	65:set_spinner	4	-25, -5, 0, pillory:pillory_lock (27:3)
+pillory	4	3	if_setanim	pillory:pillory_flash1	4	id=pillory_flash_first (4135)
+pillory	4	3	if_setanim	pillory:pillory_flash2	4	id=pillory_flash_first (4135)
+pillory	4	3	if_setanim	pillory:pillory_flash3	4	id=pillory_flash_first (4135)
+pillory	4	3	if_setanim	pillory:pillory_flash4	4	id=pillory_flash_first (4135)
+pillory	4	3	if_setanim	pillory:pillory_flash5	4	id=pillory_flash_first (4135)
+pillory	4	3	if_setanim	pillory:pillory_flash6	4	id=pillory_flash_first (4135)
+pillory	4	3	if_setanim	pillory:pillory_lock_done_1	4	id=smalllock_rotate (2766)
+pillory	4	3	if_setanim	pillory:pillory_lock_done_2	4	id=smalllock_rotate (2766)
+pillory	4	3	if_setanim	pillory:pillory_lock_done_3	4	id=smalllock_rotate (2766)
+pillory	4	3	if_setmodel_v2	pillory:pillory_key1	4	id=13395
+pillory	4	3	if_setmodel_v2	pillory:pillory_key2	4	id=13396
+pillory	4	3	if_setmodel_v2	pillory:pillory_key3	4	id=4141
+pillory	4	3	if_setmodel_v2	pillory:pillory_lock	4	id=13394
+pillory	4	3	if_setmodel_v2	pillory:pillory_lock_done_1	4	id=9757
+pillory	4	3	if_setmodel_v2	pillory:pillory_lock_done_2	4	id=9757
+pillory	4	3	if_setmodel_v2	pillory:pillory_lock_done_3	4	id=9757
+pillory	4	3	if_setmodel_v2	pillory:pillory_lock_done_4	4	id=4730
+pillory	4	3	if_setmodel_v2	pillory:pillory_lock_done_5	4	id=4730
+pillory	4	3	if_setmodel_v2	pillory:pillory_lock_done_6	4	id=4730
+pirate_combilock	3	3	shape	5259561, 125	3	
+pirate_combilock	3	3	if_settext	pirate_combilock:centre_text	3	text="COINS"
+pirate_combilock	3	3	if_settext	pirate_combilock:left_text	3	text="BOWL"
+pirate_combilock	3	3	if_settext	pirate_combilock:right_text	3	text="BOWL"
+player_design	5	5	shape	-1, -1	3	
+player_design	5	5	shape	none	2	
+player_design	5	5	if_setevents	player_design:pronouns_buttons	5	1..3 OP1
+pmoon_reward	4	2	shape	-1, -1	4	
+pmoon_reward	4	2	clientscript	149:interface_inv_init	4	pmoon_reward:reward_inv (868:5), pmoon_rewardinv (847), 3, 2, 0, -1:-1, "Withdraw-1", "Withdraw-all", "", "", ""
+pmoon_reward	4	2	if_setevents	pmoon_reward:reward_inv	4	0..5 OP1, OP2, OP10
+pmoon_reward	4	2	inv	pmoon_rewardinv	4	
+poh_add_room	19	11	shape	-1, -1	19	
+poh_add_room	19	11	if_setevents	poh_add_room:list	19	1..29 PAUSEBUTTON
+poh_board	2	1	shape	-1, -1	2	
+poh_board	2	1	clientscript	3110:poh_board_addline	2	1, "", 6
+poh_board	2	1	if_setanim	poh_board:hourglass	2	id=sandtimer_30secs (1359)
+poh_board	2	1	if_setevents	poh_board:button	2	1..200 OP1
+poh_bookcase	1	1	shape	-1, -2	1	
+poh_costumes	3	2	shape	-1, -2	3	
+poh_costumes	3	2	clientscript	149:interface_inv_init	3	poh_costumes_side:items (674:0), inv (93), 4, 7, 1, -1:-1, "Store<col=ff9040>", "", "", "", ""
+poh_costumes	3	2	clientscript	3532:poh_costumes_init	3	3292, true, true
+poh_costumes	3	2	if_setevents	poh_costumes:items	3	0..629 OP1, OP10
+poh_costumes	3	2	inv	inv	3	
+poh_costumes	3	2	inv	poh_costumes	3	
+poh_costumes_side	3	2	shape	-1, -2	3	
+poh_costumes_side	3	2	clientscript	149:interface_inv_init	3	poh_costumes_side:items (674:0), inv (93), 4, 7, 1, -1:-1, "Store<col=ff9040>", "", "", "", ""
+poh_costumes_side	3	2	clientscript	3532:poh_costumes_init	3	3292, true, true
+poh_costumes_side	3	2	if_setevents	poh_costumes_side:items	3	0..27 OP1, OP10, DEPTH1, DRAGTARGET
+poh_costumes_side	3	2	inv	inv	3	
+poh_costumes_side	3	2	inv	poh_costumes	3	
+poh_furniture_creation	552	14	shape	-1, -1	552	
+poh_furniture_creation	552	14	clientscript	1404:poh_furniture_creation_entry	534	1, poh_superior_garden_redwood_fence (5985), 75, "Redwood fence|Redwood logs: 10<br>Steel bar: 2<br><br>", false
+poh_furniture_creation	552	14	clientscript	1406:script1406	552	3, false
+poh_furniture_creation	552	14	if_setevents	poh_furniture_creation:contents	552	1..3 PAUSEBUTTON
+poh_jewellery_box	41	30	shape	-1, -1	41	
+poh_jewellery_box	41	30	clientscript	1685:poh_jewellery_box_init	41	3, "Ornate Jewellery Box", 15
+poh_jewellery_box	41	30	if_setevents	poh_jewellery_box:universe	41	0..26 PAUSEBUTTON
+poh_options	119	27	shape	none	119	
+poh_options	119	27	if_settext	poh_options:roomcount	119	text="Number of rooms: 38"
+poh_petlist	1	1	shape	-1, -1	1	
+poh_viewer	34	10	shape	-1, -1	34	
+poh_viewer	34	10	clientscript	1376:poh_viewer_setroom	34	1, 1458, 15, 129362282, 0
+poh_viewer	34	10	clientscript	1382:script1382	34	37, (1, 1, 0), (6, 5, 2), 1
+poh_viewer	34	10	if_setevents	poh_viewer:map	34	0..242 OP1, OP6
+poll_history	1	1	shape	-1, -2	1	
+poll_results	2	1	shape	-1, -2	2	
+poll_results	2	1	clientscript	603:poll_initialise	2	"Sailing Poll 1 - Expansions, Quests and Training", poll_results:frame (345:2), poll_results:scrollbar (345:12), poll_results:results (345:11), poll_results:pla
+poll_results	2	1	clientscript	604:poll_setbutton	2	poll_results:back_container (345:8), poll_results:back (345:9), ""
+poll_results	2	1	if_settext	poll_results:status	2	text=""
+polybius_square	3	1	shape	-1, -1	3	
+port_task_board	157	7	shape	-1, -3	149	
+port_task_board	157	7	shape	none	8	
+port_task_board	157	7	clientscript	8912:port_task_board_init	149	port_task_ardougne_bounty_1 (9137), port_task_ardougne_courier_3 (8762), port_task_ardougne_bounty_5 (9141), port_task_ardougne_courier_2 (8761), port_task_ardo
+port_task_board	157	7	if_setevents	port_task_board:container	157	0..48 OP1
+prepot_device	25	4	shape	-1, -1	25	
+prepot_device	25	4	clientscript	7338:prepot_device_init	25	mm_prepot_device (30000)
+prepot_device	25	4	if_setevents	prepot_device:device_contents	25	0..4 OP1, OP2, OP3, OP4, OP5, OP6, OP7, OP8, OP10, DEPTH3, DRAGTARGET
+prepot_device	25	4	if_setevents	prepot_device:inventory_contents	25	0..27 OP1, OP2, OP3, OP4, OP5, OP6, OP7, OP8, OP10, DEPTH3, DRAGTARGET
+prepot_device	25	4	inv	prepot_device_inv	25	
+priestperil_gravemonument	10	1	shape	-1, -1	10	
+priestperil_gravemonument	10	1	if_setobject	priestperil_gravemonument:monumentmodel	10	id=pipkey_iron (2945), zoomorcount=250
+priestperil_gravemonument	10	1	if_settext	priestperil_gravemonument:monumenttext	10	text="Saradomin is the<br>key that unlocks<br>the mysteries<br>of life."
+prif_recipes	1	1	shape	-1, -1	1	
+prisonpete	9	3	shape	-1, -1	9	
+prisonpete	9	3	if_setmodel_v2	prisonpete:balloon1	9	id=11028
+qip_digsite_cert_lv1	2	1	shape	0, 64	2	
+qip_digsite_cert_lv1	2	1	if_settext	qip_digsite_cert_lv1:examname	2	text="LoveTori"
+qip_digsite_cert_lv2	2	1	shape	0, 64	2	
+qip_digsite_cert_lv2	2	1	if_settext	qip_digsite_cert_lv2:examname	2	text="LoveTori"
+qip_digsite_cert_lv3	3	1	shape	0, 64	3	
+qip_digsite_cert_lv3	3	1	if_settext	qip_digsite_cert_lv3:examname	3	text="LoveTori"
+qip_obs_telescope	1	1	shape	0, 0	1	
+qip_soa_vtam_interface	1	1	shape	-1, -1	1	
+qip_watchtower_skavid_map	3	2	shape	0, 0	3	
+quest_lunar_galleon	3	2	shape	2631714, 0	3	
+quest_lunar_galleon	3	2	if_setanim	quest_lunar_galleon:lunar_galleon	3	id=quest_lunar_set_sail_right (4404)
+questjournal	1334	151	shape	none	1334	
+questjournal	1334	151	clientscript	2523:script2523	1290	false, 17
+questjournal	1334	151	clientscript	5240:quest_journal_reset	1325	
+questjournal	1334	151	if_settext	questjournal:qj1	1301	text=""
+questjournal	1334	151	if_settext	questjournal:qj2	1300	text="<str>but accidentally knocked over a huge statue on the way in."
+questjournal	1334	151	if_settext	questjournal:qj3	1296	text=""
+questjournal	1334	151	if_settext	questjournal:qj4	1272	text=""
+questjournal	1334	151	if_settext	questjournal:qj5	1237	text=""
+questjournal	1334	151	if_settext	questjournal:qj6	1170	text=""
+questjournal	1334	151	if_settext	questjournal:qj7	1104	text=""
+questjournal	1334	151	if_settext	questjournal:title	1334	text="<col=7f0000>The Giant Dwarf</col>"
+questjournal_overview	486	145	shape	none	486	
+questjournal_overview	486	145	clientscript	6821:questjournal_overview_setup	481	quest_recipefordisaster (117), "talking to the <col=800000>Cook<col=000080> in <col=800000>Lumbridge Castle<col=000080>.", questjournal_overview:universe (782:1
+questjournal_overview	486	145	if_setevents	questjournal_overview:content_inner	486	1..1 OP1
+questjournal_overview	486	145	if_settext	questjournal_overview:title	486	text="<col=7f0000>Forgettable Tale...</col>"
+questscroll	131	127	shape	-1, -1	130	
+questscroll	131	127	shape	none	1	
+questscroll	131	127	if_setobject	questscroll:quest_model	131	id=cowquest_milk_sample_2 (33130), zoomorcount=400
+questscroll	131	127	if_setposition	questscroll:quest_model	131	x=78, y=128
+questscroll	131	127	if_settext	questscroll:quest_reward1	131	text=""
+questscroll	131	127	if_settext	questscroll:quest_reward2	131	text=""
+questscroll	131	127	if_settext	questscroll:quest_reward3	131	text=""
+questscroll	131	127	if_settext	questscroll:quest_reward4	131	text=""
+questscroll	131	127	if_settext	questscroll:quest_reward5	131	text=""
+questscroll	131	127	if_settext	questscroll:quest_reward6	131	text=""
+questscroll	131	127	if_settext	questscroll:quest_reward7	131	text=""
+questscroll	131	127	if_settext	questscroll:quest_title	131	text="You have completed Pandemonium!"
+quetzal_menu	121	19	shape	-1, -1	121	
+quetzal_menu	121	19	if_setevents	quetzal_menu:icons	121	0..13 OP1
+quetzal_menu	121	19	synth	8413	121	
+quetzalwhistle_menu	11	4	shape	-1, -1	11	
+quetzalwhistle_menu	11	4	if_setevents	quetzalwhistle_menu:icons	11	0..13 OP1
+quetzalwhistle_menu	11	4	synth	8413	11	
+raids_challenge	2	2	shape	-1, -1	2	
+raids_challenge	2	2	clientscript	2292:raids_score_display	2	2263, 7000, 2605, 2684, 2762, 2786, 2810, "RReverse|Brad T King|RReverse|Brad T King|Brad T King"
+raids_challenge	2	2	if_setevents	raids_challenge:list	2	1..13 OP1
+raids_lobby_partydetails	28	7	shape	-1, -1	28	
+raids_lobby_partydetails	28	7	clientscript	1517:raids_partydetails_addline	28	0, "Normo|126|1820|3|99|99|99|99|99|99|99|83|94|60|87|1|55|58|94|89|33|50|96|98|38|99|92|"
+raids_lobby_partydetails	28	7	clientscript	1524:script1524	28	"Raiding Party of Z-Kris (2)", 2, false, 15
+raids_lobby_partydetails	28	7	if_setevents	raids_lobby_partydetails:contents	28	0..10 PAUSEBUTTON
+raids_lobby_partylist	18	7	shape	-1, -1	18	
+raids_lobby_partylist	18	7	clientscript	1566:raids_partylist_addline	18	0, ""
+raids_lobby_partylist	18	7	if_setevents	raids_lobby_partylist:contents	18	0..1 PAUSEBUTTON
+raids_lobby_partylist	18	7	if_setevents	raids_lobby_partylist:list	18	0..39 PAUSEBUTTON
+raids_rewards	6	6	shape	-1, -1	6	
+raids_rewards	6	6	if_setevents	raids_rewards:items	6	0..5 OP1, OP10
+raids_rewards	6	6	inv	raids_rewards	6	
+raids_storage_private	20	3	shape	-1, -1	20	
+raids_storage_private	20	3	if_setevents	raids_storage_private:items	20	0..119 OP1, OP2, OP3, OP4, OP5, OP10, DEPTH1, DRAGTARGET
+raids_storage_private	20	3	if_settext	raids_storage_private:capacity	20	text="25"
+raids_storage_private	20	3	inv	raids_privatestorage	20	
+raids_storage_side	20	3	shape	-1, -1	20	
+raids_storage_side	20	3	if_setevents	raids_storage_side:items	20	0..27 OP1, OP2, OP3, OP4, OP5, OP10, DEPTH1, DRAGTARGET
+raids_storage_side	20	3	inv	raids_privatestorage	20	
+rareitems_diango	4	2	shape	-1, -1	4	
+rareitems_diango	4	2	clientscript	450:rareitems_diango	4	"Diango's Holiday Item Retrieval", -32837, -65044489, -1074266561, 134213887, 33587185, 0, 0, 0
+rareitems_diango	4	2	if_setevents	rareitems_diango:items	4	0..213 OP1, OP10
+ratcatcher_flute	17	2	shape	-1, -1	17	
+ratcatcher_flute	17	2	if_sethide	ratcatcher_flute:rc_flute_next_layer	17	hide=false
+ratcatcher_flute	17	2	if_sethide	ratcatcher_flute:rc_flute_prev_layer	17	hide=true
+ratcatcher_flute	17	2	if_settext	ratcatcher_flute:rc_flute_pageno	17	text="Page 1 of 8"
+ratcatcher_flute_music	2	1	shape	-1, -1	2	
+rd_combolock	1	1	shape	-1, -1	1	
+roguetrader_sudoku	3	2	shape	-1, -1	3	
+roguetrader_sudoku	3	2	if_setevents	roguetrader_sudoku:game_clickzones	3	0..80 OP1
+roguetrader_sudoku	3	2	if_setevents	roguetrader_sudoku:runes	3	0..9 OP1
+roguetrader_sudoku	3	2	synth	52	3	
+royal_titans_scoreboard	3	3	shape	-1, -1	3	
+royal_titans_scoreboard	3	3	if_settext	royal_titans_scoreboard:gbt_content	3	text="-"
+royal_titans_scoreboard	3	3	if_settext	royal_titans_scoreboard:gd_content	3	text="822,329"
+royal_titans_scoreboard	3	3	if_settext	royal_titans_scoreboard:gkc_content	3	text="49,302,746"
+royal_titans_scoreboard	3	3	if_settext	royal_titans_scoreboard:pbt_content	3	text="-"
+royal_titans_scoreboard	3	3	if_settext	royal_titans_scoreboard:pd_content	3	text="0"
+royal_titans_scoreboard	3	3	if_settext	royal_titans_scoreboard:pkc_content	3	text="0"
+royal_titans_scoreboard	3	3	if_settext	royal_titans_scoreboard:title_text	3	text="Royal Titans Statistics"
+rune_pouch	18	15	shape	-1, -1	18	
+rune_pouch	18	15	if_setevents	rune_pouch:inventory	18	0..27 OP1, OP2, OP3, OP4, OP5, OP6, OP10, DEPTH2, DRAGTARGET
+rune_pouch	18	15	if_setevents	rune_pouch:pouch	18	0..5 OP1, OP2, OP3, OP4, OP5, OP6, OP10, DEPTH3, DRAGTARGET
+sailing_alpha_runefest	5	3	shape	none	5	
+sailing_alpha_runefest	5	3	if_setevents	sailing_alpha_runefest:confirm_button_server	5	0..9 OP1
+sailing_boat_cargohold	2838	62	shape	-1, -1	2831	
+sailing_boat_cargohold	2838	62	shape	none	7	
+sailing_boat_cargohold	2838	62	clientscript	227:steelborder	2831	sailing_boat_cargohold:frame (943:1), "Cargo Hold: Bladed Miner"
+sailing_boat_cargohold	2838	62	if_setevents	sailing_boat_cargohold:items	2838	0..239 OP1, OP2, OP3, OP4, OP5, OP6, OP10
+sailing_boat_cargohold	2838	62	if_setevents	sailing_boat_cargohold:tools	2831	0..4 OP1
+sailing_boat_cargohold	2838	62	if_settext	sailing_boat_cargohold:capacity	2838	text="240"
+sailing_boat_cargohold	2838	62	inv	sailing_boat_3_cargohold	2735	
+sailing_boat_cargohold	2838	62	synth	10907	2831	
+sailing_boat_cargohold_side	2838	62	shape	-1, -1	2831	
+sailing_boat_cargohold_side	2838	62	shape	none	7	
+sailing_boat_cargohold_side	2838	62	clientscript	227:steelborder	2831	sailing_boat_cargohold:frame (943:1), "Cargo Hold: Bladed Miner"
+sailing_boat_cargohold_side	2838	62	if_setevents	sailing_boat_cargohold_side:items	2838	0..27 OP1, OP2, OP3, OP4, OP5, OP6, OP10, DEPTH1, DRAGTARGET
+sailing_boat_cargohold_side	2838	62	inv	sailing_boat_3_cargohold	2735	
+sailing_boat_cargohold_side	2838	62	synth	10907	2831	
+sailing_boat_selection	186	34	shape	-1, -3	186	
+sailing_boat_selection	186	34	clientscript	8621:sailing_boat_selection_init	186	
+sailing_boat_selection	186	34	if_setevents	sailing_boat_selection:boats_click_layer	186	1..5 PAUSEBUTTON, OP1
+sailing_boat_selection	186	34	inv	bank	186	
+sailing_boat_selection	186	34	inv	sailing_boat_1_cargohold	186	
+sailing_boat_selection	186	34	inv	sailing_boat_2_cargohold	186	
+sailing_boat_selection	186	34	inv	sailing_boat_3_cargohold	186	
+sailing_boat_selection	186	34	inv	sailing_boat_4_cargohold	186	
+sailing_boat_selection	186	34	inv	sailing_boat_5_cargohold	186	
+sailing_bt_selection	35	10	shape	-1, -1	35	
+sailing_bt_selection	35	10	if_setevents	sailing_bt_selection:click_layer	35	0..3 OP1
+sailing_bt_selection	35	10	if_setevents	sailing_bt_selection:reward_click_layer	35	1..3 OP1
+sailing_bt_statistics	2	2	shape	-1, -1	2	
+sailing_bt_statistics	2	2	clientscript	8620:sailing_bt_statistics_rank_icon	2	7037
+sailing_bt_statistics	2	2	if_settext	sailing_bt_statistics:ms10	2	text="4:19.20"
+sailing_bt_statistics	2	2	if_settext	sailing_bt_statistics:ms12	2	text="211,682"
+sailing_bt_statistics	2	2	if_settext	sailing_bt_statistics:ms14	2	text="445,381"
+sailing_bt_statistics	2	2	if_settext	sailing_bt_statistics:ms16	2	text="1:15.00"
+sailing_bt_statistics	2	2	if_settext	sailing_bt_statistics:ms18	2	text="2:19.80"
+sailing_bt_statistics	2	2	if_settext	sailing_bt_statistics:ms2	2	text="844,435"
+sailing_bt_statistics	2	2	if_settext	sailing_bt_statistics:ms20	2	text="3:44.40"
+sailing_bt_statistics	2	2	if_settext	sailing_bt_statistics:ms4	2	text="152,604"
+sailing_bt_statistics	2	2	if_settext	sailing_bt_statistics:ms6	2	text="1:24.00"
+sailing_bt_statistics	2	2	if_settext	sailing_bt_statistics:ms8	2	text="2:46.80"
+sailing_bt_statistics	2	2	if_settext	sailing_bt_statistics:title_text	2	text="The Jubbly Jive Statistics"
+sailing_crew	10	7	shape	-1, -2	8	
+sailing_crew	10	7	shape	none	2	
+sailing_crew	10	7	if_setevents	sailing_crew:crew_list	8	0..5 OP1
+sailing_crew	10	7	if_setevents	sailing_crew:recruits_list	8	0..9 OP1
+sailing_customisation	133	16	shape	-1, -3	132	
+sailing_customisation	133	16	shape	none	1	
+sailing_customisation	133	16	clientscript	8809:sailing_customisation_init	132	
+sailing_customisation	133	16	if_setevents	sailing_customisation:facility_click_layer	132	0..50 OP1, IF_SCRIPT_TRIGGER
+sailing_log	16	6	shape	none	16	
+sailing_log	16	6	clientscript	8709:sailing_log_hide_popup	16	
+sailing_log	16	6	if_setevents	sailing_log:sailing_menu_frame	16	10..12 OP1
+sailing_log	16	6	if_setevents	sailing_log:tasks_click	16	0..12 OP1
+sailing_menu	16	12	shape	-1, -1	16	
+sandwich_tray	6	6	shape	-1, -1	6	
+sandwich_tray	6	6	if_setmodel_v2	sandwich_tray:sandwich_tray_0	6	id=10731
+sandwich_tray	6	6	if_setmodel_v2	sandwich_tray:sandwich_tray_1	6	id=10727
+sandwich_tray	6	6	if_setmodel_v2	sandwich_tray:sandwich_tray_2	6	id=10729
+sandwich_tray	6	6	if_setmodel_v2	sandwich_tray:sandwich_tray_3	6	id=10726
+sandwich_tray	6	6	if_setmodel_v2	sandwich_tray:sandwich_tray_4	6	id=10730
+sandwich_tray	6	6	if_setmodel_v2	sandwich_tray:sandwich_tray_5	6	id=10728
+sandwich_tray	6	6	if_setmodel_v2	sandwich_tray:sandwich_tray_6	6	id=10729
+sandwich_tray	6	6	if_settext	sandwich_tray:sandwich_tray_label	6	text="Have a chocolate bar for free!"
+scroll	1	1	shape	-1, -1	1	
+seaslug_boat_travel	8	1	shape	3750175, 42	8	
+seed_vault	11	3	shape	-1, -2	11	
+seed_vault	11	3	if_setevents	seed_vault:category_list	11	0..12 OP1
+seed_vault	11	3	if_setevents	seed_vault:obj_list	11	0..103 OP1, OP2, OP3, OP4, OP5, OP6, OP7, OP8, OP9, OP10, DEPTH3, DRAGTARGET
+seed_vault	11	3	if_setevents	seed_vault:text_list	11	0..103 OP1, OP2, OP3, OP4, OP5, OP6, OP7, OP8, OP9, OP10, DEPTH3, DRAGTARGET
+seed_vault	11	3	inv	seed_vault	11	
+seed_vault_deposit	11	3	shape	-1, -2	11	
+seed_vault_deposit	11	3	if_setevents	seed_vault_deposit:inv	11	0..27 OP1, OP2, OP3, OP4, OP5, OP6, OP7, OP10
+seed_vault_deposit	11	3	inv	seed_vault	11	
+seer_combolock	4	1	shape	-1, -1	4	
+seer_combolock	4	1	if_settext	seer_combolock:seera	4	text="A"
+seer_combolock	4	1	if_settext	seer_combolock:seerb	4	text="A"
+seer_combolock	4	1	if_settext	seer_combolock:seerc	4	text="A"
+seer_combolock	4	1	if_settext	seer_combolock:seerd	4	text="A"
+settings	75	39	shape	none	75	
+settings	75	39	if_setevents	settings:categories_clickzone	75	0..9 OP1
+settings	75	39	if_setevents	settings:dropdown_buttons	75	0..41 OP1
+settings	75	39	if_setevents	settings:settings_clickzone	75	0..484 OP1
+settings	75	39	if_setevents	settings:settings_sliderclickzone	75	0..219 OP1
+ship_journey	33	12	shape	2760198, 0	33	
+ship_journey	33	12	clientscript	1131:script1131	33	1
+shopmain	676	157	shape	-1, -1	676	
+shopmain	676	157	clientscript	1074:shop_main_init	676	smithing_steel4 (114), "Aubury's Rune Shop", -1, 0, true
+shopmain	676	157	clientscript	149:interface_inv_init	676	shopside:items (301:0), inv (93), 4, 7, 0, -1:-1, "Value<col=ff9040>", "Sell 1<col=ff9040>", "Sell 5<col=ff9040>", "Sell 10<col=ff9040>", "Sell 50<col=ff9040>"
+shopmain	676	157	if_setevents	shopmain:items	676	1..40 OP1, OP2, OP3, OP4, OP5, OP6, OP10
+shopmain	676	157	inv	inv	676	
+shopside	676	157	shape	-1, -1	676	
+shopside	676	157	clientscript	1074:shop_main_init	676	smithing_steel4 (114), "Aubury's Rune Shop", -1, 0, true
+shopside	676	157	clientscript	149:interface_inv_init	676	shopside:items (301:0), inv (93), 4, 7, 0, -1:-1, "Value<col=ff9040>", "Sell 1<col=ff9040>", "Sell 5<col=ff9040>", "Sell 10<col=ff9040>", "Sell 50<col=ff9040>"
+shopside	676	157	if_setevents	shopside:items	676	0..27 OP1, OP2, OP3, OP4, OP5, OP10
+shopside	676	157	inv	inv	676	
+silver_crafting	9	5	shape	-1, -1	9	
+skill_guide	71	22	shape	none	71	
+skill_guide	71	22	if_setevents	skill_guide:icons	71	0..99 
+skill_guide_v2	263	116	shape	none	263	
+skill_guide_v2	263	116	clientscript	1902:skill_guide_v2_init	257	24, 0
+skill_guide_v2	263	116	if_setevents	skill_guide_v2:list	263	-1..-1 
+skill_guide_v2	263	116	if_setevents	skill_guide_v2:tabs	263	0..200 OP1
+slayer_rewards	25	11	shape	-1, -1	24	
+slayer_rewards	25	11	shape	-1, -2	1	
+slayer_rewards	25	11	if_setevents	slayer_rewards:buy_items	25	0..5 OP2, OP3, OP4, OP5, OP10
+slayer_rewards	25	11	if_setevents	slayer_rewards:confirm_button	25	0..75 OP1
+slayer_rewards	25	11	if_setevents	slayer_rewards:view_tasks	24	0..1 OP1
+smithing	48	12	shape	-1, -1	48	
+soul_wars_game_end	5	1	shape	-1, -1	5	
+soul_wars_game_end	5	1	clientscript	2498:account_info_update	5	1, true, false
+soul_wars_game_end	5	1	clientscript	385:pvp_icons_layout	5	true
+soul_wars_game_end	5	1	clientscript	390:combat_wilderness_transmit	5	false
+soul_wars_game_end	5	1	clientscript	82:orbs_update_prayer	5	orbs:orb_prayer (160:18), orbs:prayer_text (160:21), orbs:orb_prayer_empty (160:23), orbs:prayer_indicator (160:22), orbs:prayer_icon (160:25), orbs:prayer_back
+soul_wars_game_end	5	1	if_settext	soul_wars_game_end:areas_captured_text	5	text="0"
+soul_wars_game_end	5	1	if_settext	soul_wars_game_end:avatar_damage_text	5	text="0"
+soul_wars_game_end	5	1	if_settext	soul_wars_game_end:blue_players_text	5	text="34"
+soul_wars_game_end	5	1	if_settext	soul_wars_game_end:blue_score_text	5	text="3/5"
+soul_wars_game_end	5	1	if_settext	soul_wars_game_end:bones_buried_text	5	text="0"
+soul_wars_game_end	5	1	if_settext	soul_wars_game_end:lifetime_zeal_text	5	text="196"
+soul_wars_game_end	5	1	if_settext	soul_wars_game_end:obelisk_sacrifices_text	5	text="0"
+soul_wars_game_end	5	1	if_settext	soul_wars_game_end:players_killed_text	5	text="0"
+soul_wars_game_end	5	1	if_settext	soul_wars_game_end:red_players_text	5	text="33"
+soul_wars_game_end	5	1	if_settext	soul_wars_game_end:red_score_text	5	text="5/5"
+soul_wars_game_end	5	1	if_settext	soul_wars_game_end:title_text	5	text="The red team was victorious!"
+soul_wars_game_end	5	1	if_settext	soul_wars_game_end:zeal_earnt_text	5	text="104"
+soul_wars_game_end	5	1	if_settext	soul_wars_game_end:zeal_tokens_text	5	text="196"
+soul_wars_rewards	1	1	shape	-1, -1	1	
+star_noticeboard	2	1	shape	-1, -1	2	
+star_noticeboard	2	1	if_settext	star_noticeboard:star_finder_1	2	text="Loras Duhawk"
+star_noticeboard	2	1	if_settext	star_noticeboard:star_finder_2	2	text="xi Dan"
+star_noticeboard	2	1	if_settext	star_noticeboard:star_finder_3	2	text="BombusAfinis"
+star_noticeboard	2	1	if_settext	star_noticeboard:star_finder_4	2	text="Not discovered"
+star_noticeboard	2	1	if_settext	star_noticeboard:star_finder_5	2	text="madista"
+star_noticeboard	2	1	if_settext	star_noticeboard:star_personal_count	2	text="Stars Personally Found: 0"
+star_noticeboard	2	1	if_settext	star_noticeboard:star_time_1	2	text="6 hours 55 minutes ago"
+star_noticeboard	2	1	if_settext	star_noticeboard:star_time_2	2	text="5 hours 29 minutes ago"
+star_noticeboard	2	1	if_settext	star_noticeboard:star_time_3	2	text="3 hours 53 minutes ago"
+star_noticeboard	2	1	if_settext	star_noticeboard:star_time_4	2	text="2 hours 13 minutes ago"
+star_noticeboard	2	1	if_settext	star_noticeboard:star_time_5	2	text="37 minutes ago"
+stoneplaque	9	2	shape	-1, -1	9	
+stoneplaque	9	2	if_setmodel_v2	stoneplaque:background	8	id=46830
+stoneplaque	9	2	if_settext	stoneplaque:ms1	9	text=""
+stoneplaque	9	2	if_settext	stoneplaque:ms10	9	text=""
+stoneplaque	9	2	if_settext	stoneplaque:ms11	9	text=""
+stoneplaque	9	2	if_settext	stoneplaque:ms2	9	text=""
+stoneplaque	9	2	if_settext	stoneplaque:ms3	9	text=""
+stoneplaque	9	2	if_settext	stoneplaque:ms4	9	text="Miki achi ami. Tlane chua rani miki. Lini antil. Antil tepat. Ami tal. Tal toka"
+stoneplaque	9	2	if_settext	stoneplaque:ms5	9	text="ami. Zema-Tal tepat."
+stoneplaque	9	2	if_settext	stoneplaque:ms6	9	text=""
+stoneplaque	9	2	if_settext	stoneplaque:ms7	9	text="<col=33cc59>Death</col> <col=33cc59>poison</col> <col=32b5ff>no</col>. <col=32b5ff>Garden</col> <col=32b5ff>make</col> <col=32b5ff>moon</col> <col=33cc59>
+stoneplaque	9	2	if_settext	stoneplaque:ms8	9	text="<col=33cc59>life</col>. <col=32b5ff>Life</col> <col=33cc59>vessel</col> <col=32b5ff>no</col>. Zema-Tal <col=32b5ff>fire</col>."
+stoneplaque	9	2	if_settext	stoneplaque:ms9	9	text=""
+swamp_boatjourney	11	5	shape	0, 0	11	
+swamp_boatjourney	11	5	clientscript	600:if_settextalign	11	1, 1, 0, messagebox:text (229:3)
+swamp_boatjourney	11	5	if_setanim	swamp_boatjourney:shipmodel	11	id=swamp_boatjourney_back (1492)
+talent_tree	41	13	shape	none	41	
+talent_tree	41	13	clientscript	3186:league_border_pulse_stop	40	league_side_panel:mastery_highlight (656:31)
+talent_tree	41	13	clientscript	7892:talent_tree_init	41	1
+talent_tree	41	13	clientscript	9397:script9397	39	
+talent_tree	41	13	if_setevents	talent_tree:data_layer	41	-1..-1 IF_SCRIPT_TRIGGER
+talent_tree	41	13	if_setevents	talent_tree:frame	41	11..11 OP1
+talent_tree	41	13	if_setevents	talent_tree:perm_floating_panel_content	41	-1..-1 OP1, IF_SCRIPT_TRIGGER
+tanner	10	5	shape	-1, -1	10	
+tanner	10	5	if_setcolour	tanner:tanning_a_price	10	colour=831
+tanner	10	5	if_setcolour	tanner:tanning_a_text	10	colour=831
+tanner	10	5	if_setcolour	tanner:tanning_b_price	10	colour=831
+tanner	10	5	if_setcolour	tanner:tanning_b_text	10	colour=831
+tanner	10	5	if_setcolour	tanner:tanning_c_price	10	colour=31744
+tanner	10	5	if_setcolour	tanner:tanning_c_text	10	colour=31744
+tanner	10	5	if_setcolour	tanner:tanning_d_price	10	colour=31744
+tanner	10	5	if_setcolour	tanner:tanning_d_text	10	colour=31744
+tanner	10	5	if_setcolour	tanner:tanning_e_price	10	colour=31744
+tanner	10	5	if_setcolour	tanner:tanning_e_text	10	colour=31744
+tanner	10	5	if_setcolour	tanner:tanning_f_price	10	colour=31744
+tanner	10	5	if_setcolour	tanner:tanning_f_text	10	colour=31744
+tanner	10	5	if_setcolour	tanner:tanning_g_price	10	colour=31744
+tanner	10	5	if_setcolour	tanner:tanning_g_text	10	colour=31744
+tanner	10	5	if_setcolour	tanner:tanning_h_price	10	colour=31744
+tanner	10	5	if_setcolour	tanner:tanning_h_text	10	colour=31744
+tanner	10	5	if_sethide	tanner:tanning_a	10	hide=false
+tanner	10	5	if_sethide	tanner:tanning_b	10	hide=false
+tanner	10	5	if_sethide	tanner:tanning_c	10	hide=false
+tanner	10	5	if_sethide	tanner:tanning_d	10	hide=false
+tanner	10	5	if_sethide	tanner:tanning_e	10	hide=false
+tanner	10	5	if_sethide	tanner:tanning_f	10	hide=false
+tanner	10	5	if_sethide	tanner:tanning_g	10	hide=false
+tanner	10	5	if_sethide	tanner:tanning_h	10	hide=false
+tanner	10	5	if_setobject	tanner:tanning_a_model	10	id=cow_hide (1739), zoomorcount=250
+tanner	10	5	if_setobject	tanner:tanning_b_model	10	id=cow_hide (1739), zoomorcount=250
+tanner	10	5	if_setobject	tanner:tanning_c_model	10	id=templetrek_swamp_snake_hide (7801), zoomorcount=250
+tanner	10	5	if_setobject	tanner:tanning_d_model	10	id=village_snake_hide (6287), zoomorcount=250
+tanner	10	5	if_setobject	tanner:tanning_e_model	10	id=dragonhide_green (1753), zoomorcount=250
+tanner	10	5	if_setobject	tanner:tanning_f_model	10	id=dragonhide_blue (1751), zoomorcount=250
+tanner	10	5	if_setobject	tanner:tanning_g_model	10	id=dragonhide_red (1749), zoomorcount=250
+tanner	10	5	if_setobject	tanner:tanning_h_model	10	id=dragonhide_black (1747), zoomorcount=250
+tanner	10	5	if_settext	tanner:tanning_a_price	10	text="1 coins"
+tanner	10	5	if_settext	tanner:tanning_a_text	10	text="Soft leather"
+tanner	10	5	if_settext	tanner:tanning_b_price	10	text="3 coins"
+tanner	10	5	if_settext	tanner:tanning_b_text	10	text="Soft leather"
+tanner	10	5	if_settext	tanner:tanning_c_price	10	text="20 coins"
+tanner	10	5	if_settext	tanner:tanning_c_text	10	text="Snakeskin"
+tanner	10	5	if_settext	tanner:tanning_d_price	10	text="15 coins"
+tanner	10	5	if_settext	tanner:tanning_d_text	10	text="Snakeskin"
+tanner	10	5	if_settext	tanner:tanning_e_price	10	text="20 coins"
+tanner	10	5	if_settext	tanner:tanning_e_text	10	text="Green d'hide"
+tanner	10	5	if_settext	tanner:tanning_f_price	10	text="20 coins"
+tanner	10	5	if_settext	tanner:tanning_f_text	10	text="Blue d'hide"
+tanner	10	5	if_settext	tanner:tanning_g_price	10	text="20 coins"
+tanner	10	5	if_settext	tanner:tanning_g_text	10	text="Red d'hide"
+tanner	10	5	if_settext	tanner:tanning_h_price	10	text="20 coins"
+tanner	10	5	if_settext	tanner:tanning_h_text	10	text="Black d'hide"
+target_streaks	1	1	shape	-1, -1	1	
+telenexus	5	2	shape	-1, -1	5	
+telenexus	5	2	clientscript	149:interface_inv_init	5	telenexus:confirm_details (19:34), telenexus_cost (619), 6, 5, 0, -1:-1, "", "", "", "", ""
+telenexus	5	2	if_setevents	telenexus:confirm_details	5	0..29 OP10
+telenexus	5	2	if_setevents	telenexus:non_slotted_list	5	1..41 DEPTH5
+telenexus	5	2	if_setevents	telenexus:radio_button_options	4	0..3 OP1
+telenexus	5	2	if_setevents	telenexus:slotted_list	5	1..41 DEPTH5, DRAGTARGET
+telenexus	5	2	inv	telenexus_cost	5	
+telenexus_teleport	14	11	shape	-1, -1	14	
+telenexus_teleport	14	11	if_setevents	telenexus_teleport:extra_key_listeners	14	0..2 PAUSEBUTTON
+telenexus_teleport	14	11	if_setevents	telenexus_teleport:key_listeners	14	0..30 PAUSEBUTTON
+telenexus_teleport	14	11	if_setevents	telenexus_teleport:options_layer	14	2..3 PAUSEBUTTON
+telenexus_teleport	14	11	if_setevents	telenexus_teleport:rows1	14	0..30 PAUSEBUTTON
+telenexus_teleport	14	11	if_setevents	telenexus_teleport:rows2	14	0..2 PAUSEBUTTON
+teletabs_craft_if	4	3	shape	-1, -1	4	
+templetrek_map	21	1	shape	3487788, 0	21	
+templetrek_map	21	1	if_setanim	templetrek_map:templetrek_player_counters	21	id=ramble_anim_route_1_and_2_trip_1 (5937)
+tfa_partydetails	6	3	shape	-1, -2	6	
+tfa_partydetails	6	3	clientscript	10053:script10053	6	2, "Das Idle|122|97|98|99|99|99|99|81|0|0"
+tfa_partydetails	6	3	clientscript	10060:script10060	6	2, 0, 0, 4, false, 1
+tfa_partydetails	6	3	if_setevents	tfa_partydetails:pausebuttons	6	0..47 PAUSEBUTTON
+tfa_partylist	10	5	shape	-1, -2	10	
+tfa_partylist	10	5	clientscript	10094:script10094	10	0, ""
+tfa_partylist	10	5	if_setevents	tfa_partylist:contents	10	0..2 PAUSEBUTTON
+tfa_partylist	10	5	if_setevents	tfa_partylist:list	10	0..44 PAUSEBUTTON
+tgod_garden_1_plant_diagram	2	1	shape	-1, -1	2	
+tgod_garden_4_light_diagram	1	1	shape	-1, -1	1	
+tgod_translations	7	1	shape	-1, -1	7	
+tgod_translations	7	1	clientscript	6945:tgod_translations_setup	7	"Osto - Below/Under<br>Tlane - Garden<br>Tasol - Structure/Building<br>Kamat - Method/Process<br>Moki - Need/Require<br>Amok - ???<br>Miki - ???<br>Tal - ???<br
+the_feud_safe	7	1	shape	13092544, 0	7	
+the_feud_safe	7	1	if_setanim	the_feud_safe:feud_safe	7	id=-1
+the_feud_safe	7	1	if_sethide	the_feud_safe:feud_bh	7	hide=false
+the_feud_scrap_paper	2	1	shape	-1, -1	2	
+the_feud_scrap_paper	2	1	if_settext	the_feud_scrap_paper:feud_paper_text	2	text="Five numbers arranged within, "
+the_feud_scrap_paper	2	1	if_settext	the_feud_scrap_paper:feud_paper_text2	2	text="1,1,2,3,5."
+the_feud_scrap_paper	2	1	if_settext	the_feud_scrap_paper:feud_paper_text3	2	text="An age-old sequence thus begins, "
+the_feud_scrap_paper	2	1	if_settext	the_feud_scrap_paper:feud_paper_text4	2	text="Upon the safe, a dial awaits,"
+the_feud_scrap_paper	2	1	if_settext	the_feud_scrap_paper:feud_paper_text5	2	text="Now where do they fit in?"
+toa_chests	8	7	shape	-1, -1	8	
+toa_chests	8	7	clientscript	149:interface_inv_init	8	toa_chests:items (771:10), toa_chests (811), 2, 3, 0, -1:-1, "Take", "Take-5", "Take-All", "Take-X", ""
+toa_chests	8	7	if_setevents	toa_chests:items	8	0..5 OP1, OP2, OP3, OP4, OP10
+toa_chests	8	7	inv	toa_chests	8	
+toa_chests	8	7	synth	2655	7	
+toa_midraid_loot	17	9	shape	-1, -1	17	
+toa_midraid_loot	17	9	if_setevents	toa_midraid_loot:bundle_1	17	2..8 OP1
+toa_midraid_loot	17	9	if_setevents	toa_midraid_loot:bundle_2	17	2..8 OP1
+toa_midraid_loot	17	9	if_setevents	toa_midraid_loot:bundle_3	17	2..8 OP1
+toa_midraid_loot	17	9	if_setevents	toa_midraid_loot:select_button_1	17	0..9 OP1
+toa_midraid_loot	17	9	if_setevents	toa_midraid_loot:select_button_2	17	0..9 OP1
+toa_midraid_loot	17	9	if_setevents	toa_midraid_loot:select_button_3	17	0..9 OP1
+toa_midraid_loot	17	9	inv	toa_midraidloot_bundle1	17	
+toa_midraid_loot	17	9	inv	toa_midraidloot_bundle2	17	
+toa_midraid_loot	17	9	inv	toa_midraidloot_bundle3	17	
+toa_midraidloot_bag	24	9	shape	none	24	
+toa_midraidloot_bag	24	9	if_setevents	toa_midraidloot_bag:items	24	0..27 OP1, OP2, OP3, OP4, OP9, DEPTH1, DRAGTARGET
+toa_midraidloot_bag	24	9	inv	toa_midraidloot_bag	23	
+toa_partydetails	219	14	shape	-1, -2	219	
+toa_partydetails	219	14	clientscript	6722:toa_partydetails_addmember	219	2, "Das Idle|122|97|98|99|99|99|99|81|9 / 139 / 165"
+toa_partydetails	219	14	clientscript	6729:script6729	219	2, 0, 24, 315, 1, 1055264776, 8190, 0
+toa_partydetails	219	14	if_setevents	toa_partydetails:pausebuttons	219	0..97 PAUSEBUTTON
+toa_partydetails	219	14	if_setevents	toa_partydetails:presets_button_click	219	0..5 OP1, OP2
+toa_partylist	34	14	shape	-1, -2	34	
+toa_partylist	34	14	clientscript	6601:toa_partylist_addline	34	0, ""
+toa_partylist	34	14	if_setevents	toa_partylist:contents	34	0..2 PAUSEBUTTON
+toa_partylist	34	14	if_setevents	toa_partylist:list	34	0..44 PAUSEBUTTON
+toa_scoreboard	8	1	shape	-1, -1	8	
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_2man_g_o	8	text="13:11"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_2man_g_r	8	text="11:30"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_2man_p_o	8	text="33:24"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_2man_p_r	8	text="29:52"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_3man_g_o	8	text="13:04"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_3man_g_r	8	text="11:21"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_3man_p_o	8	text="31:25"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_3man_p_r	8	text="27:56"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_4man_g_o	8	text="12:29"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_4man_g_r	8	text="10:44"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_4man_p_o	8	text="30:04"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_4man_p_r	8	text="26:42"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_5man_g_o	8	text="12:09"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_5man_g_r	8	text="10:25"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_5man_p_o	8	text="31:28"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_5man_p_r	8	text="28:14"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_6man_g_o	8	text="11:44"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_6man_g_r	8	text="10:05"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_6man_p_o	8	text="-"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_6man_p_r	8	text="-"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_7man_g_o	8	text="11:31"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_7man_g_r	8	text="13:58"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_7man_p_o	8	text="-"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_7man_p_r	8	text="-"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_8man_g_o	8	text="11:20"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_8man_g_r	8	text="11:44"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_8man_p_o	8	text="26:06"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_8man_p_r	8	text="23:19"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_a_g	8	text="28,668,830"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_a_p	8	text="321"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_c_g	8	text="14,737,007"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_c_p	8	text="140"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_d_g	8	text="31,709,217"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_d_p	8	text="226"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_solo_g_o	8	text="13:35"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_solo_g_r	8	text="12:04"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_solo_p_o	8	text="31:01"
+toa_scoreboard	8	1	if_settext	toa_scoreboard:data_solo_p_r	8	text="27:09"
+tob_chests	8	4	shape	-1, -1	8	
+tob_chests	8	4	clientscript	149:interface_inv_init	8	tob_chests:items (23:12), tob_chests (612), 2, 3, 0, -1:-1, "Take", "Take-5", "Take-All", "Take-X", ""
+tob_chests	8	4	if_setevents	tob_chests:items	8	0..5 OP1, OP2, OP3, OP4, OP10
+tob_chests	8	4	inv	tob_chests	8	
+tob_chests	8	4	synth	2655	8	
+tob_infoboard	4	2	shape	-1, -1	4	
+tob_infoboard	4	2	if_settext	tob_infoboard:ch1_name	4	text="The Maiden of Sugadinti"
+tob_infoboard	4	2	if_settext	tob_infoboard:ch1_time	4	text="1:29.40"
+tob_infoboard	4	2	if_settext	tob_infoboard:ch2_name	4	text="The Pestilent Bloat"
+tob_infoboard	4	2	if_settext	tob_infoboard:ch2_time	4	text="0:40"
+tob_infoboard	4	2	if_settext	tob_infoboard:ch3_name	4	text="The Nylocas"
+tob_infoboard	4	2	if_settext	tob_infoboard:ch3_time	4	text="3:57.00"
+tob_infoboard	4	2	if_settext	tob_infoboard:ch4_name	4	text="Sotetseg"
+tob_infoboard	4	2	if_settext	tob_infoboard:ch4_time	4	text="1:20"
+tob_infoboard	4	2	if_settext	tob_infoboard:ch5_name	4	text="Xarpus"
+tob_infoboard	4	2	if_settext	tob_infoboard:ch5_time	4	text="2:00.00"
+tob_infoboard	4	2	if_settext	tob_infoboard:ch6_name	4	text="The Final Challenge"
+tob_infoboard	4	2	if_settext	tob_infoboard:ch6_time	4	text="3:17.40"
+tob_infoboard	4	2	if_settext	tob_infoboard:challenge_time_time	4	text="13:49"
+tob_infoboard	4	2	if_settext	tob_infoboard:deaths0	4	text="0"
+tob_infoboard	4	2	if_settext	tob_infoboard:deaths1	4	text="0"
+tob_infoboard	4	2	if_settext	tob_infoboard:mvp_player	4	text="Z-Kris"
+tob_infoboard	4	2	if_settext	tob_infoboard:overall_time_time	4	text="15:31"
+tob_infoboard	4	2	if_settext	tob_infoboard:playername0	4	text="Z-Kris"
+tob_infoboard	4	2	if_settext	tob_infoboard:playername1	4	text="Settings0082"
+tob_infoboard	4	2	if_settext	tob_infoboard:totaldeaths	4	text="1"
+tob_midway_stores	2	2	shape	-1, -1	2	
+tob_midway_stores	2	2	if_setevents	tob_midway_stores:items	2	0..7 OP1, OP2, OP3, OP4, OP5, OP10
+tob_midway_stores	2	2	if_setevents	tob_midway_stores:vampyre_note	2	-1..-1 OP1, OP10
+tob_midway_stores	2	2	inv	tob_chests	2	
+tob_partydetails	22	4	shape	-1, -1	22	
+tob_partydetails	22	4	clientscript	2317:tob_partydetails_addmember	22	2, "Z-Kris|126|99|99|99|96|99|99|99|6"
+tob_partydetails	22	4	clientscript	2323:script2323	22	2, 0, 0, 0
+tob_partydetails	22	4	clientscript	5239:script5239	22	
+tob_partydetails	22	4	if_setevents	tob_partydetails:p1_down	22	-1..-1 OP1
+tob_partydetails	22	4	if_setevents	tob_partydetails:p1_up	22	-1..-1 OP1
+tob_partydetails	22	4	if_setevents	tob_partydetails:p2_down	22	-1..-1 OP1
+tob_partydetails	22	4	if_setevents	tob_partydetails:p2_up	22	-1..-1 OP1
+tob_partydetails	22	4	if_setevents	tob_partydetails:p3_down	22	-1..-1 OP1
+tob_partydetails	22	4	if_setevents	tob_partydetails:p3_up	22	-1..-1 OP1
+tob_partydetails	22	4	if_setevents	tob_partydetails:p4_down	22	-1..-1 OP1
+tob_partydetails	22	4	if_setevents	tob_partydetails:p4_up	22	-1..-1 OP1
+tob_partydetails	22	4	if_setevents	tob_partydetails:p5_down	22	-1..-1 OP1
+tob_partydetails	22	4	if_setevents	tob_partydetails:p5_up	22	-1..-1 OP1
+tob_partydetails	22	4	if_setevents	tob_partydetails:universe	22	0..31 PAUSEBUTTON
+tob_partylist	17	4	shape	-1, -1	17	
+tob_partylist	17	4	clientscript	2340:tob_partylist_addline	17	0, ""
+tob_partylist	17	4	if_setevents	tob_partylist:contents	17	0..2 PAUSEBUTTON
+tob_partylist	17	4	if_setevents	tob_partylist:list	17	0..44 PAUSEBUTTON
+tob_scoreboard	1	1	shape	-1, -1	1	
+tradeconfirm	27	17	shape	-1, -1	27	
+tradeconfirm	27	17	if_settext	tradeconfirm:title	27	text="Are you sure you want to make this trade?"
+tradeconfirm	27	17	if_settext	tradeconfirm:tradeopponent	27	text="Trading with:<br>LoveTori"
+tradeconfirm	27	17	if_settext	tradeconfirm:you_will_give	27	text="You are about to give:<br>(Value: <col=ffffff>0</col> coins)"
+tradeconfirm	27	17	if_settext	tradeconfirm:you_will_receive	27	text="In return you will receive:<br>(Value: <col=ff0000>0</col> coins)"
+trademain	33	17	shape	-1, -1	33	
+trademain	33	17	clientscript	1216:script1216	33	-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
+trademain	33	17	clientscript	1217:script1217	33	-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
+trademain	33	17	clientscript	149:interface_inv_init	33	tradeside:side_layer (336:0), inv (93), 4, 7, 0, -1:-1, "Offer<col=ff9040>", "Offer-5<col=ff9040>", "Offer-10<col=ff9040>", "Offer-All<col=ff9040>", "Offer-X<co
+trademain	33	17	clientscript	209:trade_partner_set	33	"LoveTori"
+trademain	33	17	if_setcolour	trademain:other_offer_header	33	colour=32355
+trademain	33	17	if_setevents	trademain:other_offer	33	0..27 OP10
+trademain	33	17	if_setevents	trademain:your_offer	33	0..27 OP1, OP2, OP3, OP4, OP5, OP10
+trademain	33	17	if_settext	trademain:free_space_text	33	text="LoveTori has 20 free inventory slots."
+trademain	33	17	if_settext	trademain:other_offer_header	33	text="LoveTori offers:<br>(Value: <col=ffffff>0</col> coins)"
+trademain	33	17	if_settext	trademain:status	33	text=""
+trademain	33	17	if_settext	trademain:title	33	text="Trading With: LoveTori"
+trademain	33	17	if_settext	trademain:your_offer_header	33	text="You offer:<br>(Value: <col=ffffff>0</col> coins)"
+trademain	33	17	inv	inv	33	
+trademain	33	17	inv	tradeoffer	33	
+tradeside	33	17	shape	-1, -1	33	
+tradeside	33	17	clientscript	1216:script1216	33	-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
+tradeside	33	17	clientscript	1217:script1217	33	-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
+tradeside	33	17	clientscript	149:interface_inv_init	33	tradeside:side_layer (336:0), inv (93), 4, 7, 0, -1:-1, "Offer<col=ff9040>", "Offer-5<col=ff9040>", "Offer-10<col=ff9040>", "Offer-All<col=ff9040>", "Offer-X<co
+tradeside	33	17	clientscript	209:trade_partner_set	33	"LoveTori"
+tradeside	33	17	if_setevents	tradeside:side_layer	33	0..27 OP1, OP2, OP3, OP4, OP5, OP10
+tradeside	33	17	inv	inv	33	
+tradeside	33	17	inv	tradeoffer	33	
+trail_cluetext	190	15	shape	-1, -1	190	
+trail_cluetext	190	15	if_settext	trail_cluetext:text	190	text="Dig outside the bank on Aldarin."
+trail_map01	1	1	shape	-1, -1	1	
+trail_map11	1	1	shape	-1, -1	1	
+trail_map19	2	1	shape	-1, -1	2	
+trail_rewardscreen	37	8	shape	-1, -1	37	
+trail_rewardscreen	37	8	if_setevents	trail_rewardscreen:items	37	0..11 OP10
+trail_rewardscreen	37	8	inv	trail_rewardinv	37	
+trail_slidepuzzle	21	6	shape	-1, -1	21	
+trail_slidepuzzle	21	6	if_setevents	trail_slidepuzzle:pieces	19	0..24 OP1
+trail_slidepuzzle	21	6	inv	trail_puzzleinv	18	
+trailblazer_areas	57	14	shape	-1, -3	57	
+trailblazer_areas	57	14	if_setevents	trailblazer_areas:league_menu_frame	57	10..18 OP1
+trek_rewards	1	1	shape	-1, -1	1	
+tribal_door	5	1	shape	-1, -1	5	
+trr_display	4	1	shape	-1, -1	4	
+trr_display	4	1	clientscript	8565:trr_display	4	"Brentwood Diving Bell", 58825, "As an innovator, Spencer Brentwood has been personally responsible for the development of many new seafaring technologies, with
+tutorial_displayname	1	1	shape	-1, -1	1	
+tutorial_player_experience	2	2	shape	-1, -1	2	
+tutorial_player_experience	2	2	clientscript	1974:mesoverlay	2	"<col=0000ff>Past Experience</col><br>Before you get started, please use the open interface to select your experience with Old School RuneScape."
+tutorial_player_experience	2	2	if_setevents	tutorial_player_experience:content	2	0..3 PAUSEBUTTON
+unmorph	2	2	shape	none	2	
+unmorph	2	2	clientscript	3343:notification_display_init	2	"Charting Complete!", "Find a sealed crate near Red Rock and sample the contents.", -1
+unmorph	2	2	synth	11166	2	
+unmorph	2	2	synth	2401	2	
+viking_mural	3	1	shape	0, 150	3	
+viking_mural	3	1	if_setobject	viking_mural:viking_blackcircle1	3	id=viking_dummy_coin2 (3716), zoomorcount=116
+viking_mural	3	1	if_setobject	viking_mural:viking_blackcircle2	3	id=viking_dummy_coin (3715), zoomorcount=116
+viking_mural	3	1	if_setobject	viking_mural:viking_redcoin1	3	id=viking_dummy_coin (3715), zoomorcount=116
+viking_mural	3	1	if_setobject	viking_mural:viking_redcoin2	3	id=viking_dummy_coin (3715), zoomorcount=116
+viking_mural	3	1	if_setobject	viking_mural:viking_redcoin3	3	id=viking_dummy_coin (3715), zoomorcount=116
+viking_mural	3	1	if_setobject	viking_mural:viking_redcoin4	3	id=viking_dummy_coin (3715), zoomorcount=116
+viking_mural	3	1	if_setobject	viking_mural:viking_redcoin5	3	id=viking_dummy_coin (3715), zoomorcount=116
+viking_mural	3	1	if_setobject	viking_mural:viking_redcoin6	3	id=viking_dummy_coin (3715), zoomorcount=116
+vm_museum_map	4	1	shape	12632226, 150	4	
+vm_museum_map	4	1	if_sethide	vm_museum_map:vm_level_basement_layer	4	hide=true
+vm_museum_map	4	1	if_sethide	vm_museum_map:vm_lvl_0	4	hide=false
+vm_museum_map	4	1	if_sethide	vm_museum_map:vm_lvl_1	4	hide=true
+vm_museum_map	4	1	if_sethide	vm_museum_map:vm_lvl_2	4	hide=true
+vm_museum_map	4	1	if_settext	vm_museum_map:vm_robert_the_strong	4	text="Empty<br>display"
+vm_museum_map	4	1	if_settext	vm_museum_map:vm_saradomin_symbol_ancient_exhibit	4	text="Empty<br>display"
+vm_museum_map	4	1	if_settext	vm_museum_map:vm_saradomin_symbol_old_exhibit	4	text="Empty<br>display"
+vm_museum_map	4	1	if_settext	vm_museum_map:vm_saranthium_coin_exhibit	4	text="Empty<br>display"
+vm_museum_map	4	1	if_settext	vm_museum_map:vm_senntisten_coin_exhibit	4	text="Empty<br>display"
+vm_museum_map	4	1	if_settext	vm_museum_map:vm_surok_tomb	4	text="Empty<br>display"
+vm_museum_map	4	1	if_settext	vm_museum_map:vm_terracotta_statue	4	text="Empty<br>display"
+vm_natural_history	85	2	shape	0, 100	85	
+vm_natural_history	85	2	if_sethide	vm_natural_history:vm_nathis_quiz_text	85	hide=false
+vm_natural_history	85	2	if_settext	vm_natural_history:vm_nathis_answer_01	85	text="Two."
+vm_natural_history	85	2	if_settext	vm_natural_history:vm_nathis_answer_02	85	text="A musical instrument"
+vm_natural_history	85	2	if_settext	vm_natural_history:vm_nathis_answer_03	85	text="Six."
+vm_natural_history	85	2	if_settext	vm_natural_history:vm_nathis_display_num	85	text="13"
+vm_natural_history	85	2	if_settext	vm_natural_history:vm_nathis_question	85	text="Approximately how many feet tall do dragons stand?"
+vm_natural_history	85	2	if_settext	vm_natural_history:vm_nathis_text	85	text="The Giant Snail (Achatina Acidia Giganteus)"
+vm_timeline	46	2	shape	0, 100	46	
+vm_timeline	46	2	if_sethide	vm_timeline:vm_timeline_map_text	46	hide=true
+vm_timeline	46	2	if_settext	vm_timeline:display_num	46	text="30"
+vm_timeline	46	2	if_settext	vm_timeline:vm_timeline_text	46	text="No information at this time."
+warning_interface	2	1	shape	-1, -1	2	
+warning_interface	2	1	clientscript	9637:warning_interface_setup	2	"Suggested Settings", "To experience The Blood Moon Rises as intended, the following settings are recommended:<br><br>Master Volume - 100%<br>Music Volume - 20%
+wilderness_lootingbag	10	10	shape	none	10	
+wilderness_lootingbag	10	10	clientscript	1235:wilderness_lootingbag_setprices	10	looting_bag (516), -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
+wilderness_lootingbag	10	10	clientscript	495:wilderness_lootingbag_setup	10	"Looting bag", 0
+wilderness_lootingbag	10	10	if_setevents	wilderness_lootingbag:items	10	0..27 OP10
+wilderness_lootingbag	10	10	if_settext	wilderness_lootingbag:total	10	text="Value: -"
+wilderness_lootingbag	10	10	inv	looting_bag	9	
+wilderness_warningscreen	8	8	shape	-1, -1	8	
+wilderness_warningscreen	8	8	if_setevents	wilderness_warningscreen:toggle	8	0..0 PAUSEBUTTON
+wilderness_warningscreen	8	8	if_setevents	wilderness_warningscreen:universe	8	0..1 PAUSEBUTTON
+wilderness_warningscreen	8	8	if_sethide	wilderness_warningscreen:toggle	8	hide=true
+wilderness_warningscreen	8	8	if_settext	wilderness_warningscreen:message	8	text="If you go any further you will enter the Wilderness. This is a very dangerous area where other players can attack you!<br><br>The further north you go the
+woodplaque	5	2	shape	-1, -1	5	
+woodplaque	5	2	if_settext	woodplaque:ms1	5	text=""
+woodplaque	5	2	if_settext	woodplaque:ms10	5	text=""
+woodplaque	5	2	if_settext	woodplaque:ms11	5	text=""
+woodplaque	5	2	if_settext	woodplaque:ms2	5	text=""
+woodplaque	5	2	if_settext	woodplaque:ms3	5	text=""
+woodplaque	5	2	if_settext	woodplaque:ms4	5	text="Let it be known that we, the ever faithful servants of the Empty Lord,"
+woodplaque	5	2	if_settext	woodplaque:ms5	5	text="Tumeken watched it for hours, until he finally snatched it up before it"
+woodplaque	5	2	if_settext	woodplaque:ms6	5	text="could flee. He looked at the small scarab in his hand and said: 'You"
+woodplaque	5	2	if_settext	woodplaque:ms7	5	text="'You are, indeed, the most resourceful of creatures. I shall give unto"
+woodplaque	5	2	if_settext	woodplaque:ms8	5	text=""
+woodplaque	5	2	if_settext	woodplaque:ms9	5	text=""
+worldmap	785	240	shape	none	785	
+worldmap	785	240	clientscript	1749:worldmap_transmitdata	769	(3269, 3167, 0), null, null
+worldmap	785	240	if_setevents	worldmap:toggles	785	0..4 OP1
+xpdrops_setup	9	6	shape	-1, -1	9	
+xpdrops_setup	9	6	if_setevents	xpdrops_setup:colour_options	9	1..8 OP1
+xpdrops_setup	9	6	if_setevents	xpdrops_setup:counter_options	9	1..32 OP1
+xpdrops_setup	9	6	if_setevents	xpdrops_setup:duration_options	9	1..4 OP1
+xpdrops_setup	9	6	if_setevents	xpdrops_setup:fakes_options	9	1..2 OP1
+xpdrops_setup	9	6	if_setevents	xpdrops_setup:grouping_options	9	1..2 OP1
+xpdrops_setup	9	6	if_setevents	xpdrops_setup:position_options	9	1..3 OP1
+xpdrops_setup	9	6	if_setevents	xpdrops_setup:progress_options	9	1..32 OP1
+xpdrops_setup	9	6	if_setevents	xpdrops_setup:size_options	9	1..3 OP1
+xpdrops_setup	9	6	if_setevents	xpdrops_setup:skilllist	9	0..25 OP1
+xpdrops_setup	9	6	if_setevents	xpdrops_setup:speed_options	9	1..3 OP1
+xpreward	95	28	shape	-1, -1	95	
+xpreward	95	28	if_setevents	xpreward:universe	95	0..22 PAUSEBUTTON
+xpreward	95	28	if_settext	xpreward:title	95	text="Choose the stat you wish to be advanced!"
+yama_contract	14	6	shape	-1, -1	14	
+yama_contract	14	6	if_settext	yama_contract:reward_text	14	text="Increased chance to obtain a demonic companion."
+yama_contract	14	6	if_settext	yama_contract:term_text1	14	text="Some of the restraints on Yama's strength will be removed."
+yama_contract	14	6	if_settext	yama_contract:term_text2	14	text="Yama's attacks will deal more damage through prayers."
+yama_contract	14	6	if_settext	yama_contract:term_text3	14	text="Yama can continuously spawn Voidflares."
+yama_contract	14	6	if_settext	yama_contract:term_text4	14	text="Challenger cannot heal with consumables."
+yama_contract	14	6	if_settext	yama_contract:term_text5	14	text="Challenger must be alone."
+yama_contract	14	6	if_settext	yama_contract:term_text6	14	text=""
+zep_balloon_map	46	1	shape	2958342, 0	46	
+zep_balloon_map	46	1	if_sethide	zep_balloon_map:close_button	46	hide=false
+zep_if_balloon_blueprint	1	1	shape	-1, -1	1	
+zep_interface	19	3	shape	0, 0	19	
+zep_interface	19	3	clientscript	2498:account_info_update	19	1, true, false, true
+zep_interface	19	3	clientscript	5485:highlighting_off	19	
+zep_interface	19	3	clientscript	6021:settings_set_draw_distance	19	
+zep_interface	19	3	if_setanim	zep_interface:zep_grid_10_12	19	id=killerwatt_biped_ready (3160)
+zep_interface	19	3	if_setanim	zep_interface:zep_grid_6_10	19	id=bird_ready (342)
+zep_interface	19	3	if_setanim	zep_interface:zep_grid_6_7	19	id=bird_ready (342)
+zep_interface	19	3	if_setanim	zep_interface:zep_grid_7_17	19	id=killerwatt_biped_ready (3160)
+zep_interface	19	3	if_setanim	zep_interface:zep_grid_7_19	19	id=bird_ready (342)
+zep_interface	19	3	if_setanim	zep_interface:zep_grid_9_11	19	id=bird_ready (342)
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_10_10	19	id=19524
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_10_11	19	id=19526
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_10_12	19	id=19781
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_10_9	19	id=19525
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_1_12	19	id=19560
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_1_17	19	id=19561
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_1_2	19	id=19558
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_1_7	19	id=19559
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_3_0	19	id=19572
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_3_10	19	id=19568
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_3_11	19	id=19519
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_3_13	19	id=19522
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_3_14	19	id=19522
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_3_4	19	id=19519
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_3_5	19	id=19575
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_3_6	19	id=19574
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_3_7	19	id=19577
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_3_8	19	id=19519
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_3_9	19	id=19568
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_4_10	19	id=19569
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_4_11	19	id=19521
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_4_4	19	id=19521
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_4_5	19	id=19579
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_4_6	19	id=19576
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_4_7	19	id=19581
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_4_8	19	id=19521
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_4_9	19	id=19569
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_5_10	19	id=19570
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_5_5	19	id=19580
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_5_6	19	id=19578
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_5_7	19	id=19582
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_5_9	19	id=19570
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_6_10	19	id=19780
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_6_17	19	id=19525
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_6_18	19	id=19526
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_6_7	19	id=19780
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_7_14	19	id=19525
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_7_15	19	id=19524
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_7_16	19	id=19526
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_7_17	19	id=19781
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_7_19	19	id=19780
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_9_11	19	id=19780
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_9_12	19	id=19525
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_9_13	19	id=19524
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_9_14	19	id=19524
+zep_interface	19	3	if_setmodel_v2	zep_interface:zep_grid_9_15	19	id=19526
+zep_interface	19	3	if_setposition	zep_interface:zep_if_balloon	19	x=13, y=176
+zep_interface	19	3	if_setposition	zep_interface:zep_if_balloon2	19	x=13, y=200
+zep_interface	19	3	synth	3246	19	
+zep_interface_side	19	3	shape	0, 0	19	
+zep_interface_side	19	3	clientscript	2498:account_info_update	19	1, true, false, true
+zep_interface_side	19	3	clientscript	5485:highlighting_off	19	
+zep_interface_side	19	3	clientscript	6021:settings_set_draw_distance	19	
+zep_interface_side	19	3	synth	3246	19	
