@@ -3034,6 +3034,9 @@ app_minimenu_run_option(
         struct UITreeRuntimeScriptHook hook;
         struct UITreeRuntimeScriptHook hook_copy;
         int hook_com_id = -1;
+        int button_op = 0; /* of the IF_BUTTON this click is; 0: none */
+        int button_target = -1;
+        int button_sub = -1;
 
         if( idx < 0 )
             return 0;
@@ -3060,9 +3063,10 @@ app_minimenu_run_option(
          * the gate (bit n enables op n), so a component the server never armed
          * stays purely client-side, which is what rev 230 means by "no
          * clickable-by-default".
+         *
+         * The script first: the packet is written below, behind what it sends.
          */
         {
-            int if_button_sent = 0;
             if( opt.pick.kind == UI_MINIMENU_PICK_UI && opt.action_index >= 0 &&
                 opt.action_index < 10 && app->net )
             {
@@ -3103,17 +3107,9 @@ app_minimenu_run_option(
                             target,
                             sub,
                             app->net ? (int)app->net->state : -1);
-                    APP_NET_SEND(
-                        app,
-                        net_out_if_button_op(
-                            app->net->rev,
-                            app->net->random_out,
-                            _nsbuf,
-                            sizeof(_nsbuf),
-                            op_num,
-                            target,
-                            sub));
-                    if_button_sent = 1;
+                    button_op = op_num;
+                    button_target = target;
+                    button_sub = sub;
                     /* After the send, never instead of it: the character
                      * designer's arrows step the local player here so the
                      * figure moves on this frame rather than on the tick the
@@ -3141,28 +3137,23 @@ app_minimenu_run_option(
                         if( ToriTelemetry_DebugEnv("TORIRS_CLICK_DEBUG") )
                             TORIRS_LOG(
                                 "clickdbg: EVENT_CLICK choice target=0x%x sub=%d\n", target, sub);
-                        APP_NET_SEND(
-                            app,
-                            net_out_if_button_op(
-                                app->net->rev,
-                                app->net->random_out,
-                                _nsbuf,
-                                sizeof(_nsbuf),
-                                1,
-                                target,
-                                sub));
-                        if_button_sent = 1;
+                        button_op = 1;
+                        button_target = target;
+                        button_sub = sub;
                     }
                 }
             }
             hook = UITree_ResolveClickHook(app->tree, idx, &hook_com_id);
             if( hook.script_id <= 0 )
             {
-                /* Already answered the server (choice-menu IF_BUTTON1, or a
-                 * numbered op). Do not also sink a plain IF_BUTTON with the
-                 * dynamic child's runtime id. */
-                if( if_button_sent )
+                /* Answers the server (choice-menu IF_BUTTON1, or a numbered
+                 * op). Do not also sink a plain IF_BUTTON with the dynamic
+                 * child's runtime id. */
+                if( button_op > 0 )
+                {
+                    app_if_button_send(app, button_op, button_target, button_sub, UITREE_NO_OBJ);
                     return 0;
+                }
                 /* IF1-style static buttons have no CS2 hook — the button engine
                  * applies buttonType/varp semantics locally (+ server notify via
                  * the sink once networking attaches). */
@@ -3181,6 +3172,8 @@ app_minimenu_run_option(
         RS_CS2_SetEventMouse(&app->host, click_x, click_y);
         RS_CS2_DispatchHook(&app->host, hook_com_id, &hook_copy);
         RS_CS2_SetEventOp(&app->host, 1, 0);
+        if( button_op > 0 )
+            app_if_button_post(app, button_op, button_target, button_sub, UITREE_NO_OBJ);
         RS_CS2_PumpTransmits(&app->host);
         UITree_HookClear(&hook_copy);
         return 1;

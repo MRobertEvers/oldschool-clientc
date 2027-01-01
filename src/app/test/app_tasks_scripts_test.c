@@ -1299,6 +1299,100 @@ test_a_drag_complete_hook_runs_before_its_packet(void)
     fixture_free(&fx);
 }
 
+/*
+ * A click on a widget runs its on_op script and then tells the server (deob
+ * Statics.method3476): what the script sends is there when IF_BUTTON comes. The
+ * display name box lives by it: "Look up name" sends the name from its script,
+ * and a button that came first was answered with the name before.
+ */
+#define BUTTON_VARC 337
+#define BUTTON_SCRIPT 99971
+
+static void
+test_a_button_s_script_runs_before_its_packet(void)
+{
+    uint16_t ops[] = { CS2_OP_PUSH_CONSTANT_STRING, CS2_OP_POP_VARC_STRING, CS2_OP_RETURN };
+    int operands[] = { 0, BUTTON_VARC, 0 };
+    char done[] = "pressed";
+    char* strings[] = { done, NULL, NULL };
+    struct CS2VM2_Script script = { .script_id = BUTTON_SCRIPT, .op_count = 3, .opcodes = ops,
+                                    .int_operands = operands, .string_operands = strings,
+                                    .str_stack_depth = 1 };
+    struct CS2VM2_Script* cached;
+    struct VarCManager varcs;
+    struct Fixture fx;
+    struct UIMinimenu* menu;
+    struct ToriRS_Network* net;
+    struct ToriRS_Task const* head;
+    struct SideAppBindingTable const no_side_apps = { 0 };
+    int32_t widget;
+
+    printf("TEST: a button's script runs before its packet\n");
+    fixture_init(&fx);
+    VarCManager_Init(&varcs);
+    fx.app->host.varcs = &varcs;
+    cached = ToriMem_Alloc(ToriMem_Script(), sizeof(*cached));
+    assert(cached);
+    CS2VM2_ScriptInit(cached);
+    CHECK(CS2VM2_ScriptCopy(&script, cached), "the button's script is cached");
+    CacheProvider_ClientScriptAdd(fx.app->provider, BUTTON_SCRIPT, cached);
+    widget = UITree_FindByComponentId(fx.app->tree, WIDGET);
+    UITree_HookWriteAt(
+        fx.app->tree, widget, UITREE_HOOK_ON_OP, BUTTON_SCRIPT, NULL, 0, 0, NULL, 0);
+    App_IfEventsSet(fx.app, WIDGET, -1, -1, 1 << 1); /* op 1 is the server's */
+    net = calloc(1, sizeof(*net));
+    menu = calloc(1, sizeof(*menu));
+    assert(net);
+    assert(menu);
+    net->rev = GameProtoRev_OSRS239();
+    fx.app->net = net;
+    fx.app->side_apps = SideApps_New(&no_side_apps);
+    fx.app->world_views.frame = &fx.app->world_views.views[APP_VIEW_RUNNER];
+    fx.app->world_views.frame->minimenu = menu;
+    menu->option_count = 1;
+    menu->options[0].action = REVCONFIG_MINIMENU_IF_BUTTON;
+    menu->options[0].action_index = 0;
+    menu->options[0].pick.kind = UI_MINIMENU_PICK_UI;
+    menu->options[0].pick.id = WIDGET;
+
+    CHECK(app_minimenu_run_option(fx.app, 0, 5, 5) == 1, "the row ran no script");
+    CHECK(
+        RS_CS2_RaisedCount(&fx.app->host) == 1 &&
+            RS_CS2_RaisedScript(&fx.app->host, 0) == BUTTON_SCRIPT,
+        "the button's script is not the one raised");
+    head = fx.app->main_queue.queue->head;
+    CHECK(
+        queued(fx.app->main_queue.queue) == 1 && head && strcmp(head->name, "IfButtonSend") == 0,
+        "the main queue's head is %s, not the button's packet",
+        head ? head->name : "-");
+    CHECK(
+        Cs2_TestRunRaised(&fx.app->host, TaskRunner_HeadNumber(&fx.app->main_queue)) == 1,
+        "the script did not have its turn before the packet");
+    CHECK(
+        strcmp(VarCManager_GetString(&varcs, BUTTON_VARC), "pressed") == 0,
+        "the button's script did not reach its end");
+    CHECK(fx.app->main_queue.queue->head == head, "the packet went before the script");
+
+    /* An op key is the same click. */
+    (void)main_pass(fx.app->main_queue.queue, fx.pass);
+    CHECK(!fx.app->main_queue.queue->head, "the packet was not written");
+    CHECK(app_cs2_send_widget_op(fx.app, WIDGET, 1) == 1, "the key's op is not the server's");
+    head = fx.app->main_queue.queue->head;
+    CHECK(head && strcmp(head->name, "IfButtonSend") == 0, "a key's packet does not wait for its script");
+    (void)main_pass(fx.app->main_queue.queue, fx.pass);
+
+    fx.app->net = NULL;
+    fx.app->world_views.frame->minimenu = NULL;
+    SideApps_Free(fx.app->side_apps);
+    fx.app->side_apps = NULL;
+    free(menu);
+    free(net);
+    fx.app->host.varcs = NULL;
+    VarCManager_Free(&varcs);
+    UIIfEventTable_Free(&fx.app->if_events);
+    fixture_free(&fx);
+}
+
 /* A sealed task that is ready here is on no queue, and is work all the same: the loop
  * gives it what is left of a frame while something is pending, and a test waits for it. */
 static void
@@ -1329,6 +1423,7 @@ main(void)
     if( !g_store )
         printf("note: no cache for the config store (CFGSTORE_CACHE): the cases whose ops read a value are skipped\n");
     test_a_drag_complete_hook_runs_before_its_packet();
+    test_a_button_s_script_runs_before_its_packet();
     test_a_timer_fire_runs_the_hook_it_finds();
     test_a_newer_set_cancels_a_loc_model();
     test_a_server_set_cancels_a_loc_model();

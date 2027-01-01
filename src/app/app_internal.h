@@ -1070,10 +1070,32 @@ app_apply_audio_settings(struct App* app);
 void
 app_apply_brightness(struct App* app);
 
+/* Write the packet of a clicked widget: IF_BUTTON of (container, sub), or
+ * IF_BUTTONX with the obj in the cell (UITREE_NO_OBJ: none). */
+void
+app_if_button_send(
+    struct App* app,
+    int op,
+    int target,
+    int sub,
+    int obj_id);
+
+/* The same for a widget whose script was posted just before: once that script
+ * has run, and behind what it sent. The reference runs the script first (deob
+ * Statics.method3476), and a server relies on it: the script of "Look up name"
+ * sends the name that was typed, and the button asks for the last one sent. */
+void
+app_if_button_post(
+    struct App* app,
+    int op,
+    int target,
+    int sub,
+    int obj_id);
+
 /* A widget op picked with an op key:
  * the second half of the deob's method3476, after the on_op listener --
  * IF_BUTTON (IF_BUTTONX with the cell's obj) on the component's (container,
- * sub), when the server armed that op. Returns 1 when a packet was sent. */
+ * sub), when the server armed that op. Returns 1 when a packet is sent. */
 int
 app_cs2_send_widget_op(
     struct App* app,

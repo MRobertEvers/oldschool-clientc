@@ -301,19 +301,16 @@ app_out_send(
 
 /* ---- the widgets' packets ------------------------------------------------ */
 
-/* The second half of the deob's method3476: IF_BUTTON, or IF_BUTTONX with the
- * obj in the widget, when that op is armed. */
-static int
-app_out_widget_op(
+void
+app_if_button_send(
     struct App* app,
-    struct RS_CS2WidgetOp const* op)
+    int op,
+    int target,
+    int sub,
+    int obj_id)
 {
-    unsigned const events = UIIfEventTable_EffectiveOf(
-        &app->if_events, op->component_id, op->target, op->sub, op->click_mask);
-
-    if( !(events & (1u << op->op_index)) )
-        return 0;
-    if( op->obj_id >= 0 ) /* obj 0 is an item; UITREE_NO_OBJ is none */
+    assert(app);
+    if( obj_id >= 0 ) /* obj 0 is an item; UITREE_NO_OBJ is none */
         APP_NET_SEND(
             app,
             net_out_if_button_obj_op(
@@ -321,22 +318,86 @@ app_out_widget_op(
                 app->net->random_out,
                 _nsbuf,
                 sizeof(_nsbuf),
-                op->op_index,
-                op->target,
-                op->sub,
-                op->obj_id));
+                op,
+                target,
+                sub,
+                obj_id));
     else
         APP_NET_SEND(
             app,
             net_out_if_button_op(
-                app->net->rev,
-                app->net->random_out,
-                _nsbuf,
-                sizeof(_nsbuf),
-                op->op_index,
-                op->target,
-                op->sub));
-    return 1;
+                app->net->rev, app->net->random_out, _nsbuf, sizeof(_nsbuf), op, target, sub));
+}
+
+struct Task_IfButtonSend
+{
+    struct ToriRS_Task task;
+    struct pt pt;
+    struct App* app;
+    int op;
+    int target;
+    int sub;
+    int obj_id;
+};
+
+static enum ToriRS_TaskStep
+Task_IfButtonSend_Step(
+    struct ToriRS_Task* base,
+    struct ToriRS_Pass* pass)
+{
+    struct Task_IfButtonSend* self = (struct Task_IfButtonSend*)base;
+
+    (void)pass;
+    PT_BEGIN(&self->pt);
+    app_if_button_send(self->app, self->op, self->target, self->sub, self->obj_id);
+    PT_END(&self->pt);
+}
+
+static void
+Task_IfButtonSend_Free(struct ToriRS_Task* base)
+{
+    ToriMem_Free(ToriMem_Ui(), base);
+}
+
+static struct ToriRS_TaskVTable Task_IfButtonSend_VTable = {
+    .step = Task_IfButtonSend_Step,
+    .free = Task_IfButtonSend_Free,
+};
+
+void
+app_if_button_post(
+    struct App* app,
+    int op,
+    int target,
+    int sub,
+    int obj_id)
+{
+    struct Task_IfButtonSend* task;
+
+    assert(app);
+    task = ToriMem_Calloc(ToriMem_Ui(), 1, sizeof(*task));
+    assert(task);
+    task->task.vtable = &Task_IfButtonSend_VTable;
+    strncpy(task->task.name, "IfButtonSend", sizeof(task->task.name) - 1);
+    task->app = app;
+    task->op = op;
+    task->target = target;
+    task->sub = sub;
+    task->obj_id = obj_id;
+    PT_INIT(&task->pt);
+    App_WorkBeforePicture(app, &task->task);
+}
+
+/* The server armed that op of the widget. */
+static int
+app_out_widget_op_armed(
+    struct App const* app,
+    struct RS_CS2WidgetOp const* op)
+{
+    unsigned const events = UIIfEventTable_EffectiveOf(
+        &app->if_events, op->component_id, op->target, op->sub, op->click_mask);
+
+    return (events & (1u << op->op_index)) != 0;
 }
 
 int
@@ -360,7 +421,10 @@ app_cs2_send_widget_op(
     op.obj_id = UITree_CompItemId(app->tree, node);
     op.click_mask = (unsigned)UITree_CompClickMask(app->tree, node);
     op.op_index = op_index;
-    return app_out_widget_op(app, &op);
+    if( !app_out_widget_op_armed(app, &op) )
+        return 0;
+    app_if_button_post(app, op.op_index, op.target, op.sub, op.obj_id);
+    return 1;
 }
 
 static void
@@ -629,8 +693,14 @@ app_out_deliver(
         app_out_script_trigger(app, record);
         return APP_OUT_DONE_MORE;
     case RS_CS2_OUT_WIDGET_OP:
-        (void)app_out_widget_op(app, (struct RS_CS2WidgetOp const*)payload);
+    {
+        struct RS_CS2WidgetOp const* const op = (struct RS_CS2WidgetOp const*)payload;
+
+        /* Raised behind its on_op script: this is its turn. */
+        if( app_out_widget_op_armed(app, op) )
+            app_if_button_send(app, op->op_index, op->target, op->sub, op->obj_id);
         return APP_OUT_DONE_MORE;
+    }
     case RS_CS2_OUT_RESUME_PAUSEBUTTON:
         app_out_resume_pausebutton(app, *(int const*)payload);
         return APP_OUT_DONE_MORE;
