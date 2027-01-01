@@ -1268,11 +1268,13 @@ def lost_link(t):
     p.rest(1)
     p.shot("lost_link")
     t.client.proxy.refuses = False
-    # A server that is started with --dev logs one out whose link was cut: either is right here.
-    t.check(p.until(lambda: p.game()["screen"] in ("game", "title") and p.game()["screen"], 40), "it knows what became of it")
-    p.rest(1.5)
-    if p.game()["screen"] == "title":
-        t.check(p.login("anna"), "and one can log in again")
+    # A server that is started with --dev logs one out whose link was cut: the client then logs in afresh, to the
+    # welcome screen, or is at the title. Any other server takes one back, and nothing is seen of it.
+    def back():
+        return p.game()["screen"] == "title" or p.components(378, "CLICK HERE TO PLAY")
+    p.until(back, 20)
+    t.check(p.game()["screen"] in ("game", "title"), "it knows what became of it")
+    t.check(p.login("anna"), "and one is in the game again")
 
 
 @step

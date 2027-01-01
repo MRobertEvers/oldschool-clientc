@@ -613,6 +613,19 @@ that layout. A lane on another format refuses the flag at parse time.
   They share the game window's lifetime, own no game renderer, and receive only
   the trailing chrome rectangle. See COMMON-CHROME-001.
 
+### WINDOWS-HOST-002 - A window that the client resizes itself gets WM_SIZE at once
+
+- **Status:** Active
+- **Applies to:** Win32 and Win64 build lanes
+- **Behavior:** A player's drag sends `WM_SIZE` while messages are read. The
+  client's own `SetWindowPos` sends it inside that call, between two polls.
+- **Rule:** The new size is forgotten only after it has been told to the game,
+  never at the start of a poll. Else the window grows and the old picture is
+  stretched into it.
+- **Source:** `PlatformWindow_PollCommands` in
+  [`platform_win32gdi.c`](../src/platform/platform_win32gdi.c)
+- **Verification:** `v4/tools/play_through.py --only window` on a Windows client.
+
 ### WINDOWS-RENDER-001 - D3D9 is the default; GDI is an explicit fallback
 
 - **Status:** Contract
