@@ -127,6 +127,11 @@ struct RS_CS2TradingPost
  * scripts read back what they wrote.
  */
 #define RS_CS2_DEVICEOPTION_FPS_CAP 5
+/** The brightness of the world and of every model, 0 the darkest and 100 the
+ *  brightest: SETBRIGHTNESS, and the slider of the Display settings in steps of
+ *  5. @see 3rd/toridraw/toridraw_brightness.h, whose default this is. */
+#define RS_CS2_DEVICEOPTION_BRIGHTNESS 6
+#define RS_CS2_BRIGHTNESS_DEFAULT 40
 /** The scene's draw distance in tiles, 25..90 (DEVICEOPTION_GETRANGE). */
 #define RS_CS2_DEVICEOPTION_DRAW_DISTANCE 14
 #define RS_CS2_DEVICEOPTION_FPS_CAP_BACKGROUND 26
@@ -1386,6 +1391,8 @@ struct RS_CS2Host
     int game_options[RS_CS2_OPTION_MAX];
     int device_options[RS_CS2_OPTION_MAX];
     bool audio_settings_dirty;
+    /** The brightness is another one than RS_CS2Host_TakeBrightness last said. */
+    bool brightness_dirty;
     /** Minimap zoom (2..8), backing MINIMAP_SETZOOM / GETZOOM. Host-owned so a
      *  script setting it reads the same value back; the port has no minimap-zoom
      *  render path consuming it yet. */
@@ -1963,6 +1970,13 @@ RS_CS2Host_TakeAudioSettings(
     struct RS_CS2Host* host,
     struct RS_CS2AudioSettings* out);
 
+/** True, once after each change: the player's brightness is another one now
+ *  (RS_CS2_DEVICEOPTION_BRIGHTNESS). */
+bool
+RS_CS2Host_TakeBrightness(
+    struct RS_CS2Host* host,
+    int* out_percent);
+
 /** Apply interface 116's varp-only mute/unmute path to the option store. */
 void
 RS_CS2Host_SyncAudioVarp(
@@ -1997,12 +2011,10 @@ RS_CS2Host_ClientOptionKind(int option_id);
 /**
  * Whether this option is one the reference keeps on disk.
  *
- * Not every option is device state. Brightness (device option 6) is applied
- * the moment it is set and never written to the preferences file — the
- * reference's option handler calls the gamma helper directly rather than a
- * `class79` setter — so restoring it at boot would be this client inventing
- * persistence the reference does not have. game/rs_prefs.c asks this before
- * writing an entry and before honouring one it read.
+ * Not every option is device state: one whose handler calls no `class79` setter
+ * is not, and restoring it at boot would be this client inventing persistence
+ * the reference does not have. game/rs_prefs.c asks this before writing an
+ * entry and before honouring one it read.
  */
 int
 RS_CS2Host_OptionPersists(

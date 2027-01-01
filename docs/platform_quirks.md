@@ -662,6 +662,11 @@ that layout. A lane on another format refuses the flag at parse time.
   `Reset` and recreated afterward; all fixed-function state is then reapplied.
   Device loss skips GPU work until cooperative-level recovery, and
   resize-triggered reset happens at a frame boundary rather than in `WM_SIZE`.
+- **Brightness:** The fixed function cannot raise a colour to an exponent as it
+  draws, so the vertices hold the colours of the player's brightness of now, and
+  a change of it writes those of every zone in use over, in place
+  (`d3d9_brightness_changed`): a bake of their models for each step of the slider.
+  The other GPU renderers do it in the vertex program and write nothing.
 - **Reason:** The same renderer source must remain a one-file XP artifact while
   also serving modern x86_64 Windows. A convenience added for Win64 can
   otherwise turn into an XP loader failure before fallback code can run.

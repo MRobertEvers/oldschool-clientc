@@ -2,8 +2,10 @@
 #define WORLD_REGION_WIRE_U_C
 
 #include "painters/painters.h"
+#include "toridraw_brightness.h"
 #include "world_builder.h"
 #include "world_wire_parts.h"
+#include "world/map/minimap.h"
 #include "world/world_wire.h"
 
 /*
@@ -384,6 +386,8 @@ world_region_read_rest(
     struct ToriDraw_WireIn in;
 
     World_WireReader_End(&self->world, builder->world);
+    if( !ToriDraw_IsBrightnessDefault() )
+        minimap_palette_change_levels(builder->world->minimap, g_toridraw_brightness_levels);
     PainterWireReader_End(&self->painter, builder->paint->painter);
     world_region_read_sounds(builder);
     ToriDraw_WireIn(&in, self->hidden, self->hidden_bytes);

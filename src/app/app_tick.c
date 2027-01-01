@@ -944,6 +944,7 @@ app_tick_hooks(struct App* app)
         app_xpdrop_debug_tick(app);
 
     app_apply_audio_settings(app);
+    app_apply_brightness(app);
 
     /*
      * Mirror the option store to disk once the player has stopped moving it.

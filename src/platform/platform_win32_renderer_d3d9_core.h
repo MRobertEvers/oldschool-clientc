@@ -792,6 +792,23 @@ d3d9_texture_scroll_of(
     int tex_id,
     float out_scroll[2]);
 
+/** This texture has new texels: the copy of it that ::rev241 draws projected
+ *  faces with, if it has one, is made again when it is next wanted. */
+void
+d3d9_rev241_drop_texture(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    int tex_id);
+
+/** Baked vertices have the colours of the default brightness
+ *  (toridraw_brightness.h); this brings them to the one of now. Every world
+ *  vertex passes through it on its way to a buffer, for a fixed-function device
+ *  has nothing that raises a colour as it draws. A face with a texture stays:
+ *  its texels are brighter. */
+void
+d3d9_brighten_vertices(
+    struct TRSPK_VertexD3D9* vertices,
+    uint32_t count);
+
 /** Release ::rev241 (platform_win32_renderer_d3d9_rev241.c); NULL-safe. */
 void
 d3d9_rev241_destroy(struct ToriPlatformWin32_Renderer_D3D9* renderer);

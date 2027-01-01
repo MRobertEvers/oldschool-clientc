@@ -2170,8 +2170,10 @@ es2_use_world_program(struct TRSPK_Renderer_ES2* renderer, bool cutout)
     /* Reduced modulo 128 on the CPU: speed / 128 texels per tick means the
      * scroll repeats every 128 ticks, and a float clock that never grows past
      * 128 keeps the fract() in the shader exact. */
-    glUniform1f(
-        program->u_clock, (float)(ToriDraw_SceneTexState(renderer->scene)->scroll_cycles % 128u));
+    glUniform2f(
+        program->u_clock,
+        (float)(ToriDraw_SceneTexState(renderer->scene)->scroll_cycles % 128u),
+        ToriDraw_GetGpuBrightness());
     /* The scroll table, when it changed since this program last had it. */
     if( program->tile_anim_pushed != renderer->tile_anim_serial )
     {

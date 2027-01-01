@@ -946,7 +946,12 @@ Task_AppBoot_Step(
     if( !RS_BootState_ConfigReady(&app->boot) && RS_Prefs_File(&app->prefs) )
         TASK_AWAIT_TASK_IF(self, CreateTask_PrefsLoad(&app->prefs, RS_Prefs_File(&app->prefs)));
     if( !RS_BootState_ConfigReady(&app->boot) )
+    {
         RS_Prefs_ApplyToHost(&app->prefs, &app->host);
+        /* Now and not at the first tick: a background thread reads the default
+         * palette, which the first call keeps aside. */
+        app_apply_brightness(app);
+    }
     /* The marked tiles go into the highlights before a script can mark another: a save
      * writes what is in there. Only a CS2 revision has highlights. */
     if( !RS_BootState_ConfigReady(&app->boot) && app->host.tables )

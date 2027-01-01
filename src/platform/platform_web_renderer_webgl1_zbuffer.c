@@ -1875,6 +1875,7 @@ es2z_dispatch(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
     case TORIRSRC_FONT_UNLOAD:
         es2_ui_font_unload(renderer, command->u.font_load.font_id);
         break;
+    case TORIRSRC_BRIGHTNESS: /* read for each pass */
     case TORIRSRC_NONE:
         break;
     }

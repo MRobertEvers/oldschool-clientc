@@ -3060,12 +3060,11 @@ upload_world_ubo(
     u.uAtlasSlots = (float)renderer->tex_cap;
     u.uDepthBias = depth_mode;
     /* The eye the pass's matrices were built from: the Post-TFA program's
-     * texture rays start here (shaders/vertex_os241tfa.glsl); the others do
-     * not declare it. */
+     * texture rays start here (shaders/vertex_os241tfa.glsl). */
     u.uEye[0] = (float)renderer->cur_3d.camera_position.x;
     u.uEye[1] = (float)renderer->cur_3d.camera_position.y;
     u.uEye[2] = (float)renderer->cur_3d.camera_position.z;
-    u.uEye[3] = 1.0f;
+    u.uEye[3] = ToriDraw_GetGpuBrightness();
     gl3_set_world_uniforms(renderer, &u);
 }
 
@@ -5719,6 +5718,7 @@ gl3_upload_widget_ubo(
     u.uClock = (float)ToriDraw_SceneTexState(renderer->scene)->scroll_cycles;
     u.uAtlasDim = (float)renderer->atlas_dim;
     u.uAtlasSlots = (float)renderer->tex_cap;
+    u.uEye[3] = ToriDraw_GetGpuBrightness();
     gl3_set_world_uniforms(renderer, &u);
 }
 
@@ -5958,6 +5958,7 @@ gl3_dispatch(
         gl3_polygon_end(renderer);
         break;
 
+    case TORIRSRC_BRIGHTNESS: /* read for each pass */
     case TORIRSRC_NONE:
         break;
 

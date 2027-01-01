@@ -5,6 +5,7 @@
 #include "core/trspk_vbo.h"
 #include "toridraw.h"
 #include "toridraw_alloc.h"
+#include "toridraw_brightness.h"
 #include "toridraw_hsl16.h"
 #include "toridraw_math.h"
 #include "toridraw_model.h"
@@ -33,13 +34,13 @@ trspk_toridraw_texture_is_animated(
 
 static inline uint32_t trspk_hsl_to_gles2(hsl16_t hsl,uint32_t alpha)
 {
-    uint32_t rgb=(uint32_t)ToriDraw_Hsl16ToRgb(hsl);
+    uint32_t rgb=(uint32_t)ToriDraw_Hsl16ToDefaultRgb(hsl);
     return alpha | ((rgb&0xffu)<<16) | (rgb&0xff00u) | ((rgb>>16)&0xffu);
 }
 static inline uint32_t trspk_hsl_to_gles2_rev(hsl16_t hsl, uint32_t alpha)
 {
 #if defined(__GNUC__) || defined(__clang__)
-    return alpha | (__builtin_bswap32((uint32_t)ToriDraw_Hsl16ToRgb(hsl)) >> 8);
+    return alpha | (__builtin_bswap32((uint32_t)ToriDraw_Hsl16ToDefaultRgb(hsl)) >> 8);
 #else
     return trspk_hsl_to_gles2(hsl, alpha);
 #endif
@@ -97,7 +98,7 @@ trspk_toridraw_hsl16_to_rgba(
     uint8_t alpha,
     float rgba[4])
 {
-    const uint32_t rgb = (uint32_t)ToriDraw_Hsl16ToRgb(hsl16);
+    const uint32_t rgb = (uint32_t)ToriDraw_Hsl16ToDefaultRgb(hsl16);
     trspk_color_unpack_rgb_alpha(rgb, alpha, rgba);
 }
 
@@ -513,7 +514,7 @@ trspk_toridraw_world_vertex(
 
 /* hsl16 -> the packed 0xAARRGGBB a D3D9 vertex stores.
  *
- * ToriDraw_Hsl16ToRgb already hands back 0x00RRGGBB, so this is a shift and
+ * ToriDraw_Hsl16ToDefaultRgb already hands back 0x00RRGGBB, so this is a shift and
  * an or. The float form below reaches the same 32 bits by way of four
  * divisions by 255 and four multiplications back up again, every one of
  * which the D3D9 vertex writer then discards. */
@@ -523,7 +524,7 @@ trspk_toridraw_hsl16_to_argb(
     uint8_t alpha)
 {
     return ((uint32_t)alpha << 24) |
-        ((uint32_t)ToriDraw_Hsl16ToRgb(hsl16) & 0x00FFFFFFu);
+        ((uint32_t)ToriDraw_Hsl16ToDefaultRgb(hsl16) & 0x00FFFFFFu);
 }
 
 static void
@@ -782,6 +783,27 @@ trspk_toridraw_bake_face_ground(
         &out->wx_c,
         &out->wy_c,
         &out->wz_c);
+}
+
+/* One channel of a baked colour: level / 255. */
+static float
+trspk_toridraw_brighten_level(float level)
+{
+    return (float)g_toridraw_brightness_levels[(int)(level * 255.0f + 0.5f)] / 255.0f;
+}
+
+void
+trspk_toridraw_brighten_face(struct TRSPK_ToriDrawBakeFaceVerts* face)
+{
+    assert(face);
+    if( ToriDraw_IsBrightnessDefault() || face->tex_id != -1 )
+        return;
+    for( int channel = 0; channel < 3; channel++ )
+    {
+        face->color_a[channel] = trspk_toridraw_brighten_level(face->color_a[channel]);
+        face->color_b[channel] = trspk_toridraw_brighten_level(face->color_b[channel]);
+        face->color_c[channel] = trspk_toridraw_brighten_level(face->color_c[channel]);
+    }
 }
 
 int

@@ -495,16 +495,14 @@ RS_CS2Host_ExecClientOp(
     case CS2_OP_GETPRELOADPROGRESS:
         return CS2VM2_PushInt(vm, state->preload_progress_done ? 10000 : state->preload_progress);
 
-    /* Brightness is device option 6, 0..100. The client stores a gamma and
-     * converts both ways; the percentage round-trips. */
+    /* Brightness, 0..100. The client stores a gamma and converts both ways; the
+     * percentage round-trips. */
     case CS2_OP_SETBRIGHTNESS:
-    {
-        int const clamped = ints[0] < 0 ? 0 : ints[0] > 100 ? 100 : ints[0];
-        RS_CS2Host_SetOption(host, RS_CS2_OPTION_DEVICE, 6, clamped);
+        RS_CS2Host_SetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_BRIGHTNESS, ints[0]);
         return CS2VM_EXECNO_OK;
-    }
     case CS2_OP_GETBRIGHTNESS:
-        return CS2VM2_PushInt(vm, RS_CS2Host_GetOption(host, RS_CS2_OPTION_DEVICE, 6));
+        return CS2VM2_PushInt(
+            vm, RS_CS2Host_GetOption(host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_BRIGHTNESS));
     /* getantidrag: native 216 0xc70, the flag SETANTIDRAG (3183) writes. */
     case CS2_OP_GETANTIDRAG:
         assert(host->tree);

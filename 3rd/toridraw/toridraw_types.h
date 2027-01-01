@@ -791,6 +791,10 @@ struct ToriDraw_Texture
      * pixels alone. Zero means owned, so a texture built the ordinary way (all
      * of them are calloc'd or brace-initialised) frees its texels as before. */
     bool borrowed_texels;
+    /* NULL but while `texels` is a copy at another brightness than the default
+     * (ToriDraw_TextureApplyBrightness): those that the texture was made with.
+     * The copy is the texture's own, and `borrowed_texels` is about these. */
+    int* default_texels;
     int animation_direction;
     int animation_speed;
 };
@@ -923,6 +927,9 @@ enum ToriDraw_EventKind
      * the elements named by the event's keep entries, in order (zone.x, z,
      * key; keep_first / keep_count into ToriDraw_SceneZoneKeepEntries). */
     TORIDRAW_EVENT_ZONE_KEEP,
+    /* The brightness is another one (ToriDraw_SceneApplyBrightness). The
+     * textures' TEX_LOADs come behind it. */
+    TORIDRAW_EVENT_BRIGHTNESS,
 };
 
 /* A zone (TRSPK's 8 x 8 tiles, by WORLD zone coordinate) as a scene event

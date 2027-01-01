@@ -2,6 +2,7 @@
 #include "toridraw_alloc.h"
 
 #include "toridraw_animation.h"
+#include "toridraw_brightness.h"
 #include "toridraw_font.h"
 #include "toridraw_map.h"
 #include "toridraw_math.h"
@@ -1608,6 +1609,8 @@ ToriDraw_SceneSetTexture(
     if( texture )
     {
         map->textures[id] = texture;
+        if( texture->texels )
+            ToriDraw_TextureApplyBrightness(texture);
         td_scene_emit(scene, TORIDRAW_EVENT_TEX_LOAD, 0, 0, id, NULL, NULL, texture);
         if( id >= map->count )
             map->count = id + 1;
@@ -1616,6 +1619,29 @@ ToriDraw_SceneSetTexture(
     {
         while( map->count > 0 && !map->textures[map->count - 1] )
             map->count--;
+    }
+}
+
+void
+ToriDraw_SceneApplyBrightness(struct ToriDraw_Scene* scene)
+{
+    struct ToriDraw_TextureState* tex_state;
+
+    assert(scene);
+    td_scene_emit(scene, TORIDRAW_EVENT_BRIGHTNESS, 0, 0, 0, NULL, NULL, NULL);
+    tex_state = ToriDraw_SceneTexState(scene);
+    if( !tex_state )
+        return;
+    for( int id = 0; id < tex_state->texture_map.count; id++ )
+    {
+        struct ToriDraw_Texture* const texture = tex_state->texture_map.textures[id];
+
+        if( !texture || !texture->texels )
+            continue;
+        ToriDraw_TextureApplyBrightness(texture);
+        /* No unload before it: who has the id writes the new texels over the
+         * old ones, in their place. */
+        td_scene_emit(scene, TORIDRAW_EVENT_TEX_LOAD, 0, 0, id, NULL, NULL, texture);
     }
 }
 

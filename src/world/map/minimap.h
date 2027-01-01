@@ -147,6 +147,15 @@ minimap_palette_restore(
     uint32_t const* colours,
     int colour_count);
 
+/** Every colour of the palette by this table, one level (0..255) of a channel to
+ * another: the player's brightness, when a scene's map is read
+ * (toridraw_brightness.h; it is built with the colours of the default one). The
+ * client takes it then too, and keeps it until the next scene. */
+void
+minimap_palette_change_levels(
+    struct Minimap* minimap,
+    uint8_t const levels[256]);
+
 void
 minimap_add_tile_wall(
     struct Minimap* minimap,

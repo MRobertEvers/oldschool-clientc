@@ -348,6 +348,12 @@ ToriDraw_SceneSkeletalBytes(struct ToriDraw_Scene const* scene);
 
 /* Asset registry: textures */
 
+/** After ToriDraw_SetBrightness has returned true: every texture that is here follows
+ *  (ToriDraw_TextureApplyBrightness), and the renderer is told to load each again. */
+void
+ToriDraw_SceneApplyBrightness(struct ToriDraw_Scene* scene);
+
+/** Takes `texture`, which follows the brightness from then on. */
 void
 ToriDraw_SceneSetTexture(
     struct ToriDraw_Scene* scene,

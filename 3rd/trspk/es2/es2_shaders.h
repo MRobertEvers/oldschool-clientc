@@ -80,6 +80,12 @@
  * binding (es2_zone_origin_apply). The sum
  * stays an exact integer: the origin is a multiple of 1,024 and a scene a few
  * tens of thousands of units across.
+ *
+ * u_clock.y is the player's brightness (toridraw_brightness.h): the exponent
+ * from an untextured face's colour at the default one, which the vertices hold,
+ * and 0 at the default: then it is not touched. (A level of 0..255 stands for
+ * itself and a half, for it was cut off when it was made.) A texture's texels are
+ * sent anew instead: the white tile, 0, is the one of a face that has none.
  */
 static const char* const es2_world_vertex_shader =
     "attribute vec4 a_position;\n"
@@ -87,22 +93,27 @@ static const char* const es2_world_vertex_shader =
     "attribute vec4 a_color;\n"
     "uniform vec3 u_zone_origin;\n"
     "uniform mat4 u_matrix;\n"
-    "uniform float u_clock;\n"
+    "uniform vec2 u_clock;\n"
     "uniform vec4 u_tile_anim[64];\n"
     "varying vec4 v_color;\n"
     "varying vec2 v_texcoord;\n"
     "varying vec2 v_tile;\n"
     "varying vec2 v_wrap;\n"
+    "vec3 es2_brightened(vec3 color) {\n"
+    "    vec3 level = floor(pow((color * 255.0 + 0.5) / 256.0, vec3(u_clock.y)) * 256.0);\n"
+    "    return level / 255.0 * step(0.001, color);\n"
+    "}\n"
     "void main() {\n"
     "    gl_Position = u_matrix * vec4(a_position.xyz + u_zone_origin, 1.0);\n"
     "    v_color = a_color;\n"
     "    float tile = a_position.w;\n"
+    "    if (u_clock.y > 0.0 && tile < 0.5) v_color.rgb = es2_brightened(a_color.rgb);\n"
     "    float word = floor(tile * 0.25);\n"
     "    vec4 lane = vec4(equal(vec4(tile - word * 4.0), vec4(0.0, 1.0, 2.0, 3.0)));\n"
     "    float pair = dot(u_tile_anim[int(word)], lane);\n"
     "    float v = floor(pair * (1.0 / 256.0));\n"
     "    vec2 anim = (vec2(pair - v * 256.0, v) - 128.0) * (1.0 / 128.0);\n"
-    "    v_texcoord = a_texcoord * (1.0 / 2048.0) + u_clock * anim;\n"
+    "    v_texcoord = a_texcoord * (1.0 / 2048.0) + u_clock.x * anim;\n"
     "    v_wrap = step(0.001, abs(anim));\n"
     "    float row = floor(tile * (1.0 / 16.0));\n"
     "    v_tile = vec2(tile - row * 16.0, row) * " ES2_SHADER_ATLAS_CELL ";\n"

@@ -2244,6 +2244,7 @@ es3_zbuffer_dispatch_retained(
     case TORIRSRC_FONT_UNLOAD:
         es3_ui_font_unload(renderer, command->u.font_load.font_id);
         break;
+    case TORIRSRC_BRIGHTNESS: /* read for each pass */
     case TORIRSRC_NONE:
         break;
     }

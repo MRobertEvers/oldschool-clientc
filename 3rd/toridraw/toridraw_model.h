@@ -477,6 +477,11 @@ ToriDraw_TextureFree(struct ToriDraw_Texture* texture)
 {
     if( !texture )
         return;
+    if( texture->default_texels )
+    {
+        TORIDRAW_FREE(texture->texels);
+        texture->texels = texture->default_texels;
+    }
     if( !texture->borrowed_texels )
         TORIDRAW_FREE(texture->texels);
     TORIDRAW_FREE(texture);

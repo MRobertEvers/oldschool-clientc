@@ -191,6 +191,24 @@ minimap_palette_restore(
 }
 
 void
+minimap_palette_change_levels(
+    struct Minimap* minimap,
+    uint8_t const levels[256])
+{
+    assert(minimap);
+    assert(levels);
+    assert(levels[0] == 0);
+    for( int i = 1; i < minimap->colour_count; i++ )
+    {
+        uint32_t const rgb = minimap->colours[i];
+
+        minimap->colours[i] = (rgb & 0xFF000000u) | ((uint32_t)levels[(rgb >> 16) & 0xFFu] << 16) |
+                              ((uint32_t)levels[(rgb >> 8) & 0xFFu] << 8) | levels[rgb & 0xFFu];
+    }
+    minimap_palette_rehash(minimap, minimap->palette_slot_count);
+}
+
+void
 minimap_add_tile_wall(
     struct Minimap* minimap,
     int sx,

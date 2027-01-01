@@ -3616,6 +3616,7 @@ d3d9_ui_draw_model_widget(
              face.color_b[3] <= (1.0f / 255.0f) &&
              face.color_c[3] <= (1.0f / 255.0f)) )
             continue;
+        trspk_toridraw_brighten_face(&face);
         colors[0] = face.color_a;
         colors[1] = face.color_b;
         colors[2] = face.color_c;
@@ -4568,6 +4569,19 @@ d3d9_pose_track_is_retained(
         renderer->poses.elements[element_index].tracks[anim_index].pose_count > 0u;
 }
 
+void
+d3d9_brighten_vertices(
+    struct TRSPK_VertexD3D9* vertices,
+    uint32_t count)
+{
+    assert(vertices);
+    if( ToriDraw_IsBrightnessDefault() )
+        return;
+    for( uint32_t v = 0u; v < count; v++ )
+        if( vertices[v].texdata[0] < 0.0f )
+            vertices[v].color = ToriDraw_BrightenRgb(vertices[v].color);
+}
+
 static bool
 d3d9_bake_pose_vertices(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
@@ -4701,6 +4715,10 @@ d3d9_bake_pose_vertices(
             corners[2].texdata[1] = depth_bias;
         }
     }
+
+    d3d9_brighten_vertices(
+        (struct TRSPK_VertexD3D9*)trspk_vbo_span(vbo, vertex_base, (uint32_t)face_count * 3u),
+        (uint32_t)face_count * 3u);
 
     /* Once for the model rather than three times per face -- and as a
      * RANGE, because this model is the only part of a shared retained
@@ -6605,6 +6623,84 @@ d3d9_bake_poses_moved(void* ctx)
         trspk_modelarena_release(renderer->groups[TRSPK_VBO_GROUP_STATIC].arena);
 }
 
+/* The colours of a part that is up, written into its buffer once more: they are
+ * baked from its models again, for nothing of a zone is kept on the CPU. What
+ * is not written stays as it is, and nothing is read from the buffer. */
+static void
+d3d9_recolor_part(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    struct TRSPK_Zone const* zone,
+    struct TRSPK_Part const* part,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles)
+{
+    struct D3D9ZoneBuffer* const zone_buffer = d3d9_zone_buffer(renderer, part->buffer);
+    struct TRSPK_VertexD3D9* locked = NULL;
+
+    if( !zone_buffer->vbo || part->used_vertices == 0u ||
+        FAILED(IDirect3DVertexBuffer9_Lock(
+            zone_buffer->vbo, 0u, (UINT)(part->used_vertices * sizeof(*locked)), (void**)&locked, 0u)) )
+        return;
+    for( uint32_t i = 0u; i < part->record_count; i++ )
+    {
+        struct TRSPK_ZoneRecord const* const record =
+            trspk_zone_record(renderer->bake.zones, zone->cut[part->first_record + i]);
+        struct TRSPK_VertexD3D9 const* baked;
+
+        /* A hidden one is not drawn, and its model may have gone. */
+        if( record->hidden || record->vertex_base == UINT32_MAX )
+            continue;
+        trspk_vbo_reset(vbo);
+        (void)trspk_vbo_place(vbo, 0u, record->vertex_count);
+        trspk_triangles_ensure(triangles, record->vertex_count / 3u + 1u);
+        if( !d3d9_bake_pose_vertices(renderer, vbo, triangles, 0u, record->model, &record->position) )
+            continue;
+        baked = (struct TRSPK_VertexD3D9 const*)trspk_vbo_span(vbo, 0u, record->vertex_count);
+        for( uint32_t v = 0u; v < record->vertex_count; v++ )
+            locked[record->vertex_base + v].color = baked[v].color;
+    }
+    IDirect3DVertexBuffer9_Unlock(zone_buffer->vbo);
+}
+
+/* The player's brightness is another one: everything that was baked before has
+ * the colours of the old one (d3d9_brighten_vertices). The zones in use are
+ * written over in place, so that none is missing from a picture; the rest is
+ * forgotten, and baked when it is drawn. */
+static void
+d3d9_brightness_changed(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+{
+    struct TRSPK_ZoneTable* const table = renderer->bake.zones;
+    struct TRSPK_Triangles triangles = { 0 };
+    struct TRSPK_VBO* vbo;
+
+    trspk_pose_pool_free(&renderer->pose_pool);
+    d3d9_bake_poses_moved(renderer);
+    if( !renderer->device || renderer->reset_pending || !renderer->scene )
+        return; /* a Reset takes the buffers, and all is baked again */
+    if( table->baking != TRSPK_ZONE_CAP )
+        trspk_zone_bake_forget(&renderer->bake, table->baking); /* its part begins again */
+    vbo = trspk_vbo_create(0u, TRSPK_VERTEX_FORMAT_D3D9);
+    assert(vbo);
+    for( uint32_t z = table->high; z > 0u; z-- )
+    {
+        struct TRSPK_Zone const* const zone = &table->zones[z - 1u];
+
+        if( zone->state == TRSPK_ZONE_FREE )
+            continue;
+        if( !zone->bound )
+        {
+            /* Held for a window that may come back: its models are not. */
+            trspk_zone_release(&renderer->bake, z - 1u);
+            continue;
+        }
+        for( uint32_t p = 0u; p < zone->parts_up; p++ )
+            if( table->parts[zone->parts[p]].buffer )
+                d3d9_recolor_part(renderer, zone, &table->parts[zone->parts[p]], vbo, &triangles);
+    }
+    trspk_vbo_free(vbo);
+    trspk_triangles_free(&triangles);
+}
+
 static void
 d3d9_bake_zone_dropped(
     void* ctx,
@@ -6792,13 +6888,19 @@ d3d9_dispatch(
         break;
     case TORIRSRC_TEX_LOAD:
         if( command->u.tex_load.texture )
+        {
+            d3d9_rev241_drop_texture(renderer, command->u.tex_load.texture_id);
             (void)d3d9_load_texture_object(
                 renderer,
                 command->u.tex_load.texture_id,
                 command->u.tex_load.texture);
+        }
         break;
     case TORIRSRC_TEX_UNLOAD:
         d3d9_unload_texture(renderer, command->u.tex_load.texture_id);
+        break;
+    case TORIRSRC_BRIGHTNESS:
+        d3d9_brightness_changed(renderer);
         break;
     case TORIRSRC_MODEL_LOAD:
         d3d9_model_load(renderer, &command->u.model_load);

@@ -89,6 +89,9 @@ struct UITreeSceneBridge
      *  cc_setobject through UITreeSceneBridge_ObjIconRemember / _Remembered;
      *  stale once the provider's CacheProvider_AssetDropRevision moves. */
     struct ObjIconMemo obj_icon_memo;
+    /** Some of the icons in these four maps were drawn at another brightness
+     *  (UITreeSceneBridge_OutdateObjIcons, _RedrawObjIcons). */
+    bool obj_icons_outdated;
 
     /**
      * Client-hardcoded sprites (compass, hitmarks, cross, scrollbar arrows, …)
@@ -875,6 +878,17 @@ UITreeSceneBridge_EnsureObjIcon(
     struct UITreeSceneBridge* bridge,
     int obj_id,
     int count);
+
+/** The brightness is another one, and the scene's textures follow it already
+ *  (ToriDraw_SceneApplyBrightness): the item icons are to be drawn again. */
+void
+UITreeSceneBridge_OutdateObjIcons(struct UITreeSceneBridge* bridge);
+
+/** Draws up to `max` of those again, each in its place. False: there was none. */
+bool
+UITreeSceneBridge_RedrawObjIcons(
+    struct UITreeSceneBridge* bridge,
+    int max);
 
 /**
  * The shadow icon UITreeSceneBridge_EnsureObjIcon(obj_id, count) returned when

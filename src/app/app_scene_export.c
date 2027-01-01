@@ -36,6 +36,7 @@
 #include "app/app_internal.h"
 
 #include "graphics/shared_tables.h"
+#include "toridraw_brightness.h"
 #include "toridraw_model.h"
 #include "toridraw_scene.h"
 #include "toridraw_types.h"
@@ -161,7 +162,7 @@ App_SceneExport(
         written++;
     }
     for( int i = 0; i < 65536; i++ )
-        export_u32(f, (uint32_t)g_hsl16_to_pixel_table[i] & 0x00ffffffu);
+        export_u32(f, (uint32_t)g_hsl16_to_default_pixel_table[i] & 0x00ffffffu);
     {
         struct ToriDraw_TextureMap* map = ToriDraw_SceneTextureMapOrNull(scene);
         int const count = map ? map->count : 0;
