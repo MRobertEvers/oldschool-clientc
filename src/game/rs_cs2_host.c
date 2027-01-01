@@ -7,6 +7,7 @@
 
 #include "game/cs2_call.h"
 #include "game/rs_chat.h"
+#include "game/rs_instance_grid.h"
 #include "game/rs_cs2_dispatch.h"
 #include "game/rs_loot_store.h"
 #include "game/rs_player_stats.h"
@@ -894,6 +895,7 @@ RS_CS2Host_Init(
     host->local_coord = 0;
     host->dest_coord = -1;
     host->hover_coord = -1;
+    host->instance_grid = NULL;
     RS_CS2ClientState_Init(&host->client);
     host->client.last_input_ms = -1;
     host->client.idle_timeout_ms =
@@ -2074,6 +2076,33 @@ rs_cs2_input_fits(
     return rs_cs2_measure_span(font->draw_width, text, (int)strlen(text)) <= limit;
 }
 
+/* Whether the field takes this letter: its accept mode (deob class300
+ * .method6971) and its limit of letters. */
+static int
+rs_cs2_input_accepts(
+    struct UITree* tree,
+    int node,
+    int length,
+    int key)
+{
+    int const limit = UITree_CompRsText(tree, node)->input_letter_limit;
+    int const mode = UITree_CompRsText(tree, node)->input_accept_mode;
+    int const digit = key >= '0' && key <= '9';
+    int const letter = (key >= 'A' && key <= 'Z') || (key >= 'a' && key <= 'z');
+
+    if( limit > 0 && length >= limit )
+        return 0;
+    if( mode == 1 )
+        return digit || letter;
+    if( mode == 2 )
+        return letter;
+    if( mode == 3 )
+        return digit;
+    if( mode == 4 )
+        return digit || strchr("kKmMbB", key) != NULL;
+    return 1;
+}
+
 /* The focused field when eligible for keyboard input; logical focus is separate. */
 static int
 rs_cs2_input_focused_node(struct RS_CS2Host* host, struct UITreeHost const* ui_host)
@@ -2133,6 +2162,20 @@ RS_CS2_InputSetFocus(
     lost = UITree_InputSetFocusId(rs_cs2_tree(host), com_id);
     if( lost >= 0 )
         rs_cs2_input_dispatch(host, lost, UITREE_HOOK_ON_INPUT_FOCUS_CHANGED);
+}
+
+/* cc_input_setfocus and if_input_setfocus (deob Statics' op 1140): whatever
+ * field has the keys loses them, and its focus-changed hook runs; with 1 they
+ * go to this one. Its own hook does not run: the script that asked knows. */
+static void
+rs_cs2_script_sets_focus(
+    struct RS_CS2Host* host,
+    int com_id,
+    int value)
+{
+    RS_CS2_InputSetFocus(host, -1);
+    if( value == 1 )
+        (void)UITree_InputSetFocusId(rs_cs2_tree(host), com_id);
 }
 
 int
@@ -2213,7 +2256,8 @@ RS_CS2_InputKey(
     }
     else if( key_typed < 0 && key_pressed >= 32 && key_pressed < 127 )
     {
-        if( length + 1 >= (int)sizeof(edited) )
+        if( length + 1 >= (int)sizeof(edited) ||
+            !rs_cs2_input_accepts(tree, node, length, key_pressed) )
             return 1;
         memcpy(edited, text, (size_t)caret);
         edited[caret] = (char)key_pressed;
@@ -9074,7 +9118,6 @@ exec_chat(
     int line,
     int uid,
     int timestamps,
-    int colour_effect,
     char const* request_name,
     char const* text)
 {
@@ -9145,8 +9188,8 @@ exec_chat(
         /* The launch client's chat_sendpublic(mes) is also its cheat path:
          * Client.java sends a line that starts "::" as a cheat, the "::"
          * stripped, and anything else as public chat. The colour and effect
-         * prefixes ("red:", "wave:") stay in the text; the rev-1 encoder
-         * reads them from there. */
+         * prefixes ("red:", "wave:") stay in the text; the packet's writer
+         * reads them from there (net_out_chat_line). */
         assert(text);
         if( !text[0] )
             return CS2VM_EXECNO_OK;
@@ -9159,7 +9202,7 @@ exec_chat(
         else
         {
             send.kind = RS_CS2_SOCIAL_SEND_MESSAGE_PUBLIC;
-            send.colour_effect = 0;
+            send.chat_type = 0;
             snprintf(send.text, sizeof(send.text), "%s", text);
         }
         RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
@@ -9179,7 +9222,7 @@ exec_chat(
             return CS2VM_EXECNO_OK;
         memset(&send, 0, sizeof(send));
         send.kind = RS_CS2_SOCIAL_SEND_MESSAGE_PUBLIC;
-        send.colour_effect = colour_effect;
+        send.chat_type = type;
         snprintf(send.text, sizeof(send.text), "%s", text);
         RS_CS2_OutPush(&host->outbox, RS_CS2_OUT_SEND, &send);
         return CS2VM_EXECNO_OK;
@@ -9371,6 +9414,26 @@ exec_chat(
     }
 }
 
+/*
+ * HIGHLIGHT_TILE_ON, _OFF and _GET with their boolean set are about a place of the world
+ * map: in an instance, the place that the tile is copied from. The reference does it
+ * first in all three (HighlightManager::AddTileHighlight, WorldCoordToSourceCoord).
+ */
+static int
+find_highlighted_tile(
+    struct RS_CS2Host const* host,
+    int opcode,
+    int const args[CS2VM_HIGHLIGHT_ARG_MAX])
+{
+    bool const names_a_tile = opcode == CS2_OP_HIGHLIGHT_TILE_ON ||
+                              opcode == CS2_OP_HIGHLIGHT_TILE_OFF ||
+                              opcode == CS2_OP_HIGHLIGHT_TILE_GET;
+
+    if( !names_a_tile || args[2] == 0 || args[0] < 0 || !host->instance_grid )
+        return args[0];
+    return RS_InstanceGrid_FindSource(host->instance_grid, args[0]);
+}
+
 static int
 exec_highlight_request(
     struct RS_CS2Host* host,
@@ -9389,6 +9452,10 @@ exec_highlight_request(
      * never sees an unwritten value. */
     enum RS_HighlightKind kind = RS_HIGHLIGHT_KIND_COUNT;
     bool const known = RS_HighlightOpcodeKind(opcode, &kind);
+    int of_map[CS2VM_HIGHLIGHT_ARG_MAX];
+
+    memcpy(of_map, args, sizeof(of_map));
+    of_map[0] = find_highlighted_tile(host, opcode, args);
 
     if( debug )
     {
@@ -9402,7 +9469,7 @@ exec_highlight_request(
     }
 
     handled = RS_HighlightApply(
-        &host->tables->highlight, opcode, args, arg_count, name, &answer);
+        &host->tables->highlight, opcode, of_map, arg_count, name, &answer);
     if( debug )
     {
         if( known )
@@ -10190,7 +10257,6 @@ RS_CS2Host_Exec(
             request->u.opname.line,                                            \
             request->u.opname.uid,                                             \
             request->u.opname.timestamps,                                      \
-            request->u.opname.colour_effect,                                   \
             CS2VM2_StrCStr(request->u.opname.name),                                            \
             CS2VM2_StrCStr(request->u.opname.text))
 #define RS_CS2_HIGHLIGHT_CASE(opname) \
@@ -11000,8 +11066,8 @@ RS_CS2Host_Exec(
      * would push the line past it is refused -- which is what stops a name from
      * running out of the search box. The rest of this group is presentation
      * this client does not model: selection colours (no selection), cursor
-     * colour/size/offset (the caret is drawn as a glyph after the text), submit
-     * and accept modes, and the char filter. */
+     * colour/size/offset (the caret is drawn as a glyph after the text) and the
+     * submit mode. */
     case CS2VM_HOST_REQUEST_CC_INPUT_SETLINEWRAPPINGWIDTH:
         (void)UITree_SetNativeIntAt(tree,
             rs_cs2_find_node(host, request->u.CC_INPUT_SETLINEWRAPPINGWIDTH.component_id),
@@ -11010,9 +11076,19 @@ RS_CS2Host_Exec(
 
         RS_CS2_UNMODELED_INPUT_CASE(CC_INPUT_SETLINECOUNTLIMIT);
 
-        RS_CS2_UNMODELED_INPUT_CASE(CC_INPUT_SETLINEWIDTHLIMIT);
+    /* Named a width, it is a count of letters (deob class300.method6910). */
+    case CS2VM_HOST_REQUEST_CC_INPUT_SETLINEWIDTHLIMIT:
+        (void)UITree_SetNativeIntAt(
+            tree,
+            rs_cs2_find_node(host, request->u.CC_INPUT_SETLINEWIDTHLIMIT.component_id),
+            UITREE_NATIVE_INPUT_LETTER_LIMIT,
+            request->u.CC_INPUT_SETLINEWIDTHLIMIT.value);
+        return CS2VM_EXECNO_OK;
 
-        RS_CS2_UNMODELED_INPUT_CASE(CC_INPUT_SETFOCUS);
+    case CS2VM_HOST_REQUEST_CC_INPUT_SETFOCUS:
+        rs_cs2_script_sets_focus(
+            host, request->u.CC_INPUT_SETFOCUS.component_id, request->u.CC_INPUT_SETFOCUS.value);
+        return CS2VM_EXECNO_OK;
 
         RS_CS2_UNMODELED_INPUT_CASE(CC_INPUT_SETFOCUSABLE);
 
@@ -11024,7 +11100,13 @@ RS_CS2Host_Exec(
 
         RS_CS2_UNMODELED_INPUT_CASE(CC_INPUT_SETSUBMITMODE);
 
-        RS_CS2_UNMODELED_INPUT_CASE(CC_INPUT_SETACCEPTMODE);
+    case CS2VM_HOST_REQUEST_CC_INPUT_SETACCEPTMODE:
+        (void)UITree_SetNativeIntAt(
+            tree,
+            rs_cs2_find_node(host, request->u.CC_INPUT_SETACCEPTMODE.component_id),
+            UITREE_NATIVE_INPUT_ACCEPT_MODE,
+            request->u.CC_INPUT_SETACCEPTMODE.value);
+        return CS2VM_EXECNO_OK;
 
         RS_CS2_CC_SET_OBJECT_CASE(CC_SETOBJECT);
 
@@ -11467,7 +11549,10 @@ RS_CS2Host_Exec(
 
         RS_CS2_UNMODELED_INPUT_CASE(IF_INPUT_SETLINEWIDTHLIMIT);
 
-        RS_CS2_UNMODELED_INPUT_CASE(IF_INPUT_SETFOCUS);
+    case CS2VM_HOST_REQUEST_IF_INPUT_SETFOCUS:
+        rs_cs2_script_sets_focus(
+            host, request->u.IF_INPUT_SETFOCUS.component_id, request->u.IF_INPUT_SETFOCUS.value);
+        return CS2VM_EXECNO_OK;
 
         RS_CS2_UNMODELED_INPUT_CASE(IF_INPUT_SETFOCUSABLE);
 

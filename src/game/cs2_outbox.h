@@ -82,9 +82,10 @@ struct RS_CS2SocialSend
     char text[RS_CS2_HOST_SOCIAL_TEXT_LEN];
     /** public / private / trade: CHAT_SETMODE only. */
     int modes[3];
-    /** Packed colour/effect the line is spoken in: MESSAGE_PUBLIC only. High
-     *  byte colour, low byte effect. */
-    int colour_effect;
+    /** Where the line goes, MESSAGE_PUBLIC's type byte: 0 said aloud, 2 to
+     *  the friends chat. MESSAGE_PUBLIC only; its colour and effect are still
+     *  prefixes of `text` (net_out_chat_line takes them off). */
+    int chat_type;
     /** A second text: BUG_REPORT's instructions. */
     char text2[RS_CS2_HOST_SOCIAL_TEXT_LEN];
     /** Per-kind integer arguments; see enum RS_CS2SocialSendKind. */

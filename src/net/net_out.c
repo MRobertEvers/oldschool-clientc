@@ -1,12 +1,13 @@
-#include "telemetry/telemetry.h"
 #include "net_out.h"
-#include <assert.h>
 
 #include "jbase37.h"
 #include "mem/torirs_mem.h"
 #include "net/proto/proto_out.h"
+#include "telemetry/telemetry.h"
 
+#include <assert.h>
 #include <rsbuffer.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1377,6 +1378,128 @@ net_out_opplayeru(
 
 /* -- chat / social ------------------------------------------------------ */
 
+/* The names a line of OldSchool may begin with, each one's number its place
+ * (deob Statics.method13580): one colour, then one effect. */
+static char const* const g_chat_colour_names[] = {
+    "yellow:", "red:",    "green:", "cyan:",  "purple:", "white:",   "flash1:",
+    "flash2:", "flash3:", "glow1:", "glow2:", "glow3:",  "rainbow:",
+};
+static char const* const g_chat_effect_names[] = { "",       "wave:",   "wave2:",
+                                                   "shake:", "scroll:", "slide:" };
+
+enum
+{
+    CHAT_COLOUR_BEFORE_PATTERNS = 12, /* a pattern of n colours is colour 12 + n */
+    CHAT_PATTERN_MAX = 8
+};
+
+static int
+chat_letter_lower(char c)
+{
+    return c >= 'A' && c <= 'Z' ? c - 'A' + 'a' : c;
+}
+
+static bool
+chat_begins_with(
+    char const* text,
+    char const* name)
+{
+    for( int i = 0; name[i]; i++ )
+        if( chat_letter_lower(text[i]) != name[i] )
+            return false;
+    return true;
+}
+
+/* "pattern" and up to eight colours, each a digit or a letter, and ':'. Returns
+ * how many, 0 when it is none of that. */
+static int
+chat_read_pattern(
+    char const* text,
+    int32_t out[CHAT_PATTERN_MAX])
+{
+    static char const k_name[] = "pattern";
+    int count = 0;
+
+    if( !chat_begins_with(text, k_name) )
+        return 0;
+    for( char const* at = text + sizeof(k_name) - 1;; at++ )
+    {
+        int const c = chat_letter_lower(*at);
+
+        if( c == ':' )
+            return count;
+        if( count == CHAT_PATTERN_MAX )
+            return 0;
+        if( c >= '0' && c <= '9' )
+            out[count++] = c - '0';
+        else if( c >= 'a' && c <= 'z' )
+            out[count++] = c - 'a' + 10;
+        else
+            return 0;
+    }
+}
+
+/* Takes the colour's and the effect's name off `text` into `out`; returns what
+ * is left. `has_patterns`: this revision's packet has room for one, and its
+ * client knows "rainbow:". */
+static char const*
+chat_take_style(
+    char const* text,
+    bool has_patterns,
+    struct ProtoOutArgs* out)
+{
+    int const colours = (int)(sizeof(g_chat_colour_names) / sizeof(g_chat_colour_names[0])) -
+                        (has_patterns ? 0 : 1);
+    int const effects = (int)(sizeof(g_chat_effect_names) / sizeof(g_chat_effect_names[0]));
+    int i;
+
+    for( i = 0; i < colours && !chat_begins_with(text, g_chat_colour_names[i]); i++ )
+        continue;
+    if( i < colours )
+    {
+        out->colour = i;
+        text += strlen(g_chat_colour_names[i]);
+    }
+    else if( has_patterns && (i = chat_read_pattern(text, out->pattern)) > 0 )
+    {
+        out->colour = CHAT_COLOUR_BEFORE_PATTERNS + i;
+        text += strlen("pattern") + (size_t)i + 1;
+    }
+    for( i = 1; i < effects && !chat_begins_with(text, g_chat_effect_names[i]); i++ )
+        continue;
+    if( i < effects )
+    {
+        out->effect = i;
+        text += strlen(g_chat_effect_names[i]);
+    }
+    return text;
+}
+
+int
+net_out_chat_line(
+    struct GameProtoRevTable const* rev,
+    struct Isaac* random_out,
+    uint8_t* buf,
+    int cap,
+    char const* text,
+    int chat_type)
+{
+    uint8_t packed[256];
+    struct ProtoOutArgs a = { 0 };
+
+    assert(rev);
+    assert(text);
+    assert(rev->chat_pack);
+    if( rev->revision != GAMEPROTO_REVISION_OSRS )
+        return net_out_message_public(rev, random_out, buf, cap, text, 0);
+    text = chat_take_style(text, rev->number > 1, &a);
+    a.type = chat_type;
+    a.clan_type = -1; /* the reference's, of a line that is no clan's */
+    a.huffman = packed;
+    a.huffman_length = rev->chat_pack(packed, (int)sizeof(packed), text);
+    return proto_encode(rev, random_out, buf, cap, PKTOUT_NAME_MESSAGE_PUBLIC, &a);
+}
+
 int
 net_out_message_public(
     struct GameProtoRevTable const* rev,
@@ -1395,9 +1518,8 @@ net_out_message_public(
     packed_len = rev->chat_pack(packed, (int)sizeof(packed), text);
     if( rev->revision == GAMEPROTO_REVISION_OSRS )
     {
-        /* MessagePublic: type 0 (a plain line; the deob's CHAT_SENDPUBLIC
-         * pops it), colour, effect, the text. No pattern (colours 13-20) and
-         * no clan type (type 3) are sent from here. */
+        /* MessagePublic: type 0 (said aloud), colour, effect, the text; no
+         * pattern and no clan type. */
         a.type = 0;
         a.colour = (colour_effect >> 8) & 0xff;
         a.effect = colour_effect & 0xff;

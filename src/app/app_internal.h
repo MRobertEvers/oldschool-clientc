@@ -2372,6 +2372,12 @@ app_plugin_test_tile_mark(struct App* app);
 bool
 app_overlay_chat_shown(struct WorldEntityFacet_Chat const* chat);
 
+enum
+{
+    /* The varp of the player's "Chat effects": not 0, and they are off. */
+    APP_VARP_CLIENTCODE_PLAIN_SPEECH = 6
+};
+
 /*
  * An actor, as what is shown over its head is placed: the bars, splats, icons
  * and words of one pass ask the same one.
@@ -3154,6 +3160,13 @@ App_TexturePublishPending(
 /* ---- app_tick.c ---- */
 /* Their own wasm functions: the two halves of a logic tick (app/app_turn.c),
  * which binaryen folds into App_RunOnce otherwise. */
+/** Whether the tiles that are marked now are the player's own, to be kept. */
+bool
+app_saves_marked_tiles(struct App const* app);
+
+/** Writes the settings and marked tiles that are not on disk yet, as the client ends. */
+void
+app_settings_save_at_exit(struct App* app);
 APP_WASM_OWN_FUNCTION(app_tick_clock) int
 app_tick_clock(struct App* app);
 

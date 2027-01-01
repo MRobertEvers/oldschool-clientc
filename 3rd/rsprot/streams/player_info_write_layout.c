@@ -216,6 +216,8 @@ write_extended(
             lay->chat.autotyper(buf, 0);
             lay->chat.data_len(buf, ext->chat_len);
             put_blob(buf, lay->chat.data_order, ext->chat_data, ext->chat_len);
+            for( int i = 0; i < rsprot_player_chat_patterns(ext); i++ )
+                lay->chat.pattern(buf, ext->chat_pattern[i]);
             break;
         case RSPROT_PLAYER_INFO_B_FACING:
         {

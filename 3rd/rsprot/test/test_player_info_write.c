@@ -907,6 +907,7 @@ main(void)
     rsprot_buf_wrap(&buf, storage, sizeof(storage));
     {
         static uint8_t const chat_data[] = { 0x11, 0x22, 0x33 };
+        static uint8_t const chat_pattern[] = { 7, 35 };
         struct RsprotPlayerExt ext;
         struct RsprotInfoOp ops[96];
         struct RsprotInfoOp const* hit = NULL;
@@ -939,7 +940,8 @@ main(void)
         ext.spotanims[1].id = 2146;
         ext.spotanims[1].height_delay = 0;
         ext.has_chat = 1;
-        ext.chat_colour_effect = (4 << 8) | 2;
+        ext.chat_colour_effect = (14 << 8) | 2;
+        ext.chat_pattern = chat_pattern;
         ext.chat_type = 1;
         ext.chat_data = chat_data;
         ext.chat_len = (int)sizeof(chat_data);
@@ -998,6 +1000,10 @@ main(void)
         CHECK(chat && chat->chat.length == 3 &&
                   memcmp(chat->chat.data, chat_data, sizeof(chat_data)) == 0,
               "reversed chat payload is restored before the text is decoded");
+        CHECK(
+            chat && chat->chat.colour_effect == ((14 << 8) | 2) && chat->chat.pattern_count == 2 &&
+                memcmp(chat->chat.pattern, chat_pattern, sizeof(chat_pattern)) == 0,
+            "a line's pattern follows its text");
         CHECK(spot && spot->spotanim.slot == 2 && spot->spotanim.spotanim_id == 777 &&
                   spot->spotanim.height_delay == ((24 << 16) | 9),
               "spotanim slot/id/height/delay survive");

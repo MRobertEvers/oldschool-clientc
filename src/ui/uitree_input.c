@@ -1123,6 +1123,75 @@ UITree_InputCancelDisplayHidden(
     return 1;
 }
 
+/* The dragged component goes where the pointer has it, no further than its drag
+ * parent. Returns 1 if it moved. */
+static int
+input_place_dragged(
+    struct UIInputState const* state,
+    struct UITree* tree,
+    int src,
+    int mouse_x,
+    int mouse_y)
+{
+    int changed;
+    int target_x;
+    int target_y;
+
+    assert(state);
+    assert(tree);
+    target_x = mouse_x - state->drag_pickup_x;
+    target_y = mouse_y - state->drag_pickup_y;
+
+    /* Clamp only with explicit drag parent (flag depth or drag_render_area). */
+    {
+        int depth = UITree_ClickMaskDragDepth(UITree_CompClickMask(tree, src));
+        int32_t clamp_idx = -1;
+        if( UITree_CompDragRenderAreaUid(tree, src) >= 0 )
+        {
+            int32_t area = UITree_ResolveDragRenderArea(tree, src);
+            if( area >= 0 )
+                clamp_idx = area;
+        }
+        else if( depth > 0 )
+        {
+            int d;
+            clamp_idx = UITree_CompParent(tree, src);
+            for( d = 1; d < depth && clamp_idx >= 0; d++ )
+                clamp_idx = UITree_CompParent(tree, clamp_idx);
+        }
+        if( clamp_idx >= 0 && (uint32_t)clamp_idx < tree->component_count )
+        {
+            int cx, cy, cw, ch;
+            int sw = 0, sh = 0;
+            int coffx = 0, coffy = 0;
+            UITree_LayoutGetBounds(tree, clamp_idx, &cx, &cy, &cw, &ch);
+            UITree_LayoutGetBounds(tree, src, NULL, NULL, &sw, &sh);
+            /* Clamp rect in screen space: the render area itself may sit
+             * inside a scrolled layer. */
+            UITree_AccumScrollOffset(tree, clamp_idx, &coffx, &coffy);
+            cx -= coffx;
+            cy -= coffy;
+            /* Keep the whole widget inside the area (reference: targetAbs +
+             * widget size <= parentAbs + parent size) — a full-width dragger
+             * then cannot wiggle horizontally at all. */
+            if( cw > 0 && target_x + sw > cx + cw )
+                target_x = cx + cw - sw;
+            if( ch > 0 && target_y + sh > cy + ch )
+                target_y = cy + ch - sh;
+            if( target_x < cx )
+                target_x = cx;
+            if( target_y < cy )
+                target_y = cy;
+        }
+    }
+
+    changed = UITree_CompDragVisualX(tree, src) != target_x ||
+              UITree_CompDragVisualY(tree, src) != target_y;
+    UITree_CompSetDragVisualX(tree, src, target_x);
+    UITree_CompSetDragVisualY(tree, src, target_y);
+    return changed;
+}
+
 struct UIInputResult
 UITree_InputUpdate(
     struct UIInputState* state,
@@ -1247,6 +1316,9 @@ UITree_InputUpdate(
             if( state->drag_source_idx >= 0 &&
                 (uint32_t)state->drag_source_idx < tree->component_count )
             {
+                /* The complete hook is told where it was let go, which may be
+                 * further than the last tick of the drag saw it. */
+                (void)input_place_dragged(state, tree, state->drag_source_idx, event.x, event.y);
                 UITree_SetComponentDragActive(tree, state->drag_source_idx, 0);
                 UITree_CompSetDragVisualTrans(tree, state->drag_source_idx, -1);
             }
@@ -1306,8 +1378,6 @@ UITree_InputDragTick(
     int dist;
     int zone;
     int threshold;
-    int target_x;
-    int target_y;
 
     assert(state);
     assert(tree);
@@ -1355,56 +1425,7 @@ UITree_InputDragTick(
             return 0;
     }
 
-    target_x = mouse_x - state->drag_pickup_x;
-    target_y = mouse_y - state->drag_pickup_y;
-
-    /* Clamp only with explicit drag parent (flag depth or drag_render_area). */
-    {
-        int depth = UITree_ClickMaskDragDepth(UITree_CompClickMask(tree, src));
-        int32_t clamp_idx = -1;
-        if( UITree_CompDragRenderAreaUid(tree, src) >= 0 )
-        {
-            int32_t area = UITree_ResolveDragRenderArea(tree, src);
-            if( area >= 0 )
-                clamp_idx = area;
-        }
-        else if( depth > 0 )
-        {
-            int d;
-            clamp_idx = UITree_CompParent(tree, src);
-            for( d = 1; d < depth && clamp_idx >= 0; d++ )
-                clamp_idx = UITree_CompParent(tree, clamp_idx);
-        }
-        if( clamp_idx >= 0 && (uint32_t)clamp_idx < tree->component_count )
-        {
-            int cx, cy, cw, ch;
-            int sw = 0, sh = 0;
-            int coffx = 0, coffy = 0;
-            UITree_LayoutGetBounds(tree, clamp_idx, &cx, &cy, &cw, &ch);
-            UITree_LayoutGetBounds(tree, src, NULL, NULL, &sw, &sh);
-            /* Clamp rect in screen space: the render area itself may sit
-             * inside a scrolled layer. */
-            UITree_AccumScrollOffset(tree, clamp_idx, &coffx, &coffy);
-            cx -= coffx;
-            cy -= coffy;
-            /* Keep the whole widget inside the area (reference: targetAbs +
-             * widget size <= parentAbs + parent size) — a full-width dragger
-             * then cannot wiggle horizontally at all. */
-            if( cw > 0 && target_x + sw > cx + cw )
-                target_x = cx + cw - sw;
-            if( ch > 0 && target_y + sh > cy + ch )
-                target_y = cy + ch - sh;
-            if( target_x < cx )
-                target_x = cx;
-            if( target_y < cy )
-                target_y = cy;
-        }
-    }
-
-    if( UITree_CompDragVisualX(tree, src) != target_x || UITree_CompDragVisualY(tree, src) != target_y )
-        changed = 1;
-    UITree_CompSetDragVisualX(tree, src, target_x);
-    UITree_CompSetDragVisualY(tree, src, target_y);
+    changed |= input_place_dragged(state, tree, src, mouse_x, mouse_y);
 
     /* With the host: a component the server armed as a drag target
      * (IF_SETEVENTS bit 20) is a drop target as the reference names one --

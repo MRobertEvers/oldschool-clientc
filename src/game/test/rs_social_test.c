@@ -180,7 +180,7 @@ struct RecordingHost
     int chat_public_mode;
     int chat_private_mode;
     int chat_trade_mode;
-    int chat_colour_effect;
+    int chat_type;
     char seen_name[64];
     char seen_text[64];
 };
@@ -214,22 +214,22 @@ recording_host_exec(
     }
     switch( request->kind )
     {
-#define RECORD_CHAT(req_name)                                               \
-    case CS2VM_HOST_REQUEST_##req_name:                                     \
-        host->chat_public_mode = request->u.req_name.public_mode;   \
-        host->chat_private_mode = request->u.req_name.private_mode; \
-        host->chat_trade_mode = request->u.req_name.trade_mode;     \
-        host->chat_colour_effect = request->u.req_name.colour_effect; \
-        snprintf(                                                           \
-            host->seen_name,                                                \
-            sizeof(host->seen_name),                                        \
-            "%s",                                                          \
-            CS2VM2_StrText(request->u.req_name.name));                     \
-        snprintf(                                                           \
-            host->seen_text,                                                \
-            sizeof(host->seen_text),                                        \
-            "%s",                                                          \
-            CS2VM2_StrText(request->u.req_name.text));                     \
+#define RECORD_CHAT(req_name)                                                                      \
+    case CS2VM_HOST_REQUEST_##req_name:                                                            \
+        host->chat_public_mode = request->u.req_name.public_mode;                                  \
+        host->chat_private_mode = request->u.req_name.private_mode;                                \
+        host->chat_trade_mode = request->u.req_name.trade_mode;                                    \
+        host->chat_type = request->u.req_name.type;                                                \
+        snprintf(                                                                                  \
+            host->seen_name,                                                                       \
+            sizeof(host->seen_name),                                                               \
+            "%s",                                                                                  \
+            CS2VM2_StrText(request->u.req_name.name));                                             \
+        snprintf(                                                                                  \
+            host->seen_text,                                                                       \
+            sizeof(host->seen_text),                                                               \
+            "%s",                                                                                  \
+            CS2VM2_StrText(request->u.req_name.text));                                             \
         break
         RECORD_CHAT(CHAT_SETFILTER);
         RECORD_CHAT(CHAT_SENDPUBLIC);
@@ -481,7 +481,7 @@ test_vm_dispatch(void)
     }
 
     /*
-     * CHAT_SENDPUBLIC(mes, colour_effect) — the mixed-arity twin of the test
+     * CHAT_SENDPUBLIC(mes, chat_type) — the mixed-arity twin of the test
      * above.
      *
      * The transposition the case above guards cannot happen here: ints and
@@ -489,13 +489,13 @@ test_vm_dispatch(void)
      * never contend for a slot. What this pins instead is that the opcode is
      * read as one of EACH — copying its private twin's two-string shape pops a
      * string nobody pushed, and the submit aborts with the line still in the
-     * box — and that the int lands in the field the outbound packet reads as
-     * colour/effect rather than being dropped on the floor, which is how a
-     * message would go out in the wrong colour with nothing to show for it.
+     * box — and that the int lands in the request's chat type. It was
+     * read as the packet's colour and effect until 2026-12-31, so a line for
+     * the friends chat (2) was said aloud.
      */
     {
         struct RecordingHost host;
-        int const pushes[2] = { STR_PUSH, 0x0102 };
+        int const pushes[2] = { STR_PUSH, 2 };
         char const* strs[1] = { "hi there" };
         memset(&host, 0, sizeof(host));
         run_op(&host, CS2_OP_CHAT_SENDPUBLIC_V2, 0, pushes, 2, strs, NULL, NULL);
@@ -505,10 +505,7 @@ test_vm_dispatch(void)
             strcmp(host.seen_text, "hi there") == 0,
             "with the first argument as the body, got \"%s\"",
             host.seen_text);
-        CHECK(
-            host.chat_colour_effect == 0x0102,
-            "and the second as the packed colour/effect, got 0x%X",
-            host.chat_colour_effect);
+        CHECK(host.chat_type == 2, "and the second as the chat type, got %d", host.chat_type);
     }
 
     /* CHAT_SETFILTER(public, private, trade) — three ints in source order. */
@@ -1008,15 +1005,15 @@ static void
 test_stack_table(void)
 {
     static struct StackWant const wants[] = {
-        { CS2_OP_FRIEND_COUNT, "friend_count() -> int", 0, 0, 1, 0 },
-        { CS2_OP_FRIEND_GETNAME_V2, "friend_getname(index) -> name, prev", 1, 0, 0, 2 },
-        { CS2_OP_FRIEND_GETWORLD, "friend_getworld(index) -> world", 1, 0, 1, 0 },
-        { CS2_OP_FRIEND_ADD, "friend_add(username)", 0, 1, 0, 0 },
-        { CS2_OP_IGNORE_GETNAME_V2, "ignore_getname(index) -> name, prev", 1, 0, 0, 2 },
-        { CS2_OP_CHAT_SETFILTER, "chat_setfilter(public, private, trade)", 3, 0, 0, 0 },
-        { CS2_OP_CHAT_SENDPRIVATE, "chat_sendprivate(username, mes)", 0, 2, 0, 0 },
-        { CS2_OP_CHAT_SENDPUBLIC_V2, "chat_sendpublic(mes, colour_effect)", 1, 1, 0, 0 },
-        { CS2_OP_DOCHEAT, "docheat(text)", 0, 1, 0, 0 },
+        { CS2_OP_FRIEND_COUNT,       "friend_count() -> int",                  0, 0, 1, 0 },
+        { CS2_OP_FRIEND_GETNAME_V2,  "friend_getname(index) -> name, prev",    1, 0, 0, 2 },
+        { CS2_OP_FRIEND_GETWORLD,    "friend_getworld(index) -> world",        1, 0, 1, 0 },
+        { CS2_OP_FRIEND_ADD,         "friend_add(username)",                   0, 1, 0, 0 },
+        { CS2_OP_IGNORE_GETNAME_V2,  "ignore_getname(index) -> name, prev",    1, 0, 0, 2 },
+        { CS2_OP_CHAT_SETFILTER,     "chat_setfilter(public, private, trade)", 3, 0, 0, 0 },
+        { CS2_OP_CHAT_SENDPRIVATE,   "chat_sendprivate(username, mes)",        0, 2, 0, 0 },
+        { CS2_OP_CHAT_SENDPUBLIC_V2, "chat_sendpublic(mes, chat_type)",        1, 1, 0, 0 },
+        { CS2_OP_DOCHEAT,            "docheat(text)",                          0, 1, 0, 0 },
     };
 
     printf("social: the generated stack shapes (MANUAL_STACK, not the name guess)\n");

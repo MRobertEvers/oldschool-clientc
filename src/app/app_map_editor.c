@@ -2595,7 +2595,7 @@ app_map_editor_layout_tick(struct App* app)
  * so a drag released just before quitting would otherwise be lost; and a save
  * the tick queued in the last frame may still sit in the task queue, which is
  * about to be freed, not stepped. So this does not trust the digest: it runs
- * a save by hand on its own IO batch, the way app_prefs_flush does. One small
+ * a save by hand on its own IO batch, the way app_settings_save_at_exit does. One small
  * file per quit is the cost. A drag still in progress is not written -- the
  * panel is not where the user left it yet.
  */

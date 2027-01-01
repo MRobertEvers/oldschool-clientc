@@ -1,5 +1,7 @@
 #include "game/rs_highlight.h"
 
+#include "game/rs_instance_grid.h"
+
 #include "cs2vm2/cs2_opcode.h"
 #include "cs2vm2/cs2_opcode_meta.h"
 
@@ -231,6 +233,31 @@ highlight_member_find(
     return -1;
 }
 
+static int
+highlight_saved_tile_count(struct RS_HighlightState const* state)
+{
+    int count = 0;
+
+    for( int i = 0; i < state->member_count[RS_HIGHLIGHT_TILE]; i++ )
+        count += state->member[RS_HIGHLIGHT_TILE][i].is_saved;
+    return count;
+}
+
+/* The reference's HighlightManager::UpdateSave: the group is one that is kept, and the
+ * tile is a place of the world map. An instance is somewhere else each time. */
+static bool
+highlight_is_saved(
+    struct RS_HighlightState const* state,
+    enum RS_HighlightKind kind,
+    int group,
+    int coord,
+    int flags)
+{
+    return kind == RS_HIGHLIGHT_TILE && flags != 0 &&
+           (state->style[kind][group].flags & RS_HIGHLIGHT_FLAG_SAVED) != 0 &&
+           !RS_InstanceGrid_IsInstanceCoord(coord);
+}
+
 bool
 RS_HighlightOn(
     struct RS_HighlightState* state,
@@ -241,6 +268,7 @@ RS_HighlightOn(
     int flags)
 {
     int at;
+    bool is_saved;
 
     assert(state);
     assert(kind >= 0);
@@ -248,6 +276,7 @@ RS_HighlightOn(
 
     if( !highlight_group_ok(state, group, "on") )
         return false;
+    is_saved = highlight_is_saved(state, kind, group, coord, flags);
 
     at = highlight_member_find(state, kind, group, key, coord);
     if( at >= 0 )
@@ -259,6 +288,12 @@ RS_HighlightOn(
         return true;
     }
 
+    if( is_saved && highlight_saved_tile_count(state) >= RS_HIGHLIGHT_SAVED_TILES_MAX )
+    {
+        TORIRS_ERR("highlight: %d tiles are marked, and there is no room for more: unmark some\n",
+            RS_HIGHLIGHT_SAVED_TILES_MAX);
+        return false;
+    }
     if( state->member_count[kind] >= RS_HIGHLIGHT_MEMBERS_MAX )
     {
         if( !state->overflowed )
@@ -277,7 +312,27 @@ RS_HighlightOn(
     state->member[kind][at].key = key;
     state->member[kind][at].coord = coord;
     state->member[kind][at].flags = flags;
+    state->member[kind][at].is_saved = is_saved;
+    state->saved_tiles_revision += is_saved;
     state->revision++;
+    return true;
+}
+
+bool
+RS_HighlightRestoreTile(
+    struct RS_HighlightState* state,
+    int group,
+    int coord)
+{
+    int before;
+
+    assert(state);
+    before = state->member_count[RS_HIGHLIGHT_TILE];
+    if( highlight_saved_tile_count(state) >= RS_HIGHLIGHT_SAVED_TILES_MAX ||
+        !RS_HighlightOn(state, RS_HIGHLIGHT_TILE, group, -1, coord, 1) )
+        return false;
+    if( state->member_count[RS_HIGHLIGHT_TILE] > before )
+        state->member[RS_HIGHLIGHT_TILE][before].is_saved = true;
     return true;
 }
 
@@ -303,6 +358,7 @@ RS_HighlightOff(
         return;
     /* Order carries no meaning -- every member is drawn -- so the hole is
      * filled from the end rather than by shifting the tail. */
+    state->saved_tiles_revision += state->member[kind][at].is_saved;
     state->member[kind][at] = state->member[kind][--state->member_count[kind]];
     state->revision++;
 }
@@ -465,6 +521,8 @@ RS_HighlightClear(struct RS_HighlightState* state, enum RS_HighlightKind kind, i
     for( int i = 0; i < state->member_count[kind]; i++ )
         if( state->member[kind][i].group != group )
             state->member[kind][kept++] = state->member[kind][i];
+        else
+            state->saved_tiles_revision += state->member[kind][i].is_saved;
     if( kept != state->member_count[kind] )
         state->revision++;
     state->member_count[kind] = kept;

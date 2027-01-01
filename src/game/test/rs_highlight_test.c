@@ -208,8 +208,8 @@ main(void)
         apply(&st, CS2_OP_HIGHLIGHT_TILE_OFF, at, 3);
         CHECK(apply(&st, CS2_OP_HIGHLIGHT_TILE_GET, at, 3) == 0, "and unmarked again");
         CHECK(
-            (st.style[RS_HIGHLIGHT_TILE][6].flags & RS_HIGHLIGHT_FLAG_MINIMAP) != 0,
-            "the marker group carries the minimap bit -- 90 = 2+8+16+64");
+            (st.style[RS_HIGHLIGHT_TILE][6].flags & RS_HIGHLIGHT_FLAG_SAVED) != 0,
+            "the marker group carries the bit of what is kept -- 90 = 2+8+16+64");
     }
 
     /* ---- groups are per KIND, not shared --------------------------------

@@ -261,6 +261,13 @@ VarPManager_GetClientcode(
     const struct VarPManager* mgr,
     int id);
 
+/** The varp with that clientcode, -1 when the cache has none. It reads every
+ *  type: ask once, when the types have been loaded. */
+int
+VarPManager_FindClientcode(
+    const struct VarPManager* mgr,
+    int clientcode);
+
 /** Apply VARP_SMALL: variable, value (g1 signed byte). Returns whether the
  *  update was applied -- whether it reached the server-update callback --
  *  which a varp the cache does not declare is not (VarPManager_Fault). */

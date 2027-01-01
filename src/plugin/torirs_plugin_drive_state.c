@@ -672,8 +672,8 @@ lua_drive_messages(struct lua_State* L)
 /* api_drive.say(text) -> "ok" | "refused" | "not_visible": a line of PUBLIC
  * chat through the chatbox's own send path -- the RS_CS2SocialSend
  * CS2_OP_CHAT_SENDPUBLIC queues (game/rs_cs2_host.c), which the App's flush
- * turns into MESSAGE_PUBLIC (net_out_message_public ->
- * the revision's chat_pack), colour/effect 0. Refused as scriptrun's d_say
+ * turns into MESSAGE_PUBLIC (net_out_chat_line -> the revision's chat_pack),
+ * its "wave:" or "green:" read as the chatbox's own line's is. Refused as scriptrun's d_say
  * refuses (the revision's chat_says; a "::" line is a command). No local echo:
  * the line comes back in the speaker's own player-info chat block. */
 static int
@@ -704,7 +704,7 @@ lua_drive_say(struct lua_State* L)
     }
     memset(&send, 0, sizeof(send));
     send.kind = RS_CS2_SOCIAL_SEND_MESSAGE_PUBLIC;
-    send.colour_effect = 0;
+    send.chat_type = 0;
     snprintf(send.text, sizeof(send.text), "%s", text);
     RS_CS2_OutPush(&app->host.outbox, RS_CS2_OUT_SEND, &send);
     lua_pushstring(L, "ok");

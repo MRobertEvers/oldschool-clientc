@@ -1573,6 +1573,81 @@ test_hidden_focus_does_not_receive_keys(void)
     fixture_free(&fx);
 }
 
+/* A script gives a field the keys (cc_input_setfocus), as the settings' "Input"
+ * does for the interface scaling. The op did nothing until 2026-12-31: the
+ * number was typed into the search box, which listens to every key. */
+static void
+test_a_script_gives_a_field_the_keys(void)
+{
+    struct Fixture fx;
+    struct UITreeNodeSpec spec = { .type = UIELEM_RS_LAYER, .component_id = 0x1b0000 };
+    uint16_t paint_ops[] = { CS2_OP_PUSH_CONSTANT_INT, CS2_OP_CC_SETCOLOUR, CS2_OP_RETURN };
+    int paint_args[] = { 0x445566, 0, 0 };
+    char* paint_strings[] = { NULL, NULL, NULL };
+    struct CS2VM_HostRequest ask = { .kind = CS2VM_HOST_REQUEST_CC_INPUT_SETFOCUS };
+    struct CS2VM2* vm;
+    struct CS2VM2_Thread* thread;
+    int parent;
+    int name;
+    int number;
+
+    printf("cc_input_setfocus\n");
+    fixture_init(&fx);
+    cache_script(&fx, 99993, paint_ops, paint_args, paint_strings, 3);
+    parent = UITree_Push(fx.tree, -1, &spec);
+    name = UITree_CcCreate(fx.tree, parent, spec.component_id, 12, 0);
+    number = UITree_CcCreate(fx.tree, parent, spec.component_id, 12, 1);
+    UITree_ApplyRuntimeHook(
+        fx.tree,
+        UITree_CompComponentId(fx.tree, name),
+        UITREE_HOOK_ON_INPUT_FOCUS_CHANGED,
+        99993,
+        NULL,
+        0,
+        0,
+        NULL,
+        0);
+    vm = CS2VM2_Acquire(fx.host.vms);
+    CS2VM2_BindHost(vm, &fx.host, RS_CS2Host_Exec);
+    thread = CS2VM2_ThreadMain(vm);
+
+    UITree_InputSetFocusId(fx.tree, UITree_CompComponentId(fx.tree, name));
+    ask.u.CC_INPUT_SETFOCUS.component_id = UITree_CompComponentId(fx.tree, number);
+    ask.u.CC_INPUT_SETFOCUS.value = 1;
+    CHECK(RS_CS2Host_Exec(thread, &ask) == CS2VM_EXECNO_OK, "the op runs");
+    CHECK(
+        UITree_InputFocusId(fx.tree) == UITree_CompComponentId(fx.tree, number),
+        "the field has the keys");
+    CHECK(Cs2_TestRunRaised(&fx.host, UINT64_MAX) == 1, "who had them is told, and nobody else");
+    CHECK(UITree_CompColour(fx.tree, name) == 0x445566, "by its own hook");
+
+    /* The settings' box: digits alone, no more than four. */
+    ask = (struct CS2VM_HostRequest){ .kind = CS2VM_HOST_REQUEST_CC_INPUT_SETACCEPTMODE };
+    ask.u.CC_INPUT_SETACCEPTMODE.component_id = UITree_CompComponentId(fx.tree, number);
+    ask.u.CC_INPUT_SETACCEPTMODE.value = 3;
+    (void)RS_CS2Host_Exec(thread, &ask);
+    ask = (struct CS2VM_HostRequest){ .kind = CS2VM_HOST_REQUEST_CC_INPUT_SETLINEWIDTHLIMIT };
+    ask.u.CC_INPUT_SETLINEWIDTHLIMIT.component_id = UITree_CompComponentId(fx.tree, number);
+    ask.u.CC_INPUT_SETLINEWIDTHLIMIT.value = 4;
+    (void)RS_CS2Host_Exec(thread, &ask);
+    for( char const* key = "1a5-0k99"; *key; key++ )
+        CHECK(
+            RS_CS2_InputKey(&fx.host, NULL, -1, *key),
+            "it takes every key, also those it has no use for");
+    CHECK(
+        strcmp(UITree_CompRsText(fx.tree, number)->text, "1509") == 0,
+        "and shows four digits, got \"%s\"",
+        UITree_CompRsText(fx.tree, number)->text);
+
+    ask = (struct CS2VM_HostRequest){ .kind = CS2VM_HOST_REQUEST_CC_INPUT_SETFOCUS };
+    ask.u.CC_INPUT_SETFOCUS.component_id = UITree_CompComponentId(fx.tree, number);
+    (void)RS_CS2Host_Exec(thread, &ask);
+    CHECK(UITree_InputFocusId(fx.tree) == -1, "0 takes them away again");
+    CHECK(!RS_CS2_InputKey(&fx.host, NULL, -1, '7'), "the keys are everybody's");
+    CS2VM2_Release(vm);
+    fixture_free(&fx);
+}
+
 static void
 test_widget_animation_instances(void)
 {
@@ -1887,6 +1962,7 @@ main(void)
     test_registry_compaction_during_callback();
     test_sub_change_hook_deletes_the_next_ones_widget();
     test_hidden_focus_does_not_receive_keys();
+    test_a_script_gives_a_field_the_keys();
     test_widget_animation_instances();
     test_cache_model_animation_variants();
     test_comparators_without_scripts_are_freed();

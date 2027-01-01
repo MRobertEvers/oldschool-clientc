@@ -73,6 +73,18 @@ RS_RebuildRegion_KeepInstance(
     region->instance_zone_z = zone_z;
     if( zones )
         memcpy(region->instance_zones, zones, sizeof(region->instance_zones));
+    region->shown_grid = (struct RS_InstanceGrid){
+        .cells = zones ? region->instance_zones : NULL,
+        .zone_x = zone_x - 6,
+        .zone_z = zone_z - 6,
+    };
+}
+
+struct RS_InstanceGrid const*
+RS_RebuildRegion_ShownGrid(struct RS_RebuildRegion const* region)
+{
+    assert(region);
+    return &region->shown_grid;
 }
 
 bool

@@ -27,11 +27,6 @@
 #include "ui/torirs_chrome_exec_web.h"
 #endif
 
-
-/* Private to this unit, declared up front so definition order is free. */
-static void
-app_prefs_flush(struct App* app);
-
 /* A/B probe for the world painter: 0 = default (bucket, or world3d under
  * TORIRS_PAINTER_W3D=1), 1 = force world3d, 2 = force bucket. Set by the
  * TORIRS_PAINTER_ALT same-frame BMP pair in main.c. */
@@ -734,6 +729,7 @@ App_Init(
      * Freed by RS_CS2Host_Free. */
     if( App_UiLogic(app) == APP_UI_LOGIC_CS2 )
         RS_CS2Host_MakeTables(&app->host);
+    app->host.instance_grid = RS_RebuildRegion_ShownGrid(&app->rebuild_region);
     app_plugin_script_hook_install(app);
     /* Every client script is posted on the main queue (rs_cs2_dispatch.c). */
     app->host.main_queue = &app->main_queue;
@@ -997,29 +993,6 @@ App_UiLogic(struct App const* app)
     return app->cfg.cache_kind == APP_CACHE_DAT1 ? APP_UI_LOGIC_CS1 : APP_UI_LOGIC_CS2;
 }
 
-/*
- * Write out a settings change that has not reached its settle window yet.
- *
- * Quitting is exactly when that happens: the player turns the music down and
- * closes the client, and the tick that would have queued the save never comes.
- *
- * Stepped here against a private IO rather than handed to the App's runner:
- * that queue may hold tasks parked on state a shutting-down client will never
- * produce, so draining it could return with the save still queued. One task
- * against one IO list terminates on both backends — the platform answers a
- * client-file item inline in Process.
- */
-static void
-app_prefs_flush(struct App* app)
-{
-    if( !RS_Prefs_File(&app->prefs) )
-        return;
-    if( !RS_SaveDebounce_Take(&app->prefs.save, RS_Prefs_CaptureFromHost(&app->prefs, &app->host)) )
-        return; /* everything the player chose is already on disk */
-
-    TaskRunner_RunAlone(app->load_queue.px, CreateTask_PrefsSave(&app->prefs, RS_Prefs_File(&app->prefs)));
-}
-
 void
 App_Shutdown(struct App* app)
 {
@@ -1033,7 +1006,7 @@ App_Shutdown(struct App* app)
     App_WorldStreamsClose(app);
     App_PendingTrace(app, "at exit");
     app_tick_trace();
-    app_prefs_flush(app);
+    app_settings_save_at_exit(app);
     /* Before the editor and the plugins go: a save they detached reads them. */
     App_WorkLaterSavesFinish(app);
     app_render_skip_shutdown(app);
@@ -1075,6 +1048,7 @@ App_Shutdown(struct App* app)
     CS2VM2_Release(app->curves.vm);
     app->curves.vm = NULL;
     RS_CS2Host_Free(&app->host);
+    RS_MarkedTiles_Cleanup(&app->marked_tiles);
     painter_buffer_free(app->painter_buffer);
     app->painter_buffer = NULL;
     RS_Audio_Shutdown(&app->audio);
@@ -1168,6 +1142,8 @@ App_Shutdown(struct App* app)
     app->drive_events = NULL;
     ToriMem_Free(ToriMem_Plugins(), app->plugin_geometry);
     app->plugin_geometry = NULL;
+    if( app->resolved_highlights )
+        RS_ShownTiles_Cleanup(&app->resolved_highlights->tiles);
     ToriMem_Free(ToriMem_Plugins(), app->resolved_highlights);
     app->resolved_highlights = NULL;
     ToriMem_Free(ToriMem_Plugins(), app->tile_marks);

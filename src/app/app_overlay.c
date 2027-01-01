@@ -6,11 +6,12 @@
  * app/app_internal.h, and nothing outside the layer may include either.
  */
 
-#include "telemetry/telemetry.h"
 #include "app/app_internal.h"
 #include "app/app_world_overlay_verts.h"
 #include "editor/loc_editor_selection.h"
 #include "engine/world_builder/scenery_element.h"
+#include "game/rs_overhead_speech.h"
+#include "telemetry/telemetry.h"
 
 /**
  * Directions sampled around a projected mesh when reducing it to a hull.
@@ -265,10 +266,6 @@ app_overlay_chat_colour(
         chat_colour, timer, app->world ? app->world->cycle : 0);
 }
 
-/* Overhead chat: a black shadow then the (colour-resolved) message, centred
- * above the model top (reference drawEntities, Client.ts:4871/4958). Effects
- * (wave/scroll) fall back to plain centred text — the styled variants need
- * per-glyph font passes the overlay descs don't carry yet. */
 bool
 app_overlay_chat_shown(struct WorldEntityFacet_Chat const* chat)
 {
@@ -346,6 +343,106 @@ app_overhead_project(
                out_y) != 0;
 }
 
+/* A line over a head, as it is drawn this frame. */
+struct AppSpeech
+{
+    char const* text; /* escaped */
+    struct ToriDraw_Font* font;
+    int font_id;
+    int x; /* its middle and its baseline */
+    int y;
+    enum RS_SpeechEffect effect;
+    int cycle;
+    int cycles_shown;
+    int colour;
+    uint32_t argb; /* of a line that has one colour */
+    uint8_t const* pattern;
+    int pattern_length;
+};
+
+struct AppSpeechClip
+{
+    int x;
+    int y;
+    int w; /* 0: none */
+    int h;
+};
+
+/* Text over the world with its black shadow a pixel below. `x`: its middle. */
+static void
+app_overlay_push_speech_text(
+    struct App* app,
+    struct AppSpeech const* speech,
+    int x,
+    int y,
+    char const* text,
+    uint32_t argb,
+    struct AppSpeechClip clip)
+{
+    struct UITreeEntityOverlay item = {
+        .kind = UITREE_ENTITY_OVERLAY_TEXT,
+        .x = x,
+        .y = y + 1,
+        .font_id = speech->font_id,
+        .color = 0xff000000u,
+        .clip_x = clip.x,
+        .clip_y = clip.y,
+        .clip_w = clip.w,
+        .clip_h = clip.h,
+    };
+
+    snprintf(item.text, sizeof(item.text), "%s", text);
+    app_overlay_push(app, &item);
+    item.y = y;
+    item.color = argb;
+    app_overlay_push(app, &item);
+}
+
+/* The line letter by letter: each is moved, or has its colour, by itself. */
+static void
+app_overlay_push_speech_letters(
+    struct App* app,
+    struct AppSpeech const* speech,
+    int middle_x,
+    int y,
+    struct AppSpeechClip clip)
+{
+    bool const coloured =
+        RS_OverheadSpeech_HasLetterColours(speech->colour, speech->pattern_length);
+    int const letters = (int)strlen(speech->text);
+    int x = middle_x - ToriDraw2D_MeasureString(speech->font, speech->text) / 2;
+    char letter[8];
+    int number = 0;
+    int size;
+
+    for( int at = 0; (size = RS_OverheadSpeech_CopyLetter(speech->text, at, letter)) > 0;
+         at += size, number++ )
+    {
+        int const width = ToriDraw2D_MeasureString(speech->font, letter);
+        int right;
+        int down;
+
+        RS_OverheadSpeech_LetterOffset(
+            speech->effect, number, speech->cycle, speech->cycles_shown, &right, &down);
+        if( letter[0] != ' ' )
+            app_overlay_push_speech_text(
+                app,
+                speech,
+                x + width / 2 + right,
+                y + down,
+                letter,
+                coloured
+                    ? RS_OverheadSpeech_LetterColourArgb(
+                          speech->colour, speech->pattern, speech->pattern_length, number, letters)
+                    : speech->argb,
+                clip);
+        x += width;
+    }
+}
+
+/* Overhead chat (deob Statics.method6278): one line, its colour and effect as
+ * the speaker typed them, over the head. With the player's "Chat effects" off
+ * every line is yellow and still. */
 void
 app_overlay_build_chat(
     struct App* app,
@@ -353,29 +450,67 @@ app_overlay_build_chat(
     struct WorldEntityFacet_Chat const* chat,
     int font_id)
 {
-    int screen_x, screen_y;
+    struct AppSpeech speech = { .font_id = font_id };
+    struct AppSpeechClip clip = { 0 };
+    int down = 0;
 
     assert(over);
     assert(chat);
     if( !app_overlay_chat_shown(chat) || font_id < 0 )
         return;
-    if( !app_overhead_project(app, over, app_overhead_height(app, over), &screen_x, &screen_y) )
+    if( !app_overhead_project(app, over, app_overhead_height(app, over), &speech.x, &speech.y) )
         return;
+    speech.font = ToriDraw_SceneFontGet(app->scene, font_id);
+    if( !speech.font )
+        return;
+    speech.text = World_ChatText(app->world, chat);
+    speech.cycle = app->world->cycle;
+    speech.cycles_shown = RS_SPEECH_CYCLES - chat->timer;
+    speech.argb = app_overlay_chat_colour(app, 0, chat->timer);
+    if( app->plain_speech_varp < 0 ||
+        VarPManager_GetVarp(&app->varps, app->plain_speech_varp) == 0 )
+    {
+        speech.argb = app_overlay_chat_colour(app, chat->colour, chat->timer);
+        speech.colour = chat->colour;
+        if( chat->pattern_length > 0 &&
+            RS_OverheadSpeech_IsPattern(chat->pattern, chat->pattern_length) )
+        {
+            speech.pattern = chat->pattern;
+            speech.pattern_length = chat->pattern_length;
+        }
+        /* The numbers are OldSchool's: 2004's first servers call a scroll 2. */
+        if( app->net && app->net->rev->revision == GAMEPROTO_REVISION_OSRS )
+            speech.effect = (enum RS_SpeechEffect)chat->effect;
+    }
 
-    struct UITreeEntityOverlay shadow = {
-        .kind = UITREE_ENTITY_OVERLAY_TEXT,
-        .x = screen_x,
-        .y = screen_y + 1,
-        .font_id = font_id,
-        .color = 0xff000000u,
-    };
-    snprintf(shadow.text, sizeof(shadow.text), "%s", World_ChatText(app->world, chat));
-    app_overlay_push(app, &shadow);
+    if( speech.effect == RS_SPEECH_EFFECT_SCROLL )
+    {
+        /* From the right to the left, past a window of 100 pixels. */
+        int const width = ToriDraw2D_MeasureString(speech.font, speech.text);
 
-    struct UITreeEntityOverlay body = shadow;
-    body.y = screen_y;
-    body.color = app_overlay_chat_colour(app, chat->colour, chat->timer);
-    app_overlay_push(app, &body);
+        clip = (struct AppSpeechClip){ speech.x - RS_SPEECH_SCROLL_HALF_WIDTH,
+                                       app->world_views.emit_desc.y,
+                                       2 * RS_SPEECH_SCROLL_HALF_WIDTH,
+                                       app->world_views.emit_desc.h };
+        speech.x += RS_SPEECH_SCROLL_HALF_WIDTH + width / 2 -
+                    RS_OverheadSpeech_ScrollOffset(width, speech.cycles_shown);
+    }
+    else if( speech.effect == RS_SPEECH_EFFECT_SLIDE )
+    {
+        clip = (struct AppSpeechClip){ app->world_views.emit_desc.x,
+                                       speech.y - speech.font->line_height - 1,
+                                       app->world_views.emit_desc.w,
+                                       speech.font->line_height + 6 };
+        down = RS_OverheadSpeech_SlideOffset(speech.cycles_shown);
+    }
+
+    if( speech.effect == RS_SPEECH_EFFECT_WAVE || speech.effect == RS_SPEECH_EFFECT_WAVE2 ||
+        speech.effect == RS_SPEECH_EFFECT_SHAKE ||
+        RS_OverheadSpeech_HasLetterColours(speech.colour, speech.pattern_length) )
+        app_overlay_push_speech_letters(app, &speech, speech.x, speech.y + down, clip);
+    else
+        app_overlay_push_speech_text(
+            app, &speech, speech.x, speech.y + down, speech.text, speech.argb, clip);
 }
 
 int

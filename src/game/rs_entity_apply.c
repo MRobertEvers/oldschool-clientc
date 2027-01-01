@@ -846,6 +846,8 @@ player_public_chat(
     /* colourEffect: high byte = chatColour, low byte = chatEffect
      * (reference Client.ts:8164). */
     World_PlayerSetChat(in->world, idx, cased, chat->colour_effect >> 8, chat->colour_effect & 0xff);
+    if( cased[0] && chat->pattern_count > 0 )
+        World_PlayerSetChatPattern(in->world, idx, chat->pattern, chat->pattern_count);
 }
 
 /* Apply one non-target op to the current target. */

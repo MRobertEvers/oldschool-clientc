@@ -604,6 +604,22 @@ VarPManager_GetClientcode(
     return mgr->varp_types[slot].clientcode;
 }
 
+int
+VarPManager_FindClientcode(
+    const struct VarPManager* mgr,
+    int clientcode)
+{
+    assert(mgr);
+    assert(clientcode > 0);
+    for( int i = 0; i < mgr->varp_type_count; i++ )
+        if( mgr->varp_types[i].clientcode == clientcode )
+            return i;
+    for( int i = 0; i < mgr->varp_high_count; i++ )
+        if( mgr->varp_high_types[i].clientcode == clientcode )
+            return mgr->varp_high_ids[i];
+    return -1;
+}
+
 void
 VarPManager_SetChangeCallback(
     struct VarPManager* mgr,

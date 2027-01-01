@@ -2701,6 +2701,43 @@ selftest_capture_find_script(
 }
 
 /*
+ * The loot tracker's scripts of one kill of two items: 7191 (npc, event, category,
+ * level) once and first, then 7192 (npc, event, obj, count) for each item. That is
+ * RSProx index 4632 [26204] and [49677].
+ */
+static int
+selftest_capture_is_kill_of_two_items(
+    struct ToriRSServer* srv,
+    struct ToriRSServerCapture* capture,
+    int event_id)
+{
+    static const int expected[3] = { 7191, 7192, 7192 };
+    int found = 0;
+
+    for( int p = 0; p < capture->count; p++ )
+    {
+        char types[8];
+        int argc = 0;
+        int argv[4] = { 0, 0, 0, 0 };
+        int id;
+
+        if( capture->packets[p].name != PKT_NAME_RUNCLIENTSCRIPT )
+            continue;
+        ToriRSServer_WireReadRunClientscript(
+            srv->wire, capture->packets[p].data, capture->packets[p].len, types,
+            (int)sizeof(types), argv, (int)(sizeof(argv) / sizeof(argv[0])), &argc, &id);
+        if( id != 7191 && id != 7192 )
+            continue;
+        if( found == 3 || id != expected[found] || argc != 4 || argv[1] != event_id )
+            return 0;
+        if( id == 7191 && (argv[2] != 1 || argv[3] != -1) )
+            return 0;
+        found++;
+    }
+    return found == 3;
+}
+
+/*
  * Did the capture carry script 948's fade IN — `(0, 0, 0, 255, cycles)`, clear
  * to the overlay's full alpha reversed, as the Inferno sends it at M+4 — rather
  * than its fade OUT `(0, 255, 0, 0, cycles)` at M? The id alone is both.
@@ -50883,8 +50920,11 @@ ToriRSServer_WorldSelftest(void)
         int whip_before = 0;
         int whip_after = 0;
         int bones_after = 0;
+        struct ToriRSServerCapture* const loot_capture =
+            ToriMem_Calloc(ToriMem_ServerWorld(), 1, sizeof(*loot_capture));
         int loaded = ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir());
 
+        assert(loot_capture);
         if( !loaded )
             loaded = ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir_from_src());
         SELFTEST_CHECK(loaded, "the script pack is loaded");
@@ -50903,7 +50943,12 @@ ToriRSServer_WorldSelftest(void)
         srv->loot_credit_event_id = ++srv->loot_credit_seq;
         ToriRSServer_PidSetClear(&srv->loot_credit);
         ToriRSServer_PidSetAdd(&srv->loot_credit, pid);
+        ToriRSServer_CaptureBegin(srv, loot_capture);
         ToriRSServer_ScriptsRunProc(srv, "[proc,selftest_collection_kill_drops]", NULL, 0);
+        ToriRSServer_CaptureEnd(srv);
+        SELFTEST_CHECK(
+            selftest_capture_is_kill_of_two_items(srv, loot_capture, srv->loot_credit_event_id),
+            "the loot tracker is told of the kill once, before its two items");
         SELFTEST_CHECK(srv->loot_credit_drop_count == 2,
                        "both credited drops were recorded (%d)", srv->loot_credit_drop_count);
         for( int i = 0; i < row->slots; i++ )
@@ -50914,6 +50959,19 @@ ToriRSServer_WorldSelftest(void)
 
         srv->loot_credit_armed = 0;
         ToriRSServer_ScriptsFlushLootCredit(srv);
+
+        /* The next kill of the same npc is told anew: two of them are "x 2". */
+        srv->loot_credit_armed = 1;
+        srv->loot_credit_event_id = ++srv->loot_credit_seq;
+        ToriRSServer_CaptureBegin(srv, loot_capture);
+        ToriRSServer_ScriptsRunProc(srv, "[proc,selftest_collection_kill_drops]", NULL, 0);
+        ToriRSServer_CaptureEnd(srv);
+        SELFTEST_CHECK(
+            selftest_capture_is_kill_of_two_items(srv, loot_capture, srv->loot_credit_event_id),
+            "and of the next kill as well");
+        srv->loot_credit_drop_count = 0;
+        srv->loot_credit_armed = 0;
+        ToriMem_Free(ToriMem_ServerWorld(), loot_capture);
         ToriRSServer_PidSetClear(&srv->loot_credit);
         whip_after = 0;
         for( int i = 0; i < row->slots; i++ )

@@ -944,10 +944,19 @@ app_plugin_highlights_rebuild_pools(
      * family's ON). Hoisted, the per-entity cost is one predictable branch. */
     bool const has_opgroup = app_plugin_highlight_named_any(hl, RS_HIGHLIGHT_OPGROUP);
 
-    /* ---- tiles: the member IS the thing, no pool to walk. ---- */
-    for( int i = 0; i < hl->member_count[RS_HIGHLIGHT_TILE]; i++ )
+    /* ---- tiles: no pool to walk. Marked tiles are kept from launch to launch, so most
+     * of them may be elsewhere in the world, and one of an instance may show more than
+     * once: RS_ShownTiles_Update knows which are here. ---- */
+    RS_ShownTiles_Update(
+        &app->resolved_highlights->tiles,
+        hl,
+        RS_RebuildRegion_ShownGrid(&app->rebuild_region),
+        app->world->_base_tile_x,
+        app->world->_base_tile_z,
+        app->world->_scene_size);
+    for( int i = 0; i < app->resolved_highlights->tiles.count; i++ )
     {
-        struct RS_HighlightMember const* m = &hl->member[RS_HIGHLIGHT_TILE][i];
+        struct RS_ShownTile const* m = &app->resolved_highlights->tiles.tiles[i];
         if( !app_plugin_highlight_begin(app, RS_HIGHLIGHT_TILE, m->group, &proto) )
             continue;
         proto.kind = TORIRS_HIGHLIGHT_TILE;
@@ -956,7 +965,6 @@ app_plugin_highlights_rebuild_pools(
         proto.level = RS_HIGHLIGHT_COORD_PLANE(m->coord);
         proto.fine_x = ((proto.tile_x - app->world->_base_tile_x) * 128) + 64;
         proto.fine_z = ((proto.tile_z - app->world->_base_tile_z) * 128) + 64;
-        proto.flags |= m->flags;
         if( !app_plugin_highlight_push(app, &proto) )
             return;
     }

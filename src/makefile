@@ -1236,7 +1236,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	game/rs_soundscape.c engine/dat2/task_dat2_soundscape_load.c \
 	game/rs_ui_slots.c game/rs_social.c game/rs_loot_store.c game/rs_clientcode.c game/rs_if1_buttons.c \
 	game/rs_idk_design.c game/rs_design_panel.c \
-	game/rs_chat.c game/rs_chat_text.c game/rs_gameproto_exec.c \
+	game/rs_chat.c game/rs_chat_text.c game/rs_overhead_speech.c game/rs_gameproto_exec.c \
 	game/rs_title.c game/rs_login_replies.c game/rs_preload.c \
 	game/rs_game_events.c \
 	game/rs_worldmap.c \
@@ -1428,6 +1428,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	torirsmaped/torirs_maped_cmdwire.c torirsmaped/torirs_maped_embed.c \
 	render/torirs_polygon.c render/torirs_arc.c \
 	game/rs_highlight.c game/rs_clientop.c game/rs_entity_overlay.c \
+	game/rs_marked_tiles.c game/task_marked_tiles_io.c game/rs_instance_grid.c game/rs_shown_tiles.c \
 	game/rs_client_trigger.c \
 	plugin/torirs_plugin_host.c \
 	$(PORCELAIN_SRCS) \
@@ -5296,8 +5297,17 @@ EDITOR_CACHE_DIR   ?= $(REPO_ROOT)/cache.$(OSRS_REV)
 # reading the wrong one gives a plausible group number every time.
 test-highlight: $(OBJ_DIR) game/rs_highlight.c game/test/rs_highlight_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/rs_highlight_test \
-		game/rs_highlight.c game/test/rs_highlight_test.c cs2vm2/cs2_opcode_meta.c $(LDFLAGS)
+		game/rs_highlight.c game/rs_instance_grid.c game/test/rs_highlight_test.c cs2vm2/cs2_opcode_meta.c $(LDFLAGS)
 	./$(OBJ_DIR)/rs_highlight_test
+
+# The tiles that the player marked: the file from one launch to the next, the tasks that
+# carry it, the tile that an instance's tile is copied from, and what of it a scene shows.
+test-marked-tiles: $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/rs_marked_tiles_test \
+		game/test/rs_marked_tiles_test.c game/rs_marked_tiles.c game/rs_shown_tiles.c \
+		game/rs_instance_grid.c game/rs_highlight.c game/rs_save_debounce.c cs2vm2/cs2_opcode_meta.c ../3rd/ini/ini.c \
+		$(TORIMEM_SRCS) $(LDFLAGS)
+	./$(OBJ_DIR)/rs_marked_tiles_test
 
 # The cache's CLIENTOP_* registry and its context getters. Pure data. Every
 # registration in it is a real one lifted out of a decompiled clientscript,
@@ -6103,6 +6113,20 @@ test-net-out-resume: $(OBJ_DIR) $(OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/net_out_resume_test \
 		net/test/net_out_resume_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
 	./$(OBJ_DIR)/net_out_resume_test
+
+# MESSAGE_PUBLIC of a line as it was typed: "wave:" and "green:" off it.
+.PHONY: test-net-out-chat-line
+test-net-out-chat-line: $(OBJ_DIR) $(OBJS)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/net_out_chat_line_test \
+		net/test/net_out_chat_line_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/net_out_chat_line_test
+
+# Where a wave puts each letter of a line over a head, and which colour it has.
+.PHONY: test-overhead-speech
+test-overhead-speech: $(OBJ_DIR) $(OBJS)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/overhead_speech_test \
+		game/test/rs_overhead_speech_test.c $(OBJS_NO_MAIN) $(LDFLAGS)
+	./$(OBJ_DIR)/overhead_speech_test
 
 # CAM_MOVETO_ARC's path (render/cam_arc.h, deob class561): header-only.
 .PHONY: test-cam-arc

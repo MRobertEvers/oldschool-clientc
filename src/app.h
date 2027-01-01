@@ -92,6 +92,7 @@
 #include "game/rs_if1_buttons.h"
 #include "game/rs_minimenu_build.h"
 #include "game/rs_player_stats.h"
+#include "game/rs_marked_tiles.h"
 #include "game/rs_prefs.h"
 #include "game/rs_save_debounce.h"
 #include "platform/client_scale.h"
@@ -1044,6 +1045,9 @@ struct App
      * tap's popup text and the watcher's aids on the canvas list).
      */
     struct OverlayStage overlays;
+    /** The setting that shows every line over a head in plain yellow, without
+     *  effects (clientcode 6): its varp, -1 when the cache has none. */
+    int plain_speech_varp;
     /**
      * Retained custom-page drawing, isolated from all three game lists.
      *
@@ -1511,6 +1515,8 @@ struct App
      * mirrored back from the host as the player changes things.
      */
     struct RS_Prefs prefs;
+    /** The tiles the player marked, kept beside the preferences. */
+    struct RS_MarkedTiles marked_tiles;
     /**
      * Camera scripting (CAM_* packets, CAM_UNLOCK included): the targets,
      * eases, shakes, free camera and the read side's event ring

@@ -555,18 +555,18 @@ wire_in_body(
     /* MESSAGE_PUBLIC is RSProt's MessagePublic: g1 type, g1 colour, g1
      * effect, a pattern byte per colour past 12 (13-20), the Huffman text,
      * and a clan type after it when the type is 3. The world gets type,
-     * colour, effect, text: the type is what tells a friends-chat line (2)
-     * and a clan line (3) from one said aloud. A patterned colour is
-     * dropped: the player-info chat block this server writes carries no
-     * pattern, so the line could not be passed on as it was said. */
+     * colour, effect, the pattern, text: the type is what tells a
+     * friends-chat line (2) and a clan line (3) from one said aloud. */
     case PKTOUT_NAME_MESSAGE_PUBLIC:
     {
+        int pattern;
         int text_end;
 
-        if( in_len < 4 || in[1] >= 13 )
+        if( in_len < 4 || in[1] > 20 )
             return PKTOUT_NAME_NONE;
+        pattern = in[1] > 12 ? in[1] - 12 : 0;
         text_end = in[0] == 3 ? in_len - 1 : in_len;
-        if( text_end <= 3 )
+        if( text_end <= 3 + pattern )
             return PKTOUT_NAME_NONE;
         rsprot_p1(&w, in[0]);
         rsprot_p1(&w, in[1]);
