@@ -14,16 +14,20 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "agent"))
 import torirs_agent
 
 # Both clients log in with the same key, so that the server's bytes in v3's recording can be read by v4 too.
+# (v3_reference draws its key from rand(), and a later client from the system: src/net/system_random.c.)
 RAND = """
+#include <stdlib.h>
 static int fixed(void) { return 4711; }
-extern int rand(void);
-__attribute__((used, section("__DATA,__interpose"))) static struct { int (*to)(void); int (*from)(void); } const swap = { fixed, rand };
+static void fixed_words(void* to, size_t size) { for( size_t i = 0; i < size / 4; i++ ) ((int*)to)[i] = 4711; }
+#define SWAP __attribute__((used, section("__DATA,__interpose"))) static struct { void const* to; void const* from; } const
+SWAP swap = { (void*)fixed, (void*)rand };
+SWAP swap_words = { (void*)fixed_words, (void*)arc4random_buf };
 """
 CARRIES = {0: "tinderbox 1", 1: "logs 1", 2: "bronze_dagger 1", 3: "bread 3", 4: "airrune 100", 5: "mindrune 100", 6: "coins 1000", 7: "knife 1"}
 
 
 def shim():
-    lib = OUT + "/rand.dylib"
+    lib = OUT + "/random.dylib"
     if not os.path.exists(lib):
         os.makedirs(OUT, exist_ok=True)
         subprocess.run(["cc", "-dynamiclib", "-x", "c", "-o", lib, "-"], input=RAND, text=True, check=True)

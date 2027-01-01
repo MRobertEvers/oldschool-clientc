@@ -46,6 +46,9 @@ ifneq ($(IS_LINUX),)
 SYSTEM_INC := $(shell sdl2-config --cflags)
 SYSTEM_FLAGS := -D_GNU_SOURCE -DTORIRS_CHROME_SURFACE_SDL=1
 SYSTEM_LIBS := $(shell sdl2-config --libs) -lGL
+# The game and v3 need each other; GNU's linker goes through an archive once, unless it is told.
+LINK_BEGIN := -Wl,--start-group
+LINK_END := -Wl,--end-group
 else
 SYSTEM_INC := -I/opt/homebrew/include -I/opt/homebrew/include/SDL2
 SYSTEM_FLAGS := -DTORIRS_CHROME_NATIVE_AVAILABLE=1 -D_THREAD_SAFE
@@ -96,7 +99,7 @@ $(OBJ)/.mods: FORCE
 	@mkdir -p $(OBJ); echo '$(MODS)' | cmp -s - $@ || echo '$(MODS)' > $@
 FORCE:
 $(OBJ)/torirs4: $(call o,$(PLATFORM_SRCS)) $(LIBGAME) $(LIBV3)
-	$(CC) $(OPT) -o $@ $^ $(LIBS)
+	$(CC) $(OPT) -o $@ $(LINK_BEGIN) $^ $(LINK_END) $(LIBS)
 # x_alone_test.c links the module x and what of v3 it needs, and nothing else; but for the files in WITH_x.
 WITH_duelisteners := interface/*.c
 WITH_plugins := plugindrawing/drawing.c
@@ -111,14 +114,14 @@ WITH_worldbuilder := mapmaking/zone_models.c
 .SECONDEXPANSION:
 $(OBJ)/test/%_alone: $(OBJ)/v4/test/%_alone_test.o $$(call o,$$(wildcard $$(addprefix $$(ROOT)/v4/,$$*/*.c $$(WITH_$$*)))) $(LIBV3)
 	@mkdir -p $(dir $@)
-	$(CC) $(OPT) -o $@ $^ $(ALONE_LIBS) -lm
+	$(CC) $(OPT) -o $@ $(LINK_BEGIN) $^ $(ALONE_LIBS) $(LINK_END) -lm
 # What is under it this one asks the interface, the painter, the world and the assets, and with them comes all.
 $(OBJ)/test/pointer_alone: $(LIBGAME)
 $(OBJ)/test/pointer_alone: ALONE_LIBS := $(LIBV3) $(LIBS)
 # A test links the game and v3, and the platform without its main().
 $(OBJ)/test/%: $(OBJ)/v4/test/%_test.o $(LIBPLATFORM) $(LIBGAME) $(LIBV3)
 	@mkdir -p $(dir $@)
-	$(CC) $(OPT) -o $@ $^ $(LIBS)
+	$(CC) $(OPT) -o $@ $(LINK_BEGIN) $^ $(LINK_END) $(LIBS)
 $(TESTS): test-%: $(OBJ)/test/%
 	cd $(ROOT) && $<
 test: check dependencies uncalled $(TESTS)

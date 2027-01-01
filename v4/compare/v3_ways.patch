@@ -331,15 +331,17 @@ It applies in v4/: patch -p1. To change it: compare_all.sh --v3-ways, edit in v4
      int from_slot,
 --- a/game/packet.c
 +++ b/game/packet.c
-@@ -67,7 +67,10 @@
-         return true;
-     case PKT_NAME_NONE: /* a control frame. Without a server of ours it is a recording's
+@@ -69,7 +69,12 @@
+     case PKT_NAME_NONE: /* a control frame: our own server's, or a recording's
                             (platform/net_replay.h) */
--        GameCore_ReplayPlayerAction(core, packet->_control);
-+        if( core->server_tick_count == 0 )
-+            GameCore_ReplayPlayerAction(core, packet->_control);
-+        else
-+            GameCore_V3LateAct(packet->_control);
+         if( !GameCore_HandleDeviceLockFrame(core, packet->_control) )
+-            GameCore_ReplayPlayerAction(core, packet->_control);
++        {
++            if( core->server_tick_count == 0 )
++                GameCore_ReplayPlayerAction(core, packet->_control);
++            else
++                GameCore_V3LateAct(packet->_control);
++        }
          return true;
      default:
          return false;
