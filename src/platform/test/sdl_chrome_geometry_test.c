@@ -7,8 +7,8 @@
  *   - the rail and the page grow the window only where the display has room:
  *     in place, or after sliding the window left by the overhang when there
  *     is room on that side; otherwise the pane is carved out of the game
- *     area -- unless that would take the game area below its floor, where
- *     the window grows off the edge of the display instead;
+ *     area -- where that would take the game area below its floor, the window
+ *     takes what room the display has left first, and never more;
  *   - Close gives back exactly what was grown, floored at the canvas minimum
  *     plus the rail that stays, and never moves the window back;
  *   - a pane that changed inside the frame still relayouts the canvas: the
@@ -253,17 +253,32 @@ main(void)
     CHECK_EQ(poll_resize_width(platform, &bus), display_w - 100 - RAIL_POINTS,
         "the game area has the page's width back");
 
-    /* ---- E. no room, and the carve would breach the floor: grow anyway -- */
+    /* ---- E. the carve would breach the floor: what room there is, no more */
     PlatformWindow_SetCanvasFollowsWindow(platform, &bus, true, display_w - 100 - RAIL_POINTS - 200, MIN_H);
     (void)take_resize_width(&bus);
     CHECK(PlatformWindow_ChromeOpen(platform, 360, 480, "Plugins"), "page opens against the floor");
-    CHECK_EQ(window_width(window), display_w - 100 + 360,
-        "a carve below the floor grows the window off the display instead");
-    CHECK_EQ(window_x(window), 0, "without moving it");
-    CHECK_EQ(poll_resize_width(platform, &bus), display_w - 100 - RAIL_POINTS,
-        "the game area keeps its width");
+    CHECK_EQ(window_width(window), display_w, "the window takes the room the display has");
+    CHECK_EQ(window_x(window), 0, "and does not hang off it");
+    CHECK_EQ(poll_resize_width(platform, &bus), display_w - RAIL_POINTS - 360,
+        "the game area pays the rest");
     PlatformWindow_ChromeClose(platform);
-    CHECK_EQ(window_width(window), display_w - 100, "Close gives the overhang back");
+    CHECK_EQ(window_width(window), display_w - 100, "Close gives back what was grown");
+    /* The window as the client leaves it at a large interface scale on a laptop: as wide as the
+     * display, and its floor as well. */
+    stage_window(platform, &bus, window, 0, display_w);
+    PlatformWindow_SetGameAreaFloor(platform, display_w * 2, MIN_H);
+    (void)poll_resize_width(platform, &bus);
+    CHECK(PlatformWindow_ChromeOpen(platform, 360, 480, "Plugins"), "page opens at a large scale");
+    CHECK_EQ(window_width(window), display_w, "the rail's icons stay on the display");
+    PlatformWindow_SetGameAreaFloor(platform, display_w * 2, MIN_H); /* as with every frame */
+    CHECK_EQ(window_width(window), display_w, "and the floor does not push them off it");
+    CHECK_EQ(poll_resize_width(platform, &bus), display_w - RAIL_POINTS - 360, "the game pays");
+    CHECK(PlatformWindow_ChromeSetPageWidth(platform, 400), "the page widens");
+    CHECK_EQ(window_width(window), display_w, "a wider page does not either");
+    PlatformWindow_ChromeClose(platform);
+    PlatformWindow_SetGameAreaFloor(platform, display_w * 2, MIN_H);
+    CHECK_EQ(window_width(window), display_w, "Close leaves the window as it was");
+    CHECK_EQ(poll_resize_width(platform, &bus), display_w - RAIL_POINTS, "and the game has it back");
     PlatformWindow_SetCanvasFollowsWindow(platform, &bus, true, MIN_W, MIN_H);
     (void)take_resize_width(&bus);
 

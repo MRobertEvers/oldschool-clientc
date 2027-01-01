@@ -296,7 +296,7 @@ end
 
 -- ui.menu(sym) -> result, texts
 -- The right button pressed in a component's left end, where a chat line has its
--- text: the rows of the menu that opens, from the top, "Report Bob" and so on.
+-- text: the rows of the menu that opens, "Cancel" first, then from the bottom up.
 -- ui.menu_pick(text) then presses the row whose text begins with `text`, or
 -- "Cancel". Live client only.
 function QD.ui.menu(sym)

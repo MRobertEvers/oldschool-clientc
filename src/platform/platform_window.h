@@ -208,8 +208,9 @@ PlatformWindow_AuxTakeCloseRequest(struct PlatformWindow* platform);
  * off the screen) -- though a frame that would overhang by less than the
  * room on its left slides left by exactly that much and grows. Otherwise
  * the pane opens inside the current frame and the game area gives up the
- * width; only when that would take the game area below its floor does the
- * window grow off the display instead. Close gives back exactly what was
+ * width; when that would take the game area below its floor the window first
+ * takes what room the display still has. It never hangs off the display: the
+ * rail has the button that closes the page. Close gives back exactly what was
  * grown and never moves the window, so a pane that never grew the window
  * never shrinks it either.
  *
