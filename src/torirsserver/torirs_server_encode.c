@@ -8610,6 +8610,41 @@ put_npc_extended_layout(
     }
 }
 
+/** This tick's move is told by removing the npc and adding it again. */
+static int
+npc_move_is_readd(struct ToriRSServerNpc const* npc)
+{
+    return npc->tele || npc->tele_glide;
+}
+
+/** The re-add's jump bit: clear where the client walks the npc it has to the
+ *  tile (`npc_teleslide`, a two-tile `npc_tele`). A client that did not hold
+ *  the npc has nothing to walk, and is always told to place it. */
+static int
+npc_add_jump_bit(
+    struct ToriRSServerNpc const* npc,
+    int readded)
+{
+    if( !readded )
+        return 1;
+    return npc->tele ? !npc->tele_slide : !npc->tele_glide;
+}
+
+static int
+npc_slot_listed(
+    int const* slots,
+    int count,
+    int slot)
+{
+    assert(slots);
+    for( int i = 0; i < count; i++ )
+    {
+        if( slots[i] == slot )
+            return 1;
+    }
+    return 0;
+}
+
 /* One low-resolution ADD record, in the layout's field order. */
 static void
 npc_put_add_record_layout(
@@ -8618,6 +8653,7 @@ npc_put_add_record_layout(
     struct ToriRSServerNpc const* npc,
     int client_slot,
     int extended,
+    int jump,
     int dx,
     int dz)
 {
@@ -8642,9 +8678,7 @@ npc_put_add_record_layout(
             break;
         }
         case RSPROT_NPC_RECORD_JUMP:
-            /* Appear on the tile; clear only for `npc_teleslide`'s re-add, which
-             * the client moves to instead. */
-            rsprot_pbits(buf, f->bits, npc->tele && npc->tele_slide ? 0 : 1);
+            rsprot_pbits(buf, f->bits, jump); /* npc_add_jump_bit */
             break;
         case RSPROT_NPC_RECORD_EXTENDED:
             rsprot_pbits(buf, f->bits, extended);
@@ -8712,6 +8746,7 @@ npc_put_add_record(
     struct ToriRSServerNpc const* npc,
     int client_slot,
     int extended,
+    int jump,
     int dx,
     int dz)
 {
@@ -8719,7 +8754,7 @@ npc_put_add_record(
 
     if( lay )
     {
-        npc_put_add_record_layout(buf, lay, npc, client_slot, extended, dx, dz);
+        npc_put_add_record_layout(buf, lay, npc, client_slot, extended, jump, dx, dz);
         return;
     }
     rsprot_pbits(buf, 16, client_slot);
@@ -8728,7 +8763,7 @@ npc_put_add_record(
     rsprot_pbits(buf, 6, dx & 0x3f);
     rsprot_pbits(buf, 3, npc->face_dir & 7);
     rsprot_pbits(buf, 6, dz & 0x3f);
-    rsprot_pbits(buf, 1, npc->tele && npc->tele_slide ? 0 : 1); /* jump: see the 241 record */
+    rsprot_pbits(buf, 1, jump); /* npc_add_jump_bit */
     rsprot_pbits(buf, TORIRSSERVER_NPC_TYPE_BITS, npc_initial_wire_type(npc));
 }
 
@@ -9087,6 +9122,8 @@ npc_info_encode_deck(
     int* tracked = player->deck_tracked[view];
     int* tracked_generation = player->deck_tracked_generation[view];
     int const tracked_count = player->deck_tracked_count[view];
+    int rejumped[TORIRSSERVER_DECK_NPC_MAX];
+    int rejumped_count = 0;
 
     ToriRSServer_SendSetActiveWorldId(player, view, ToriRSServer_VesselDeckPlane(vessel));
     open_packet(&buf, 4);
@@ -9103,13 +9140,19 @@ npc_info_encode_deck(
         struct ToriRSServerNpc* npc = &srv->npcs[slot];
         int on_deck = npc->active && ToriRSServer_VesselAtTile(srv, npc->x, npc->z) == vessel;
         int keep = on_deck && ToriRSServer_WorldNpcVisibleTo(srv, npc, player) &&
-                   npc->generation == tracked_generation[i] && !npc->tele;
+                   npc->generation == tracked_generation[i];
 
-        if( !keep )
+        if( !keep || npc_move_is_readd(npc) )
         {
             rsprot_pbits(&buf, 1, 1);
             rsprot_pbits(&buf, 2, 3); /* remove */
             player->npc_tracked[slot] = 0;
+            /* A move keeps the npc's name, as in the root stream. */
+            if( keep )
+            {
+                rejumped[rejumped_count++] = slot;
+                continue;
+            }
             ToriRSServer_SlotMapReleaseWhy(player, slot, !on_deck ? "left the deck" : "deck npc changed");
             continue;
         }
@@ -9170,12 +9213,19 @@ npc_info_encode_deck(
         struct ToriRSServerNpc* npc = &srv->npcs[slot];
         int dx = (npc->x - base_x) - origin_x;
         int dz = (npc->z - base_z) - origin_z;
+        int const jump = npc_add_jump_bit(npc, npc_slot_listed(rejumped, rejumped_count, slot));
         int const force_type = npc_add_requires_transformation(npc);
-        int const extended = npc_extended_pending_v5(player, npc, 1) || force_type;
+        /* A client walking the npc it has still has its facing and the rest. */
+        int const extended = npc_extended_pending_v5(player, npc, jump) || force_type;
 
-        npc_put_add_record(&buf, player, npc, client_slot, extended, dx, dz);
+        npc_put_add_record(&buf, player, npc, client_slot, extended, jump, dx, dz);
         if( extended )
-            npc_queue_push(queued, &queued_count, slot, 1, force_type);
+            npc_queue_push(queued, &queued_count, slot, jump, force_type);
+    }
+    for( int i = 0; i < rejumped_count; i++ )
+    {
+        if( !player->npc_tracked[rejumped[i]] )
+            ToriRSServer_SlotMapReleaseWhy(player, rejumped[i], "tele (not re-added this tick)");
     }
     memset(extended_data, 0, sizeof(extended_data));
     rsprot_buf_wrap(&extended_buf, extended_data, sizeof(extended_data));
@@ -9463,7 +9513,7 @@ npc_info_encode(struct ToriRSServerPlayer* player)
              * happened. Remove and re-add restates it absolutely, which is the
              * same answer PLAYER_INFO reaches for a carried player.
              */
-            if( !in_range || npc->tele || npc->obs_jumped )
+            if( !in_range || npc_move_is_readd(npc) || npc->obs_jumped )
             {
                 rsprot_pbits(&buf, 1, 1);
                 rsprot_pbits(&buf, 2, 3); /* remove */
@@ -9488,12 +9538,15 @@ npc_info_encode(struct ToriRSServerPlayer* player)
                  * fade -- carries over (Ocellus to the middle, 4301 [990]).
                  * Released after the adds if it was not re-added.
                  */
-                if( in_range && npc->tele )
+                if( in_range && npc_move_is_readd(npc) )
                 {
-                    ToriRSServer_NpcTrace(player, slot, ToriRSServer_SlotMapClient(player, slot),
-                                          npc->tele_slide
-                                              ? "TELEPORT (re-added under the same client slot, jump bit clear)"
-                                              : "TELEJUMP (re-added under the same client slot)");
+                    ToriRSServer_NpcTrace(
+                        player,
+                        slot,
+                        ToriRSServer_SlotMapClient(player, slot),
+                        !npc_add_jump_bit(npc, 1)
+                            ? "TELEPORT (re-added under the same client slot, jump bit clear)"
+                            : "TELEJUMP (re-added under the same client slot)");
                     rejumped[rejumped_count++] = slot;
                     continue;
                 }
@@ -9645,8 +9698,10 @@ npc_info_encode(struct ToriRSServerPlayer* player)
             int dx = npc->obs_x - player->obs_x;
             int dz = npc->obs_z - player->obs_z;
 
+            int const jump = npc_add_jump_bit(npc, npc_slot_listed(rejumped, rejumped_count, slot));
             int const force_type = npc_add_requires_transformation(npc);
-            int const extended = npc_extended_pending_v5(player, npc, 1) || force_type;
+            /* A client walking the npc it has still has its facing and the rest. */
+            int const extended = npc_extended_pending_v5(player, npc, jump) || force_type;
 
             /*
              * The client's name for this npc, 16 bits.
@@ -9665,9 +9720,9 @@ npc_info_encode(struct ToriRSServerPlayer* player)
              * walks), the jump bit and the type, in the recipient revision's
              * order and widths.
              */
-            npc_put_add_record(&buf, player, npc, client_slot, extended, dx, dz);
+            npc_put_add_record(&buf, player, npc, client_slot, extended, jump, dx, dz);
             if( extended )
-                npc_queue_push(queued, &queued_count, slot, 1, force_type);
+                npc_queue_push(queued, &queued_count, slot, jump, force_type);
         }
         for( int i = 0; i < rejumped_count; i++ )
         {
