@@ -243,7 +243,7 @@ the use of that spotanim are ours.
 | ~~Engine: a killed map spawn can be lost until a restart~~ Fixed 2026-12-23: `npc_spawn` passes over a dead npc that is due to respawn (Alomone, dead at 484 and due at 534, had his slot 1423 taken at 518). The test's 50-tick wait is no longer needed for it | done |
 | **Engine:** his second swing comes 5 ticks after the first (4/4 runs), then every 4; recorded [871], [875], [879] | the retaliation from the player's first hit re-arms the swing |
 | ~~C selftest~~ Deleted 2026-12-23: `quest_hazeelcult_selftest.u.h` pinned values the recording disproves, and the two Lua tests cover more | done |
-| quest list clicked in a fight [879]: "You can't do that right now." Ours opens the journal | one rule for every quest; other sessions that click it in combat |
+| quest list clicked in a fight [879]: "You can't do that right now." Ours opens the journal | one rule for every quest; other sessions that click it in combat **Fixed 2027-01-01:** refused for 8 ticks after an npc's swing (`~quest_list_refused`). |
 | the cult's side: moods, sounds, the poison's and the scroll chest's anims, stage 7 at the scroll (the wiki's notes go 6 -> 9), the ritual | a recording that joins Clivet |
 | "Ceril. How are you?" / "Oh cruel world!", a second talk the wiki lists for the same stage as "How's things?" | the same recording; left out |
 | first and second islands' tiles; "You leave the valve alone."; the raft and the valves before Clivet's choice | a recording that tries them |

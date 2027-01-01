@@ -28,6 +28,14 @@ struct RSCache_ServerPack;
 
 #include <stdint.h>
 
+/* bankmain_init's children of the item grid after its 1,410 cells: nine rules, nine
+ * "Tab N" headings, ten empty rows. */
+enum
+{
+    TORIRSSERVER_BANK_GRID_TAB_HEADINGS = 1419,
+    TORIRSSERVER_BANK_GRID_TAB_ROWS = 1428,
+};
+
 
 struct ToriRSServer;
 struct ToriRSServerPlayer;

@@ -245,7 +245,7 @@ spawns either matches or differs only by how long it was in view.
 ## Open
 
 - "You can't do that right now." on opening the quest list in combat [1352..1354]: a generic
-  UI rule we do not have. Which state decides it (combat timer or a delay) is not settled.
+  UI rule we do not have. Which state decides it (combat timer or a delay) is not settled. **Fixed 2027-01-01:** it is an npc's swing within 8 ticks (`~quest_list_refused`).
 - The Fremennik diary: Jagex sends varp 1184 (bit 9) and `started_fremennik_diary`; ours keeps
   its own mask varps. Diary-wide.
 - The player's defend sound: Jagex sends `blade4_1..4` (2751..2754, delay 20) where ours sends

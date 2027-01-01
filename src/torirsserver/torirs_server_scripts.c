@@ -18494,7 +18494,7 @@ script_command(
             ToriRSServer_Ids()->iface_gameframe,
             TORIRSSERVER_COM_CHILD(ToriRSServer_Ids()->com_gameframe_sidemodal),
             (int)side_group,
-            3);
+            0); /* a modal, as in all 9,121 recorded side panels */
         return 1;
     }
 

@@ -23192,7 +23192,8 @@ ToriRSServer_WorldSelftest(void)
                     {
                         static const int k_want_iface[2] = { 0, 1 }; /* indices into sym[] */
                         static const int k_want_slot[2] = { 2, 3 };
-                        static const int k_want_type[2] = { 0, 3 };
+                        /* Both modals: 9,121 of 9,121 recorded side panels. */
+                        static const int k_want_type[2] = { 0, 0 };
                         int at[2];
 
                         at[0] = open_a;
@@ -32497,7 +32498,11 @@ ToriRSServer_WorldSelftest(void)
         ToriRSServer_CaptureBegin(srv, &capture);
         selftest_tick(srv);
         ToriRSServer_CaptureEnd(srv);
-        index = ToriRSServer_CaptureFind(&capture, 23, 0);
+        /* By name, and where the classic model is spoken: wire number 23 is the empty
+         * SERVER_TICK_END at 243, whose "byte 3" is whatever was there before. */
+        index = ToriRSServer_WireOpcode(srv->wire, PKT_NAME_PLAYER_INFO) == 23
+                    ? ToriRSServer_CaptureFindNamed(&capture, PKT_NAME_PLAYER_INFO, 0)
+                    : -1;
         if( index >= 0 )
         {
             SELFTEST_CHECK((capture.packets[index].data[3] & 0x80) == 0,
