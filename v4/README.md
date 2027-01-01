@@ -326,7 +326,21 @@ Measured on 2026-12-31. The client says both at its end: what the process holds,
 | Revision 289, 100 players in Varrock, the highest of three runs | Windows 11, the 32-bit client | 54.8 MB | |
 
 So for Old School low memory mode saves what the GPU would take, and little else.
-<!-- Speed beside v3: here, when it has been measured again. -->
+
+## Speed beside v3
+
+Milliseconds, v3 -> v4. One recording with five teleports in 70 s, the camera turning, 1066 x 523, no plugins, on a small
+Linux computer with its own GPU; the clients in turn, four or five runs each, both built with what other recordings had
+counted (2026-12-31).
+
+| | OpenGL | Software | Browser, WebGL 2 | Browser, software |
+|---|---|---|---|---|
+| Work for a picture, the median | 2.30 -> 2.09 | 3.59 -> 3.28 | 1.66 -> 1.32 | 6.17 -> 4.78 |
+| 99 of 100 pictures take less than | 6.7 -> 4.4 | 5.1 -> 4.8 | 13.2 -> 17.9 | 8.8 -> 8.2 |
+| From a teleport to the whole map | 331 -> 133 | 105 -> 96 | | |
+
+With WebGL 2 v4 has more long frames than v3 in the seconds after a teleport: it hands the GPU the new map in larger
+pieces. v4 draws 50 pictures a second at most.
 
 ## The rules
 
