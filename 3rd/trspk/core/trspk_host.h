@@ -77,7 +77,17 @@ trspk_host_zone_claim(
     int zone_z,
     uint32_t tag);
 
-/* The records that begin in vertices [from, from + amount) of the part, made. */
+struct ToriDraw_Scene;
+
+/* The records of elements that lose their model, or get another, in what the scene still has to
+ * tell the renderer (MODEL_UNLOAD, MODEL_LOAD): hidden now, as they are when it is told. The scene
+ * lets go of a model at once and the renderer hears of it with the next picture; a part baked in
+ * between would read it. To be called before trspk_host_zone_bake. */
+void
+trspk_host_hide_changed(struct ToriDraw_Scene* scene);
+
+/* The records that begin in vertices [from, from + amount) of the part, made. It reads the models
+ * of those that are not hidden. */
 void
 trspk_host_zone_bake(
     int zone_x,
