@@ -1,4 +1,6 @@
 #include "trspk_host.h"
+
+#include "toridraw_scene.h"
 #include "trspk_bake.h"
 
 #include <assert.h>
@@ -100,6 +102,22 @@ trspk_host_zone_claim(
 {
     struct TRSPK_Bake* const bake = trspk_bake_host_active();
     return bake && trspk_zone_claim(bake, zone_x, zone_z, tag);
+}
+
+void
+trspk_host_hide_changed(struct ToriDraw_Scene* scene)
+{
+    struct TRSPK_Bake* const bake = trspk_bake_host_active();
+    struct ToriDraw_EventQueue const* waiting;
+    assert(scene);
+    assert(bake);
+    waiting = ToriDraw_SceneEvents(scene);
+    for( int i = 0; i < waiting->count; i++ )
+    {
+        enum ToriDraw_EventKind const kind = waiting->events[i].kind;
+        if( kind == TORIDRAW_EVENT_MODEL_UNLOAD || kind == TORIDRAW_EVENT_MODEL_LOAD )
+            trspk_zone_hide(bake, waiting->events[i].element_id);
+    }
 }
 
 void

@@ -68,6 +68,8 @@ struct Fake
     int dropped_callbacks;
     int unbound_callbacks;
     int poses_moved;
+    bool reads_models;
+    int faces_read;
 };
 
 static uint64_t
@@ -146,6 +148,14 @@ fake_zone_bake(
     CHECK(trspk_zone_part(f->bake.zones, part)->zone == zone, "and that is of its zone");
     CHECK(vertex_base + r->vertex_count <= vbo->vertex_count, "the record's place is in the scratch");
     CHECK(!r->hidden, "a hidden record is not baked");
+    if( f->reads_models )
+    {
+        /* As every lane does; under ASan a model that is gone stops it here. */
+        struct ToriDraw_ModelHandle const now = ToriDraw_SceneElementGet(f->scene, r->element_id)->model;
+        CHECK(now.kind == r->model.kind && now.u.model.model == r->model.u.model.model,
+            "element %d is baked from a model that it has no more", r->element_id);
+        f->faces_read += ToriDraw_ModelRead(r->model)->face_count;
+    }
     f->records_baked++;
     f->now += (uint64_t)r->vertex_count * f->sixteenths_us_per_vertex / 16u;
 }
@@ -1394,6 +1404,77 @@ drawn_right(
     return true;
 }
 
+/* The game changes locs of a zone between two steps of its bake, and no picture comes in between: one
+ * that is in the scratch already is taken out, one that is not is taken out, one gets another model, and a
+ * new loc stands where the first was. */
+static void
+test_changed_while_baked(void)
+{
+    enum
+    {
+        COUNT = 20,
+        FACES = 2
+    };
+    struct Fake f;
+    struct Fed fed;
+    struct TRSPK_ZonePart const* parts;
+    struct TRSPK_ZonePlacement placement;
+    struct ToriDraw_EventQueue const* told;
+    struct ToriDraw_ModelHandle other = { .kind = TORIDRAWMK_MODEL };
+    struct ToriDraw_ModelHandle another = { .kind = TORIDRAWMK_MODEL };
+    ToriDraw_ZoneId zone;
+    uint32_t tag;
+    int ids[COUNT];
+    int replacement;
+    int drawn = 0;
+    int loads = 0;
+    printf("[a zone's locs change while it is baked]\n");
+    fake_init(&f);
+    f.reads_models = true;
+    ToriDraw_SceneSetRendererResources(f.scene, true);
+    zone = scene_version(&f, 5, 5, COUNT);
+    for( int i = 0; i < COUNT; i++ )
+        ids[i] = ToriDraw_SceneZoneElementAt(f.scene, zone, i);
+    ToriDraw_SceneZonesPresent(f.scene, 0, 5 * 8, 5 * 8, 8);
+    ToriDraw_SceneZoneLanded(f.scene, zone, 0);
+    ToriDraw_SceneZoneShow(f.scene, zone, TORIDRAW_ZONE_ID_NONE);
+    feed(&f, &fed);
+    tag = ToriDraw_SceneZoneTag(f.scene, zone);
+    CHECK(trspk_host_zone_parts(5, 5, tag, &parts) == 1, "one part");
+    CHECK(parts[0].vertices == COUNT * FACES * 3u, "with all of them");
+    trspk_host_hide_changed(f.scene);
+    trspk_host_zone_bake(5, 5, tag, 0, 0u, parts[0].vertices / 2u);
+    CHECK(f.records_baked == COUNT / 2, "half of them baked (%d)", f.records_baked);
+
+    ToriDraw_SceneElementRemove(f.scene, ids[3]);
+    ToriDraw_SceneElementRemove(f.scene, ids[15]);
+    other.u.model.model = ToriDraw_ModelNew(3, 1, 0);
+    ToriDraw_SceneElementSetModel(f.scene, ids[16], other);
+    replacement = ToriDraw_SceneElementAdd(f.scene);
+    another.u.model.model = ToriDraw_ModelNew(3, 1, 0);
+    ToriDraw_SceneElementSetModel(f.scene, replacement, another);
+
+    trspk_host_hide_changed(f.scene);
+    trspk_host_zone_bake(5, 5, tag, 0, parts[0].vertices / 2u, parts[0].vertices / 2u);
+    CHECK(f.records_baked == COUNT - 2 && f.faces_read == (COUNT - 2) * FACES,
+        "the rest, but for the two (%d records)", f.records_baked);
+    CHECK(trspk_host_zone_buffer(5, 5, tag, 0) && trspk_host_zone_send(5, 5, tag, 0), "sent");
+
+    /* What the next picture is told: the new models come by themselves, and are drawn outside the zone. */
+    told = ToriDraw_SceneEvents(f.scene);
+    for( int i = 0; i < told->count; i++ )
+        loads += told->events[i].kind == TORIDRAW_EVENT_MODEL_LOAD &&
+                 (told->events[i].element_id == ids[16] || told->events[i].element_id == replacement);
+    CHECK(loads == 2, "both new models are still told of (%d)", loads);
+    feed(&f, &fed);
+    for( int i = 0; i < COUNT; i++ )
+        drawn += trspk_zone_place(f.bake.zones, ids[i], 0, 0, &placement);
+    CHECK(drawn == COUNT - 3, "the zone draws the others (%d)", drawn);
+    CHECK(!trspk_zone_place(f.bake.zones, ids[3], 0, 0, &placement), "and not the one baked before it went");
+    CHECK(!trspk_zone_place(f.bake.zones, replacement, 0, 0, &placement), "the new loc is none of its");
+    fake_free(&f);
+}
+
 static void
 test_scene_zones(void)
 {
@@ -1724,6 +1805,7 @@ main(void)
     for( uint64_t seed = 1u; seed <= 500u && g_failures < 20; seed++ )
         test_any_order(seed);
     test_scene_zones();
+    test_changed_while_baked();
     test_anchor();
     test_lane_helpers();
     if( g_failures )

@@ -657,6 +657,8 @@ stream_send(
 
     if( command->type == WORLD_STREAM_BAKE )
     {
+        /* Packets may have changed a loc of it since the last picture. */
+        trspk_host_hide_changed(s->app->scene);
         trspk_host_zone_bake(
             command->zone_x, command->zone_z, tag, command->part, command->from, command->amount);
         return true;

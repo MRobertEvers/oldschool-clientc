@@ -746,6 +746,8 @@ def settings(t):
     for word, frame in (("Fixed", 548), ("Modern", 164), ("Resizable - Classic", 161)):
         layout(word)
         t.check(p.frame() == frame, "the layout " + word, p.frame())
+        says = [c.get("text", "") for c in p.components(116) if c["component"] == 27]
+        t.check(any(word in text for text in says), "and the drop-down goes on saying so", says)
         p.shot("layout_%d" % frame)
     t.open_settings_tab()
     p.click_component(with_words(p, 116, "All Settings"), rest=1.5)
