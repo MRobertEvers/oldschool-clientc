@@ -3,7 +3,10 @@
 type its sequences, graphics, hits and lifecycle (add/del/transform), every
 projectile with its full parameters and who threw it, map graphics, area
 sounds (with what they pair with), loc changes and loc animations, game
-messages, and the local player's sequences and graphics.
+messages, the local player's sequences and graphics, interfaces opened and
+closed, and clientscripts with their arguments. The last line names every other
+packet kind in the window and how many there were: read it before calling a
+window audited.
 
     python3 tools/rsprox/rsprox_tells.py <transcript> [--from T] [--to T]
         [--npc SUBSTR ...] [--names <named transcript>] [--timeline]
@@ -27,6 +30,9 @@ INFO_KIND = re.compile(r"^\s+\[(add|del|idle|walk|run|teleport|crawl)\] npc=")
 SEQ = re.compile(r"\[sequence\] id=(?:([a-z0-9_]+) \((\d+)\)|(\d+))(.*)$")
 SPOT = re.compile(r"\[spotanim\] (?:slot=\d+, )?id=(?:([a-z0-9_]+) \((\d+)\)|(\d+))(.*)$")
 HIT = re.compile(r"\[hit\] id=(\d+), value=(\d+)")
+CLIENTSCRIPT = re.compile(r"^\s{4}\[runclientscript\] id=(\S+ \(\d+\))(.*)$")
+MOUNT = re.compile(r"^\s{4}\[(if_opensub|if_closesub|if_opentop|if_movesub)\] (.*)$")
+PACKET = re.compile(r"^\s{4}\[([a-z0-9_]+)\]")
 TRANSFORM = re.compile(r"\[transformation\] id=(?:([a-z0-9_]+) \((\d+)\)|(\d+))")
 FACE = re.compile(r"\[(face_angle|face_coord|face_pathingentity)\]")
 PROJ = re.compile(r"\[map_projanim_v[12]\] id=(?:([a-z0-9_]+) \((\d+)\)|(\d+)), (.*)$")
@@ -64,6 +70,12 @@ def name_of(named, numeric, table):
     return numeric or "?"
 
 
+def print_unlisted(unlisted):
+    """The packet kinds this tool read and does not list: said, never dropped."""
+    if unlisted:
+        print("# packets in the window NOT listed: %s" % ", ".join("%s %d" % x for x in unlisted.most_common()))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("transcript")
@@ -77,6 +89,7 @@ def main():
     timeline = []
     me, tick, section, actor = None, 0, None, None
     proj = None
+    unlisted = Counter()
 
     def keep(npc):
         return not a.npc or any(s in npc for s in a.npc)
@@ -188,16 +201,31 @@ def main():
             m = MESSAGE.search(line)
             if m:
                 note("message", "[%s] %s" % (m.group(1), m.group(2)))
+                continue
+            m = CLIENTSCRIPT.match(line)
+            if m:
+                args = re.search(r"values=(\[.*\])", m.group(2))
+                note("cs", "%s %s" % (m.group(1), args.group(1) if args else ""))
+                continue
+            m = MOUNT.match(line)
+            if m:
+                note("iface", "%s %s" % m.groups())
+                continue
+            m = PACKET.match(line)
+            if m and not m.group(1).startswith(("npc_info", "player_info", "server_tick_end")):
+                unlisted[m.group(1)] += 1
     if a.timeline:
         for t, kind, key in timeline:
             print("%6d  %-10s %s" % (t, kind, key[:190]))
+        print_unlisted(unlisted)
         return
     for kind in ("npc_life", "npc_seq", "npc_spot", "npc_hit", "projectile", "map_anim", "loc", "sound_area", "synth",
-                 "message", "my_seq", "my_spot", "my_say"):
+                 "message", "my_seq", "my_spot", "my_say", "iface", "cs"):
         if inv[kind]:
             print("==", kind)
             for key, n in inv[kind].most_common(80):
                 print("%6d  %s" % (n, key[:200]))
+    print_unlisted(unlisted)
 
 
 if __name__ == "__main__":

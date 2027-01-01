@@ -1,0 +1,62 @@
+# Where our screens' openings still differ from the recordings (tools/rsprox/rsprox_openings.py check).
+# interface	kind	key	verdict	note
+# open = the recordings always send it and nothing of ours names it. Whether a player can see
+# the difference is known only where the note says so. Fix it, then delete the row.
+# ours = we send it in a way the source text does not show.
+bankmain	shape	-1, -2	ours	the server mounts the bank and tells it (ToriRSServer_BankOpen); selftest_mainmodal_shape
+bankmain	if_setevents	bankmain:dropdown_content	open	the bank's drop-down list is never armed
+bankmain	if_setevents	bankmain:incinerator_confirm	open	no incinerator: the server keeps bank_showincinerator at 0
+bankmain	if_setevents	bankmain:potionstore_items	open	no potion store
+bankmain	clientscript	1495:*	open	the capacity button's tooltip (members' capacity, slots a banker sells)
+bankmain	clientscript	7065:*	open	the worn view's undead/slayer multiplier tooltip
+bankmain	inv	*	open	the looting bag, the leagues' second inventory and the potion device are not sent
+bankside	if_setevents	bankside:league_secondinv_items	open	leagues only
+bankside	if_setevents	bankside:lootingbag_items	open	the looting bag cannot be emptied from the bank's side panel
+bankside	clientscript	1495:*	open	the same packet as bankmain's
+bankside	clientscript	7065:*	open	the same packet as bankmain's
+bankside	inv	*	open	the same packets as bankmain's
+bankpin_keypad	if_sethide	bankpin_keypad:forgotten_container	open	the "I don't know it" part is never shown
+bond_main	clientscript	*	open	the right half of the bond screen (the packages) is empty: seen 2026-12-31
+collection	clientscript	7797:collection_draw	open	we run 7798, a later step of the same draw
+collection	if_setevents	collection:*	open	the search keys, the menu and the lists are not armed
+colosseum_intermission_2	inv	colosseum_rewards	open	the loot so far is not sent with this screen
+colosseum_reward_chest_2	clientscript	149:interface_inv_init	open	the chest's item grid is never set up by this script
+death_coffer	clientscript	149:interface_inv_init	open	the side panel's "Select" grid is never set up
+death_coffer_side	clientscript	149:interface_inv_init	open	the same packet as death_coffer's
+deathkeep	if_setevents	deathkeep:right	open	not armed
+equipment	clientscript	7065:stat_group_tooltip	open	the undead/slayer multiplier tooltip
+equipment_side	clientscript	7065:stat_group_tooltip	open	the same packet as equipment's
+farming_view	*	farming_view:*	open	the tabs are not armed, nor the patches' pictures sent; ours draws them by clientscript farming_view_setpanel alone
+ge_collect	*	*	open	the collection box opens without its eight offers or their events
+ge_pricechecker	clientscript	600:if_settextalign	open	the total's alignment
+ge_pricechecker	if_setobject	ge_pricechecker:otheritem	open	the searched item is not cleared
+ge_pricechecker_side	clientscript	600:if_settextalign	open	the same packet as ge_pricechecker's
+grim_piano	if_sethide	grim_piano:*	open	the compartment's layers are not set when it opens
+letterscroll	if_settext	letterscroll:lj*	ours	through enum mist_letterscroll_line (misthalinmystery.rs2 mist_letterscroll)
+omnishop_main	clientscript	7140:*	open	the shop's own init
+omnishop_main	clientscript	7246:*	open	the side panel's init
+omnishop_side	clientscript	7140:*	open	the same packet as omnishop_main's
+omnishop_side	clientscript	7246:*	open	the same packet as omnishop_main's
+pest_rewardshop	if_setevents	pest_rewardshop:confirm	open	not armed
+pillory	if_setanim	pillory:pillory_flash*	open	the six flashes are not set
+player_design	if_setevents	player_design:pronouns_buttons	open	the pronouns cannot be chosen
+poh_board	*	poh_board:*	open	the sand timer and the board's squares
+sailing_log	*	*	open	the log's menu and its tasks are not armed
+settings	if_setevents	settings:settings_*	open	not armed by us
+skill_guide_v2	if_setevents	skill_guide_v2:*	open	the list and the tabs are not armed
+slayer_rewards	if_setevents	slayer_rewards:buy_items	open	the Buy tab is not armed and no script answers it
+slayer_rewards	if_setevents	slayer_rewards:confirm_button	ours	armed by the next block of slayer_rewards.rs2, not the one that opens it
+slayer_rewards	if_setevents	slayer_rewards:view_tasks	ours	armed by the next block of slayer_rewards.rs2, not the one that opens it
+telenexus	*	*	ours	sent when a destination is picked (poh_portal_nexus.rs2), not when it opens
+templetrek_map	if_setanim	templetrek_map:templetrek_player_counters	open	the counters do not walk the route
+the_feud_scrap_paper	if_settext	the_feud_scrap_paper:*	open	the note's five lines are never sent
+toa_scoreboard	if_settext	toa_scoreboard:*	open	the 38 times are never sent
+tob_infoboard	if_settext	tob_infoboard:ch*_name	open	the six room names are never sent
+tob_midway_stores	if_setevents	tob_midway_stores:vampyre_note	open	not armed
+tob_midway_stores	inv	tob_chests	open	not sent with this screen
+tob_partydetails	clientscript	5239:script5239	open	hides two parts of the panel
+tob_partydetails	if_setevents	tob_partydetails:*	open	p1_up, p5_down and the pause buttons are not armed
+tob_partylist	if_setevents	tob_partylist:*	open	the pause buttons are not armed
+trail_slidepuzzle	inv	trail_puzzleinv	ours	Monkey Madness shows its own inventory in this screen (mm_puzzle.rs2)
+xpdrops_setup	if_setevents	xpdrops_setup:skilllist	open	the skill list is not armed
+zep_interface	*	*	ours	the map is drawn through enum zep_flight_cell (ej_flight.rs2 ej_flight_draw_screen)

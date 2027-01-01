@@ -73,6 +73,7 @@ Generic tools (all take transcript paths):
 | `tools/rsprox_tells.py --anchor <npc ids> <txt>... [--kind proj] [--timeline]` | full inventory of a fight window: npc/player seqs, spotanims, projectiles (all params), map anims, area/synth sounds, locs, messages, varbits, cam shakes, hits |
 | `tools/rsprox_tells.py --anchor <ids> <txt>... --ours <ticklog.tsv>` | R-only / O-only diff against our scriptrun tick log |
 | `tools/rsprox/rsprox_tells.py <txt> --from T --to T [--timeline]` | the same, without an anchor npc (skilling, quests, minigames) |
+| `tools/rsprox/rsprox_openings.py show <interface>` | what every recorded opening of a screen sends in its tick, with counts: its size, clientscripts, events, texts. `check` compares all our screens (`make -C src check-screen-openings`); `gather` rereads the transcripts |
 | `tools/rsprox/ticklog_tells.py <ticklog.tsv>` | our tick log as the same named timeline |
 | `tools/rsprox/rsprox_attack_tells.py` | what each npc type's attack sends (tick-attributed) |
 | `tools/cox/rsprox_sound_pairs.py <txt>` | which event each area sound belongs to |

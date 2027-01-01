@@ -629,7 +629,12 @@ ToriRSServer_BankOpen(struct ToriRSServer* srv)
      * (it takes input focus and closing it closes the interface), 3 is the
      * sidebar replacement. The side panel has to arrive after the main one
      * because the sidebar's own CS2 keys "is a modal open" off the main mount.
+     *
+     * The bank is as tall as the game view: bankmain_size_check makes it its
+     * slot's height less 3, 800 at most. All 4,953 recorded openings that send
+     * a shape send this one.
      */
+    ToriRSServer_SendMainmodalShape(srv->active_player, TORIRSSERVER_MAINMODAL_SHAPE_TALL);
     ToriRSServer_SendIfOpensub(
         srv->active_player,
         ids->iface_gameframe,

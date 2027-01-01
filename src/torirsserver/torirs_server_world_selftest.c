@@ -5022,6 +5022,7 @@ selftest_quiesce(
 #include "test/combat_reach_flag_selftest.u.h"
 #include "test/click_swing_clock_selftest.u.h"
 #include "test/player_trade_selftest.u.h"
+#include "test/mainmodal_shape_selftest.u.h"
 
 enum
 {
@@ -7545,6 +7546,15 @@ ToriRSServer_WorldSelftest(void)
         fprintf(stderr, "ToriRSServer chat bound selftest: %lu checks, %d failures\n",
                 g_selftest_checks, g_selftest_failures);
         selftest_evidence_end("chat_bound");
+        return g_selftest_failures;
+    }
+
+    if( getenv("TORIRSSERVER_SELFTEST_MAINMODAL_ONLY") )
+    {
+        selftest_mainmodal_shape(srv);
+        fprintf(stderr, "ToriRSServer main modal selftest: %lu checks, %d failures\n",
+                g_selftest_checks, g_selftest_failures);
+        selftest_evidence_end("mainmodal");
         return g_selftest_failures;
     }
 
@@ -54809,6 +54819,7 @@ ToriRSServer_WorldSelftest(void)
 
     selftest_friendchat(srv);
     selftest_chat_bound(srv);
+    selftest_mainmodal_shape(srv);
     selftest_report(srv);
 
     fprintf(stderr, "ToriRSServer selftest: charged item vars survive container moves\n");

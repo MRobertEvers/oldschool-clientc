@@ -280,7 +280,21 @@ def scan(path, anchor, gap, names, sink, timeline):
             elif kind in ("cam_shake", "cam_reset", "midi_song_v2", "midi_jingle", "midi_song", "hint_arrow",
                           "if_opensub", "if_closesub", "obj_add", "obj_add_specific"):
                 emit(kind, re.sub(r"coord=\(\d+, \d+, \d+\)", "", body))
+            elif kind == "runclientscript":
+                name = re.match(r"id=(\S+ \(\d+\))", body)
+                args = re.search(r"values=(\[.*\])", body)
+                emit("clientscript", (name.group(1) if name else body, args.group(1)[:160] if args else ""))
+            elif not kind.startswith(("npc_info", "player_info", "server_tick_end")):
+                sink["_unlisted"][kind] += 1
     return spans, revision
+
+
+def print_unlisted(sink):
+    """The packet kinds this inventory saw and does not list. Said, never dropped: the bank's
+    height was a runclientscript this tool read past for five months (2026-12-31)."""
+    if sink["_unlisted"]:
+        print("# packets seen and NOT listed above: %s" % ", ".join(
+            "%s %d" % (k, n) for k, n in sink["_unlisted"].most_common()))
 
 
 def unpack(coord):
@@ -450,8 +464,12 @@ def main():
             our_windows += len(spans)
         print("# recorded windows %d, ours %d; columns: recorded per window, ours per window" % (
             their_windows, our_windows))
+        if sink["clientscript"]:
+            print("# our tick log has no clientscripts: diff the %d recorded ones with tools/rsprox/wirelog_tells.py"
+                  % sum(sink["clientscript"].values()))
+        print_unlisted(sink)
         for kind in sorted(k for k in set(sink) | set(ours) if not k.startswith("_") and k not in (
-                "proj", "sound_area", "synth_sound", "proj_flight")):
+                "proj", "sound_area", "synth_sound", "proj_flight", "clientscript")):
             if args.kind and kind != args.kind:
                 continue
             keys = set(sink[kind]) | set(ours[kind])
@@ -480,6 +498,7 @@ def main():
                                                                        -kv[1], str(kv[0]))):
             where = sink["_where"].get((kind, signature))
             print("  %5d  %s%s" % (count, signature, "  [%s]" % ",".join(sorted(where)) if where else ""))
+    print_unlisted(sink)
     return 0
 
 
