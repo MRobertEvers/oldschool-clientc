@@ -5,6 +5,7 @@
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "net/net.h"
+#include "net/system_random.h"
 
 #include <assert.h>
 #include <rsbuffer.h>
@@ -63,9 +64,12 @@ struct LoginOs1
 static void
 login_os1_default_seed(int32_t* seed)
 {
+    uint32_t drawn[4];
+
     /* Client.loginPoll: four of (int)(Math.random() * 99999999). */
+    SystemRandom_FillBytes(drawn, sizeof(drawn));
     for( int i = 0; i < 4; i++ )
-        seed[i] = rand() % 99999999;
+        seed[i] = (int32_t)(drawn[i] % 99999999);
 }
 
 /* How many bytes the machine waits for: recv takes no more, since the byte

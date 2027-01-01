@@ -42,6 +42,9 @@ seed_fn(
     (void)user;
     seed[0] = 0x13571357;
     seed[1] = 0x24682468;
+    /* The other two words of the block's capture. */
+    seed[2] = 1045618677;
+    seed[3] = 1863967299;
 }
 
 /* Run the handshake to the login block; returns its length in `out`. */
@@ -70,8 +73,6 @@ login_block(
     (void)stock;
 #endif
     ToriRS_Network_SetArchiveCrcs(&net, crc, 23);
-    /* seed[2] and seed[3] are rand()'s: fix its sequence. */
-    srand(7);
     ToriRS_Network_ConnectLogin(&net, "golden:0", "goldenuser", "goldenpass");
     ToriRS_Network_HandleCmd(&net, TORIRS_CMD_NET_STATUS, NULL, 0);
     {

@@ -995,7 +995,9 @@ PROTO_OBJS = $(patsubst net/proto/%.c,$(OBJ_DIR)/%.o,$(PROTO_SRCS))
 # tools/rev_exec_gen.py: each calls its revision's own RSProt codecs.
 REV_EXEC_SRCS = $(sort $(wildcard net/rev/*/*_exec.c))
 REV_EXEC_OBJS = $(patsubst %.c,$(OBJ_DIR)/%.o,$(notdir $(REV_EXEC_SRCS)))
-LOGIN_SRCS = net/login/login_lc.c net/login/login_osrs.c net/login/login_os1.c
+# system_random.c is the login's source of random numbers.
+LOGIN_SRCS = net/login/login_lc.c net/login/login_osrs.c net/login/login_os1.c \
+	net/system_random.c
 
 # The client process: main() and the main/ modules it is split into
 # (main/main_internal.h). Test binaries link the client's objects WITHOUT
@@ -5970,7 +5972,7 @@ NET_CORE_OBJS = $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/ringbuf.o \
 	$(OBJ_DIR)/packetbuffer.o $(OBJ_DIR)/gameproto_rev_params.o \
 	$(OBJ_DIR)/proto_info.o $(OBJ_DIR)/pkt_player_appearance.o \
 	$(OBJ_DIR)/sha256.o $(OBJ_DIR)/pow_sha256.o \
-	$(OBJ_DIR)/login_osrs.o $(OBJ_DIR)/login_os1.o $(REV_EXEC_OBJS) \
+	$(OBJ_DIR)/login_osrs.o $(OBJ_DIR)/login_os1.o $(OBJ_DIR)/system_random.o $(REV_EXEC_OBJS) \
 	\
 	$(OBJ_DIR)/revpacket.o $(OBJ_DIR)/tommath.o \
 	$(RSPROT_PARSE_OBJS) \
@@ -6087,6 +6089,15 @@ test-login-osrs-golden: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/login_osrs_golden_test $(TORIMEM_SRCS) \
 		net/test/login_osrs_golden_test.c $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
 	./$(OBJ_DIR)/login_osrs_golden_test
+
+# Two fresh processes log in on every generation's wire: no two cipher seeds
+# are the same (net/system_random.h), and the OSRS block says so only
+# of a seed that is the system's.
+.PHONY: test-login-seed
+test-login-seed: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/login_seed_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
+		net/test/login_seed_test.c $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
+	python3 net/test/login_seed_test.py $(TEST_RUNNER) ./$(OBJ_DIR)/login_seed_test$(PLATFORM_EXE_SUFFIX)
 
 test-net-login: $(OBJ_DIR) $(NET_CORE_OBJS)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/net_login_test $(TORIMEM_SRCS) \
@@ -8724,7 +8735,7 @@ SCRIPTRUN_SRCS = torirsserver/torirs_server_scriptrun.c scriptrun/scriptrun_core
 	game/rs_event_ring.c render/cam_script.c \
 	scriptrun/scriptrun_stubs.c ui/uitree_if_events.c \
 	net/rev/revpacket.c net/proto/proto_adapt.c $(REV_EXEC_SRCS) net/rev/gameproto_rev_params.c \
-	net/login/login_osrs.c net/login/login_os1.c net/login/login_lc.c net/pow_sha256.c net/sha256.c \
+	net/login/login_osrs.c net/login/login_os1.c net/login/login_lc.c net/system_random.c net/pow_sha256.c net/sha256.c \
 	net/rev/packets/pkt_player_appearance.c \
 	world/world.c world/world_cycle.c world/wev_deck.c world/entity_pool.c world/world_entity.c \
 	world/entity_pathing.c world/entity_registry.c game/rs_entity_sync.c game/rs_entity_apply.c \

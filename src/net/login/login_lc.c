@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "log/torirs_log.h"
+#include "net/system_random.h"
 
 static int
 rsbuf_rsaenc(
@@ -49,9 +50,12 @@ default_seed_fn(
     void* user,
     int32_t* seed)
 {
+    uint32_t drawn[2];
+
     (void)user;
-    seed[0] = (rand() % 99999999);
-    seed[1] = (rand() % 99999999);
+    SystemRandom_FillBytes(drawn, sizeof(drawn));
+    seed[0] = (int32_t)(drawn[0] % 99999999);
+    seed[1] = (int32_t)(drawn[1] % 99999999);
     /* seed[2] and seed[3] come from the server seed. */
 }
 

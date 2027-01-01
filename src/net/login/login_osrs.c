@@ -25,6 +25,7 @@ login_osrs_set_uid192(uint8_t const* data)
 #include <string.h>
 #include <xteas.h>
 #include "log/torirs_log.h"
+#include "net/system_random.h"
 
 /*
  * The handshake, as a state machine, because two of its steps can be reordered
@@ -308,7 +309,8 @@ build_login_block(struct LoginOsrs* h)
     p4_1234(&obuf, h->net->login_stock ? OSRS_LOGIN_STOCK_SUBVERSION
                    : h->reconnect && h->net->resume_in_flight ? TORIRS_CONTROL_LOGIN_SUBVERSION_FRESH
                                                               : TORIRS_CONTROL_LOGIN_SUBVERSION);
-    p4_1234(&obuf, 0); /* serverVersion */
+    /* serverVersion: the seed is the system's (net/torirs_control.h). */
+    p4_1234(&obuf, h->net->login_stock || h->net->seed_fn ? 0 : TORIRS_CONTROL_LOGIN_SYSTEM_SEED);
     p1(&obuf, h->net->client_type);   /* clientType (LoginClientType) */
     p1(&obuf, h->net->platform_type); /* platformType (LoginPlatformType) */
     p1(&obuf, 0); /* externalAuthType */
@@ -411,15 +413,9 @@ login_osrs_new(struct ToriRS_Network* net, char const* username, char const* pas
                 net->has_prev_seed ? "revision does not use the seed reconnect"
                                    : "no previous seed");
     }
+    SystemRandom_FillBytes(h->seed, sizeof(h->seed));
     if( net->seed_fn )
         net->seed_fn(net->seed_user, h->seed);
-    else
-    {
-        h->seed[0] = rand();
-        h->seed[1] = rand();
-    }
-    h->seed[2] = rand();
-    h->seed[3] = rand();
     return h;
 }
 
