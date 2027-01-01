@@ -3082,8 +3082,6 @@ PlatformWindow_PollCommands(struct PlatformWindow* p, struct ToriRS_CmdBus* bus)
     assert(bus);
 
     p->poll_bus = bus;
-    p->pending_resize_w = -1;
-    p->pending_resize_h = -1;
 
     /* A finger held perfectly still sends no further WM_TOUCH, so the long
      * press is given its chance to become a right click from out here. */
@@ -3119,9 +3117,13 @@ PlatformWindow_PollCommands(struct PlatformWindow* p, struct ToriRS_CmdBus* bus)
     }
 
     /* One coalesced resize per poll, after the input above -- a click seen at
-     * the old size is applied at the old size, matching the SDL backend. */
+     * the old size is applied at the old size, matching the SDL backend. It is
+     * forgotten only here: the client's own SetWindowPos sends WM_SIZE at once,
+     * between two polls. */
     if( p->pending_resize_w > 0 && p->pending_resize_h > 0 )
         CmdBus_PushWindowResize(bus, p->pending_resize_w, p->pending_resize_h);
+    p->pending_resize_w = -1;
+    p->pending_resize_h = -1;
     p->poll_bus = NULL;
 }
 
