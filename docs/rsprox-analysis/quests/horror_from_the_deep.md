@@ -349,7 +349,7 @@ also engages her if nothing has (`npc_attackplayer`), replacing a `npc_setmode(o
    engine seeds huntmode at the add, from `horror_dagganoth_aira`).
 8. **No 0 on an accurate strike: 0 of 31 on her, 0 of 28 on the juvenile** (expected 5.9 under
    our 0..max roll, p ~ 0.003), and 1s are frequent on her (10 of 31). The player's magic damage
-   roll is generic: a cross-recording check, not this fight's rule.
+   roll is generic: a cross-recording check, not this fight's rule. **Fixed 2027-01-01:** an accurate 0 lands as a 1 for every style (`~player_npc_accurate_roll`, test/combat/accurate_rolls.lua).
 9. `enabled_ops 0b00000` goes out with the killing splat in ours, with the death seq in the
    recording (engine death).
 10. During the rise ours faces the player from T+2 (1076 on); the recording sends

@@ -437,65 +437,19 @@ play_npc_seq(struct ToriRSServerNpc* npc, int seq_id)
 /* The range of a hit or death sound no player dealt (RSProx 3299, 1754). */
 #define TORIRSSERVER_NPC_UNOWNED_SOUND_RANGE 10
 
-/*
- * An npc's own sound, to everyone near enough to hear it.
- *
- * `SYNTH_SOUND` is a per-player packet, so "a noise happened at this tile" has
- * to be spelled as a loop. LostCity spells it as a per-player proc
- * (`~sound_within_distance`) which only ever runs for whoever triggered it —
- * fine there, because every one of its call sites is inside a player's own
- * script. This site is not: an npc dies inside the engine, and a second
- * player standing next to the fight should hear it too. (Its hit sound is
- * the dealer's alone -- see `ToriRSServer_CombatHitNpc`.) Broadcasting is
- * the same rule stated from the emitter's side instead of the listener's.
- *
- * Silence is `-1`, and it is the common case. The guard is here as well as in
- * `SS_OP_SOUND_SYNTH` because this path never goes through the opcode.
- */
-static void
-npc_sound_nearby(
-    struct ToriRSServer* srv,
-    struct ToriRSServerNpc const* npc,
-    int sound_id,
-    int delay)
-{
-    if( sound_id < 0 )
-        return;
-    for( int i = 0; i < srv->player_count; i++ )
-    {
-        struct ToriRSServerPlayer* player = &srv->players[i];
-
-        if( !player->active || player->level != npc->level )
-            continue;
-        {
-            int px;
-            int pz;
-
-            ToriRSServer_PlayerReachTile(srv, player, npc->x, npc->z, &px, &pz);
-            if( tile_distance(px, pz, npc->x, npc->z) > TORIRSSERVER_NPC_SOUND_TILES )
-                continue;
-        }
-        /* One loop, not zero, and this is checkable rather than a preference:
-         * `RS_Audio_QueueEffect` (src/game/rs_audio.c) *refuses* `loops == 0`,
-         * matching the reference's `Message.queueSoundEffect` requiring
-         * `var1 != 0` — the count it hands the mixer is `loops - 1`, so zero
-         * means the caller asked for nothing. LostCity's own
-         * `~sound_within_distance` passes 0 and would be silent here; every
-         * direct `sound_synth` call site in both trees passes 1. */
-        ToriRSServer_SendSynthSound(player, sound_id, 1, delay);
-        ToriRSServer_TicklogSound(srv, player, sound_id, 1, delay, TORIRSSERVER_TICKLOG_SOUND_NPC,
-                                  ToriRSServer_CoordPack(npc->level, npc->x, npc->z),
-                                  TORIRSSERVER_NPC_SOUND_TILES, (int)(npc - &srv->npcs[0]));
-    }
-}
-
+static int
+death_hero_pid(const struct ToriRSServer* srv, const struct ToriRSServerNpc* npc);
 
 /*
  * The death's noise, on the tick the death animation starts. Area mode
  * (`death_sound_range` > 0 on the record) is ONE SOUND_AREA at the npc's
  * south-west tile, loops 1, delay 0, sent even for -1: Jagex's ToA deaths are
- * `sound_area id=-1, loops=1, range=8` at the npc tile (RSProx). Otherwise the
- * synths to everyone within TORIRSSERVER_NPC_SOUND_TILES.
+ * `sound_area id=-1, loops=1, range=8` at the npc tile (RSProx). Otherwise it
+ * is a synth to the player who dealt the killing hit, and to nobody else, as
+ * the hit's own sound is: five of five deaths that somebody else dealt near a
+ * recorder were silent to them (RSProx 4362 and 4363 at 9 and 10 tiles, and
+ * three more), 2,427 they dealt were heard. A script's death with no hit behind
+ * it is the hero's.
  */
 static void
 npc_death_sound(
@@ -520,7 +474,22 @@ npc_death_sound(
                                     0);
         return;
     }
-    npc_sound_nearby(srv, npc, npc->death_sound, 0);
+    if( npc->death_sound < 0 )
+        return;
+    {
+        int const pid =
+            npc->last_hit_dealer > 0 ? npc->last_hit_dealer - 1 : death_hero_pid(srv, npc);
+        struct ToriRSServerPlayer* player = pid >= 0 ? &srv->players[pid] : NULL;
+
+        if( !player || !player->active || player->level != npc->level )
+            return;
+        /* One loop, not zero: `RS_Audio_QueueEffect` refuses `loops == 0`. */
+        ToriRSServer_SendSynthSound(player, npc->death_sound, 1, 0);
+        ToriRSServer_TicklogSound(srv, player, npc->death_sound, 1, 0,
+                                  TORIRSSERVER_TICKLOG_SOUND_NPC,
+                                  ToriRSServer_CoordPack(npc->level, npc->x, npc->z),
+                                  TORIRSSERVER_NPC_SOUND_TILES, (int)(npc - &srv->npcs[0]));
+    }
 }
 
 static int
@@ -2068,6 +2037,8 @@ ToriRSServer_CombatHitNpc(
      * docs/rsprox-analysis/toa/baba.md). Still only for a hit a player dealt.
      */
     npc->last_hit_unowned = !hit_has_player_dealer(srv, type);
+    npc->last_hit_dealer =
+        !npc->last_hit_unowned && srv->active_player ? srv->active_player->pid + 1 : 0;
     if( npc->last_hit_unowned )
         ToriRSServer_WorldSoundArea(srv, npc->block_sound, 0, npc->x, npc->z, npc->level,
                                     TORIRSSERVER_NPC_UNOWNED_SOUND_RANGE, 0);

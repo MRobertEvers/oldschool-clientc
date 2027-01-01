@@ -5023,6 +5023,7 @@ selftest_quiesce(
 #include "test/click_swing_clock_selftest.u.h"
 #include "test/player_trade_selftest.u.h"
 #include "test/mainmodal_shape_selftest.u.h"
+#include "test/shared_rules_selftest.u.h"
 
 enum
 {
@@ -7546,6 +7547,15 @@ ToriRSServer_WorldSelftest(void)
         fprintf(stderr, "ToriRSServer chat bound selftest: %lu checks, %d failures\n",
                 g_selftest_checks, g_selftest_failures);
         selftest_evidence_end("chat_bound");
+        return g_selftest_failures;
+    }
+
+    if( getenv("TORIRSSERVER_SELFTEST_SHARED_RULES_ONLY") )
+    {
+        selftest_shared_rules(srv);
+        fprintf(stderr, "ToriRSServer shared rules selftest: %lu checks, %d failures\n",
+                g_selftest_checks, g_selftest_failures);
+        selftest_evidence_end("shared_rules");
         return g_selftest_failures;
     }
 
@@ -28125,6 +28135,10 @@ ToriRSServer_WorldSelftest(void)
             int engaged_tick = -1;
             int flinched_tick = -1;
 
+            /* On a row with nothing between the two: it wanders, and from 3219,3221 the
+             * shot is blocked, so the player rightly walks four tiles before it. */
+            npc->x = 3225;
+            npc->z = 3220;
             selftest_park_player(srv, npc->x - 6, npc->z);
             player->level = npc->level;
             /*
@@ -54827,6 +54841,7 @@ ToriRSServer_WorldSelftest(void)
     selftest_friendchat(srv);
     selftest_chat_bound(srv);
     selftest_mainmodal_shape(srv);
+    selftest_shared_rules(srv);
     selftest_report(srv);
 
     fprintf(stderr, "ToriRSServer selftest: charged item vars survive container moves\n");

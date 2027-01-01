@@ -382,7 +382,7 @@ de-aggros"): unverified.
    never public).
 4. **A successful spell's 0:** earth strike landed 0 in 0 of 58 recorded landings (18 ones;
    a uniform 0..max roll gives that with p ~ 1e-4), fire wave 1 of 98, across 80 cached rev-241
-   transcripts (idx42xx-43xx); ours rolls 0..max (1 of 24 fire bolts). Shared player magic.
+   transcripts (idx42xx-43xx); ours rolls 0..max (1 of 24 fire bolts). Shared player magic. **Fixed 2027-01-01:** an accurate 0 lands as a 1 for every style (`~player_npc_accurate_roll`, test/combat/accurate_rolls.lua).
 5. An npc added facing a player who is not due south of it re-sends the face on the next
    tick (`face_sent_angle` starts at 0, torirs_server_world.c). Not on this fight's tile.
 6. For docs/rsprox-analysis/combat/defend_timing.md's open question: a splash does send the

@@ -186,7 +186,7 @@ Rewritten to the wiki's five states, wrapped by our layout. No recording opens i
 
 1. **The witch's catch and sight.** A recording of one catch would settle the range, the ticks and what is taken.
 2. **An npc that steps into range acts a tick late (engine).** Jagex's glob steps and swings on one tick [544], and a new form steps and gives up on one tick ([579], [634], [715]). Ours does the second a tick later, so a new form faces the player for one tick first. The mode machine in `src/torirsserver`; not changed here.
-3. **Basement music (engine).** Square 45,154 plays Courage (178) in both sessions (4377 [258], 3229 [807], [1690]). Ours plays Arabique (19), from `torirs_server_music_regions.gen.h`.
+3. **Basement music (engine).** Square 45,154 plays Courage (178) in both sessions (4377 [258], 3229 [807], [1690]). Ours plays Arabique (19), from `torirs_server_music_regions.gen.h`. **Fixed 2027-01-01:** the square table was corrected from 1,550 sessions (docs/audio/music_regions.tsv).
 4. ~~The C selftest beside `::ballrun`~~ Rewritten 2026-12-23: it follows a new npc per form.
 5. The "someone inside" refusal has no two-player test.
 6. Grim Tales' half of the house: the gramophone's other states, "You hear an unlocking sound to your right as you enter the house." and "You sense a strange magical aura around you as you enter this room." (3229 [1039], [5480], [1149..1197]). That quest's port.

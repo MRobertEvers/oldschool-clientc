@@ -150,7 +150,7 @@ Not started (4367 [771]) and stage 1 without rum [74] are recorded. Every other 
 ## Open
 
 1. **Scroll at rev 243.** The recorded scroll has two lines. The 800 Cooking xp came on 3 November 2026 (wiki; the rev 243 dbrow has it), so "800 Cooking XP" and its place are unverified. A rev 243 completion settles it.
-2. **Music at the Musa Point quay.** Jagex plays Sea Shanty (92) at 2956,3146 [98]; ours plays Jungle Island (172). Square 46_49 has both in other sessions, so the boundary is finer than our per-square music. Shared, not changed.
+2. **Music at the Musa Point quay.** Jagex plays Sea Shanty (92) at 2956,3146 [98]; ours plays Jungle Island (172). Square 46_49 has both in other sessions, so the boundary is finer than our per-square music. Shared, not changed. **Fixed 2027-01-01:** the square table was corrected from 1,550 sessions (docs/audio/music_regions.tsv).
 3. **Equip sounds.** Wearing the apron sends `equip_fun` (2238) [266]; ours sends nothing, for any item checked here.
 4. **Landing face on stairs.** [383] faces 3234,3394; `maplink` rows have no facing.
 5. **Karamja diary.** [133..147] and [237] tick `atjun_easy_banana` and `atjun_easy_boat_sarim` with their lines. This tree has no Karamja diary.
