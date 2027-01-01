@@ -3,6 +3,7 @@
 
     ./launch list
     ./launch run osrs239
+    ./launch run osrs243 --v4        the v4 client (profiles/README.md)
     ./launch show osrs239-web
     ./launch status
     ./launch stop --all

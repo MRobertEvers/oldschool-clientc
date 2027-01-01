@@ -19,7 +19,7 @@ import time
 import urllib.parse
 
 from . import host, services as services_mod
-from . import staleness, supervisor
+from . import staleness, supervisor, v4 as v4_mod
 from .profiles import (LaunchError, generate_resolved_manifest, list_profiles,
                        load_profile)
 
@@ -125,14 +125,8 @@ def _expected_port(service_name, profile, manifest):
     return None
 
 
-def _check_declared_services(profile, manifest, service_list, client):
-    """Refuse a profile whose declared services cannot run its frontend.
-
-    Services are declared, never inferred — but an omission must not be left to
-    surface as a tab that never loads or a client stuck on "Connecting to
-    server...". The check names the missing service, says why the run needs it,
-    and prints the line to add.
-    """
+def _note_undeclared_services(profile, manifest, service_list, client):
+    """Name the services that this run probably wants and nobody provides."""
     declared = {service.name for service in service_list}
 
     # Advisory: probably wanted, but a server somebody else runs is a normal
@@ -145,6 +139,17 @@ def _check_declared_services(profile, manifest, service_list, client):
         say("note: no %s declared and nothing is listening%s — %s"
             % (name, " on %s" % expected if expected else "", why))
 
+
+def _check_declared_services(profile, manifest, service_list, client):
+    """Refuse a profile whose declared services cannot run its frontend.
+
+    Services are declared, never inferred — but an omission must not be left to
+    surface as a tab that never loads or a client stuck on "Connecting to
+    server...". The check names the missing service, says why the run needs it,
+    and prints the line to add.
+    """
+    _note_undeclared_services(profile, manifest, service_list, client)
+    declared = {service.name for service in service_list}
     missing = [
         (name, why)
         for name, why in services_mod.required_services(
@@ -189,7 +194,8 @@ class Plan:
 
     def __init__(self, profile, manifest, manifest_path, client, flavors,
                  service_list, client_argv, env, binary, make_args, target,
-                 url=None, delegate=None, base_manifest_path=None):
+                 url=None, delegate=None, base_manifest_path=None,
+                 make_dir="src"):
         self.profile = profile
         self.manifest = manifest
         self.manifest_path = manifest_path
@@ -207,6 +213,12 @@ class Plan:
         self.target = target
         self.url = url
         self.delegate = delegate
+        # Whose makefile `target` is in: src is v3, the others are v4's.
+        self.make_dir = make_dir
+
+    @property
+    def is_v4(self):
+        return self.make_dir != "src"
 
     def to_json(self):
         return {
@@ -229,7 +241,11 @@ class Plan:
 
 
 def build_plan(profile, client_override=None, flavor_override=None,
-               extra_args=()):
+               extra_args=(), v4=False):
+    if v4:
+        return Plan(**v4_mod.plan_fields(
+            REPO_ROOT, profile, client_override, flavor_override, extra_args,
+            _note_undeclared_services))
     manifest = profile.manifest()
     manifest_path = generate_resolved_manifest(
         profile, os.path.join(REPO_ROOT, "build", "manifests"))
@@ -406,7 +422,8 @@ def cmd_list(args):
 def cmd_show(args):
     profile = load_profile(REPO_ROOT, args.profile)
     profile.apply_settings(args.set)
-    plan = build_plan(profile, args.client, args.flavor, args.args)
+    plan = build_plan(profile, args.client, args.flavor, args.args, args.v4)
+    profile = plan.profile
     print("profile     %s" % profile.name)
     print("platform    %s" % profile.platform)
     print("description %s" % profile.description)
@@ -438,7 +455,8 @@ def cmd_show(args):
         print("prebuild    %s" % " ".join(profile.prebuild))
     if plan.make_args or plan.target:
         _, display = host.make_command(
-            REPO_ROOT, plan.target, plan.make_args, parallel=True)
+            REPO_ROOT, plan.target, plan.make_args, parallel=True,
+            directory=plan.make_dir)
         print("build       %s" % display)
     if plan.client_argv:
         print("client      %s" % " ".join(plan.client_argv))
@@ -450,9 +468,9 @@ def cmd_show(args):
     return 0
 
 
-def _run_make(target, make_args, extra_env=None):
+def _run_make(target, make_args, extra_env=None, directory="src"):
     argv, display = host.make_command(
-        REPO_ROOT, target, make_args, parallel=True)
+        REPO_ROOT, target, make_args, parallel=True, directory=directory)
     say(display)
     env = dict(os.environ)
     if extra_env:
@@ -518,6 +536,10 @@ def _stop_what_the_build_rewrites(plan):
             say("  it may hold unsaved edits, so it is not closed from here; or run"
                 " this one with --no-build")
             return False
+    if plan.is_v4:
+        # Never on Windows, so a server that runs is in nobody's way: it may be
+        # that of a v3 run beside this one.
+        return True
 
     stopped = []
     for pid, path in supervisor.image_holders(files):
@@ -551,6 +573,19 @@ def _ensure_services_built(plan, no_build):
     return True
 
 
+def _check_ports(plan):
+    """LaunchError if a port that this run needs is taken. A v3 run kills what
+    holds it; a v4 run is often started beside something else, v3 above all."""
+    for service in plan.services:
+        owner = service.port and supervisor.port_owner(REPO_ROOT, service.port)
+        if owner:
+            raise LaunchError(
+                "port %s, for %s, is held by %s; end that first, or name another "
+                "port: --set service:%s.port=<port>"
+                % (service.port, service.name, owner,
+                   "io_server" if service.name == "page" else service.name))
+
+
 def _start_services(plan):
     started = []
     for service in plan.services:
@@ -558,7 +593,8 @@ def _start_services(plan):
             % (service.name,
                " on port %s" % service.port if service.port else ""))
         pid, reason = supervisor.start_service(
-            REPO_ROOT, plan.profile.name, service, env=plan.env, say=say)
+            REPO_ROOT, plan.profile.name, service, env=plan.env, say=say,
+            take_port=not plan.is_v4)
         if pid is None:
             say("%s did not come up: %s" % (service.name, reason))
             tail = supervisor.log_tail(
@@ -655,7 +691,14 @@ def _resolve_running_services(profile, live, args):
 def cmd_run(args):
     profile = load_profile(REPO_ROOT, args.profile)
     profile.apply_settings(args.set)
-    plan = build_plan(profile, args.client, args.flavor, args.args)
+    plan = build_plan(profile, args.client, args.flavor, args.args, args.v4)
+    profile = plan.profile
+    if plan.client == "android" and plan.is_v4:
+        if args.binary:
+            raise LaunchError("--binary names a native client; on a phone "
+                              "v4/build/android/ToriRS-v4.apk is played")
+        if not args.no_client:
+            v4_mod.check_phone()
     if args.binary:
         if plan.client not in ("native", "headless"):
             raise LaunchError("--binary names a native client; %s runs in a "
@@ -694,6 +737,8 @@ def cmd_run(args):
 def _run_plan(plan, args):
     """Do the run. Returns (exit code, whether the services should stay up)."""
     profile = plan.profile
+    if plan.is_v4:
+        _check_ports(plan)  # before the build, which may take minutes
     if not _prepare(plan, args.skip_checks, args.force_bake):
         return 1, False
 
@@ -722,7 +767,7 @@ def _run_plan(plan, args):
                 return 1, False
 
     if plan.target and not args.no_build:
-        if _run_make(plan.target, plan.make_args, plan.env) != 0:
+        if _run_make(plan.target, plan.make_args, plan.env, plan.make_dir) != 0:
             say("client build failed")
             return 1, False
 
@@ -757,8 +802,27 @@ def _run_plan(plan, args):
     env = dict(os.environ)
     env.update({str(k): str(v) for k, v in plan.env.items()})
     say(" ".join(plan.client_argv))
+    if plan.is_v4:
+        return _run_v4_client(plan.client_argv, env), args.detach
     code = subprocess.run(plan.client_argv, cwd=REPO_ROOT, env=env).returncode
     return code, args.detach
+
+
+def _run_v4_client(argv, env):
+    """Its exit code. On Ctrl-C and the other signals it is given time to end:
+    it saves the player's settings, and phone.sh takes its files off the phone."""
+    proc = subprocess.Popen(argv, cwd=REPO_ROOT, env=env)
+    try:
+        return proc.wait()
+    except KeyboardInterrupt:
+        with supervisor.signals_ignored():
+            proc.terminate()
+            try:
+                proc.wait(20)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait()
+        raise
 
 
 def _open_browser(url):
@@ -929,6 +993,9 @@ def cmd_perfcheck(args):
 
     The timing and the saving are the client's own (`torirs --renderer-check`,
     src/main/main_renderer_check.h); this finds or builds the client."""
+    if args.v4:
+        raise LaunchError("v4 has one software renderer, so there is nothing to "
+                          "compare")
     env = dict(os.environ)
     plan = None
     if args.profile:
@@ -1090,6 +1157,8 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command")
 
     sub.add_parser("list", help="every profile in the registry")
+    v4_help = ("the client of v4/ in place of v3's; --client android plays it "
+               "on the phone that adb sees")
 
     show = sub.add_parser("show", help="the resolved plan, without running it")
     show.add_argument("profile")
@@ -1097,6 +1166,7 @@ def main(argv=None):
     show.add_argument("--flavor")
     show.add_argument("--set", action="append", default=[],
                       metavar="SECTION.KEY=VALUE")
+    show.add_argument("--v4", action="store_true", help=v4_help)
     show.add_argument("args", nargs="*")
 
     run = sub.add_parser("run", help="prepare, build, start services, launch")
@@ -1131,6 +1201,7 @@ def main(argv=None):
     run.add_argument("--binary",
                      help="run this native client binary instead of building "
                           "the profile's")
+    run.add_argument("--v4", action="store_true", help=v4_help)
     run.add_argument("args", nargs="*", help="extra client arguments")
 
     status = sub.add_parser("status", help="what is running")
@@ -1160,6 +1231,7 @@ def main(argv=None):
                            help="skip the client build")
     perfcheck.add_argument("--no-save", action="store_true",
                            help="only print the times")
+    perfcheck.add_argument("--v4", action="store_true", help=argparse.SUPPRESS)
 
     shell = sub.add_parser("completion",
                            help="print the shell tab-completion script")

@@ -152,8 +152,13 @@ class DaemonWorldTest(unittest.TestCase):
                 profile, Manifest.load(manifest_path),
                 os.path.relpath(manifest_path, REPO_ROOT), REPO_ROOT)
         argv = [s for s in built if s.name == "torirsmaped"][0].argv
-        flag = argv[argv.index("--pack-revconfig") + 1] \
-            if "--pack-revconfig" in argv else None
+        if "--revconfig" in argv:
+            # A session names the world alone (docs/MAPED_SESSIONS.md).
+            flag = "pack_revconfig_%s.ini" % argv[argv.index("--revconfig") + 1]
+        elif "--pack-revconfig" in argv:
+            flag = argv[argv.index("--pack-revconfig") + 1]
+        else:
+            flag = None
         return flag, stderr.getvalue()
 
     def editor_profile(self, world, extra=""):

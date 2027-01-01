@@ -8,6 +8,7 @@ in shell history or in a copied manifest.
 ./launch list                     every profile, with a one-line description
 ./launch show osrs239-web         the resolved plan — processes, ports, argv
 ./launch run  osrs239             prepare, build, start services, launch
+./launch run  osrs243 --v4        the same with the v4 client
 ./launch bench osrs239-bench      time the world's [bench:*] scenes
 ./launch status                   what is up right now, across all runs
 ./launch stop  osrs239-web        stop the services this run started
@@ -20,6 +21,42 @@ in shell history or in a copied manifest.
 client starts with that software renderer; `--no-save` only prints the times. Close
 running clients first: they write that file too. A profile that names a renderer
 (`--soft3d`, ...) keeps its own.
+
+## The v4 client
+
+`--v4` runs a profile with the client of `v4/` in place of v3's, on a checkout
+that has it. `show` takes it too:
+
+```
+./launch run osrs243 --v4                       native
+./launch run osrs243-web --v4                   the page, in a browser
+./launch run osrs243 --v4 --client web          the same world's page
+./launch run osrs243 --v4 --client android      on the phone that adb sees
+./launch run osrs243 --v4 -- --soft3d --window 900x600 --user ann
+./launch stop osrs243-v4                        its run has a name of its own
+```
+
+* **Client arguments** have v3's names: `--soft3d`, `--opengl3-zbuffer`
+  (`--webgl2-zbuffer` on the page, `--gles3-zbuffer` on a phone), `--pass`,
+  `--window`, `--user` ... v4's own (`--renderer soft`, `v4/README.md`) are
+  taken too. What v4 does not have is refused in one sentence: other renderers,
+  `--offline`, the map editor, the Scripts tab, RuneLite, and the flavors but
+  for `opt` and `debug`. `rs289lc` has `asan` in its flavor: add `--flavor opt`.
+* **Flavors** are as v3's: `opt` is a release build, `debug` has the asserts.
+  The objects are in `v4/build/launch` and `v4/build/launch_debug`, the page in
+  `v4/build/web` and `v4/build/web_debug`.
+* **The local world.** v4 has no server inside it. Where a profile says
+  `transport=embed`, a `torirsserver` runs beside the client, on port 43694, and
+  ends with it. The servers of v4 runs keep their characters in
+  `build/v4_server/saves` and not in v3's `saves`.
+  `TORIRSSERVER_SAVES=saves ./launch run osrs243 --v4` plays with v3's; not
+  while a v3 server has them open.
+* **Ports.** A v3 run kills what holds a port that it needs. A v4 run says what
+  holds it, and stops. `--set service:torirsserver.port=47001` names another.
+* **A phone** gets the app, the manifest, the revconfigs and the plugins at each
+  start, and the cache once. It reaches the server on this computer over the
+  cable. The run ends when the app does; Ctrl-C ends both.
+* The client is built on a Mac or on Linux.
 
 ## Tab completion
 

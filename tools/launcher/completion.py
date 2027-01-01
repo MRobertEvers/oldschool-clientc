@@ -13,6 +13,7 @@ import os
 
 from .profiles import CLIENT_KINDS, profiles_dir
 from .services import SERVICE_NAMES
+from .v4 import CLIENT_KINDS as V4_CLIENT_KINDS
 
 # Every subcommand, with the flags it takes and the shape of its positionals.
 #
@@ -32,6 +33,7 @@ COMMANDS = {
         "flags": {
             "--client": "override the profile's frontend",
             "--flavor": "override the profile's build flavor",
+            "--v4": "the client of v4/ in place of v3's",
         },
     },
     "run": {
@@ -46,6 +48,7 @@ COMMANDS = {
             "--no-client": "start the services and stop there",
             "--detach": "leave services running after this command exits",
             "--no-open": "print the URL instead of opening a browser",
+            "--v4": "the client of v4/ in place of v3's",
         },
     },
     "status": {
@@ -226,7 +229,8 @@ def candidates(repo_root, words):
     if prior[-1] in VALUE_FLAGS and prior[-1] in spec["flags"]:
         kind = VALUE_FLAGS[prior[-1]]
         if kind == "client":
-            return [(name, "") for name in CLIENT_KINDS]
+            kinds = V4_CLIENT_KINDS if "--v4" in prior else CLIENT_KINDS
+            return [(name, "") for name in kinds]
         if kind == "flavor":
             return _flavor_candidates(current)
         return []

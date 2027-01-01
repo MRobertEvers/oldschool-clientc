@@ -130,6 +130,9 @@ Linux there is no plugins' window beside the game: v3 has none there. `B` names 
     v4/build/mine/torirs4 --manifest manifests/manifest_osrs243.ini
     v4/build/mine/torirs4              without arguments it lists its options
 
+Or, built and with a server of its own: `./launch run osrs243 --v4`, `./launch run osrs243-web --v4` for the page, and
+`--v4 --client android` for a phone (`profiles/README.md`, "The v4 client").
+
 The manifest says which cache, which revision and which server. `--renderer gl3|gles3|d3d9|soft|null` chooses the renderer,
 `--mobile WxH@D` runs the client as on a phone, and `--replay FILE` plays a recording in place of a server. Asserts are
 on; `RELEASE=1` turns them off. `TELEMETRY=0` compiles out all that only measures; give either a `B` of its own.

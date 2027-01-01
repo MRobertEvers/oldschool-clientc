@@ -330,6 +330,19 @@ def free_port(port, say=None, grace=4.0):
     return False
 
 
+def port_owner(repo_root, port):
+    """Who listens on a port, in words: a run of this launcher, or a program.
+    None: nobody."""
+    for pid in port_holders(port):
+        for name in known_runs(repo_root):
+            for entry in (read_plan(repo_root, name) or {}).get("services", []):
+                if read_pid(pidfile_path(repo_root, name, entry.get("name"))) == pid:
+                    return "%s of the run '%s' (./launch stop %s)" % (
+                        entry.get("name"), name, name)
+        return "pid %d (%s)" % (pid, process_command(pid) or "?")
+    return None
+
+
 def http_ok(url, timeout=1.0):
     try:
         with urllib.request.urlopen(url, timeout=timeout) as response:
@@ -392,19 +405,22 @@ def wait_ready(service, timeout=90.0, interval=0.25, proc=None, log_path=None):
 
 
 def start_service(repo_root, profile_name, service, env=None, settle=1.5,
-                  say=None):
+                  say=None, take_port=True):
     """Spawn one service detached, record its pid, and wait for it to answer.
 
     Detached (its own session) for two reasons: a Ctrl-C aimed at the launcher
     must not tear down services a `--detach` run intended to outlive it, and a
     service that forks children can then be stopped as a whole process group
     rather than leaving orphans behind.
+
+    `take_port`: what listens on the service's port is killed first. Without it
+    the service is not started then.
     """
     directory = run_dir(repo_root, profile_name)
     os.makedirs(directory, exist_ok=True)
 
     if (service.port and port_listening(service.port)
-            and not free_port(service.port, say=say)):
+            and not (take_port and free_port(service.port, say=say))):
         return None, "port %s already in use" % service.port
 
     log_path = logfile_path(repo_root, profile_name, service.name)

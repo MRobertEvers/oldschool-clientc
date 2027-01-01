@@ -14,7 +14,8 @@
 import argparse, http.server, json, os, re, urllib.error, urllib.parse, urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-SERVED = ("manifests/", "revconfig/", "script/", "config/")
+# build/manifests: those that ./launch makes, a profile's changes in them.
+SERVED = ("manifests/", "build/manifests/", "revconfig/", "script/", "config/")
 WORLD = re.compile(r"/world(/(crc|(title|config|interface|media|versionlist|textures|wordenc|sounds|models)-?\d+|[\w/-]+\.(sf2|mid)))")
 
 

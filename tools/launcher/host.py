@@ -18,8 +18,11 @@ def platform_name():
     return "linux"
 
 
-def make_command(repo_root, target, make_args=(), parallel=False):
-    """Return (argv, display) for one src/makefile target on this host."""
+def make_command(repo_root, target, make_args=(), parallel=False, directory="src"):
+    """Return (argv, display) for one makefile target on this host.
+
+    `directory` is the makefile's. On Windows it is always src: make.ps1 knows
+    no other, and v4 is not built there."""
     make_args = list(make_args)
     if parallel and not any(arg == "-j" or arg.startswith("-j")
                             for arg in make_args):
@@ -33,7 +36,7 @@ def make_command(repo_root, target, make_args=(), parallel=False):
         display = ".\\make.ps1 %s" % " ".join(make_args + [target])
         return argv, display
 
-    argv = ["make", "-C", "src"] + make_args + [target]
+    argv = ["make", "-C", directory] + make_args + [target]
     return argv, " ".join(argv)
 
 
