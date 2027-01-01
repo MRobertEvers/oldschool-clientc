@@ -31,8 +31,10 @@ when the quest gate is green.
    - **this content** -> its own section, built and audited below;
    - **generic content the session exercises** (teleport tablets and spells, ladders, stairs,
      doors, banks, shops, woodcutting, drinking, eating, equipping, dropping, picking up,
-     prayers) -> find our script for it and diff that one interaction (§1b, §2, §12), once;
-     a click our tree has no binding for is a defect even if it is "not the quest";
+     prayers) -> find our script for it and diff that one interaction (§1b, §2, §12), every
+     packet of its ticks; a click our tree has no binding for is a defect even if it is "not
+     the quest". "Generic" says whose code it is. It is not a verdict: write `generic, diffed
+     against <index [tick]>, same`, or `generic, NOT diffed`, and fix what differs (below);
    - **the recorder's own kit** (their weapon's swing, their autocast) -> say so.
    Never filter inventory clicks (`if_buttonx com=inventory`) or `opheld` out of an event
    list: that is exactly where the tablets were.
@@ -469,8 +471,6 @@ fight, cutscene, interaction), before reporting it finished:
      heal on either side may go unexplained. Matching each attack's values is not this: the
      Ezekiel audit matched every attack's range and never asked what hit on the other ticks
      (a second star beat, the melee under him: 2026-10-22).
-   - **EVERY INTERFACE THE SECTION OPENS: the whole opening tick** (§8b):
-     `rsprox_openings.py show <interface>`, and `make -C src check-screen-openings` passes.
    - **WHAT THE TOOL DID NOT LIST.** Both `rsprox_tells.py` end with a line naming the packet
      kinds they read and did not print, with counts. Each kind there needs a look with another
      tool (`wirelog_tells.py` has clientscripts, interfaces and vars) or a reason. They dropped
@@ -516,7 +516,33 @@ fight, cutscene, interaction), before reporting it finished:
    recording ticks, and the counts behind each rule ("6/6"). A section without a table is not
    audited.
 5. **Report what is still open** -- a mismatch you could not fix is a named gap in the doc and in
-   your reply, not silence.
+   your reply, not silence. "It is shared code", "it is the engine", "it is not this quest" and
+   "it works" are not reasons for "could not": see the next section.
+
+## A difference in shared code: fix it where you find it
+
+On 2026-10-29 the Children of the Sun port compared our bank opening with index 4408 [151], found
+that it differed, listed a dozen differences and filed them under "Open" with "the engine's, not
+this quest" and "It works; it is not the recorded frame". The list even left out the
+`runclientscript` that sizes the bank. Nobody reads a quest's document to work on the bank, so
+it was never fixed. Other ports wrote "generic, not diffed" beside the same clicks. 656 sessions
+showed a tall bank, and each one was excused on its own.
+
+The more recordings show a thing, the more "generic" it is, and that made it the least likely to
+be fixed. Turn that round:
+
+1. **Count it before you judge it.** How many sessions show this packet with this trigger? One
+   session is a detail of that session. All of them is what the game IS, and every player meets
+   it: it comes before the quest's own rare branches.
+2. **Fix it in the same piece of work**, in the shared script or the server, with its test. The
+   port is not finished while a difference you found in shared code stands.
+3. **If it is truly too big, tell the owner in the reply**, first, in words a player would use
+   ("our bank is a third of the height of Jagex's"), with the count. A line in an analysis
+   document is not telling anyone.
+4. **List every packet of the tick, both sides, before writing "the differences are".** A list of
+   the ones you noticed reads as complete and is not.
+5. **Ask what it looks like.** Before "it works", put our picture beside what the recorded
+   packets draw.
 
 ## The timing model (measure everything from here)
 
@@ -780,41 +806,10 @@ in 3x3.
 - Jagex often sends the same setup **twice in one tick**. Copy it once.
 - The `busy` varbit (12393) marks a held player.
 - The hp hud's `if_setcolour` spam is not content.
-
-## 8b. Opening a screen: the whole tick, not just the mount (REQUIRED for every interface)
-
-The bank was 331 px tall for five months (2026-07-29 to 2026-12-31) with 656 recorded sessions on
-this machine showing it tall. Every one sends `toplevel_mainmodal_background(-1, -2)` just before
-the mount. Ours sent nothing; the bank "worked", so every audit looked at booths and bankers and
-nobody read the opening. 20 more screens had the same hole.
-
-For every interface the content opens:
-
-1. **Read what its openings send:** `python3 tools/rsprox/rsprox_openings.py show <interface>`. It
-   counts, over every recorded opening, each clientscript, synth, inventory and `if_set*` of that
-   tick. What is in all of them belongs to the screen; copy every row.
-2. **Its shape comes first.** `(colour, trans)` of `toplevel_mainmodal_background` (917) or
-   `toplevel_mainmodal_open` (2524), whichever the recording has, on the line before the mount:
-   ```
-   runclientscript*(^clientscript_toplevel_mainmodal_open)(-1, -3);
-   if_openmain(sailing_boat_selection);
-   ```
-   `trans` -1 is the 512x334 slot, -2 as tall as the game view, -3 the whole view; 0 or more is a
-   backdrop of that colour. The client keeps the last one, so a mount without one would take the
-   previous screen's: the server sends `(-1, -1)` for a script that names none. Nearly every
-   screen has ONE shape in all its openings.
-3. **Arm what it arms:** every `if_setevents` with its range and ops. A button nobody armed looks
-   right and does nothing.
-4. **Run `make -C src check-screen-openings`.** It must pass. It fails on a screen whose shape is not
-   the recorded one, and on any packet at least 80% of the openings send that nothing of ours
-   names. Fix the gap. Only what you really leave gets a row in
-   `tools/rsprox/screen_openings_known.tsv` (`open` = we lack it), and you say so in your reply.
-   The rows there now are open work: when you touch one of those screens, close its rows.
-5. **After new recordings are transcribed:** `rsprox_openings.py gather` (15 s), then the check again.
-
-The check reads source text: it finds what is never named, not a wrong value or a wrong tick.
-Diff one real opening with `wirelog_tells.py` too, and look at a picture of the screen in a
-window taller and wider than 765x503, where a wrong shape shows.
+- **A main screen's size is a packet.** `toplevel_mainmodal_background` (917) or
+  `toplevel_mainmodal_open` (2524) with `(colour, trans)` goes out before the mount: `trans` -1 is
+  the 512x334 slot, -2 as tall as the game view, -3 the whole view, 0 or more a backdrop of that
+  colour. Copy it. The server sends `(-1, -1)` for a script that names none.
 
 ## 9. Npc info (analyse in detail; REQUIRED, see the loop's step 3)
 
@@ -1444,14 +1439,9 @@ gate checks the stage machine, not the words, the scenes or the sounds. Romeo & 
   a photograph say so (the Corsair Curse's sick crew, 2026-10-25).
 - **"Matched" on counts per window is not matched per life:** a value the recording varies per
   copy (models, stances, drop variants) needs the per-life table.
-- **"It works" is not "it matches", and the oldest content is the least checked.** The bank was
-  written from reference servers before we had recordings, and nobody went back because nothing
-  looked broken. Whatever a player uses every day (bank, shop, equipment, settings, skill guide)
-  gets the same opening audit as a new quest (§8b).
-- **One screen's odd packet is a question about ALL of them.** `(-1, -2)` was copied for the
-  Archive's party list and `(-1, -3)` for the Giants' Foundry without asking who else sends it.
-  When a recording shows a packet the content never sent before, count it over every session by
-  what it goes with, and compare all of ours at once. Then make that comparison a check.
+- **"It works; it is not the recorded frame" is a bug report, not a verdict.** That sentence is ours,
+  about the bank, in `children_of_the_sun.md` on 2026-10-29. The bank stayed 331 px tall for two
+  more months, until the owner saw it. See "A difference in shared code" below the porting steps.
 - **Matching tells is not matching numbers** (§13c). The Great Olm passed a tells parity pass
   on a normal-world kill with its clench rule, eight timings and four damage values wrong,
   each disproved by that same kill (2026-12-18). Run `constant_provenance.py` and measure
