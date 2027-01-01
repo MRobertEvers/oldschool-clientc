@@ -150,6 +150,7 @@ async function startClient() {
     ...(chosen.fps ? [['TORIRS_DEVICE_CHECK_FPS', chosen.fps]] : []),
     ...(chosen.renderer !== null ? [['TORIRS_DEVICE_CHECK_RENDERER', chosen.renderer + 1]] : []),
     ['TORIRS_LOW_MEMORY_WHY', lowMemory.why.slice(0, 48)], /* for the page "Status"; v3's name, and its length */
+    ['TORIRS_AUTH_URL', location.origin], /* platform/account_server.h: a world with accounts has them where its page is */
     ...page.asked.getAll('env').map((pair) => pair.split(/=(.*)/s)),
   ];
   const server = page.asked.get('ws');

@@ -101,4 +101,5 @@ def main():
     http.server.ThreadingHTTPServer(("127.0.0.1", said.port), Handler).serve_forever()
 
 
-main()
+if __name__ == "__main__":
+    main()
