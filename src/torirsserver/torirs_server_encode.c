@@ -4017,6 +4017,16 @@ ToriRSServer_SendMessageTyped(
     int type,
     const char* text)
 {
+    ToriRSServer_SendMessageFrom(player, type, NULL, text);
+}
+
+void
+ToriRSServer_SendMessageFrom(
+    struct ToriRSServerPlayer* player,
+    int type,
+    const char* name,
+    const char* text)
+{
     struct RsprotBuf buf;
     if( g_message_fn )
         g_message_fn(player, text ? text : "", g_message_ctx);
@@ -4029,7 +4039,7 @@ ToriRSServer_SendMessageTyped(
     {
         const struct ToriRSServerWirePayload* pl = wire_payload(player);
         if( pl && pl->message_game )
-            pl->message_game(&buf, type, text);
+            pl->message_game(&buf, type, name, text);
         else
         {
             rsprot_p1(&buf, type);
@@ -5925,9 +5935,8 @@ ToriRSServer_SendZoneHeader(
  * decode. The op is *cleared* by sending a null text, which is how the
  * reference's `login.rs2` takes "Attack" away outside the wilderness.
  *
- * Slots are 1..5 and the client stores them at `player_ops[slot - 1]`; anything
- * else is dropped on arrival, so the range check belongs in the opcode that
- * calls this rather than here.
+ * Slots are 1..8 and the client stores them at `player_ops[slot - 1]`: 2 Attack,
+ * 3 Follow, 4 Trade with, 8 Report (RSProx, every login).
  *
  * `primary` decides whether the op is the *left-click* action or lives in the
  * menu. It is a wire encoding rather than a config value, which is why it is a
@@ -5941,6 +5950,20 @@ ToriRSServer_SendSetPlayerOp(
     const char* text)
 {
     struct RsprotBuf buf;
+    int shown;
+
+    assert(player);
+    assert(text);
+    assert(slot >= 1);
+    assert(slot <= 8);
+    /* "null" is how the packet spells "no option here", and the client reads it so. */
+    if( text[0] == '\0' )
+        text = "null";
+    shown = strcmp(text, "null") != 0;
+    if( shown )
+        player->player_ops_shown |= 1u << (slot - 1);
+    else
+        player->player_ops_shown &= ~(1u << (slot - 1));
 
     open_packet(&buf, 64);
     {
@@ -5952,7 +5975,7 @@ ToriRSServer_SendSetPlayerOp(
         {
             rsprot_p1(&buf, slot);
             rsprot_p1(&buf, primary ? 1 : 0);
-            put_text_nl(&buf, text ? text : "");
+            put_text_nl(&buf, text);
         }
     }
     flush(player, &buf, OP_SET_PLAYER_OP, 1);

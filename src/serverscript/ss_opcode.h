@@ -664,10 +664,12 @@
 #define SS_OP_PLAYER_ACTIVE 11378
 #define SS_OP_REPORT_READY 11379
 #define SS_OP_REPORT_SENT 11380
+#define SS_OP_MES_FROM 11390
+#define SS_OP_RUNCLIENTSCRIPT_LONGVARARG 11391
 
 /** One past the highest opcode id; the size of any opcode-indexed table. */
-#define SS_OPCODE_MAX 11381
+#define SS_OPCODE_MAX 11392
 /** Opcodes the reference actually defines (the table is sparse). */
-#define SS_OPCODE_COUNT 642
+#define SS_OPCODE_COUNT 644
 
 #endif

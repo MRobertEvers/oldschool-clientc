@@ -199,7 +199,8 @@ struct ToriRSServerWirePayload
     void (*zone_header)(struct RsprotBuf* buf, int pkt_name, int zone_x, int zone_z,
                         int level);
 
-    void (*message_game)(struct RsprotBuf* buf, int type, const char* text);
+    /** `name` is the sender, or NULL for a line nobody sent. */
+    void (*message_game)(struct RsprotBuf* buf, int type, const char* name, const char* text);
     void (*if_settext)(struct RsprotBuf* buf, int uid, const char* text);
     void (*if_setnpchead)(struct RsprotBuf* buf, int uid, int npc_id);
     void (*if_setanim)(struct RsprotBuf* buf, int uid, int anim_id);

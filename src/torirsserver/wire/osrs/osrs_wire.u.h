@@ -485,11 +485,12 @@ wosrs_if_setplayerhead(struct RsprotBuf* buf, int uid)
 /* ------------------------------------------------------------------ */
 
 static void
-wosrs_message_game(struct RsprotBuf* buf, int type, const char* text)
+wosrs_message_game(struct RsprotBuf* buf, int type, const char* name, const char* text)
 {
     MsgMessageGame m = { 0 };
     m.type = type;
-    m.name_present = 0; /* no sender name, as at 239 */
+    m.name_present = name ? 1 : 0;
+    m.name = name;
     m.message = text ? text : "";
     WOSRS(rsprot_message_game_out, m);
 }

@@ -2722,12 +2722,15 @@ enum ToriRSServerInteractionKind
     /**
      * Another player — `[applayer<n>]` / `[opplayer<n>]`.
      *
-     * Reached from `p_opplayer` (LostCity `PlayerOps`: `setInteraction(SCRIPT,
-     * activePlayer2, APPLAYER1 + op)`), not from the wire: rev 230 assigns no
-     * OPPLAYER opcode, so a click cannot start one at this revision. What makes
-     * it worth having anyway is the AP rung — player-versus-player is the one
-     * pairing whose line of sight became **symmetric** in 2019, and this is the
-     * kind that selects it (`ToriRSServer_SceneApproachedPvp`).
+     * Reached from a click on another player (OPPLAYER1..5) and from `p_opplayer`
+     * (LostCity `PlayerOps`: `setInteraction(SCRIPT, activePlayer2, APPLAYER1 +
+     * op)`). Player-versus-player is the one pairing whose line of sight became
+     * **symmetric** in 2019, and this is the kind that selects it
+     * (`ToriRSServer_SceneApproachedPvp`).
+     *
+     * Op 3 is Follow, and it is the engine's: it runs no trigger, and it lasts
+     * until the player does something else or the target is gone
+     * (`ToriRSServer_WorldInteractionIsFollow`).
      */
     TORIRSSERVER_INTERACT_PLAYER,
 };
@@ -5041,6 +5044,13 @@ struct ToriRSServerPlayer
     int tracked_player_count;
     /** Which pids this client has been told about (either wire's list). */
     struct ToriRSServerPidSet player_tracked;
+    /** The options this client shows on other players (SET_PLAYER_OP), bit `slot - 1`.
+     *  A click on one it does not show is not the game's client, and is dropped. */
+    unsigned player_ops_shown;
+    /** An item moved between this player and another this tick (`both_moveinv`): both
+     *  are saved when the tick ends, so that a server that dies later cannot find the
+     *  item in both saves, or in neither. */
+    int save_after_exchange;
 
     /*
      * ── This client's area ───────────────────────────────────────────
@@ -9057,6 +9067,10 @@ ToriRSServer_WorldInteractionSet(
 void
 ToriRSServer_WorldInteractionClear(struct ToriRSServer* srv);
 
+/** 1 when this is the player walking after another one (op 3 on a player). */
+int
+ToriRSServer_WorldInteractionIsFollow(const struct ToriRSServerInteraction* interaction);
+
 /** The same operation for a player that is not necessarily active_player.
  *  Death and logout cleanup walk the player pool, so routing those through the
  *  active-player-only wrapper can clear the wrong interaction. */
@@ -10930,6 +10944,15 @@ void
 ToriRSServer_SendMessageTyped(
     struct ToriRSServerPlayer* player,
     int type,
+    const char* text);
+/** The same, naming the player the line is about (`name`, or NULL). The client drops
+ *  the line when that player is on its ignore list, and puts the name in the line's
+ *  right-click menu: a trade request (type 101) is accepted from there. */
+void
+ToriRSServer_SendMessageFrom(
+    struct ToriRSServerPlayer* player,
+    int type,
+    const char* name,
     const char* text);
 /*
  * HINT_ARROW's `type` byte. The reference's own values -- LostCity's

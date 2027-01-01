@@ -230,6 +230,12 @@ EXTRA_OPCODES: dict[str, tuple[int, int, int, int, int]] = {
     # that can be written without the star is the cheaper thing to read.
     "RUNCLIENTSCRIPTVARARG": (11003, 1, 0, 0, 0),
 
+    # runclientscript_long*(clientscript)(ints...) -- the same, with every argument
+    # sent as a long (type 0xCF). A client script that takes longs reads nothing from
+    # an int: the trade window's prices (1216 and 1217, 28 longs each, RSProx 4345
+    # [478]) and the price checker's (785).
+    "RUNCLIENTSCRIPT_LONGVARARG": (11391, 1, 0, 0, 0),
+
     # p_countdialog_noprompt — park the script for a number, WITHOUT opening the
     # engine's own "Enter amount" prompt.
     #
@@ -1422,6 +1428,13 @@ EXTRA_OPCODES: dict[str, tuple[int, int, int, int, int]] = {
     # [214], [147]); `mes` is type 0 and `mes_spam` 105.
     "MES_TYPED": (11222, 1, 1, 0, 0),
 
+    # mes_from(int $type, string $name, string $text)
+    #
+    # The same, naming the player the line is about: the client drops it when that
+    # player is ignored, hides it by the trade filter, and offers "Accept trade" on it.
+    # A trade request is type 101 (RSProx 3038 [288], `type=tradereq, name=`).
+    "MES_FROM": (11390, 1, 2, 0, 0),
+
     # p_runblock(int $ticks, string $text)
     #
     # The active player walks, whatever the run orb or a temporary run says,
@@ -2107,6 +2120,7 @@ STRUCTURAL_VARIADIC = {
     # Declared in EXTRA_OPCODES rather than engine.rs2, so there is no `*` in a
     # signature file for parse_engine_rs2 to notice.
     "RUNCLIENTSCRIPTVARARG",
+    "RUNCLIENTSCRIPT_LONGVARARG",
 }
 
 # Var access is runtime-typed for the same reason the *_param family is: the
@@ -2178,6 +2192,7 @@ EXTRA_POINTERS: dict[str, tuple[int, int]] = {
     "NPC_SETOPS": (1 << POINTER_BITS["active_npc"], 0),
     "MES_SPAM": (1 << POINTER_BITS["active_player"], 0),
     "MES_TYPED": (1 << POINTER_BITS["active_player"], 0),
+    "MES_FROM": (1 << POINTER_BITS["active_player"], 0),
     "FRIENDCHAT_PREFIX": (1 << POINTER_BITS["active_player"], 0),
     "FRIENDCHAT_ENABLED": (1 << POINTER_BITS["active_player"], 0),
     "FRIENDCHAT_ENTERRANK": (1 << POINTER_BITS["active_player"], 0),
@@ -2205,6 +2220,7 @@ EXTRA_POINTERS: dict[str, tuple[int, int]] = {
     "LAST_SUBOP": (1 << POINTER_BITS["active_player"], 0),
     "LAST_TRIGGER_INT": (1 << POINTER_BITS["active_player"], 0),
     "RUNCLIENTSCRIPTVARARG": (1 << POINTER_BITS["active_player"], 0),
+    "RUNCLIENTSCRIPT_LONGVARARG": (1 << POINTER_BITS["active_player"], 0),
     "RUNCLIENTSCRIPT_SS": (1 << POINTER_BITS["active_player"], 0),
     "STAT_XP": (1 << POINTER_BITS["active_player"], 0),
     "MIDI_SONG_ENVELOPE": (1 << POINTER_BITS["active_player"], 0),

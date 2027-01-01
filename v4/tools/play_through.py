@@ -1067,6 +1067,81 @@ def another_player(t):
 
 
 @step
+def follow_and_trade(t):
+    """Two players, each with a hand of its own: one follows the other, then a whole trade and a declined one."""
+    coins, whip, trade, confirm, side = 995, 4151, 335, 334, 336
+    t.world.save("cara", 3223, 3222, carries=("coins 5000", "logs 1"))
+    p = t.hand
+    t.settle("0_50_50_22_22", "coins 1000", "abyssal_whip")
+    client = t.world.client("cara", window=t.options.window)
+    try:
+        other = attach(t.world.folder, "cara")
+        if not t.check(other.login("cara"), "the other one is in"):
+            return
+        found = p.until(lambda: p.players("cara"), 5)
+        rows = [r["text"] for r in p.rows(*found[0]["screen"])] if found else []
+        p.close_menu()
+        t.check(all(any(r.startswith(w) for r in rows) for w in ("Follow", "Trade with", "Report")), "the options", rows)
+        t.check(p.use("players", "cara", "Follow"), "Follow")
+        other.walk(3222, 3226, near=0)
+        p.rest(3)
+        here, there = p.tile(), other.tile()
+        t.check(max(abs(here[0] - there[0]), abs(here[1] - there[1])) == 1, "behind them", (here, there))
+        p.shot("followed")
+
+        def press(hand, group, component, rest=1.5):
+            hand.click_component([c for c in hand.components(group)
+                                  if c["component"] == component and c.get("child", -1) < 0][0], rest=rest)
+
+        def text(hand, group, component):
+            return [c.get("text", "") for c in hand.components(group) if c["component"] == component]
+
+        def both_in(group):
+            return p.until(lambda: p.components(group) and other.components(group), 8)
+
+        t.check(p.use("players", "cara", "Trade with", rest=2), "Trade with")
+        line = [c for c in other.components(162) if "wishes to trade with you." in str(c.get("text", ""))]
+        if not t.check(line, "the request is in the other's chatbox"):
+            return
+        x, y, _, h = line[-1]["rect"]
+        t.check(other.choose(x + 60, y + h // 2, "Accept trade", rest=3), "accepted from there")
+        t.check(both_in(trade), "the first window at both")
+        t.check(p.item_row(whip, "Offer", group=side, rest=1), "the whip is offered")
+        t.check(other.item_row(coins, "Offer-X", group=side, rest=1), "Offer-X")
+        other.type("1234")
+        other.key("return", rest=2)
+        p.shot("trade_first")
+        other.shot("trade_first_other")
+        theirs = 28  # trademain:other_offer; 25 is one's own
+        seen = [hand.carried(trade, theirs) for hand in (p, other)]
+        t.check((coins, 1234) in seen[0].values() and (whip, 1) in seen[1].values(), "each sees what the other offers", seen)
+        p.rest(4)
+        press(p, trade, 10)
+        t.check(text(other, trade, 30) == ["Other player has accepted."], "the other is told", text(other, trade, 30))
+        press(other, trade, 10)
+        t.check(both_in(confirm), "the second window at both")
+        p.shot("trade_second")
+        press(p, confirm, 13)
+        press(other, confirm, 13)
+        t.check(not p.components(confirm) and "Accepted trade." in " ".join(map(str, p.said())), "done", p.said()[-3:])
+        p.tab("Inventory")
+        other.tab("Inventory")
+        mine = sum(n for o, n in p.carried().values() if o == coins)
+        theirs = sum(n for o, n in other.carried().values() if o == coins)
+        t.check(theirs == 5000 - 1234 and (whip, 1) in other.carried().values(), "the other has the whip and paid", other.carried())
+        p.use("players", "cara", "Trade with", rest=2)
+        other.use("players", "anna", "Trade with", rest=2)
+        t.check(both_in(trade) and p.item_row(coins, "Offer-All", group=side, rest=1), "once more")
+        press(other, trade, 13)
+        t.check("Other player declined trade." in " ".join(map(str, p.said())), "declined", p.said()[-3:])
+        t.check(sum(n for o, n in p.carried().values() if o == coins) == mine, "and the coins are back", p.carried())
+        p.shot("trade_declined")
+    finally:
+        client.end()
+        t.world.clients.remove(client)
+
+
+@step
 def plugins(t):
     p = t.restart(plugins=True)
     t.check(p.login("anna"), "in the game, with plugins")

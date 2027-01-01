@@ -706,13 +706,14 @@ w1_if_clearinv(struct RsprotBuf* buf, int component_uid)
 /* Player state                                                        */
 /* ------------------------------------------------------------------ */
 
-/* The type is not on the wire at this revision: the client files every
- * MESSAGE_GAME as a game message, with the `~`-style prefixes of the day. */
+/* Neither the type nor the sender is on the wire at this revision: the client files
+ * every MESSAGE_GAME as a game message, with the `~`-style prefixes of the day. */
 static void
-w1_message_game(struct RsprotBuf* buf, int type, const char* text)
+w1_message_game(struct RsprotBuf* buf, int type, const char* name, const char* text)
 {
     MsgMessageGame m = { 0 };
     (void)type;
+    (void)name;
     assert(text);
     m.message = text;
     W1(message_game, m);

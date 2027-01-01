@@ -463,10 +463,12 @@ w239_wev_op_mask(struct RsprotBuf* buf, int op_mask)
  * "has name" flag.
  */
 static void
-w239_message_game(struct RsprotBuf* buf, int type, const char* text)
+w239_message_game(struct RsprotBuf* buf, int type, const char* name, const char* text)
 {
     rsprot_psmart1or2(buf, type);
-    rsprot_p1(buf, 0); /* no sender name */
+    rsprot_p1(buf, name ? 1 : 0);
+    if( name )
+        rsprot_pjstr(buf, name);
     rsprot_pjstr(buf, text ? text : "");
 }
 

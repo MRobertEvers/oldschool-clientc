@@ -6,7 +6,7 @@
 /* Included by exactly one translation unit: ss_meta.c. */
 
 /* Opcode names, for traces and the loud stub's report. */
-static const char* const g_ss_opcode_names[11381] = {
+static const char* const g_ss_opcode_names[11392] = {
     [0] = "PUSH_CONSTANT_INT",
     [1] = "PUSH_VARP",
     [2] = "POP_VARP",
@@ -649,6 +649,8 @@ static const char* const g_ss_opcode_names[11381] = {
     [11378] = "PLAYER_ACTIVE",
     [11379] = "REPORT_READY",
     [11380] = "REPORT_SENT",
+    [11390] = "MES_FROM",
+    [11391] = "RUNCLIENTSCRIPT_LONGVARARG",
 };
 
 /* Per-opcode stack signature and runtime-safety metadata.
@@ -658,7 +660,7 @@ static const char* const g_ss_opcode_names[11381] = {
  *
  * known == 0 means neither engine.rs2 nor MANUAL_META declared this
  * opcode, so its arity is unknown and it must not be executed. */
-static const struct SSVM_OpcodeMeta g_ss_opcode_meta[11381] = {
+static const struct SSVM_OpcodeMeta g_ss_opcode_meta[11392] = {
     [0] = { 0, 0, 1, 0, 1, 0, 0, 0, 0x000, 0x000 }, /* PUSH_CONSTANT_INT */
     [1] = { 0, 0, 1, 0, 1, 0, 1, 0, 0x000, 0x000 }, /* PUSH_VARP */
     [2] = { 1, 0, 0, 0, 1, 0, 1, 0, 0x000, 0x000 }, /* POP_VARP */
@@ -1301,6 +1303,8 @@ static const struct SSVM_OpcodeMeta g_ss_opcode_meta[11381] = {
     [11378] = { 0, 0, 1, 0, 1, 0, 0, 0, 0x000, 0x000 }, /* PLAYER_ACTIVE */
     [11379] = { 1, 0, 1, 0, 1, 0, 0, 0, 0x001, 0x000 }, /* REPORT_READY */
     [11380] = { 1, 0, 1, 0, 1, 0, 0, 0, 0x001, 0x000 }, /* REPORT_SENT */
+    [11390] = { 1, 2, 0, 0, 1, 0, 0, 0, 0x001, 0x000 }, /* MES_FROM */
+    [11391] = { 1, 0, 0, 0, 1, 1, 0, 0, 0x001, 0x000 }, /* RUNCLIENTSCRIPT_LONGVARARG */
 };
 
 /* Trigger names, for script-name parsing and diagnostics. */

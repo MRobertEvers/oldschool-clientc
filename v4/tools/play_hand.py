@@ -370,10 +370,10 @@ class Hand:
                 return group
         return None
 
-    def carried(self, group=149):
-        """{slot: (obj, count)} of the inventory, which must be open."""
+    def carried(self, group=149, component=None):
+        """{slot: (obj, count)} of the inventory, which must be open; or of one component of a group that shows two."""
         return {c["child"]: (c["obj"], c["count"]) for c in self.components(group)
-                if c.get("obj", -1) >= 0 and c["obj"] != EMPTY and c["child"] >= 0}
+                if component in (None, c["component"]) and c.get("obj", -1) >= 0 and c["obj"] != EMPTY and c["child"] >= 0}
 
     def slot(self, obj, group=149):
         """The component of the first cell with that obj."""

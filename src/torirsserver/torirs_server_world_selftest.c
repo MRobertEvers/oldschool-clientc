@@ -5021,6 +5021,7 @@ selftest_quiesce(
 #include "test/quest_ghostsahoy_selftest.u.h"
 #include "test/combat_reach_flag_selftest.u.h"
 #include "test/click_swing_clock_selftest.u.h"
+#include "test/player_trade_selftest.u.h"
 
 enum
 {
@@ -7420,6 +7421,14 @@ ToriRSServer_WorldSelftest(void)
     ToriRSServer_WorldInit(srv, 426, 408);
     ToriRSServer_WorldPlayerInit(player);
 
+    if( getenv("TORIRSSERVER_SELFTEST_TRADE_ONLY") )
+    {
+        selftest_player_trade(srv);
+        fprintf(stderr, "ToriRSServer player trade selftest: %lu checks, %d failures\n",
+                g_selftest_checks, g_selftest_failures);
+        selftest_evidence_end("player_trade");
+        return g_selftest_failures;
+    }
     if( getenv("TORIRSSERVER_SELFTEST_OPPLAYERU_ONLY") )
     {
         selftest_opplayeru(srv);
@@ -60206,6 +60215,10 @@ ToriRSServer_WorldSelftest(void)
                  * sure and I'll take the Wampum belt to Trufitus." */
                 static const int mosol_rows[] = { 1, 1, 1, 4, 2 };
 
+                /* The quest scroll of the run before is still up, and the jungle bites: a hit
+                 * shuts the window, and the talk with it. */
+                ToriRSServer_WorldCloseModal(srv);
+                combat_reach_flag_quiet(srv, 2881, 2951);
                 ToriRSServer_ScriptsRunTrigger(srv, SS_TRIGGER_OPNPC1, npc_mosol, -1, npc_slot);
                 selftest_answer_through(srv, 40, mosol_rows,
                                         (int)(sizeof(mosol_rows) / sizeof(mosol_rows[0])));
@@ -60214,6 +60227,7 @@ ToriRSServer_WorldSelftest(void)
                                "mosol_rei's full belt dialogue should grant mosol_wampum_belt, "
                                "inv[0]=%d",
                                player->inv[0].obj_id);
+                combat_reach_flag_unquiet(srv);
                 SELFTEST_CHECK(ToriRSServer_Varp(player, varp_zq) == 0,
                                "the quest should not be ^zombiequeen_started until the belt "
                                "reaches Trufitus, got %d",

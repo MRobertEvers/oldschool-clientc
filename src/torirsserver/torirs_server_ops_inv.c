@@ -593,6 +593,64 @@ ToriRSServer_OpsInv(
     }
 
     /*
+     * `[command,both_moveinv](inv $from, inv $to)` — everything in the script's player's
+     * `$from` into the second player's `$to`; `.both_moveinv` the other way round.
+     * `InvOps.ts` BOTH_MOVEINV.
+     *
+     * One difference, on purpose. The reference puts what does not fit on the floor;
+     * here it stays where it was, with its giver. Content asks for the room first
+     * (trade.rs2), so neither happens in a trade, and if it ever did nothing is lost.
+     *
+     * Both are marked to be saved when the tick ends (`save_after_exchange`).
+     */
+    case SS_OP_BOTH_MOVEINV:
+    {
+        struct ToriRSServerPlayer* giver = (struct ToriRSServerPlayer*)SSVM_ActiveSlot(
+            state, SSVM_ENT_PLAYER, dot ? SSVM_SECONDARY : SSVM_PRIMARY);
+        struct ToriRSServerPlayer* taker = (struct ToriRSServerPlayer*)SSVM_ActiveSlot(
+            state, SSVM_ENT_PLAYER, dot ? SSVM_PRIMARY : SSVM_SECONDARY);
+        struct ToriRSServerContainer* from;
+        struct ToriRSServerContainer* to;
+        int32_t from_inv;
+        int32_t to_inv;
+
+        if( !SSVM_PopInt(state, &to_inv) || !SSVM_PopInt(state, &from_inv) )
+            return 1;
+        if( !giver || !taker || giver == taker )
+        {
+            SSVM_Abort(state, "both_moveinv needs two players");
+            return 1;
+        }
+        from = ToriRSServer_ContainerResolve(srv, giver, from_inv);
+        to = ToriRSServer_ContainerResolve(srv, taker, to_inv);
+        if( !from || !to )
+        {
+            SSVM_Abort(
+                state, "both_moveinv on unknown container %d or %d", (int)from_inv, (int)to_inv);
+            return 1;
+        }
+        for( int slot = 0; slot < from->slots; slot++ )
+        {
+            struct ToriRSServerItem const item = from->items[slot];
+            int landed_slot = -1;
+            int moved;
+
+            if( item.obj_id < 0 || item.count <= 0 )
+                continue;
+            moved = ToriRSServer_ContainerAddOutSlot(to, item.obj_id, item.count, 0, &landed_slot);
+            if( landed_slot >= 0 )
+                ToriRSServer_ItemVarsCopy(&to->items[landed_slot], &item);
+            if( moved >= item.count )
+                ToriRSServer_ContainerSet(from, slot, -1, 0);
+            else if( moved > 0 )
+                ToriRSServer_ContainerSet(from, slot, item.obj_id, item.count - moved);
+        }
+        giver->save_after_exchange = 1;
+        taker->save_after_exchange = 1;
+        return 1;
+    }
+
+    /*
      * `[command,inv_changeslot](inv $inv, namedobj $find, namedobj $replace,
      * int $replace_count)` — engine.rs2:829 (and `.inv_changeslot` at :831).
      * Four ints in, nothing out.
