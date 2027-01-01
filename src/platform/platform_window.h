@@ -414,6 +414,71 @@ PlatformWindow_SetBorderless(struct PlatformWindow* platform, bool borderless);
 bool
 PlatformWindow_AuxSetBorderless(struct PlatformWindow* platform, bool borderless);
 
+/* ---- a title bar of the client's own ------------------------------------- */
+
+/** What a point of it is. NONE moves the window, and a double click there
+ *  maximises it. */
+enum PlatformTitlePart
+{
+    PLATFORM_TITLE_NONE = 0,
+    PLATFORM_TITLE_MINIMISE,
+    PLATFORM_TITLE_MAXIMISE,
+    PLATFORM_TITLE_CLOSE
+};
+
+/** All that decides how it looks. Sizes in drawable pixels. */
+struct PlatformTitleBarState
+{
+    int width;
+    int height;
+    /** Pixels of a thousand dp. */
+    int dp_milli;
+    bool maximised;
+    bool focused;
+    /** enum PlatformTitlePart. */
+    int hovered;
+    int pressed;
+};
+
+struct PlatformTitleBar
+{
+    int height_dp;
+    /** Its colour, for a system that draws some of it itself. */
+    uint32_t argb;
+    /** @return enum PlatformTitlePart. Asked from inside the event pump. */
+    int (*part_at)(struct PlatformTitleBarState const* state, int x, int y);
+    /** width * height pixels. */
+    void (*paint)(struct PlatformTitleBarState const* state, uint32_t* argb);
+    /** Give the system's own bar the colour. Where there is one (macOS),
+     *  nothing of the above is asked. */
+    void (*style_native)(void* native_window, uint32_t argb);
+};
+
+/**
+ * The game window's bar is this one from now on, in place of the system's.
+ * Call it before the window is made. The game area keeps the size it is asked
+ * to have; the window is higher by the bar.
+ *
+ * The system's stays where it cannot be replaced: a Windows before 10, a video
+ * driver without a hit test, a phone, a page.
+ */
+void
+PlatformWindow_SetTitleBar(struct PlatformWindow* platform, struct PlatformTitleBar const* bar);
+
+/** Rows of the window above the game area, in drawable pixels; 0 while the bar
+ *  is the system's. */
+int
+PlatformWindow_TitleBarHeight(struct PlatformWindow* platform);
+
+/**
+ * SDL only: the drawn bar as it is to be now, for a renderer that presents the
+ * window itself. `*out_serial` changes with the pixels.
+ * @return NULL while there is none; sizes are 0 then.
+ */
+uint32_t const*
+PlatformWindow_TitleBarPixels(
+    struct PlatformWindow* platform, int* out_w, int* out_h, unsigned* out_serial);
+
 /** Is the frame currently off? */
 bool
 PlatformWindow_IsBorderless(struct PlatformWindow const* platform);

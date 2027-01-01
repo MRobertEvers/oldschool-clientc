@@ -15,6 +15,7 @@
 
 #include "mem/torirs_mem.h"
 #include "platform/platform_clipboard.h"
+#include "ui/torirs_chrome_native_colors.h"
 #include "ui/torirs_chrome_picture.h"
 #include "ui/torirs_chrome_raster.h"
 
@@ -139,7 +140,7 @@ win_say_input(
     now.y = at.y;
     MapWindowPoints(s->hwnd, chrome->parent, &at, 1);
     now.window_x = at.x;
-    now.window_y = at.y;
+    now.window_y = at.y - TORIRS_WIN32_CHROME_TOP(chrome->parent);
     now.button = button;
     now.amount = amount;
     now.time_ms = (uint32_t)GetMessageTime();
@@ -353,22 +354,30 @@ win_surface_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
     return DefWindowProcA(hwnd, msg, wparam, lparam);
 }
 
-/** A dark title bar, where Windows has one to give (10 and later). */
-static void
-win_dark_title(HWND hwnd)
+void
+PlatformWin32_StyleCaption(void* native_window, uint32_t argb, uint32_t ink)
 {
     typedef HRESULT(WINAPI * set_attribute_fn)(HWND, DWORD, LPCVOID, DWORD);
     HMODULE const dwm = LoadLibraryA("dwmapi.dll");
     BOOL const dark = TRUE;
+    COLORREF const back = RGB(argb >> 16 & 255, argb >> 8 & 255, argb & 255);
+    COLORREF const text = RGB(ink >> 16 & 255, ink >> 8 & 255, ink & 255);
 
+    assert(native_window);
     if( dwm )
     {
         set_attribute_fn const set =
             (set_attribute_fn)(void*)GetProcAddress(dwm, "DwmSetWindowAttribute");
 
-        /* DWMWA_USE_IMMERSIVE_DARK_MODE. An older Windows says no. */
+        /* DWMWA_USE_IMMERSIVE_DARK_MODE, _BORDER_COLOR, _CAPTION_COLOR and
+         * _TEXT_COLOR. A Windows that does not know one says no. */
         if( set )
-            set(hwnd, 20, &dark, sizeof(dark));
+        {
+            set((HWND)native_window, 20, &dark, sizeof(dark));
+            set((HWND)native_window, 34, &back, sizeof(back));
+            set((HWND)native_window, 35, &back, sizeof(back));
+            set((HWND)native_window, 36, &text, sizeof(text));
+        }
         FreeLibrary(dwm);
     }
 }
@@ -380,7 +389,8 @@ win_open(struct WinChrome* chrome, struct ToriRSChromeSurfaceWant const* want)
     int const own = want->role == TORIRS_CHROME_ROLE_WINDOW;
     DWORD const style = own ? WS_OVERLAPPEDWINDOW & ~(DWORD)WS_MINIMIZEBOX
                             : WS_CHILD | WS_CLIPSIBLINGS;
-    RECT box = { want->x, want->y, want->x + want->w, want->y + want->h };
+    int const top = own ? 0 : TORIRS_WIN32_CHROME_TOP(chrome->parent);
+    RECT box = { want->x, want->y + top, want->x + want->w, want->y + want->h + top };
     HWND hwnd;
 
     assert(chrome->surface_count < TORIRS_CHROME_SURFACE_MAX);
@@ -415,7 +425,7 @@ win_open(struct WinChrome* chrome, struct ToriRSChromeSurfaceWant const* want)
     s->from_right = chrome->seen_w - want->x;
     SetWindowLongPtrA(hwnd, GWLP_USERDATA, (LONG_PTR)chrome);
     if( own )
-        win_dark_title(hwnd);
+        PlatformWin32_StyleCaption(hwnd, NATIVE_C_RAIL, NATIVE_C_INK);
     win_say_surface(chrome, TORIRS_CHROME_REPORT_SURFACE_OPENED, s->id, s->w, s->h);
     /* The game keeps the keyboard. A client that is hidden stays so: a child
      * is with its parent, and a window of its own is not shown. */
@@ -444,7 +454,7 @@ win_move(
     s->w = want->w;
     s->h = want->h;
     SetWindowPos(
-        s->hwnd, NULL, s->x, s->y, s->w, s->h, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOCOPYBITS);
+        s->hwnd, NULL, s->x, s->y + TORIRS_WIN32_CHROME_TOP(chrome->parent), s->w, s->h, SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOCOPYBITS);
     if( resized )
         win_say_surface(chrome, TORIRS_CHROME_REPORT_SURFACE_RESIZED, s->id, s->w, s->h);
 }
@@ -548,7 +558,10 @@ win_facts(struct WinChrome* chrome, struct ToriRSChromeReport* out)
     RECT client;
     int const dpi = PlatformWin32_WindowDpi(chrome->parent);
 
-    if( !GetClientRect(chrome->parent, &client) || client.right <= 0 || client.bottom <= 0 )
+    if( !GetClientRect(chrome->parent, &client) )
+        return 0;
+    client.bottom -= TORIRS_WIN32_CHROME_TOP(chrome->parent);
+    if( client.right <= 0 || client.bottom <= 0 )
         return 0;
     if( client.right == chrome->seen_w && client.bottom == chrome->seen_h &&
         dpi == chrome->seen_dpi )
@@ -685,6 +698,6 @@ PlatformWin32Chrome_Slide(void* native_window, int client_w)
             continue;
         s->x = client_w - s->from_right;
         SetWindowPos(
-            at, NULL, s->x, s->y, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+            at, NULL, s->x, s->y + TORIRS_WIN32_CHROME_TOP(chrome->parent), 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
     }
 }

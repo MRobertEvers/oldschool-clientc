@@ -473,6 +473,8 @@ gl3_destroy_gl_resources(struct ToriPlatformSDL2_Renderer_GL3* renderer)
         glDeleteTextures(1, &renderer->white_texture);
     if( renderer->chrome_texture )
         glDeleteTextures(1, &renderer->chrome_texture);
+    if( renderer->title_texture )
+        glDeleteTextures(1, &renderer->title_texture);
     if( renderer->quad_vao )
         glDeleteVertexArrays(1, &renderer->quad_vao);
     if( renderer->quad_vbo )
@@ -490,6 +492,7 @@ gl3_destroy_gl_resources(struct ToriPlatformSDL2_Renderer_GL3* renderer)
     renderer->sprite_atlas_texture = 0u;
     renderer->white_texture = 0u;
     renderer->chrome_texture = 0u;
+    renderer->title_texture = 0u;
     renderer->chrome_texture_w = 0;
     renderer->chrome_texture_h = 0;
     platform_gl_world_hold_release(&renderer->world_hold);
@@ -6164,6 +6167,14 @@ ToriPlatformSDL2_Renderer_GL3_SetHostRightInset(struct ToriPlatformSDL2_Renderer
 }
 
 void
+ToriPlatformSDL2_Renderer_GL3_SetHostTopInset(struct ToriPlatformSDL2_Renderer_GL3* renderer, int pixels)
+{
+    assert(renderer);
+    assert(pixels >= 0);
+    renderer->host_top_inset = pixels;
+}
+
+void
 ToriPlatformSDL2_Renderer_GL3_Free(struct ToriPlatformSDL2_Renderer_GL3* renderer)
 {
     if( !renderer )
@@ -6806,6 +6817,8 @@ ToriPlatformSDL2_Renderer_GL3_DrawBootBar(
         if( drawable_w < 1 )
             drawable_w = 1;
     }
+    /* GL's rows begin at the bottom: a lower area leaves the top free. */
+    drawable_h = drawable_h > gl3->host_top_inset ? drawable_h - gl3->host_top_inset : 1;
 
     /* No frame to scale yet: the bar draws straight onto the output rect. */
     struct ClientScalePresent present;
@@ -7018,6 +7031,8 @@ gl3_frame_begin(
         if( drawable_w < 1 )
             drawable_w = 1;
     }
+    /* GL's rows begin at the bottom: a lower area leaves the top free. */
+    drawable_h = drawable_h > gl3->host_top_inset ? drawable_h - gl3->host_top_inset : 1;
 
     struct ClientScalePresent present;
     int output_gl_y = 0;
@@ -7227,6 +7242,39 @@ ToriPlatformSDL2_Renderer_GL3_RenderFrame(struct ToriPlatformSDL2_Renderer_GL3* 
     gl3_frame_finish(gl3, &state);
 }
 
+/* One textured quad that fills a part of the window beside the game's. */
+static void
+gl3_draw_host_strip(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3, GLuint texture, int width, int height, int x, int y,
+    int w, int h)
+{
+    float projection[16];
+    float const white[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
+
+    gl3_flush_2d_batch(gl3);
+    glViewport(x, y, w, h);
+    glDisable(GL_DEPTH_TEST);
+    glDepthMask(GL_FALSE);
+    glDisable(GL_SCISSOR_TEST);
+    glDisable(GL_BLEND);
+    glUseProgram(gl3->program2d);
+    trspk_mat4_ortho2d_top_left(projection, 0.0f, (float)width, (float)height, 0.0f);
+    glUniformMatrix4fv(gl3->u2d_projection, 1, GL_FALSE, projection);
+    gl3_bind_quad_attribs(gl3);
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glUniform1i(gl3->u2d_texture, 0);
+    if( gl3->u2d_text_mode >= 0 )
+        glUniform1i(gl3->u2d_text_mode, 0);
+    if( gl3->u2d_uv_clamp >= 0 )
+        glUniform1i(gl3->u2d_uv_clamp, 0);
+    gl3_draw_textured_quad_immediate(
+        gl3, 0.0f, 0.0f, (float)width, (float)height, 0.0f, 0.0f, 1.0f, 1.0f,
+        white);
+    gl3_unbind_attribs(gl3);
+    glBindTexture(GL_TEXTURE_2D, 0);
+}
+
 void
 ToriPlatformSDL2_Renderer_GL3_DrawChromePixels(
     struct ToriPlatformSDL2_Renderer_GL3* gl3, int const* pixels, int width, int height)
@@ -7234,8 +7282,6 @@ ToriPlatformSDL2_Renderer_GL3_DrawChromePixels(
     int drawable_w = 0;
     int drawable_h = 0;
     int pane_w;
-    float projection[16];
-    float const white[4] = { 1.0f, 1.0f, 1.0f, 1.0f };
 
     assert(gl3);
     if( width <= 0 || height <= 0 || gl3->host_right_inset <= 0 )
@@ -7296,28 +7342,42 @@ ToriPlatformSDL2_Renderer_GL3_DrawChromePixels(
     /* One retained textured quad after the game. The game renderer already
      * cleared the full drawable and restricted its output rect to the space
      * left of host_right_inset, so this cannot cover a gameframe pixel. */
-    gl3_flush_2d_batch(gl3);
-    glViewport(drawable_w - pane_w, 0, pane_w, drawable_h);
-    glDisable(GL_DEPTH_TEST);
-    glDepthMask(GL_FALSE);
-    glDisable(GL_SCISSOR_TEST);
-    glDisable(GL_BLEND);
-    glUseProgram(gl3->program2d);
-    trspk_mat4_ortho2d_top_left(projection, 0.0f, (float)width, (float)height, 0.0f);
-    glUniformMatrix4fv(gl3->u2d_projection, 1, GL_FALSE, projection);
-    gl3_bind_quad_attribs(gl3);
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, gl3->chrome_texture);
-    glUniform1i(gl3->u2d_texture, 0);
-    if( gl3->u2d_text_mode >= 0 )
-        glUniform1i(gl3->u2d_text_mode, 0);
-    if( gl3->u2d_uv_clamp >= 0 )
-        glUniform1i(gl3->u2d_uv_clamp, 0);
-    gl3_draw_textured_quad_immediate(
-        gl3, 0.0f, 0.0f, (float)width, (float)height, 0.0f, 0.0f, 1.0f, 1.0f,
-        white);
-    gl3_unbind_attribs(gl3);
-    glBindTexture(GL_TEXTURE_2D, 0);
+    gl3_draw_host_strip(
+        gl3, gl3->chrome_texture, width, height, drawable_w - pane_w, 0, pane_w, drawable_h);
+}
+
+void
+ToriPlatformSDL2_Renderer_GL3_DrawTitleBar(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3, uint32_t const* pixels, int width, int height,
+    unsigned serial)
+{
+    int drawable_w = 0;
+    int drawable_h = 0;
+
+    assert(gl3);
+    assert(pixels);
+    assert(width > 0);
+    assert(height > 0);
+    ToriPlatform_GLContext_MakeCurrent(gl3->window, gl3->gl_context);
+    ToriPlatform_GLContext_DrawableSize(gl3->window, &drawable_w, &drawable_h);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    if( !gl3->title_texture || gl3->title_serial != serial )
+    {
+        if( !gl3->title_texture )
+            glGenTextures(1, &gl3->title_texture);
+        assert(gl3->title_texture);
+        gl3->title_serial = serial;
+        glBindTexture(GL_TEXTURE_2D, gl3->title_texture);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+        glTexImage2D(
+            GL_TEXTURE_2D, 0, GL_RGBA8, width, height, 0, GL_BGRA, GL_UNSIGNED_BYTE, pixels);
+    }
+    gl3_draw_host_strip(
+        gl3, gl3->title_texture, width, height, 0, drawable_h - height, width, height);
 }
 
 /*

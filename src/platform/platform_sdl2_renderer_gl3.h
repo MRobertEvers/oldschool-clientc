@@ -70,6 +70,17 @@ ToriPlatformSDL2_Renderer_GL3_SetClientScaling(
 void
 ToriPlatformSDL2_Renderer_GL3_SetHostRightInset(struct ToriPlatformSDL2_Renderer_GL3* gl3, int pixels);
 
+/** The same at the top, for a title bar of the client's own. */
+void
+ToriPlatformSDL2_Renderer_GL3_SetHostTopInset(struct ToriPlatformSDL2_Renderer_GL3* gl3, int pixels);
+
+/** Draw that bar over the finished frame, ARGB from the top down. The pixels
+ *  are uploaded when `serial` is another than the last. */
+void
+ToriPlatformSDL2_Renderer_GL3_DrawTitleBar(
+    struct ToriPlatformSDL2_Renderer_GL3* gl3, uint32_t const* pixels, int width, int height,
+    unsigned serial);
+
 /** Upload and composite one retained top-down ARGB ToriRSChrome surface into
  * the reserved trailing pane. No-op when pixels/size are absent. */
 void

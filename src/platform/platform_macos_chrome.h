@@ -19,6 +19,11 @@
 struct ToriRSChromeExecutor
 PlatformMacChrome_Executor(void* (*native_window)(void* user), void* user);
 
+/** The bar of an NSWindow in this colour, 0xAARRGGBB, with its own buttons and
+ *  title, which are light. Again after SDL has replaced the window. */
+void
+PlatformMacChrome_StyleTitleBar(void* native_window, uint32_t argb);
+
 /** Paint one picture off screen, w * h ARGB. For tests. */
 void
 PlatformMacChrome_Rasterise(

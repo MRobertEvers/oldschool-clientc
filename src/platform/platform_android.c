@@ -1246,6 +1246,21 @@ PlatformWindow_WindowBox(struct PlatformWindow* p, int* out_x, int* out_y, int* 
 }
 
 void
+PlatformWindow_SetTitleBar(struct PlatformWindow* p, struct PlatformTitleBar const* bar)
+{
+    assert(p);
+    assert(bar);
+    /* No window of its own, and so no bar. */
+}
+
+int
+PlatformWindow_TitleBarHeight(struct PlatformWindow* p)
+{
+    assert(p);
+    return 0;
+}
+
+void
 PlatformWindow_SetWindowPosition(struct PlatformWindow* p, int x, int y)
 {
     assert(p);

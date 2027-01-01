@@ -475,6 +475,7 @@ struct ToriPlatformSDL2_Renderer_GL3
     bool frame_used_scale_fbo;
     /** Drawable pixels reserved at the right for the attached plugin shell. */
     int host_right_inset;
+    int host_top_inset;
     /* All Settings' interface scaling mode: 0 nearest, 1 linear, 2 bicubic.
      * @see gl3_ui_layer_wanted. */
     int interface_scale_mode;
@@ -689,6 +690,8 @@ struct ToriPlatformSDL2_Renderer_GL3
     GLuint chrome_texture;
     int chrome_texture_w;
     int chrome_texture_h;
+    GLuint title_texture;
+    unsigned title_serial;
     /* Dedicated GL textures for rotated+masked chrome (minimap, compass).
      * Soft3D reblits into the framebuffer every frame; we keep one texture per
      * (scene, mask, size) and rewrite it each draw so the two never alias. */

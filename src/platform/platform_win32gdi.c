@@ -40,6 +40,7 @@
 #include "input/torirs_keymap.h"
 #include "input/torirs_touch.h"
 #include "ui/torirs_chrome_metrics.h"
+#include "ui/torirs_chrome_native_colors.h"
 #include <windows.h>
 #include <shellapi.h>
 #include <objbase.h>
@@ -134,6 +135,7 @@ win32_touch_load(void)
 
 static const char RPD_WNDCLASS[] = "TorirsWin32GdiWindow";
 static const char RPD_CHROME_RAIL_WNDCLASS[] = "TorirsWin32ChromeRail";
+static const char RPD_TITLE_BAR_WNDCLASS[] = "TorirsWin32TitleBar";
 static const char RPD_CHROME_POPOUT_WNDCLASS[] = "TorirsWin32ChromePopout";
 
 /* The pop-out window opens at the docked page's width, in device pixels. */
@@ -197,6 +199,18 @@ struct PlatformWindow
     int     quit;
     int     esc_quits;       /* TORIRS_ESC_QUIT: ESC closes the window        */
     int     canvas_follows_window;
+
+    /* The client's own title bar (PlatformWindow_SetTitleBar): a child over the
+     * top of the client area, which reaches there once `title_hwnd` is set. To
+     * Windows its points are still a caption's (win32_title_hit), so it moves,
+     * snaps and sizes the window as ever. */
+    struct PlatformTitleBar title_bar;
+    HWND    title_hwnd;
+    int     title_hovered;   /* enum PlatformTitlePart                        */
+    int     title_pressed;
+    int     title_focused;
+    int     title_tracked;   /* WM_NCMOUSELEAVE is asked for                  */
+
     int     resizable_w;
     int     resizable_h;
     /** @see PlatformWindow_SetClientScaling. */
@@ -269,6 +283,14 @@ win32_chrome_px(struct PlatformWindow const* p, int dp)
     return MulDiv(dp, p->chrome_dpi, 96);
 }
 
+/* Rows that the client's own title bar takes from the client area. */
+static int
+win32_title_height(struct PlatformWindow const* p)
+{
+    return p->title_hwnd ? MulDiv(p->title_bar.height_dp, PlatformWin32_WindowDpi(p->hwnd), 96) : 0;
+}
+
+/* The client area below the title bar: the game's and its chrome's. */
 static int
 win32_main_client_size(struct PlatformWindow const* p, int* out_w, int* out_h)
 {
@@ -280,7 +302,11 @@ win32_main_client_size(struct PlatformWindow const* p, int* out_w, int* out_h)
     if( out_w )
         *out_w = (int)(client.right - client.left);
     if( out_h )
-        *out_h = (int)(client.bottom - client.top);
+    {
+        *out_h = (int)(client.bottom - client.top) - win32_title_height(p);
+        if( *out_h < 0 )
+            *out_h = 0;
+    }
     return 1;
 }
 
@@ -298,7 +324,20 @@ win32_resize_client(struct PlatformWindow* p, int width, int height)
     outer.right = width;
     outer.bottom = height;
     style = (DWORD)GetWindowLongPtr(p->hwnd, GWL_STYLE);
-    AdjustWindowRect(&outer, style, FALSE);
+    if( p->title_hwnd )
+    {
+        /* No caption, which AdjustWindowRect would count: what the frame adds
+         * is measured. */
+        RECT window;
+        RECT client;
+
+        GetWindowRect(p->hwnd, &window);
+        GetClientRect(p->hwnd, &client);
+        outer.right += window.right - window.left - client.right;
+        outer.bottom += window.bottom - window.top - client.bottom + win32_title_height(p);
+    }
+    else
+        AdjustWindowRect(&outer, style, FALSE);
     SetWindowPos(
         p->hwnd,
         NULL,
@@ -383,7 +422,7 @@ win32_chrome_layout(struct PlatformWindow* p, int client_w, int client_h)
             p->chrome_rail_hwnd,
             NULL,
             game_w,
-            0,
+            win32_title_height(p),
             shell_w,
             client_h,
             SWP_NOZORDER | SWP_NOACTIVATE |
@@ -631,7 +670,8 @@ map_mouse(struct PlatformWindow* p, int win_x, int win_y, int* out_x, int* out_y
     }
     gdi_present_rect(p, NULL, NULL, &present);
     ClientScale_OutputToLayout(
-        &present.output, gdi_layout_w(p), gdi_layout_h(p), win_x, win_y, out_x, out_y);
+        &present.output, gdi_layout_w(p), gdi_layout_h(p), win_x, win_y - win32_title_height(p),
+        out_x, out_y);
 }
 
 /* Paint the last complete software frame. Keeping every visible operation
@@ -789,6 +829,303 @@ gdi_paint_latest(struct PlatformWindow* p, HDC dc)
     }
 }
 
+/* The same into the window, where the game area begins below the title bar. */
+static void
+gdi_paint_window(struct PlatformWindow* p, HDC dc)
+{
+    POINT before;
+
+    assert(dc);
+    SetViewportOrgEx(dc, 0, win32_title_height(p), &before);
+    gdi_paint_latest(p, dc);
+    SetViewportOrgEx(dc, before.x, before.y, NULL);
+}
+
+/* ---- the client's own title bar ------------------------------------------ */
+
+static struct PlatformTitleBarState
+win32_title_state(struct PlatformWindow const* p)
+{
+    struct PlatformTitleBarState state;
+    RECT bar;
+
+    memset(&state, 0, sizeof(state));
+    GetClientRect(p->title_hwnd, &bar);
+    state.width = bar.right;
+    state.height = bar.bottom;
+    state.dp_milli = MulDiv(1000, PlatformWin32_WindowDpi(p->hwnd), 96);
+    state.maximised = IsZoomed(p->hwnd) != 0;
+    state.focused = p->title_focused != 0;
+    state.hovered = p->title_hovered;
+    state.pressed = p->title_pressed;
+    return state;
+}
+
+static void
+win32_title_paint(struct PlatformWindow* p, HDC dc)
+{
+    struct PlatformTitleBarState const state = win32_title_state(p);
+    BITMAPINFO info;
+    uint32_t* argb;
+
+    if( state.width <= 0 || state.height <= 0 )
+        return;
+    argb = ToriMem_Calloc(
+        ToriMem_Process(), (size_t)state.width * (size_t)state.height, sizeof(*argb));
+    p->title_bar.paint(&state, argb);
+    memset(&info, 0, sizeof(info));
+    info.bmiHeader.biSize = sizeof(info.bmiHeader);
+    info.bmiHeader.biWidth = state.width;
+    info.bmiHeader.biHeight = -state.height;
+    info.bmiHeader.biPlanes = 1;
+    info.bmiHeader.biBitCount = 32;
+    info.bmiHeader.biCompression = BI_RGB;
+    SetDIBitsToDevice(
+        dc, 0, 0, (DWORD)state.width, (DWORD)state.height, 0, 0, 0, (UINT)state.height, argb, &info,
+        DIB_RGB_COLORS);
+    ToriMem_Free(ToriMem_Process(), argb);
+}
+
+/* It only paints. Each of its points is asked of the client's window, whose
+ * answer Windows takes for a caption's (win32_title_hit). */
+static LRESULT CALLBACK
+title_bar_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
+{
+    struct PlatformWindow* const p = (struct PlatformWindow*)GetWindowLongPtr(hwnd, GWLP_USERDATA);
+
+    switch( msg )
+    {
+    case WM_NCHITTEST:
+        return HTTRANSPARENT;
+    case WM_ERASEBKGND:
+        return 1;
+    case WM_PAINT:
+    {
+        PAINTSTRUCT paint;
+        HDC const dc = BeginPaint(hwnd, &paint);
+
+        if( p && p->title_hwnd )
+            win32_title_paint(p, dc);
+        EndPaint(hwnd, &paint);
+        return 0;
+    }
+    case WM_PRINTCLIENT:
+        if( p && p->title_hwnd )
+            win32_title_paint(p, (HDC)wparam);
+        return 0;
+    default:
+        return DefWindowProc(hwnd, msg, wparam, lparam);
+    }
+}
+
+/* How far in from its edge a window is sized, which is also how far a maximised
+ * one hangs over the screen. */
+static int
+win32_frame_depth(struct PlatformWindow const* p)
+{
+    typedef int(WINAPI * metrics_for_dpi_fn)(int, UINT);
+    metrics_for_dpi_fn const for_dpi = (metrics_for_dpi_fn)(void*)GetProcAddress(
+        GetModuleHandleA("user32.dll"), "GetSystemMetricsForDpi");
+    UINT const dpi = (UINT)PlatformWin32_WindowDpi(p->hwnd);
+    int const padded = 92; /* SM_CXPADDEDBORDER */
+
+    return for_dpi ? for_dpi(SM_CYSIZEFRAME, dpi) + for_dpi(padded, dpi)
+                   : GetSystemMetrics(SM_CYSIZEFRAME) + GetSystemMetrics(padded);
+}
+
+static void
+win32_title_show(struct PlatformWindow* p, int hovered, int pressed)
+{
+    if( p->title_hovered == hovered && p->title_pressed == pressed )
+        return;
+    p->title_hovered = hovered;
+    p->title_pressed = pressed;
+    InvalidateRect(p->title_hwnd, NULL, FALSE);
+}
+
+/* The bar over the client area's top, and the game's share told to whoever
+ * draws there. */
+static void
+win32_title_layout(struct PlatformWindow* p, int client_w)
+{
+    int const height = win32_title_height(p);
+
+    SetWindowLongPtr(p->hwnd, TORIRS_WIN32_CHROME_EXTRA_TOP_OFFSET, (LONG_PTR)height);
+    SetWindowPos(
+        p->title_hwnd, HWND_TOP, 0, 0, client_w, height, SWP_NOACTIVATE | SWP_SHOWWINDOW);
+    InvalidateRect(p->title_hwnd, NULL, FALSE);
+}
+
+static int
+win32_title_part_of(WPARAM hit)
+{
+    return hit == HTMINBUTTON   ? PLATFORM_TITLE_MINIMISE
+           : hit == HTMAXBUTTON ? PLATFORM_TITLE_MAXIMISE
+           : hit == HTCLOSE     ? PLATFORM_TITLE_CLOSE
+                                : PLATFORM_TITLE_NONE;
+}
+
+static LRESULT
+win32_title_hit(struct PlatformWindow* p, WPARAM wparam, LPARAM lparam)
+{
+    LRESULT const frame = DefWindowProc(p->hwnd, WM_NCHITTEST, wparam, lparam);
+    POINT at = { GET_X_LPARAM(lparam), GET_Y_LPARAM(lparam) };
+    struct PlatformTitleBarState state;
+    int part;
+
+    if( frame != HTCLIENT && frame != HTCAPTION )
+        return frame; /* the sides and the bottom are still Windows' */
+    ScreenToClient(p->hwnd, &at);
+    if( at.y >= win32_title_height(p) )
+        return HTCLIENT;
+    state = win32_title_state(p);
+    part = p->title_bar.part_at(&state, at.x, at.y);
+    /* The top edge is the bar's. Half of it over a button, which is easily
+     * missed at its upper end. */
+    if( !IsZoomed(p->hwnd) && at.y < win32_frame_depth(p) / (part ? 2 : 1) )
+        return HTTOP;
+    return part == PLATFORM_TITLE_MINIMISE   ? HTMINBUTTON
+           : part == PLATFORM_TITLE_MAXIMISE ? HTMAXBUTTON
+           : part == PLATFORM_TITLE_CLOSE    ? HTCLOSE
+                                             : HTCAPTION;
+}
+
+/* @return 1: the message was the bar's, and `*out` is the answer. */
+static int
+win32_title_message(
+    struct PlatformWindow* p, UINT msg, WPARAM wparam, LPARAM lparam, LRESULT* out)
+{
+    int const part = win32_title_part_of(wparam);
+
+    *out = 0;
+    switch( msg )
+    {
+    case WM_NCCALCSIZE:
+    {
+        RECT* const box = (RECT*)lparam; /* the first of NCCALCSIZE_PARAMS, too */
+        LONG const top = box->top;
+
+        /* The frame as ever, but for the caption: the client area reaches the
+         * window's top. A maximised window hangs over the screen's edges. */
+        DefWindowProc(p->hwnd, msg, wparam, lparam);
+        box->top = top + (IsZoomed(p->hwnd) ? win32_frame_depth(p) : 0);
+        return 1;
+    }
+    case WM_NCHITTEST:
+        *out = win32_title_hit(p, wparam, lparam);
+        return 1;
+    case WM_NCACTIVATE:
+        p->title_focused = wparam != 0;
+        InvalidateRect(p->title_hwnd, NULL, FALSE);
+        return 0;
+    case WM_NCMOUSEMOVE:
+        if( !p->title_tracked )
+        {
+            TRACKMOUSEEVENT track = { sizeof(track), TME_LEAVE | TME_NONCLIENT, p->hwnd, 0 };
+
+            p->title_tracked = TrackMouseEvent(&track) != 0;
+        }
+        win32_title_show(p, part, GetKeyState(VK_LBUTTON) < 0 ? p->title_pressed : 0);
+        return 0;
+    case WM_NCMOUSELEAVE:
+        p->title_tracked = 0;
+        win32_title_show(p, PLATFORM_TITLE_NONE, PLATFORM_TITLE_NONE);
+        return 0;
+    case WM_NCLBUTTONDOWN:
+    case WM_NCLBUTTONDBLCLK:
+        if( !part )
+            return 0;
+        /* Not Windows': it would draw a button of its own there. */
+        win32_title_show(p, part, part);
+        return 1;
+    case WM_NCLBUTTONUP:
+    {
+        int const pressed = p->title_pressed;
+
+        if( !part )
+            return 0;
+        /* Lit again by the next move: the window may go from under the pointer. */
+        win32_title_show(
+            p, part != pressed ? part : PLATFORM_TITLE_NONE, PLATFORM_TITLE_NONE);
+        if( part != pressed )
+            return 1;
+        PostMessage(
+            p->hwnd, WM_SYSCOMMAND,
+            part == PLATFORM_TITLE_CLOSE      ? SC_CLOSE
+            : part == PLATFORM_TITLE_MINIMISE ? SC_MINIMIZE
+            : IsZoomed(p->hwnd)               ? SC_RESTORE
+                                              : SC_MAXIMIZE,
+            lparam);
+        return 1;
+    }
+    default:
+        return 0;
+    }
+}
+
+/* Windows 10 and later. Before it the sides of the frame are drawn in another
+ * look, by a theme or as glass, and the caption belongs to them. */
+static int
+win32_can_draw_title(void)
+{
+    typedef LONG(WINAPI * get_version_fn)(OSVERSIONINFOW*);
+    HMODULE const ntdll = GetModuleHandleA("ntdll.dll");
+    get_version_fn const get_version =
+        ntdll ? (get_version_fn)(void*)GetProcAddress(ntdll, "RtlGetVersion") : NULL;
+    OSVERSIONINFOW version;
+
+    memset(&version, 0, sizeof(version));
+    version.dwOSVersionInfoSize = sizeof(version);
+    return get_version && get_version(&version) == 0 && version.dwMajorVersion >= 10;
+}
+
+/* The wanted bar onto the new window, whose game area keeps its size. */
+static void
+win32_title_open(struct PlatformWindow* p)
+{
+    RECT client;
+    HWND bar;
+
+    if( !p->title_bar.paint || !win32_can_draw_title() ||
+        (GetWindowLongPtr(p->hwnd, GWL_STYLE) & WS_POPUP) != 0 )
+        return;
+    GetClientRect(p->hwnd, &client);
+    bar = CreateWindowExA(
+        0, RPD_TITLE_BAR_WNDCLASS, "", WS_CHILD | WS_CLIPSIBLINGS, 0, 0, 0, 0, p->hwnd, NULL,
+        GetModuleHandle(NULL), NULL);
+    if( !bar )
+        return;
+    SetWindowLongPtr(bar, GWLP_USERDATA, (LONG_PTR)p);
+    PlatformWin32_StyleCaption(p->hwnd, p->title_bar.argb, NATIVE_C_INK);
+    p->title_hwnd = bar;
+    /* Windows asks for the frame anew. */
+    SetWindowPos(
+        p->hwnd, NULL, 0, 0, 0, 0,
+        SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+    win32_resize_client(p, client.right, client.bottom);
+    GetClientRect(p->hwnd, &client);
+    win32_title_layout(p, client.right);
+}
+
+void
+PlatformWindow_SetTitleBar(struct PlatformWindow* p, struct PlatformTitleBar const* bar)
+{
+    assert(p);
+    assert(bar);
+    assert(bar->height_dp > 0);
+    assert(bar->part_at);
+    assert(bar->paint);
+    assert(!p->hwnd);
+    p->title_bar = *bar;
+}
+
+int
+PlatformWindow_TitleBarHeight(struct PlatformWindow* p)
+{
+    assert(p);
+    return win32_title_height(p);
+}
+
 /* ---- Win32 VK -> torirs key code (mirrors sdl_keycode_to_torirs) -------- */
 
 static enum LibToriRS_KeyCode
@@ -908,7 +1245,10 @@ wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
     struct ToriRS_CmdBus* bus = p ? p->poll_bus : NULL;
     int lx;
     int ly;
+    LRESULT answer;
 
+    if( p && p->title_hwnd && win32_title_message(p, msg, wparam, lparam, &answer) )
+        return answer;
     switch( msg )
     {
     case WM_ERASEBKGND:
@@ -929,7 +1269,7 @@ wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
         {
             PAINTSTRUCT paint;
             HDC dc = BeginPaint(hwnd, &paint);
-            gdi_paint_latest(p, dc);
+            gdi_paint_window(p, dc);
             EndPaint(hwnd, &paint);
 #if defined(TORIRS_WIN32_GDI_TEST_API)
             p->paint_count++;
@@ -942,7 +1282,7 @@ wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
         /* PrintWindow and the headless regression test need the same complete
          * client image that WM_PAINT repairs after uncover/invalidation. */
         if( p && wparam )
-            gdi_paint_latest(p, (HDC)wparam);
+            gdi_paint_window(p, (HDC)wparam);
         return 0;
 
     case WM_CLOSE:
@@ -1148,9 +1488,16 @@ wnd_proc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
         if( p && wparam != SIZE_MINIMIZED )
         {
             int const client_w = LOWORD(lparam);
-            int const client_h = HIWORD(lparam);
+            int client_h = HIWORD(lparam);
             int game_w;
 
+            if( p->title_hwnd )
+            {
+                win32_title_layout(p, client_w);
+                client_h -= win32_title_height(p);
+                if( client_h < 0 )
+                    client_h = 0;
+            }
             win32_chrome_layout(p, client_w, client_h);
             if( p->chrome_native )
                 PlatformWin32Chrome_Slide(hwnd, client_w);
@@ -1301,7 +1648,7 @@ register_class(void)
     memset(&wc, 0, sizeof(wc));
     wc.style = CS_OWNDC;
     wc.lpfnWndProc = wnd_proc;
-    wc.cbWndExtra = (int)(2 * sizeof(LONG_PTR));
+    wc.cbWndExtra = TORIRS_WIN32_CHROME_EXTRA_BYTES;
     wc.hInstance = GetModuleHandle(NULL);
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
     /* hIconSm is left NULL: Windows derives the small icon by scaling
@@ -1312,6 +1659,15 @@ register_class(void)
      * frame before WM_PAINT and recreate the black flash this backend avoids. */
     wc.hbrBackground = NULL;
     wc.lpszClassName = RPD_WNDCLASS;
+    if( !RegisterClassA(&wc) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS )
+        return 0;
+
+    memset(&wc, 0, sizeof(wc));
+    wc.lpfnWndProc = title_bar_proc;
+    wc.hInstance = GetModuleHandle(NULL);
+    wc.hCursor = LoadCursor(NULL, IDC_ARROW);
+    wc.hbrBackground = NULL;
+    wc.lpszClassName = RPD_TITLE_BAR_WNDCLASS;
     if( !RegisterClassA(&wc) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS )
         return 0;
 
@@ -1457,6 +1813,7 @@ PlatformWindow_Init(struct PlatformWindow* p, int width, int height, char const*
         p->hwnd,
         TORIRS_WIN32_CHROME_EXTRA_MAGIC_OFFSET,
         (LONG_PTR)TORIRS_WIN32_CHROME_EXTRA_MAGIC);
+    win32_title_open(p);
 
     /* Asked for, and a refusal is an answer: a desktop without a digitiser
      * says no here and simply never sends WM_TOUCH. TWF_WANTPALM keeps the
@@ -3206,7 +3563,7 @@ PlatformWindow_Present(struct PlatformWindow* p)
      * with the software buffer that renderer never populated. */
     p->gdi_frame_valid = 1;
 
-    gdi_paint_latest(p, p->window_dc);
+    gdi_paint_window(p, p->window_dc);
 }
 
 /* PrintWindow's "what the compositor shows" flag. Windows 8.1 and later; the

@@ -5,6 +5,7 @@
 #include "platform_window.h"
 
 #include "../ui/torirs_chrome_bake.h"
+#include "../ui/torirs_chrome_native_colors.h"
 #include "../ui/torirs_chrome_picture.h"
 #include "../ui/uitree_debug_overlay.h"
 
@@ -242,6 +243,21 @@ mac_round_path(CGContextRef context, CGRect box, CGFloat radius)
 @property(nonatomic, assign) uint32_t surface;
 @property(nonatomic, strong) NSData* words;
 @end
+
+void
+PlatformMacChrome_StyleTitleBar(void* native_window, uint32_t argb)
+{
+    NSWindow* const window = (__bridge NSWindow*)native_window;
+
+    assert(native_window);
+    window.appearance = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
+    window.titlebarAppearsTransparent = YES;
+    window.titlebarSeparatorStyle = NSTitlebarSeparatorStyleNone;
+    window.backgroundColor = [NSColor colorWithSRGBRed:(argb >> 16 & 255) / 255.0
+                                                 green:(argb >> 8 & 255) / 255.0
+                                                  blue:(argb & 255) / 255.0
+                                                 alpha:1.0];
+}
 
 @interface ToriRSMacChromeChild : NSWindow
 @property(nonatomic, assign) BOOL editing;
@@ -579,7 +595,7 @@ mac_edit_key(unsigned short code)
                         backing:NSBackingStoreBuffered
                           defer:NO];
         window.title = @(want->title);
-        window.appearance = [NSAppearance appearanceNamed:NSAppearanceNameDarkAqua];
+        PlatformMacChrome_StyleTitleBar((__bridge void*)window, NATIVE_C_RAIL);
         window.delegate = self;
         window.contentMinSize = NSMakeSize(240, 160);
         [window center];

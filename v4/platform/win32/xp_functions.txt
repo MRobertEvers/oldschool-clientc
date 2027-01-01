@@ -5,6 +5,7 @@ advapi32.dll: CryptAcquireContextA CryptGenRandom CryptReleaseContext
 d3d9.dll: Direct3DCreate9
 gdi32.dll: BitBlt CreateBitmap CreateCompatibleDC CreateDIBSection DeleteDC DeleteObject GdiFlush
 gdi32.dll: GetStockObject SelectObject SetBrushOrgEx SetDIBitsToDevice SetStretchBltMode StretchBlt
+gdi32.dll: SetViewportOrgEx
 kernel32.dll: CloseHandle CopyFileW CreateDirectoryW CreateEventA CreateFileA CreateFileMappingA CreateFileW
 kernel32.dll: CreateSemaphoreA DeleteCriticalSection DeleteFileA DeleteFileW DuplicateHandle EnterCriticalSection
 kernel32.dll: FileTimeToSystemTime FindClose FindFirstFileA FindFirstFileW FindNextFileA FindNextFileW
@@ -42,6 +43,7 @@ ole32.dll: StringFromGUID2
 oleaut32.dll: SysAllocString SysFreeString VariantClear VariantInit
 psapi.dll: GetProcessMemoryInfo
 shell32.dll: SHBrowseForFolderA SHGetPathFromIDListA ShellExecuteA
+user32.dll: GetSystemMetrics
 user32.dll: GetGUIThreadInfo GetWindowThreadProcessId PostMessageA
 user32.dll: AdjustWindowRect BeginPaint CloseClipboard CloseDesktop CreateIconIndirect CreateWindowExA
 user32.dll: DefWindowProcA DestroyWindow DispatchMessageA EmptyClipboard EndPaint FillRect GetClassNameA

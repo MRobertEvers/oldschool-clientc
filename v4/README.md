@@ -183,6 +183,9 @@ What differs between machines, compilers and browsers, and why the code is as it
 `docs/platform_quirks.md`. What a platform does in another way stands in a folder of its own, `web/`, `android/`, `win32/`;
 Linux is the Mac's code.
 
+The bar at the window's top has the look of the plugins' rail (`platform/title_bar.h`): it is drawn by the client on Windows
+10 and later and on Linux, and a Mac's own is given the colour.
+
 ## What is not here
 
 - The map editor, the driver for quest tests, the script debugger, the panels for developers and HD models: they are v3's.

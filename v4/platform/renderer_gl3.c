@@ -200,12 +200,18 @@ gl3_draw(
     struct Picture const* picture)
 {
     struct RendererGL3* const self = user;
+    int bar_width;
+    int bar_height;
+    unsigned bar_serial;
+    uint32_t const* const bar =
+        PlatformWindow_TitleBarPixels(self->window, &bar_width, &bar_height, &bar_serial);
 
     RendererGpu_FreeUnusedZones();
     ToriPlatformSDL2_Renderer_GL3_SetViewport(self->gl3, picture->width, picture->height);
     ToriPlatformSDL2_Renderer_GL3_SetClientScaling(self->gl3, &picture->scaling);
     ToriPlatformSDL2_Renderer_GL3_SetInterfaceScaleMode(self->gl3, picture->interface_filter);
-    /* What of the window is not the game's: the plugins' part. */
+    /* What of the window is not the game's: the plugins' part, and the bar at the top. */
+    ToriPlatformSDL2_Renderer_GL3_SetHostTopInset(self->gl3, bar_height);
     ToriPlatformSDL2_Renderer_GL3_SetHostRightInset(
         self->gl3, PlatformWindow_ChromeWidth(self->window));
     if( picture->loading_percent >= 0 || picture->loading_text )
@@ -217,6 +223,9 @@ gl3_draw(
             RendererGpu_SetVisibleZones(&self->gpu, picture);
         draw_picture(self, picture);
     }
+    if( bar )
+        ToriPlatformSDL2_Renderer_GL3_DrawTitleBar(
+            self->gl3, bar, bar_width, bar_height, bar_serial);
     PlatformWindow_PresentGL(self->window);
 }
 

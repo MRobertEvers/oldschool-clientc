@@ -612,7 +612,9 @@ d3d9_read_client_size(struct ToriPlatformWin32_Renderer_D3D9* renderer, int* out
     *out_w = (int)(client.right - client.left) - reserved;
     if( *out_w < 0 )
         *out_w = 0;
-    *out_h = (int)(client.bottom - client.top);
+    *out_h = (int)(client.bottom - client.top) - TORIRS_WIN32_CHROME_TOP(renderer->hwnd);
+    if( *out_h < 0 )
+        *out_h = 0;
     return true;
 }
 
@@ -7923,11 +7925,12 @@ ToriPlatformWin32_Renderer_D3D9_Present(struct ToriPlatformWin32_Renderer_D3D9* 
     if( renderer->scene_active || !d3d9_device_ready(renderer) )
         return;
     destination.left = 0;
-    destination.top = 0;
+    destination.top = TORIRS_WIN32_CHROME_TOP(renderer->hwnd);
     /* During a resize drag the back buffer is the old size, stretched over
      * the new client area (d3d9_device_ready). */
     destination.right = renderer->deferred_w > 0 ? renderer->deferred_w : renderer->client_w;
-    destination.bottom = renderer->deferred_h > 0 ? renderer->deferred_h : renderer->client_h;
+    destination.bottom = destination.top +
+                         (renderer->deferred_h > 0 ? renderer->deferred_h : renderer->client_h);
     /* NULL would stretch the game-sized backbuffer across the container's
      * whole client, underneath its child chrome.  An explicit, equally-sized
      * destination keeps the one renderer inside the game region. */

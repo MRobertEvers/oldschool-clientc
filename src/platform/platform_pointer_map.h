@@ -36,6 +36,9 @@ struct PlatformPointerGeometry
     int drawable_h;
     /** Window points the plugin pane takes at the trailing edge; 0 with none. */
     int pane_point_w;
+    /** Window points a title bar of the client's own takes at the top; 0 with
+     *  none. */
+    int top_point_h;
     /** The client's canvas: what the frame is built at and the pointer is
      *  reported in. */
     int layout_w;
@@ -58,7 +61,21 @@ PlatformPointer_PanePixels(struct PlatformPointerGeometry const* geometry)
     return (int)pixels;
 }
 
-/** The game area in drawable pixels: the drawable less the pane. */
+/** The title bar's height in drawable pixels, clamped inside the drawable. */
+static inline int
+PlatformPointer_TopPixels(struct PlatformPointerGeometry const* geometry)
+{
+    long long pixels = 0;
+
+    assert(geometry);
+    if( geometry->top_point_h > 0 && geometry->point_h > 0 && geometry->drawable_h > 0 )
+        pixels = (long long)geometry->top_point_h * geometry->drawable_h / geometry->point_h;
+    if( pixels > geometry->drawable_h )
+        pixels = geometry->drawable_h;
+    return (int)pixels;
+}
+
+/** The game area in drawable pixels: the drawable less the pane and the bar. */
 static inline void
 PlatformPointer_GameArea(
     struct PlatformPointerGeometry const* geometry,
@@ -69,7 +86,7 @@ PlatformPointer_GameArea(
     assert(out_area_w);
     assert(out_area_h);
     *out_area_w = geometry->drawable_w - PlatformPointer_PanePixels(geometry);
-    *out_area_h = geometry->drawable_h;
+    *out_area_h = geometry->drawable_h - PlatformPointer_TopPixels(geometry);
 }
 
 /**
@@ -110,7 +127,8 @@ PlatformPointer_WindowToLayout(
         geometry->layout_w,
         geometry->layout_h,
         (int)((long long)win_x * geometry->drawable_w / geometry->point_w),
-        (int)((long long)win_y * geometry->drawable_h / geometry->point_h),
+        (int)((long long)win_y * geometry->drawable_h / geometry->point_h) -
+            PlatformPointer_TopPixels(geometry),
         out_x,
         out_y);
     return true;
@@ -149,7 +167,7 @@ PlatformPointer_LayoutToWindow(
         settings, geometry->layout_w, geometry->layout_h, area_w, area_h, &present);
     pixel_x = present.output.x +
               ((long long)layout_x * 2 + 1) * present.output.w / (2LL * geometry->layout_w);
-    pixel_y = present.output.y +
+    pixel_y = PlatformPointer_TopPixels(geometry) + present.output.y +
               ((long long)layout_y * 2 + 1) * present.output.h / (2LL * geometry->layout_h);
     /* The window point whose pixel range holds that pixel. */
     *out_win_x = (int)(pixel_x * geometry->point_w / geometry->drawable_w);

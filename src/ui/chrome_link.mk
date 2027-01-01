@@ -21,8 +21,15 @@ endif
 ifeq ($(PLATFORM),macos)
 PLATFORM_OBJC_SRCS += platform/platform_macos_chrome.m
 endif
-# The painter of a platform that cannot draw a round corner.
+# The painter of a platform that cannot draw a round corner, and of the title bar
+# that v4 draws itself (v4/platform/title_bar.c).
 CHROME_RASTER_SRCS = ui/torirs_chrome_raster.c
+ifeq ($(PLATFORM),linux)
+SRCS += ui/torirs_chrome_picture.c $(CHROME_RASTER_SRCS)
+endif
+ifeq ($(PLATFORM),macos)
+SRCS += $(CHROME_RASTER_SRCS)
+endif
 ifneq ($(filter $(PLATFORM),win32 win64),)
 SRCS += platform/platform_win32_chrome.c $(CHROME_RASTER_SRCS)
 endif

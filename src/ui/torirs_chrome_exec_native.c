@@ -23,6 +23,7 @@
 #include "ui/torirs_chrome_handle.h"
 #include "ui/torirs_chrome_icons.h"
 #include "ui/torirs_chrome_link.h"
+#include "ui/torirs_chrome_native_colors.h"
 #include "ui/torirs_chrome_rail.h"
 
 #include <assert.h>
@@ -31,7 +32,6 @@
 #include <string.h>
 
 /* The look, in dp. The canvas "ToriRS chrome redesign" is where it is drawn. */
-#define NATIVE_RAIL_W 44
 #define NATIVE_CELL_H 44
 #define NATIVE_PLATE 36
 #define NATIVE_PLATE_RADIUS 10
@@ -54,15 +54,6 @@
 #define NATIVE_SLOP 8
 /* One wheel notch of the model, in dp of a trackpad's or a finger's travel. */
 #define NATIVE_NOTCH 24
-
-#define NATIVE_C_RAIL 0xFF111314u
-#define NATIVE_C_BODY 0xFF17191Bu
-#define NATIVE_C_INK 0xFFC9CFD2u
-#define NATIVE_C_INK_HOVER 0xFFEEF1F2u
-#define NATIVE_C_ACCENT 0xFFA8D4F5u
-#define NATIVE_C_ON_ACCENT 0xFF0F1A22u
-#define NATIVE_C_HOVER 0xFF24282Bu
-#define NATIVE_C_ALERT 0xFFFF8A66u
 
 /* Image ids: one space per source. */
 #define NATIVE_IMAGE_RAIL 0x01000000u

@@ -21,6 +21,7 @@
 #include "platform/screenshot.h"
 #include "platform/sound.h"
 #include "platform/status_report.h"
+#include "platform/title_bar.h"
 #include "platform/touch.h"
 #include "platform/transport.h"
 #include "platform/worker.h"
@@ -110,6 +111,7 @@ open_window(struct PlatformX* px)
             : config->revision->manifest.hidpi > 0);
     px->window = PlatformWindow_New();
     assert(px->window);
+    TitleBar_InstallInWindow(px->window);
     px->renderer_run.commands = SceneCommands_New();
     return RendererRun_Open(&px->renderer_run, px->window, px->config);
 }
@@ -223,6 +225,7 @@ PlatformX_Close(struct PlatformX* px)
     InputReplay_Close(px->input_replay);
     Touch_Free(px->touch);
     PlatformWindow_Free(px->window);
+    TitleBar_Close();
     PlatformIo_Free(px->io);
     Worker_Stop(px->worker);
     ToriMem_Free(ToriMem_Process(), px);
@@ -629,6 +632,7 @@ record_picture_size(
     px->rendered_width = placed.render_w;
     px->rendered_height = placed.render_h;
     px->picture_rect = placed.output;
+    px->picture_rect.y += PlatformWindow_TitleBarHeight(px->window);
 }
 
 bool

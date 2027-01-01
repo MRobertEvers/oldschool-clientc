@@ -65,6 +65,7 @@ struct SdlHitState
  * beside it.
  */
 #define SDL_BORDERLESS_RESIZE 6
+#define SDL_TITLE_DOUBLE_CLICK_MS 400
 /** The collapsed RuneLite-like rail retained after the pane closes -- the
  *  FALLBACK width, used only before an executor has opened the rail at its
  *  own; see sdl_chrome_rail_points. */
@@ -222,6 +223,26 @@ struct PlatformWindow
 
     /* Borderless state, one per window. @see struct SdlHitState. */
     struct SdlHitState hit_main;
+
+    /* The client's own title bar (PlatformWindow_SetTitleBar). `wanted` from
+     * then on; `drawn` while it stands in the window in place of the system's,
+     * which on macOS it never does. */
+    struct PlatformTitleBar title_bar;
+    bool title_wanted;
+    bool title_drawn;
+    /* What the pixels show; the serial changes with them. */
+    struct PlatformTitleBarState title_state;
+    uint32_t* title_pixels;
+    unsigned title_serial;
+    SDL_Texture* title_texture;
+    unsigned title_texture_serial;
+    /* enum PlatformTitlePart. */
+    int title_hovered;
+    int title_pressed;
+    /* The last press that the window manager took from the bar: a second one
+     * soon after is a double click. */
+    bool title_press_taken;
+    Uint32 title_press_ms;
     struct SdlHitState hit_aux;
 
     /* Fingers. @see ToriRS_Touch, which holds the whole gesture policy so that
@@ -416,6 +437,17 @@ sdl_want_highdpi(void)
  * -- a GL context -- on a machine someone is using: a shown test window takes
  * their clicks, and an activated app takes their keyboard.
  */
+static bool
+sdl_window_hidden(void);
+static void
+sdl_title_apply(struct PlatformWindow* platform);
+static int
+sdl_title_points(struct PlatformWindow const* platform);
+static int
+sdl_title_pixels(struct PlatformWindow* platform);
+static int
+sdl_title_part_at(struct PlatformWindow* platform, int point_x, int point_y);
+
 static bool
 sdl_window_hidden(void)
 {
@@ -980,6 +1012,9 @@ PlatformWindow_Init(
         return false;
     }
 
+    /* After the renderer: SDL's may have made another NSWindow. */
+    sdl_title_apply(platform);
+
     /* From here on `width`/`height` are DRAWABLE pixels. On a HighDPI display
      * the window was asked for in points and SDL gave it a drawable twice that
      * on each axis; rasterising at the point size and letting the present
@@ -1095,6 +1130,8 @@ PlatformWindow_InitForOpenGL3(
 
     sdl_set_window_icon(platform->window);
 
+    sdl_title_apply(platform);
+
     /* No SDL_Renderer / streaming texture / CPU pixel buffer — GL draws directly. */
     platform->renderer = NULL;
     platform->texture = NULL;
@@ -1172,6 +1209,13 @@ PlatformWindow_Free(struct PlatformWindow* platform)
     }
     ToriMem_Free(ToriMem_Process(), platform->pixels);
     platform->pixels = NULL;
+    ToriMem_Free(ToriMem_Process(), platform->title_pixels);
+    platform->title_pixels = NULL;
+    if( platform->title_texture )
+    {
+        SDL_DestroyTexture(platform->title_texture);
+        platform->title_texture = NULL;
+    }
     if( platform->texture )
     {
         SDL_DestroyTexture(platform->texture);
@@ -1837,6 +1881,19 @@ sdl_chrome_pane_points(struct PlatformWindow const* platform)
     return platform->chrome_point_w > 0 ? platform->chrome_point_w : 0;
 }
 
+/* Window points the client's own title bar occupies at the top; 0 with none,
+ * and on a full screen. */
+static int
+sdl_title_points(struct PlatformWindow const* platform)
+{
+    assert(platform);
+    if( !platform->title_drawn || !platform->window ||
+        (SDL_GetWindowFlags(platform->window) &
+         (SDL_WINDOW_FULLSCREEN | SDL_WINDOW_FULLSCREEN_DESKTOP)) != 0 )
+        return 0;
+    return platform->title_bar.height_dp;
+}
+
 static void
 sdl_chrome_sync_drawable(struct PlatformWindow* platform)
 {
@@ -2017,7 +2074,7 @@ sdl_display_game_area_limit(
         (void)SDL_GetWindowBordersSize(
             platform->window, &border_top, &border_left, &border_bottom, &border_right);
         limit_width = usable.w - border_left - border_right - sdl_chrome_pane_points(platform);
-        limit_height = usable.h - border_top - border_bottom;
+        limit_height = usable.h - border_top - border_bottom - sdl_title_points(platform);
         if( limit_width < 1 || limit_height < 1 )
             return false;
         *out_width = limit_width;
@@ -2065,6 +2122,7 @@ sdl_set_game_area_size(
 {
     SDL_Rect usable = { 0, 0, 0, 0 };
     int const pane_w = sdl_chrome_pane_points(platform);
+    int const title_h = sdl_title_points(platform);
     int display;
     int window_x = 0;
     int window_y = 0;
@@ -2092,7 +2150,8 @@ sdl_set_game_area_size(
             int const bottom = usable.y + usable.h - border_bottom;
             int const moved_x = window_x + width + pane_w > right ? right - width - pane_w
                                                                   : window_x;
-            int const moved_y = window_y + height > bottom ? bottom - height : window_y;
+            int const moved_y = window_y + height + title_h > bottom ? bottom - height - title_h
+                                                                     : window_y;
             int const inside_x = moved_x < usable.x + border_left ? usable.x + border_left
                                                                   : moved_x;
             int const inside_y = moved_y < usable.y + border_top ? usable.y + border_top
@@ -2101,7 +2160,7 @@ sdl_set_game_area_size(
                 SDL_SetWindowPosition(platform->window, inside_x, inside_y);
         }
     }
-    SDL_SetWindowSize(platform->window, width + pane_w, height);
+    SDL_SetWindowSize(platform->window, width + pane_w, height + title_h);
 }
 
 /*
@@ -2748,6 +2807,8 @@ sdl_hit_test(SDL_Window* window, SDL_Point const* area, void* data)
     assert(area);
 
     SDL_GetWindowSize(window, &win_w, &win_h);
+    if( !st->is_aux )
+        st->platform->title_press_taken = false;
 
     /*
      * The resize bands FIRST, and it has to be first.
@@ -2758,7 +2819,9 @@ sdl_hit_test(SDL_Window* window, SDL_Point const* area, void* data)
      * handle first takes that edge, and a window whose top edge drags instead
      * of resizing can never be made shorter from the top again.
      */
-    if( win_w > 0 && win_h > 0 && (SDL_GetWindowFlags(window) & SDL_WINDOW_RESIZABLE) != 0 )
+    if( win_w > 0 && win_h > 0 &&
+        (SDL_GetWindowFlags(window) & (SDL_WINDOW_RESIZABLE | SDL_WINDOW_MAXIMIZED |
+                                       SDL_WINDOW_FULLSCREEN)) == SDL_WINDOW_RESIZABLE )
     {
         int const left = area->x < SDL_BORDERLESS_RESIZE;
         int const right = area->x >= win_w - SDL_BORDERLESS_RESIZE;
@@ -2783,6 +2846,14 @@ sdl_hit_test(SDL_Window* window, SDL_Point const* area, void* data)
             return SDL_HITTEST_RESIZE_LEFT;
         if( right )
             return SDL_HITTEST_RESIZE_RIGHT;
+    }
+
+    if( !st->is_aux && area->y < sdl_title_points(st->platform) )
+    {
+        if( sdl_title_part_at(st->platform, area->x, area->y) != PLATFORM_TITLE_NONE )
+            return SDL_HITTEST_NORMAL;
+        st->platform->title_press_taken = true;
+        return SDL_HITTEST_DRAGGABLE;
     }
 
     if( !st->fn )
@@ -3176,6 +3247,7 @@ sdl_pointer_geometry(
     SDL_GetWindowSize(platform->window, &out->point_w, &out->point_h);
     sdl_drawable_size(platform, &out->drawable_w, &out->drawable_h);
     out->pane_point_w = sdl_chrome_pane_points(platform);
+    out->top_point_h = sdl_title_points(platform);
     sdl_layout_size(platform, &out->layout_w, &out->layout_h);
 }
 
@@ -3211,6 +3283,235 @@ sdl_game_area(
     *out_h = area_h;
     if( out_pane_w )
         *out_pane_w = pane_w;
+}
+
+/* The bar's height in drawable pixels. */
+static int
+sdl_title_pixels(struct PlatformWindow* platform)
+{
+    struct PlatformPointerGeometry geometry;
+
+    sdl_pointer_geometry(platform, &geometry);
+    return PlatformPointer_TopPixels(&geometry);
+}
+
+int
+PlatformWindow_TitleBarHeight(struct PlatformWindow* platform)
+{
+    assert(platform);
+    return platform->window ? sdl_title_pixels(platform) : 0;
+}
+
+/* The bar as it is to be now. */
+static struct PlatformTitleBarState
+sdl_title_state(struct PlatformWindow* platform)
+{
+    Uint32 const flags = SDL_GetWindowFlags(platform->window);
+    struct PlatformPointerGeometry geometry;
+    struct PlatformTitleBarState state;
+
+    memset(&state, 0, sizeof(state)); /* it is compared as bytes */
+    sdl_pointer_geometry(platform, &geometry);
+    state.width = geometry.drawable_w;
+    state.height = PlatformPointer_TopPixels(&geometry);
+    state.dp_milli = geometry.point_w > 0
+                         ? (int)(1000LL * geometry.drawable_w / geometry.point_w)
+                         : 1000;
+    state.maximised = (flags & SDL_WINDOW_MAXIMIZED) != 0;
+    state.focused = (flags & SDL_WINDOW_INPUT_FOCUS) != 0;
+    state.hovered = platform->title_hovered;
+    state.pressed = platform->title_pressed;
+    return state;
+}
+
+/* What a window point of the bar is. */
+static int
+sdl_title_part_at(struct PlatformWindow* platform, int point_x, int point_y)
+{
+    struct PlatformTitleBarState const state = sdl_title_state(platform);
+
+    return platform->title_bar.part_at(
+        &state, point_x * state.dp_milli / 1000, point_y * state.dp_milli / 1000);
+}
+
+uint32_t const*
+PlatformWindow_TitleBarPixels(
+    struct PlatformWindow* platform, int* out_w, int* out_h, unsigned* out_serial)
+{
+    struct PlatformTitleBarState state;
+
+    assert(platform);
+    assert(out_w);
+    assert(out_h);
+    assert(out_serial);
+    *out_w = 0;
+    *out_h = 0;
+    *out_serial = platform->title_serial;
+    if( sdl_title_points(platform) <= 0 )
+        return NULL;
+    state = sdl_title_state(platform);
+    if( state.width <= 0 || state.height <= 0 )
+        return NULL;
+    if( memcmp(&state, &platform->title_state, sizeof(state)) != 0 )
+    {
+        if( state.width != platform->title_state.width ||
+            state.height != platform->title_state.height )
+        {
+            ToriMem_Free(ToriMem_Process(), platform->title_pixels);
+            platform->title_pixels = ToriMem_Calloc(
+                ToriMem_Process(),
+                (size_t)state.width * (size_t)state.height,
+                sizeof(*platform->title_pixels));
+        }
+        platform->title_bar.paint(&state, platform->title_pixels);
+        platform->title_state = state;
+        platform->title_serial++;
+    }
+    *out_w = state.width;
+    *out_h = state.height;
+    *out_serial = platform->title_serial;
+    return platform->title_pixels;
+}
+
+static void
+sdl_title_toggle_maximised(struct PlatformWindow* platform)
+{
+    if( (SDL_GetWindowFlags(platform->window) & SDL_WINDOW_MAXIMIZED) != 0 )
+        SDL_RestoreWindow(platform->window);
+    else
+        SDL_MaximizeWindow(platform->window);
+}
+
+static void
+sdl_title_press(struct PlatformWindow* platform, int part)
+{
+    switch( part )
+    {
+    case PLATFORM_TITLE_MINIMISE:
+        SDL_MinimizeWindow(platform->window);
+        return;
+    case PLATFORM_TITLE_MAXIMISE:
+        sdl_title_toggle_maximised(platform);
+        return;
+    case PLATFORM_TITLE_CLOSE:
+        platform->quit = true;
+        return;
+    default:
+        return;
+    }
+}
+
+/* True: the event was the bar's, and the game does not hear of it. A press that
+ * began in the game stays the game's wherever the pointer goes. */
+static bool
+sdl_title_event(struct PlatformWindow* platform, SDL_Event const* event)
+{
+    int const title_h = sdl_title_points(platform);
+
+    if( title_h <= 0 )
+        return false;
+    switch( event->type )
+    {
+    case SDL_MOUSEMOTION:
+        platform->title_hovered = PLATFORM_TITLE_NONE;
+        if( event->motion.state != 0 && !platform->title_pressed )
+            return false;
+        if( event->motion.y < title_h )
+            platform->title_hovered =
+                sdl_title_part_at(platform, event->motion.x, event->motion.y);
+        return event->motion.y < title_h || platform->title_pressed;
+    case SDL_MOUSEBUTTONDOWN:
+        if( event->button.y >= title_h )
+            return false;
+        if( event->button.button == SDL_BUTTON_LEFT )
+            platform->title_pressed =
+                sdl_title_part_at(platform, event->button.x, event->button.y);
+        return true;
+    case SDL_MOUSEBUTTONUP:
+    {
+        int const pressed = platform->title_pressed;
+
+        if( !pressed || event->button.button != SDL_BUTTON_LEFT )
+            return false;
+        platform->title_pressed = PLATFORM_TITLE_NONE;
+        if( sdl_title_part_at(platform, event->button.x, event->button.y) == pressed )
+        {
+            /* Lit again by the next move: the window may go from under the
+             * pointer. */
+            platform->title_hovered = PLATFORM_TITLE_NONE;
+            sdl_title_press(platform, pressed);
+        }
+        return true;
+    }
+    case SDL_WINDOWEVENT:
+        if( event->window.event == SDL_WINDOWEVENT_LEAVE )
+            platform->title_hovered = PLATFORM_TITLE_NONE;
+        /* The window manager took a press, to move the window or to size it.
+         * It tells nobody of a second one on a bar that is not its own. */
+        else if( event->window.event == SDL_WINDOWEVENT_HIT_TEST && platform->title_press_taken )
+        {
+            Uint32 const now = SDL_GetTicks();
+
+            platform->title_press_taken = false;
+            if( platform->title_press_ms != 0 &&
+                now - platform->title_press_ms < SDL_TITLE_DOUBLE_CLICK_MS )
+            {
+                platform->title_press_ms = 0;
+                sdl_title_toggle_maximised(platform);
+            }
+            else
+                platform->title_press_ms = now;
+        }
+        return false;
+    default:
+        return false;
+    }
+}
+
+/* The wanted bar onto the window there is: after it is made, and after SDL has
+ * put another NSWindow in its place. */
+static void
+sdl_title_apply(struct PlatformWindow* platform)
+{
+    int width = 0;
+    int height = 0;
+
+    assert(platform);
+    assert(platform->window);
+    if( !platform->title_wanted )
+        return;
+    if( platform->title_bar.style_native )
+    {
+        void* const native = PlatformWindow_NativeWindowHandle(platform);
+
+        if( native )
+            platform->title_bar.style_native(native, platform->title_bar.argb);
+        return;
+    }
+    if( platform->title_drawn || !PlatformWindow_SetBorderless(platform, true) )
+        return;
+    platform->title_drawn = true;
+    /* The size asked for was the game's. */
+    SDL_GetWindowSize(platform->window, &width, &height);
+    SDL_SetWindowSize(platform->window, width, height + sdl_title_points(platform));
+}
+
+void
+PlatformWindow_SetTitleBar(struct PlatformWindow* platform, struct PlatformTitleBar const* bar)
+{
+    assert(platform);
+    assert(bar);
+    assert(bar->height_dp > 0);
+    assert(bar->part_at);
+    assert(bar->paint);
+    assert(!platform->window);
+#if !defined(TORIRS_PLATFORM_WEB)
+    platform->title_bar = *bar;
+    platform->title_wanted = true;
+    /* Linux's bar on a Mac, to look at and to test. */
+    if( getenv("TORIRS_TITLE_BAR_DRAWN") )
+        platform->title_bar.style_native = NULL;
+#endif
 }
 
 void
@@ -3787,7 +4088,8 @@ PlatformWindow_SetCanvasFollowsWindow(
      * page lowers the scale instead (ClientScale_LowerToFloor). */
 #if !defined(__EMSCRIPTEN__)
     if( min_w > 0 && min_h > 0 )
-        SDL_SetWindowMinimumSize(platform->window, min_w, min_h);
+        SDL_SetWindowMinimumSize(
+            platform->window, min_w, min_h + sdl_title_points(platform));
 #endif
 
     if( !follow )
@@ -3798,7 +4100,8 @@ PlatformWindow_SetCanvasFollowsWindow(
          * the snap is the one window change the user did not ask for, so
          * coming back out of fixed has to be able to undo it. */
         SDL_GetWindowSize(platform->window, &window_w, &window_h);
-        if( was_following && window_w > min_w && window_h > min_h )
+        if( was_following && window_w > min_w &&
+            window_h > min_h + sdl_title_points(platform) )
         {
             platform->resizable_w = window_w;
             platform->resizable_h = window_h;
@@ -3839,6 +4142,7 @@ PlatformWindow_SetCanvasFollowsWindow(
         chrome_drawable_size(platform, &pane_w, NULL);
         window_w -= pane_w;
     }
+    window_h -= sdl_title_pixels(platform);
     if( bus && window_w > 0 && window_h > 0 )
         CmdBus_PushWindowResize(bus, window_w, window_h);
 }
@@ -3852,6 +4156,7 @@ PlatformWindow_SetGameAreaFloor(
     int have_w = 0;
     int have_h = 0;
     int const pane_w = sdl_chrome_pane_points(platform);
+    int const title_h = sdl_title_points(platform);
 
     assert(platform);
     assert(min_w > 0);
@@ -3871,13 +4176,14 @@ PlatformWindow_SetGameAreaFloor(
     /* The minimum is the GAME AREA's, as PlatformWindow_SetCanvasFollowsWindow
      * states it: the pane's growth policy reads it back as that. */
     SDL_GetWindowMinimumSize(platform->window, &have_w, &have_h);
-    if( have_w != min_w || have_h != min_h )
-        SDL_SetWindowMinimumSize(platform->window, min_w, min_h);
+    if( have_w != min_w || have_h != min_h + title_h )
+        SDL_SetWindowMinimumSize(platform->window, min_w, min_h + title_h);
 
     if( sdl_window_frame_locked(platform) )
         return;
     SDL_GetWindowSize(platform->window, &have_w, &have_h);
     have_w -= pane_w;
+    have_h -= title_h;
     if( have_w >= min_w && have_h >= min_h )
         return;
     /* Grown right and down from the top-left corner, so a window near the
@@ -3909,7 +4215,10 @@ PlatformWindow_SetWindowSize(
      * the fixed-mode snap, the resizable floor -- do not come through here;
      * they are capped where they arrive. @see PlatformWindow_SetGameAreaFloor,
      * PlatformWindow_SetCanvasFollowsWindow. */
-    SDL_SetWindowSize(platform->window, width + sdl_chrome_pane_points(platform), height);
+    SDL_SetWindowSize(
+        platform->window,
+        width + sdl_chrome_pane_points(platform),
+        height + sdl_title_points(platform));
 }
 
 bool
@@ -3935,6 +4244,7 @@ PlatformWindow_WindowBox(
     SDL_GetWindowPosition(platform->window, &x, &y);
     SDL_GetWindowSize(platform->window, &w, &h);
     w -= sdl_chrome_pane_points(platform);
+    h -= sdl_title_points(platform);
     if( w <= 0 || h <= 0 )
         return false;
     *out_x = x;
@@ -5087,6 +5397,8 @@ PlatformWindow_PollCommands(
          */
         if( platform->aux_window && sdl_aux_event(platform, &event) )
             continue;
+        if( sdl_title_event(platform, &event) )
+            continue;
 #if !defined(__APPLE__)
         if( (platform->chrome_open || platform->chrome_rail_visible) &&
             sdl_chrome_event(platform, &event) )
@@ -5177,6 +5489,7 @@ PlatformWindow_PollCommands(
                     chrome_drawable_size(platform, &pane_w, NULL);
                     pending_resize_w -= pane_w;
                 }
+                pending_resize_h -= sdl_title_pixels(platform);
             }
             break;
         case SDL_MOUSEBUTTONDOWN:
@@ -5504,6 +5817,9 @@ PlatformWindow_Present(struct PlatformWindow* platform)
     struct ClientScalePresent present;
     SDL_Rect dst;
     SDL_Rect chrome_dst;
+    SDL_Rect title_dst = { 0, 0, 0, 0 };
+    uint32_t const* title;
+    unsigned title_serial = 0;
     int pane_w = 0;
     int layout_w = 0;
     int layout_h = 0;
@@ -5549,7 +5865,8 @@ PlatformWindow_Present(struct PlatformWindow* platform)
     ClientScale_Present(&platform->client_scale, layout_w, layout_h, window_w, window_h, &present);
     { static int pw,ph,ox,oy,ow,oh,lw,lh,aw,ah; if(getenv("TORIRS_PROBE") && (pw!=present.render_w||ph!=present.render_h||ox!=present.output.x||oy!=present.output.y||ow!=present.output.w||oh!=present.output.h||lw!=layout_w||lh!=layout_h||aw!=window_w||ah!=window_h)){pw=present.render_w;ph=present.render_h;ox=present.output.x;oy=present.output.y;ow=present.output.w;oh=present.output.h;lw=layout_w;lh=layout_h;aw=window_w;ah=window_h; fprintf(stderr,"PROBE soft layout %dx%d area %dx%d -> render %dx%d output %d,%d %dx%d tex %dx%d\n",lw,lh,aw,ah,pw,ph,ox,oy,ow,oh,platform->width,platform->height);} }
     dst.x = present.output.x;
-    dst.y = present.output.y;
+    title = PlatformWindow_TitleBarPixels(platform, &title_dst.w, &title_dst.h, &title_serial);
+    dst.y = present.output.y + title_dst.h;
     dst.w = present.output.w;
     dst.h = present.output.h;
 
@@ -5563,6 +5880,31 @@ PlatformWindow_Present(struct PlatformWindow* platform)
         SDL_RenderClear(platform->renderer);
     }
     SDL_RenderCopy(platform->renderer, platform->texture, NULL, &dst);
+    if( title )
+    {
+        if( platform->title_texture && platform->title_texture_serial != title_serial )
+        {
+            SDL_DestroyTexture(platform->title_texture);
+            platform->title_texture = NULL;
+        }
+        if( !platform->title_texture )
+        {
+            platform->title_texture = SDL_CreateTexture(
+                platform->renderer,
+                SDL_PIXELFORMAT_ARGB8888,
+                SDL_TEXTUREACCESS_STATIC,
+                title_dst.w,
+                title_dst.h);
+            if( platform->title_texture )
+                SDL_UpdateTexture(
+                    platform->title_texture, NULL, title, title_dst.w * (int)sizeof(*title));
+            else
+                fprintf(stderr, "title bar texture: %s\n", SDL_GetError());
+            platform->title_texture_serial = title_serial;
+        }
+        if( platform->title_texture )
+            SDL_RenderCopy(platform->renderer, platform->title_texture, NULL, &title_dst);
+    }
 #if !defined(__APPLE__)
     if( (platform->chrome_open || platform->chrome_rail_visible) &&
         platform->chrome_texture && pane_w > 0 )
@@ -5761,6 +6103,11 @@ static void
 sdl_software_present_destroy(struct PlatformWindow* platform)
 {
     assert(platform);
+    if( platform->title_texture )
+    {
+        SDL_DestroyTexture(platform->title_texture);
+        platform->title_texture = NULL;
+    }
     /* The chrome pane's texture belongs to the renderer; its pixels do not,
      * and survive for the next present to upload. */
     if( platform->chrome_texture )
@@ -6037,6 +6384,7 @@ PlatformWindow_SetPresent(
         }
 #endif
     }
+    sdl_title_apply(platform);
     sdl_refresh_pixel_density(platform);
 #if defined(__APPLE__)
     /* Belt and braces: if SDL did replace the native window, the plugin
