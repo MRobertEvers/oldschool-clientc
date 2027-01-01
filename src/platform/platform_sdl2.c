@@ -2105,22 +2105,70 @@ sdl_set_game_area_size(
 }
 
 /*
- * The decision for one growth of the pane: grow the window by grow_w x grow_h
- * (after sliding it left by *out_shift_x), or carve the pane out of the game
- * area instead, leaving `game_w_if_refused` points of it.
- *
- * Refused when the window manager owns the frame or the display has no room
- * -- unless the carve would take the game area below its floor (the window's
- * minimum size, which is the canvas minimum). A game scaled down to fit
- * beside its own plugin page is the worse outcome than a page hanging off
- * the edge of the desk, where it can at least be dragged back; the floor is
- * a floor.
+ * How many points the window can still widen on its display, over both its
+ * edges, and how far it has to slide left for `grow_w` of them. Zero when it
+ * is as wide as the display, or wider.
  */
-static bool
-sdl_chrome_growth_decide(
+static int
+sdl_window_growth_room(
     struct PlatformWindow const* platform,
     int grow_w,
-    int grow_h,
+    int* out_shift_x)
+{
+    SDL_Rect usable = { 0, 0, 0, 0 };
+    int const display = SDL_GetWindowDisplayIndex(platform->window);
+    int window_x = 0;
+    int window_y = 0;
+    int window_w = 0;
+    int window_h = 0;
+    int border_top = 0;
+    int border_left = 0;
+    int border_bottom = 0;
+    int border_right = 0;
+    int room;
+    int overflow_x;
+
+    assert(out_shift_x);
+    *out_shift_x = 0;
+    if( display < 0 || SDL_GetDisplayUsableBounds(display, &usable) != 0 || usable.w <= 0 )
+        return 0;
+    SDL_GetWindowPosition(platform->window, &window_x, &window_y);
+    SDL_GetWindowSize(platform->window, &window_w, &window_h);
+    /* Fails on drivers without decorations; the sizes stay zero then. */
+    (void)SDL_GetWindowBordersSize(
+        platform->window, &border_top, &border_left, &border_bottom, &border_right);
+    room = usable.w - border_left - border_right - window_w;
+    if( room <= 0 )
+        return 0;
+    if( room > grow_w )
+        room = grow_w;
+    overflow_x = window_x + window_w + room + border_right - (usable.x + usable.w);
+    *out_shift_x = overflow_x > 0 ? overflow_x : 0;
+    return room;
+}
+
+/*
+ * The decision for one growth of the pane. `*grow_w` x `*grow_h` is what the
+ * pane asks for, and becomes what the window gets, after sliding it left by
+ * *out_shift_x; the rest of the pane is carved out of the game area, which is
+ * left `game_w_if_refused` points when the window gets nothing.
+ *
+ * All of it where the display has the room; nothing when the window manager
+ * owns the frame, or when the game area can pay. A carve that would take the
+ * game area below its floor (the window's minimum size) gets what room the
+ * display still has, and the game pays the rest all the same: the floor is the
+ * frame at the chosen interface scale, capped at the display, so at 200% and up
+ * on a laptop every window stands at it. Growing past the display there took
+ * the rail itself, with the button that closes the page, off the screen. What
+ * the game area is short of, the layout lowers the scale for
+ * (platform/client_scale.h rule 5), and the floor is stated anew for the pane
+ * with the next frame (PlatformWindow_SetGameAreaFloor).
+ */
+static void
+sdl_chrome_growth_decide(
+    struct PlatformWindow const* platform,
+    int* grow_w,
+    int* grow_h,
     int game_w_if_refused,
     int* out_shift_x)
 {
@@ -2128,17 +2176,22 @@ sdl_chrome_growth_decide(
     int min_h = 0;
 
     assert(platform);
+    assert(grow_w);
+    assert(grow_h);
     assert(out_shift_x);
     *out_shift_x = 0;
-    if( grow_w <= 0 && grow_h <= 0 )
-        return false;
-    if( sdl_window_frame_locked(platform) )
-        return false;
-    if( sdl_window_growth_fits(platform, grow_w, grow_h, out_shift_x) )
-        return true;
+    if( *grow_w <= 0 && *grow_h <= 0 )
+        return;
+    if( !sdl_window_frame_locked(platform) &&
+        sdl_window_growth_fits(platform, *grow_w, *grow_h, out_shift_x) )
+        return;
     *out_shift_x = 0;
+    *grow_h = 0;
     SDL_GetWindowMinimumSize(platform->window, &min_w, &min_h);
-    return min_w > 0 && game_w_if_refused < min_w;
+    if( sdl_window_frame_locked(platform) || game_w_if_refused >= min_w )
+        *grow_w = 0;
+    else
+        *grow_w = sdl_window_growth_room(platform, *grow_w, out_shift_x);
 }
 
 /* Apply a decided growth: the slide first, so the SIZE_CHANGED the resize
@@ -2195,7 +2248,8 @@ PlatformWindow_ChromeRailOpen(
     int point_h = 0;
     int pixel_w = 0;
     int pixel_h = 0;
-    int grow_w;
+    int grow_w = width;
+    int grow_h = 0;
     int shift_x = 0;
 
     (void)title;
@@ -2214,7 +2268,7 @@ PlatformWindow_ChromeRailOpen(
     if( point_w <= 0 || point_h <= 0 )
         return false;
     /* Close keeps the rail; only hiding it gives the growth back. */
-    grow_w = sdl_chrome_growth_decide(platform, width, 0, point_w - width, &shift_x) ? width : 0;
+    sdl_chrome_growth_decide(platform, &grow_w, &grow_h, point_w - width, &shift_x);
     platform->chrome_rail_point_w = width;
     platform->chrome_rail_grow_w = grow_w;
     platform->chrome_point_w = width;
@@ -2280,14 +2334,10 @@ PlatformWindow_ChromeOpen(
          * and the display has the room; otherwise the page opens inside the
          * current frame and the game area gives up the width. Both axes are
          * decided together: a window that may not widen does not heighten. */
-        int const want_w = next_chrome_w > old_chrome_w ?
-            next_chrome_w - old_chrome_w : 0;
-        int const want_h = height > point_h ? height - point_h : 0;
-        int const fits = sdl_chrome_growth_decide(
-            platform, want_w, want_h, point_w - next_chrome_w, &shift_x);
-        int const grow_w = fits ? want_w : 0;
-        int const grow_h = fits ? want_h : 0;
+        int grow_w = next_chrome_w > old_chrome_w ? next_chrome_w - old_chrome_w : 0;
+        int grow_h = height > point_h ? height - point_h : 0;
 
+        sdl_chrome_growth_decide(platform, &grow_w, &grow_h, point_w - next_chrome_w, &shift_x);
         platform->chrome_point_w = next_chrome_w;
         platform->chrome_page_grow_w = had_rail ? grow_w : grow_w - sdl_chrome_rail_points(platform);
         if( platform->chrome_page_grow_w < 0 )
@@ -2365,10 +2415,14 @@ PlatformWindow_ChromeSetPageWidth(
             next_grow_w = 0;
         if( next_grow_w > page_width )
             next_grow_w = page_width;
-        if( next_grow_w > old_grow_w &&
-            !sdl_chrome_growth_decide(
-                platform, next_grow_w - old_grow_w, 0, point_w - next_chrome_w, &shift_x) )
-            next_grow_w = old_grow_w;
+        if( next_grow_w > old_grow_w )
+        {
+            int more_w = next_grow_w - old_grow_w;
+            int more_h = 0;
+
+            sdl_chrome_growth_decide(platform, &more_w, &more_h, point_w - next_chrome_w, &shift_x);
+            next_grow_w = old_grow_w + more_w;
+        }
     }
     window_delta = sdl_window_frame_locked(platform) ? 0 : next_grow_w - old_grow_w;
 

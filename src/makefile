@@ -6581,10 +6581,10 @@ test-uitree: $(OBJ_DIR) $(ASAN_DYLD_SHIM)
 .PHONY: test-sdl-chrome-geometry
 ifneq ($(filter $(PLATFORM),macos linux),)
 test-sdl-chrome-geometry: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/sdl_chrome_geometry_test $(TORIMEM_SRCS) \
+	$(CC) $(CFLAGS) $(PLATFORM_OBJC_CFLAGS) -o $(OBJ_DIR)/sdl_chrome_geometry_test $(TORIMEM_SRCS) \
 		platform/test/sdl_chrome_geometry_test.c platform/platform_sdl2.c \
 		$(PLATFORM_OBJC_SRCS) \
-		ui/torirs_chrome_rail.c engine/torirs_chrome_skin_baked.c engine/torirs_chrome_skin_tiers.c \
+		ui/torirs_chrome_rail.c ui/torirs_chrome_picture.c ui/torirs_chrome_bake.c engine/torirs_chrome_ui_fonts_baked.c engine/torirs_chrome_skin_baked.c engine/torirs_chrome_skin_tiers.c \
 		platform/platform_app_icon.c cmd/cmdbus.c cmd/cmdring.c \
 		input/torirs_keymap.c input/torirs_touch.c input/torirs_gesture.c $(LDFLAGS)
 	SDL_VIDEODRIVER=dummy ./$(OBJ_DIR)/sdl_chrome_geometry_test
@@ -6600,10 +6600,10 @@ endif
 .PHONY: test-sdl-gesture
 ifneq ($(filter $(PLATFORM),macos linux),)
 test-sdl-gesture: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/sdl_gesture_test $(TORIMEM_SRCS) \
+	$(CC) $(CFLAGS) $(PLATFORM_OBJC_CFLAGS) -UNDEBUG -o $(OBJ_DIR)/sdl_gesture_test $(TORIMEM_SRCS) \
 		platform/test/sdl_gesture_test.c platform/platform_sdl2.c \
 		$(PLATFORM_OBJC_SRCS) \
-		ui/torirs_chrome_rail.c engine/torirs_chrome_skin_baked.c engine/torirs_chrome_skin_tiers.c \
+		ui/torirs_chrome_rail.c ui/torirs_chrome_picture.c ui/torirs_chrome_bake.c engine/torirs_chrome_ui_fonts_baked.c engine/torirs_chrome_skin_baked.c engine/torirs_chrome_skin_tiers.c \
 		platform/platform_app_icon.c cmd/cmdbus.c cmd/cmdring.c \
 		input/torirs_keymap.c input/torirs_touch.c input/torirs_gesture.c $(LDFLAGS)
 	SDL_VIDEODRIVER=dummy ./$(OBJ_DIR)/sdl_gesture_test
@@ -6633,10 +6633,10 @@ test-chrome-surface-sdl: $(OBJ_DIR)
 .PHONY: test-sdl-pointer-map
 ifneq ($(filter $(PLATFORM),macos linux),)
 test-sdl-pointer-map: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/sdl_pointer_map_test $(TORIMEM_SRCS) \
+	$(CC) $(CFLAGS) $(PLATFORM_OBJC_CFLAGS) -o $(OBJ_DIR)/sdl_pointer_map_test $(TORIMEM_SRCS) \
 		platform/test/sdl_pointer_map_test.c platform/platform_sdl2.c \
 		$(PLATFORM_OBJC_SRCS) \
-		ui/torirs_chrome_rail.c engine/torirs_chrome_skin_baked.c engine/torirs_chrome_skin_tiers.c \
+		ui/torirs_chrome_rail.c ui/torirs_chrome_picture.c ui/torirs_chrome_bake.c engine/torirs_chrome_ui_fonts_baked.c engine/torirs_chrome_skin_baked.c engine/torirs_chrome_skin_tiers.c \
 		platform/platform_app_icon.c cmd/cmdbus.c cmd/cmdring.c \
 		input/torirs_keymap.c input/torirs_touch.c input/torirs_gesture.c $(LDFLAGS)
 	SDL_VIDEODRIVER=dummy ./$(OBJ_DIR)/sdl_pointer_map_test
@@ -6652,10 +6652,10 @@ endif
 .PHONY: test-sdl-text-input
 ifneq ($(filter $(PLATFORM),macos linux),)
 test-sdl-text-input: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/sdl_text_input_test $(TORIMEM_SRCS) \
+	$(CC) $(CFLAGS) $(PLATFORM_OBJC_CFLAGS) -o $(OBJ_DIR)/sdl_text_input_test $(TORIMEM_SRCS) \
 		platform/test/sdl_text_input_test.c platform/platform_sdl2.c \
 		$(PLATFORM_OBJC_SRCS) \
-		ui/torirs_chrome_rail.c engine/torirs_chrome_skin_baked.c engine/torirs_chrome_skin_tiers.c \
+		ui/torirs_chrome_rail.c ui/torirs_chrome_picture.c ui/torirs_chrome_bake.c engine/torirs_chrome_ui_fonts_baked.c engine/torirs_chrome_skin_baked.c engine/torirs_chrome_skin_tiers.c \
 		platform/platform_app_icon.c cmd/cmdbus.c cmd/cmdring.c \
 		input/torirs_keymap.c input/torirs_touch.c input/torirs_gesture.c $(LDFLAGS)
 	SDL_VIDEODRIVER=dummy ./$(OBJ_DIR)/sdl_text_input_test
