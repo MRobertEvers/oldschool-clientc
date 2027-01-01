@@ -370,6 +370,46 @@ agent_flow(
     HiscoresDb_Close();
 }
 
+/* The home page offers the beta client where its page is installed, and nowhere else. */
+static void
+test_beta_link(
+    char const* dir,
+    char const* cookie)
+{
+    char from[1024];
+    FILE* page;
+
+    if( !getcwd(from, sizeof(from)) || chdir(dir) != 0 )
+    {
+        check(0, "a folder of the test's own for build-web");
+        return;
+    }
+    request("GET", "/", cookie, NULL);
+    check(g_res.status == 200 && strstr(g_body, "Play Now") && !strstr(g_body, "/v4/"),
+          "home, without the beta client: no link to it");
+    (void)mkdir("build-web", 0700);
+    (void)mkdir("build-web/v4", 0700);
+    page = fopen("build-web/v4/index.html", "w");
+    if( page )
+        fclose(page);
+    request("GET", "/", cookie, NULL);
+    check(g_res.status == 200 && strstr(g_body, "<a href=\"/v4/\">Try the beta client (v4)</a>"),
+          "home, with it: the link");
+    if( getenv("SITE_HOME_OUT") )
+    {
+        page = fopen(getenv("SITE_HOME_OUT"), "w");
+        if( page )
+        {
+            fputs(g_body, page);
+            fclose(page);
+        }
+    }
+    (void)unlink("build-web/v4/index.html");
+    (void)rmdir("build-web/v4");
+    (void)rmdir("build-web");
+    check(chdir(from) == 0, "and back");
+}
+
 int
 main(void)
 {
@@ -397,6 +437,8 @@ main(void)
      * ticket names the login by its key, "dave"). */
     ToriRSServer_GateTicketMint("Dave", (long long)time(NULL) + 3600, ticket);
     snprintf(cookie, sizeof(cookie), TORIRSSERVER_GATE_COOKIE "=%s", ticket);
+
+    test_beta_link(dir, cookie);
 
     request("POST", "/device/authorize", NULL, "device=RuneLite%20on%20test");
     check(g_res.status == 200, "authorize answers without a ticket");
