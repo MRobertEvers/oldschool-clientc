@@ -34,6 +34,9 @@ struct RendererES3
     struct Es3Context* context;
     /* It does not start without one. Empty; Scene's takes its place. */
     struct ToriDraw_Scene* empty;
+    /* What is uploaded by a draw is drawn here, on one pixel (renderer_es3_upload). */
+    GLuint upload_target;
+    GLuint upload_pixel;
     bool lost;
 };
 
@@ -121,6 +124,11 @@ renderer_es3_stop(void* user)
 {
     struct RendererES3* const self = user;
 
+    if( self->upload_target )
+    {
+        glDeleteFramebuffers(1, &self->upload_target);
+        glDeleteRenderbuffers(1, &self->upload_pixel);
+    }
     Es3Context_Free(self->context);
     TRSPK_Renderer_ES3_Free(self->es3);
     ToriDraw_SceneFree(self->empty);
@@ -172,6 +180,20 @@ init_gl(
         "depth-buffered");
 }
 
+static void
+make_upload_target(struct RendererES3* self)
+{
+    glGenRenderbuffers(1, &self->upload_pixel);
+    glBindRenderbuffer(GL_RENDERBUFFER, self->upload_pixel);
+    glRenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8, 1, 1);
+    glBindRenderbuffer(GL_RENDERBUFFER, 0);
+    glGenFramebuffers(1, &self->upload_target);
+    glBindFramebuffer(GL_FRAMEBUFFER, self->upload_target);
+    glFramebufferRenderbuffer(
+        GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, self->upload_pixel);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
 static void*
 renderer_es3_start(
     struct PlatformWindow* window,
@@ -194,6 +216,7 @@ renderer_es3_start(
         return NULL;
     }
     g_running = self;
+    make_upload_target(self);
     RendererGpu_StartVertexCheck(&self->gpu);
     es3_zone_set_bake(self->es3, write_zone_record, es3_zbuffer_zone_dropped);
     /* v3 makes the buffers for what is drawn in a frame when it draws the first one. But sprites
@@ -216,6 +239,23 @@ renderer_es3_handle_command(
     if( command->kind == SCENE_RESET )
         self->es3->scene = command->u.reset.toridraw_scene;
     RendererGpu_HandleCommand(&self->gpu, command);
+}
+
+/* RendererGpu uploads a sprite by drawing it, between two pictures, and that must not reach the
+ * window: a browser empties the canvas once it has shown it, and shows it again after any draw.
+ * With the next picture late, that was a black one. */
+static bool
+renderer_es3_upload(
+    void* user,
+    struct SceneUploadRequest const* part)
+{
+    struct RendererES3* const self = user;
+    bool sent;
+
+    glBindFramebuffer(GL_FRAMEBUFFER, self->upload_target);
+    sent = RendererGpu_UploadData(&self->gpu, part);
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    return sent;
 }
 
 static void
@@ -337,7 +377,7 @@ struct Renderer const Renderer_ES3 = {
     .start = renderer_es3_start,
     .stop = renderer_es3_stop,
     .handle_command = renderer_es3_handle_command,
-    .upload = RendererGpu_UploadData,
+    .upload = renderer_es3_upload,
     .draw = renderer_es3_draw,
     .set_window_available = renderer_es3_set_window_available,
     .is_lost = renderer_es3_is_lost,

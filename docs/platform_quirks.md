@@ -1418,6 +1418,24 @@ that layout. A lane on another format refuses the flag at parse time.
 - **Sources:** [`v4/platform/web/es3_context_webgl.c`](../v4/platform/web/es3_context_webgl.c),
   [`3rd/trspk/es3/es3_zone.u.c`](../3rd/trspk/es3/es3_zone.u.c)
 
+### WEB-GL2-002 - A draw on the canvas between two pictures shows a black one
+
+- **Status:** Active
+- **Applies to:** Web build, WebGL 2
+- **Behavior:** The browser empties the canvas' buffer once it has shown it
+  (`preserveDrawingBuffer` is false). Any draw or clear on the canvas after
+  that, even of one invisible pixel, makes the browser show the buffer again at
+  the next refresh. If the next picture is late, that is a black frame of
+  16.7 ms or more, the interface with it.
+- **Seen:** v4 uploads a sprite by drawing one invisible pixel of it between
+  two pictures. While a map loaded, each run of 1,500 to 2,200 shown frames had
+  one or two black ones. v3 uploads a sprite in the picture that first shows it.
+- **Rule:** What draws outside a picture draws on a framebuffer of its own.
+- **Source:** `renderer_es3_upload` in
+  [`v4/platform/es3/renderer_es3.c`](../v4/platform/es3/renderer_es3.c)
+- **Verification:** [`v4/platform/web/test/shown_frames.mjs`](../v4/platform/web/test/shown_frames.mjs)
+  looks at every frame that Chrome shows, and counts the draws outside a picture.
+
 ### WEB-GL1-001 - WebGL1 means no extensions
 
 - **Status:** Contract
