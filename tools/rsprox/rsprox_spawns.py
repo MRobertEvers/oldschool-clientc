@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """World npc spawns the dump never had, rebuilt from RSProx recordings.
 
-The world roster (scripts/areas/world/osrs243/*.spawn, written by a
-gen_spawns.py this repository no longer has) is a dump last touched
-2023-08-28: Varlamore, the Wilderness Slayer Cave, Scurrius, the new
-Wilderness Agility pit and everything else Jagex placed later is absent, and
-so are the shops, pickpockets and monsters on those npcs
-(docs/rsprox-analysis/missing_content_audit). Every recording is a newer
-dump of the npcs near the recorder, so:
+The world roster (scripts/areas/world/osrs243/m<X>_<Z>.spawn, one file per map
+square) began as a dump last touched 2023-08-28: Varlamore, the Wilderness
+Slayer Cave, Scurrius, the new Wilderness Agility pit and everything else
+Jagex placed later was absent, and so were the shops, pickpockets and monsters
+on those npcs (docs/rsprox-analysis/missing_content_audit). Every recording is
+a newer dump of the npcs near the recorder, so:
 
   scan     every transcript (in parallel) -> one row per npc LIFE: session,
            index, type, level, the median tile of every tile it was seen on,
@@ -30,8 +29,12 @@ dump of the npcs near the recorder, so:
                (followers, other players' npcs).
            A cluster seen in only one session is dropped (a dynamic spawn
            seen once is not a spawn).
-           Writes scripts/areas/world_rsprox/osrs243/rsprox_world.spawn (kept
-           OUT of scripts/areas/world/osrs243, the dump's own files).
+           --write adds each row to its map square's file, at the end of the
+           NPC section, with a `// RSProx: N session(s)` comment. It only
+           adds: a row already in the files counts as ours, so a second run
+           places nothing twice and hand edits stay. A square with no file
+           gets one, named at the end of every spawn.packsources that lists
+           the world's square files.
 
     python3 tools/rsprox/rsprox_spawns.py scan --out lives.tsv <transcript>...
     python3 tools/rsprox/rsprox_spawns.py build --lives lives.tsv [--write]
@@ -45,6 +48,7 @@ import statistics
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import content_layout  # noqa: E402  (tools/content_layout.py)
 import name_ids  # noqa: E402  (tools/name_ids.py)
 import world_lists  # noqa: E402  (tools/world_lists.py)
 from concurrent.futures import ProcessPoolExecutor
@@ -60,12 +64,14 @@ HAND_PLACED = {
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
-# the file this writes: osrs243's spawn list names it (tools/world_lists.py)
-OUT_SPEC = ("osrs243", "areas/world_rsprox/rsprox_world.spawn")
+# the world's spawn files, one per map square
+SQUARES = "areas/world"
+WORLD = "osrs243"
 
 
-def out_path():
-    return world_lists.path(CONTENT, *OUT_SPEC)
+def square_file(mx, mz):
+    """A map square's spawn file, from the content root."""
+    return content_layout.home(SQUARES, WORLD, "m%d_%d.spawn" % (mx, mz))
 
 
 def tree_files(exts):
@@ -162,10 +168,7 @@ def norm(s):
 
 def our_spawns():
     rows = []
-    out = os.path.abspath(out_path())
     for p in tree_files((".spawn",)):
-        if os.path.abspath(p) == out:
-            continue
         sec = None
         for line in open(p, errors="replace"):
             if line.startswith("===="):
@@ -194,6 +197,76 @@ def scripted_names():
         elif f.endswith((".constant", ".enum", ".dbrow")) and ".generated." not in f:
             names.update(word.findall(open(path, errors="replace").read()))
     return names
+
+
+def count_rows(lines, kind):
+    """The rows under the file's `==== <kind>` sections."""
+    n, sec = 0, None
+    for line in lines:
+        if line.startswith("===="):
+            sec = line.split()[1]
+        elif sec == kind and line.strip() and not line.lstrip().startswith("//"):
+            n += 1
+    return n
+
+
+def place(rows):
+    """Add (type, x, z, level, sessions) rows to their map squares' files, each
+    at the end of the NPC section. Returns the files this made (paths from the
+    content root), which no list names yet."""
+    by_square = collections.defaultdict(list)
+    for ty, x, z, lvl, sessions in rows:
+        by_square[(x >> 6, z >> 6)].append(
+            "%-45s %5d %5d %d // RSProx: %d session(s)" % (ty, x, z, lvl, sessions))
+    new = []
+    for (mx, mz), text in sorted(by_square.items()):
+        rel = square_file(mx, mz)
+        path = os.path.join(CONTENT, rel)
+        if os.path.exists(path):
+            with open(path, encoding="utf-8", newline="") as f:
+                lines = f.read().rstrip("\n").split("\n")
+        else:
+            new.append(rel)
+            lines = ["// Map square m%d_%d --- 0 npc, 0 obj." % (mx, mz), "//",
+                     "// First written by tools/rsprox/rsprox_spawns.py; kept by hand.",
+                     "// Source: RSProx recordings (docs/rsprox-analysis/missing_content_audit",
+                     "// in the code repository)", "", "==== NPC ===="]
+        if "==== NPC ====" not in lines:
+            # NPC goes before OBJ; a file may have no section at all
+            at = next((i for i, line in enumerate(lines) if line.startswith("====")), None)
+            if at is None:
+                lines += ["", "==== NPC ===="]
+            else:
+                lines[at:at] = ["==== NPC ====", ""]
+        head = lines.index("==== NPC ====")
+        end = head + 1
+        for i in range(head + 1, len(lines)):
+            if lines[i].startswith("===="):
+                break
+            if lines[i].strip():
+                end = i + 1
+        lines[end:end] = text
+        if re.match(r"// Map square m\d+_\d+ --- \d+ npc, \d+ obj\.$", lines[0]):
+            lines[0] = "// Map square m%d_%d --- %d npc, %d obj." % (
+                mx, mz, count_rows(lines, "NPC"), count_rows(lines, "OBJ"))
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write("\n".join(lines) + "\n")
+    return new
+
+
+def square_lists():
+    """Every spawn.packsources that names the world's map square files."""
+    prefix = content_layout.folder(SQUARES, WORLD) + "/"
+    return [os.path.join(CONTENT, "pack", w, "spawn.packsources") for w in world_lists.worlds(CONTENT)
+            if any(p.startswith(prefix) for p in world_lists.listed(CONTENT, w, "spawn"))]
+
+
+def list_new(new):
+    """Name new square files at the end of each list (its order is the load
+    order: docs/PACK_REVCONFIG.md)."""
+    for path in square_lists() if new else ():
+        with open(path, "a", encoding="utf-8", newline="") as f:
+            f.write("".join(rel + "\n" for rel in new))
 
 
 def cmd_build(args):
@@ -272,16 +345,9 @@ def cmd_build(args):
     print("rsprox_spawns: %d rows over %d types; %s" % (
         len(out_rows), len(set(r[0] for r in out_rows)), dict(why)))
     if args.write:
-        out = out_path()
-        with open(out, "w") as f:
-            f.write("// World npcs the 2023-08-28 spawn dump never had, rebuilt from RSProx.\n")
-            f.write("//\n// First written by tools/rsprox/rsprox_spawns.py (2026-11-30); kept by hand\n")
-            f.write("// (its docstring has the rules). One row per spawn: the median tile of\n")
-            f.write("// the npc's recorded life; the trailing comment is how many sessions\n")
-            f.write("// saw it. docs/rsprox-analysis/missing_content_audit.\n\n==== NPC ====\n")
-            for ty, x, z, lvl, s in out_rows:
-                f.write("%-45s %5d %5d %d // %d session(s)\n" % (ty, x, z, lvl, s))
-        print("rsprox_spawns: wrote %s" % out)
+        new = place(out_rows)
+        list_new(new)
+        print("rsprox_spawns: placed %d rows, %d new square files" % (len(out_rows), len(new)))
     if args.report:
         with open(args.report, "w") as f:
             for r in out_rows:

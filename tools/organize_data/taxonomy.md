@@ -279,7 +279,6 @@ Merged: bosses/boss_skotizo -> minigames/minigame_skotizo; minigames/minigame_ba
 | areas/dorgeshkaan | the dorgeshkaan area: its people, shops, scenery, doors and objects placed there | loc 465, npc 90, varbit 78, seq 60, obj 54, mapelement 15, dbrow 5, varp 3, spotanim 2, inv 1, struct 1 | dorgeshkaan.dbrow (5); dorgeshkaan.inv (1); dorgeshkaan.loc (465); dorgeshkaan.mapelement (15) |
 | areas/falador | the falador area: its people, shops, scenery, doors and objects placed there | scripts only |  |
 | areas/world | the world area: its people, shops, scenery, doors and objects placed there | scripts only |  |
-| areas/world_rsprox | the world rsprox area: its people, shops, scenery, doors and objects placed there | scripts only |  |
 | bosses/boss_abyssal_sire | the abyssal sire boss: its npcs, drops, arena | loc 168, seq 49, npc 23, obj 7, param 2, spotanim 2, dbrow 1, struct 1, varbit 1, varc 1 | abyssal_sire.dbrow (1); abyssal_sire.loc (168); abyssal_sire.npc (16); boss_abyssal_sire.npc (7) |
 | bosses/boss_amoxliatl | the amoxliatl boss: its npcs, drops, arena | spotanim 28, seq 25, loc 16, dbrow 2, obj 2, varbit 1 | amoxliatl.dbrow (2); amoxliatl.loc (16); amoxliatl.obj (2); amoxliatl.seq (25) |
 | bosses/boss_araxxor | the araxxor boss: its npcs, drops, arena | loc 141, seq 59, obj 26, varbit 23, spotanim 18, npc 16, varp 5, dbrow 1, enum 1, mapelement 1, param 1, struct 1 | araxxor.dbrow (1); araxxor.enum (1); araxxor.loc (141); araxxor.mapelement (1) |
